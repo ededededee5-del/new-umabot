@@ -1,0 +1,10 @@
+# Umabot settings. Delete a line to use its default.
+dry_run = true          # true = never click; only `python -m umabot run --live` with dry_run = false clicks
+pause_key = "F8"        # toggles pause
+stop_key = "F9"         # stops the bot
+click_jitter_px = 4     # random offset per click, in 1920x1080 reference pixels
+min_delay_s = 0.25
+max_delay_s = 0.6
+stall_seconds = 60.0    # identical frames this long -> stop and save the frame
+failsafe_corner_px = 5  # mouse in a screen corner -> stop
+captures_dir = "captures"
