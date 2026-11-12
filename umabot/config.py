@@ -17,6 +17,7 @@ class Settings:
     min_delay_s: float = 0.25
     max_delay_s: float = 0.6
     stall_seconds: float = 60.0
+    unknown_seconds: float = 30.0
     failsafe_corner_px: int = 5
     captures_dir: str = "captures"
 

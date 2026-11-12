@@ -8,6 +8,11 @@ box = [436, 968, 234, 58]
 threshold = 0.85
 search = [150, 0, 810, 1080]
 
+[continue_career_title]
+box = [466, 258, 174, 32]
+threshold = 0.85
+search = [426, 218, 254, 112]
+
 [effects_button]
 box = [725, 820, 108, 36]
 threshold = 0.85

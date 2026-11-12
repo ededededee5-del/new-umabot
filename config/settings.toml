@@ -6,5 +6,6 @@ click_jitter_px = 4     # random offset per click, in 1920x1080 reference pixels
 min_delay_s = 0.25
 max_delay_s = 0.6
 stall_seconds = 60.0    # identical frames this long -> stop and save the frame
+unknown_seconds = 30.0  # unrecognised screens this long -> stop and save the frame
 failsafe_corner_px = 5  # mouse in a screen corner -> stop
 captures_dir = "captures"

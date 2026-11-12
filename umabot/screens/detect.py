@@ -9,6 +9,7 @@ from umabot.vision.templates import TemplateLibrary
 # (screen, templates that must all match, templates that must not match)
 RULES: list[tuple[ScreenId, tuple[str, ...], tuple[str, ...]]] = [
     (ScreenId.CARAT_DIALOG, ("carat_icon",), ()),  # always first: the carat guard depends on it
+    (ScreenId.CONTINUE_CAREER, ("continue_career_title",), ()),
     (ScreenId.POPUP, ("close_button",), ()),
     (ScreenId.EVENT_CHOICE, ("hdr_career", "effects_button"), ()),
     (ScreenId.TRAINING_PREVIEW, ("hdr_training",), ()),

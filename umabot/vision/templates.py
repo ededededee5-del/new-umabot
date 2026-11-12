@@ -55,7 +55,7 @@ class TemplateLibrary:
     def _scores(self, frame: np.ndarray, name: str) -> tuple[np.ndarray, int, int]:
         tpl = self._image(name)
         sx, sy, sw, sh = self.meta[name]["search"]
-        region = _gray(frame)[sy:sy + sh, sx:sx + sw]
+        region = _gray(frame[sy:sy + sh, sx:sx + sw])
         if region.shape[0] < tpl.shape[0] or region.shape[1] < tpl.shape[1]:
             return np.zeros((0, 0), np.float32), sx, sy
         return cv2.matchTemplate(region, tpl, cv2.TM_CCOEFF_NORMED), sx, sy

@@ -14,6 +14,7 @@ LIB = TemplateLibrary(ROOT / "assets" / "templates")
 
 FOLDER_TO_ID = {
     "carat_dialog": ScreenId.CARAT_DIALOG,
+    "continue_career": ScreenId.CONTINUE_CAREER,
     "career_turn": ScreenId.CAREER_TURN,
     "event_choice": ScreenId.EVENT_CHOICE,
     "event_dialogue": ScreenId.EVENT_DIALOGUE,

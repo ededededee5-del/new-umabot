@@ -21,6 +21,7 @@ EXPECTED = {
     "effects_button": {"event_choice"},
     "close_button": {"carat_dialog", "popup"},
     "carat_icon": {"carat_dialog"},
+    "continue_career_title": {"continue_career"},
     "home_team_rank": {"home"},
 }
 

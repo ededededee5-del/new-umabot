@@ -12,4 +12,5 @@ class ScreenId(Enum):
     RACE_LIST = "race_list"
     POPUP = "popup"
     CARAT_DIALOG = "carat_dialog"
+    CONTINUE_CAREER = "continue_career"
     UNKNOWN = "unknown"

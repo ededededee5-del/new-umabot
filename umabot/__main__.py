@@ -34,6 +34,27 @@ def cmd_cut_template(args) -> None:
     print(f"template {args.name} saved to {args.lib}")
 
 
+def cmd_run(args) -> None:
+    from umabot.config import load_settings
+    from umabot.platform.hotkeys import Controls
+    from umabot.platform.input import make_mouse
+    from umabot.runner import Runner
+    from umabot.vision.ocr import Ocr
+    from umabot.vision.templates import TemplateLibrary
+
+    settings = load_settings()
+    w, cap = _window_and_capturer()
+    controls = Controls(settings.pause_key, settings.stop_key)
+    mouse = make_mouse(settings, live=args.live, window=w, controls=controls)
+    if args.live:
+        print("--live: milestone 1 has no actions yet; the bot only watches.")
+    print(f"Watching the game. {settings.pause_key} = pause, {settings.stop_key} = stop.")
+    lib = TemplateLibrary(ROOT / "assets" / "templates")
+    runner = Runner(cap, lib, Ocr(), mouse, controls, settings)
+    reason = runner.run(max_steps=args.steps)
+    print(f"Runner ended: {reason}")
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="umabot")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -53,6 +74,13 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--threshold", type=float, default=0.85)
     t.add_argument("--lib", default=str(ROOT / "assets" / "templates"))
     t.set_defaults(fn=cmd_cut_template)
+
+    r = sub.add_parser("run", help="run the bot (dry run unless --live and dry_run = false)")
+    mode = r.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true")
+    mode.add_argument("--dry-run", action="store_true")
+    r.add_argument("--steps", type=int, default=None, help="stop after this many screens (default: no limit)")
+    r.set_defaults(fn=cmd_run)
 
     args = p.parse_args(argv)
     args.fn(args)
