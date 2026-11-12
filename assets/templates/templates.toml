@@ -1,0 +1,44 @@
+[carat_icon]
+box = [288, 118, 72, 72]
+threshold = 0.85
+search = [150, 0, 810, 1080]
+
+[close_button]
+box = [436, 968, 234, 58]
+threshold = 0.85
+search = [150, 0, 810, 1080]
+
+[effects_button]
+box = [725, 820, 108, 36]
+threshold = 0.85
+search = [685, 780, 188, 116]
+
+[hdr_career]
+box = [152, 4, 95, 24]
+threshold = 0.85
+search = [112, 0, 175, 68]
+
+[hdr_learn]
+box = [152, 4, 95, 24]
+threshold = 0.85
+search = [112, 0, 175, 68]
+
+[hdr_lessons]
+box = [152, 4, 95, 24]
+threshold = 0.85
+search = [112, 0, 175, 68]
+
+[hdr_training]
+box = [152, 4, 95, 24]
+threshold = 0.85
+search = [112, 0, 175, 68]
+
+[home_team_rank]
+box = [276, 22, 94, 24]
+threshold = 0.85
+search = [236, 0, 174, 86]
+
+[rest_button]
+box = [290, 800, 120, 80]
+threshold = 0.85
+search = [250, 760, 200, 160]
