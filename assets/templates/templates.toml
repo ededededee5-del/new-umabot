@@ -18,6 +18,11 @@ box = [725, 820, 108, 36]
 threshold = 0.85
 search = [685, 780, 188, 116]
 
+[event_banner]
+box = [245, 172, 155, 22]
+threshold = 0.85
+search = [205, 132, 235, 102]
+
 [hdr_career]
 box = [152, 4, 95, 24]
 threshold = 0.85

@@ -11,7 +11,7 @@ import ctypes
 import cv2
 import numpy as np
 
-from umabot.platform.geometry import REF_H, REF_W
+from umabot.platform.geometry import REF_H, REF_W, aspect_mismatch
 
 _PW_CLIENTONLY_RENDERFULLCONTENT = 0x1 | 0x2
 
@@ -54,15 +54,41 @@ class MssGrabber:
 _DEFAULT = object()
 
 
+class GameUnavailable(Exception):
+    """The game window is minimised, closed or has no client area."""
+
+
 class Capturer:
-    def __init__(self, window, grab=None, fallback=_DEFAULT):
+    def __init__(self, window, grab=None, fallback=_DEFAULT, log=print):
         self.window = window
         self.grab = grab or printwindow_grab
         self.fallback = MssGrabber() if fallback is _DEFAULT else fallback
+        self.log = log
+        self._last_size: tuple[int, int] | None = None
+
+    def _unobscured(self) -> bool:
+        r = self.window.client_rect()
+        pts = [(r.left + 2, r.top + 2), (r.left + r.width - 3, r.top + 2), (r.left + 2, r.top + r.height - 3),
+               (r.left + r.width - 3, r.top + r.height - 3), (r.left + r.width // 2, r.top + r.height // 2)]
+        return self.window.is_foreground() and all(self.window.owns_point(x, y) for x, y in pts)
+
+    def _check_size(self) -> None:
+        r = self.window.client_rect()
+        size = (r.width, r.height)
+        if size != self._last_size:
+            self._last_size = size
+            if r.width > 0 and r.height > 0 and aspect_mismatch(r) > 0.03:
+                self.log(f"warning: game client is {r.width}x{r.height}, not 16:9; "
+                         "screen reading may be less reliable")
 
     def frame(self) -> np.ndarray:
+        if self.window.is_minimised():
+            raise GameUnavailable("game window is minimised")
+        self._check_size()
         img = self.grab(self.window)
-        if self.fallback is not None and img.max() == 0:
+        if img.size == 0:
+            raise GameUnavailable("game window has no client area")
+        if self.fallback is not None and img.max() == 0 and self._unobscured():
             img = self.fallback(self.window)
         if img.shape[1] != REF_W or img.shape[0] != REF_H:
             interp = cv2.INTER_AREA if img.shape[1] > REF_W else cv2.INTER_LINEAR

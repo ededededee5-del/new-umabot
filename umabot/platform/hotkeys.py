@@ -1,6 +1,7 @@
 """Pause/stop hotkeys (polled, so they work while the game has focus)."""
 from __future__ import annotations
 
+import threading
 import time
 
 from umabot.platform.input import StopRequested
@@ -24,8 +25,32 @@ class Controls:
         self.paused = False
         self.stopped = False
         self._pause_was_down = False
+        self._lock = threading.Lock()
+        self._thread: threading.Thread | None = None
+        self._listening = False
+
+    def start_listener(self, interval: float = 0.02) -> None:
+        """Poll the keys in the background so a quick tap is never missed."""
+        self._listening = True
+
+        def loop() -> None:
+            while self._listening:
+                self.poll()
+                time.sleep(interval)
+
+        self._thread = threading.Thread(target=loop, name="umabot-hotkeys", daemon=True)
+        self._thread.start()
+
+    def stop_listener(self) -> None:
+        self._listening = False
+        if self._thread is not None:
+            self._thread.join(timeout=1.0)
 
     def poll(self) -> None:
+        with self._lock:
+            self._poll()
+
+    def _poll(self) -> None:
         down = self.key_state(self.pause_key)
         if down and not self._pause_was_down:
             self.paused = not self.paused

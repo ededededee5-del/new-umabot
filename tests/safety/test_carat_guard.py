@@ -65,3 +65,29 @@ def test_real_ocr_catches_carats_word_when_icon_hidden():
     frame[110:200, 280:370] = 255  # paint over the carat icon
     assert LIB.find(frame, "carat_icon") is None
     assert is_carat_dialog(frame, LIB, Ocr()) is True
+
+
+@pytest.mark.parametrize("text", ["PurchaseCarats", "Use50Carats?", "CARAT", "Spend 1carat"])
+def test_carat_word_without_spaces_blocks(text):
+    plain = np.full((1080, 1920, 3), 240, np.uint8)
+    assert is_carat_dialog(plain, LIB, FakeOcr(text)) is True
+
+
+def test_actor_confirm_on_carat_dialog_pauses_and_never_clicks():
+    from umabot.actor import Actor, CaratBlocked
+    from umabot.platform.input import DryRunMouse
+
+    mouse = DryRunMouse()
+    actor = Actor(mouse, LIB, FakeOcr(""))
+    with pytest.raises(CaratBlocked):
+        actor.confirm(_frames("carat_dialog")[0], (760, 152), "use")
+    assert mouse.clicks == []
+
+
+def test_actor_confirm_on_normal_screen_clicks():
+    from umabot.actor import Actor
+    from umabot.platform.input import DryRunMouse
+
+    mouse = DryRunMouse()
+    Actor(mouse, LIB, FakeOcr("")).confirm(_frames("career_turn")[0], (550, 850), "train")
+    assert mouse.clicks == [((550, 850), "train")]

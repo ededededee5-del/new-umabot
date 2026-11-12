@@ -11,16 +11,29 @@ CLIENT = Rect(242, 141, 1307, 735)
 
 
 class FakeWindow:
-    def __init__(self, rect=CLIENT):
+    def __init__(self, rect=CLIENT, can_focus=True, foreground=True, covered=False, minimised=False):
         self.rect = rect
         self.focused = 0
+        self.can_focus = can_focus
+        self.foreground = foreground
+        self.covered = covered
+        self.minimised = minimised
 
     def client_rect(self):
         return self.rect
 
     def focus(self, settle_s=0.0):
         self.focused += 1
-        return True
+        return self.can_focus
+
+    def is_foreground(self):
+        return self.foreground
+
+    def is_minimised(self):
+        return self.minimised
+
+    def owns_point(self, x, y):
+        return not self.covered
 
 
 class FakeSender:
@@ -174,3 +187,80 @@ def test_capture_real_window_not_black():
     frame = Capturer(w).frame()
     assert frame.shape == (1080, 1920, 3)
     assert frame.mean() > 10
+
+
+# --- review fixes -------------------------------------------------------------
+
+def test_click_refused_when_game_cannot_be_focused():
+    sender = FakeSender()
+    m = Mouse(FakeWindow(can_focus=False), settings(), NoKeys(), sender=sender, sleep=lambda s: None)
+    with pytest.raises(StopRequested, match="front"):
+        m.click((960, 540), "x")
+    assert sender.clicks == []
+
+
+def test_click_refused_when_another_window_covers_the_point():
+    sender = FakeSender()
+    m = Mouse(FakeWindow(covered=True), settings(), NoKeys(), sender=sender, sleep=lambda s: None)
+    with pytest.raises(StopRequested, match="covered"):
+        m.click((960, 540), "x")
+    assert sender.clicks == []
+
+
+def test_click_is_logged_with_label():
+    lines = []
+    m = Mouse(FakeWindow(), settings(), NoKeys(), sender=FakeSender(), sleep=lambda s: None, log=lines.append)
+    m.click((960, 540), "advance dialogue")
+    assert any("advance dialogue" in line for line in lines)
+
+
+def test_black_frame_not_replaced_by_screen_grab_when_game_is_covered():
+    frame = Capturer(FakeWindow(covered=True), grab=lambda w: np.zeros((735, 1307, 3), np.uint8),
+                     fallback=lambda w: np.full((735, 1307, 3), 120, np.uint8)).frame()
+    assert frame.max() == 0
+
+
+def test_black_frame_not_replaced_when_game_not_in_front():
+    frame = Capturer(FakeWindow(foreground=False), grab=lambda w: np.zeros((735, 1307, 3), np.uint8),
+                     fallback=lambda w: np.full((735, 1307, 3), 120, np.uint8)).frame()
+    assert frame.max() == 0
+
+
+def test_minimised_game_raises_game_unavailable():
+    from umabot.platform.capture import GameUnavailable
+
+    cap = Capturer(FakeWindow(minimised=True), grab=lambda w: np.zeros((0, 0, 3), np.uint8), fallback=None)
+    with pytest.raises(GameUnavailable):
+        cap.frame()
+
+
+def test_zero_size_grab_raises_game_unavailable():
+    from umabot.platform.capture import GameUnavailable
+
+    cap = Capturer(FakeWindow(), grab=lambda w: np.zeros((0, 0, 3), np.uint8), fallback=None)
+    with pytest.raises(GameUnavailable):
+        cap.frame()
+
+
+def test_non_16_9_window_logs_a_warning_once():
+    lines = []
+    win = FakeWindow(Rect(0, 0, 1307, 765))
+    cap = Capturer(win, grab=lambda w: np.full((765, 1307, 3), 90, np.uint8), fallback=None, log=lines.append)
+    cap.frame()
+    cap.frame()
+    warnings = [line for line in lines if "16:9" in line]
+    assert len(warnings) == 1
+
+
+def test_short_stop_tap_is_caught_by_listener():
+    import time as _t
+
+    down_until = _t.monotonic() + 0.15  # F9 held for 150 ms, well under the bot's 1 s loop
+    c = Controls(key_state=lambda k: k == "F9" and _t.monotonic() < down_until)
+    c.start_listener(interval=0.02)
+    try:
+        _t.sleep(0.4)
+        with pytest.raises(StopRequested):
+            c.check()
+    finally:
+        c.stop_listener()

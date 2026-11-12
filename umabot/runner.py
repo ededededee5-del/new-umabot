@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+import traceback
 from datetime import datetime
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import cv2
 import numpy as np
 
 from umabot.config import Settings
+from umabot.platform.capture import GameUnavailable
 from umabot.platform.input import StopRequested
 from umabot.screens.detect import detect_screen
 from umabot.screens.ids import ScreenId
@@ -76,4 +78,16 @@ class Runner:
         except StopRequested as e:
             self.log(f"stopped: {e}")
             return "stopped"
+        except GameUnavailable as e:
+            self.log(f"game unavailable: {e}")
+            self._save_last("error")
+            return "game_unavailable"
+        except Exception as e:  # noqa: BLE001 - never die without leaving evidence
+            self.log(f"error: {e!r}\n{traceback.format_exc()}")
+            self._save_last("error")
+            return "error"
         return "max_steps"
+
+    def _save_last(self, kind: str) -> None:
+        if self._frame is not None:
+            self._save(kind)

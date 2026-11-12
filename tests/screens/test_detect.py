@@ -45,3 +45,10 @@ def test_noise_is_unknown():
 def test_every_fixture_folder_is_mapped():
     folders = {p.name for p in FIX.iterdir() if p.is_dir()}
     assert folders <= set(FOLDER_TO_ID)
+
+
+def test_career_header_without_event_banner_is_not_event_dialogue():
+    # A turn screen caught mid-transition (Rest button not drawn yet) must not be taken for dialogue.
+    frame = cv2.imread(str(sorted((FIX / "career_turn").glob("*.png"))[0])).copy()
+    frame[790:890, 270:430] = 200
+    assert detect_screen(frame, LIB) is ScreenId.UNKNOWN

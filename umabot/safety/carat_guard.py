@@ -12,7 +12,7 @@ import numpy as np
 from umabot.vision.templates import TemplateLibrary
 
 GAME_VIEW = (150, 0, 810, 1080)  # the portrait game area, where dialogs appear
-_CARAT_WORD = re.compile(r"\bcarats?\b", re.IGNORECASE)
+_CARAT_WORD = re.compile(r"carat", re.IGNORECASE)  # no word boundaries: OCR often drops spaces
 
 
 def is_carat_dialog(frame: np.ndarray, lib: TemplateLibrary, ocr) -> bool:

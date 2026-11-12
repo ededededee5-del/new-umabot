@@ -107,3 +107,35 @@ def test_runner_never_clicks(tmp_path):
     r = make(FakeCapturer(frames * 5), tmp_path, mouse=mouse)
     r.run(max_steps=20)
     assert mouse.clicks == []
+
+
+def test_game_unavailable_ends_run_cleanly(tmp_path):
+    from umabot.platform.capture import GameUnavailable
+
+    class Gone:
+        n = 0
+
+        def frame(self):
+            self.n += 1
+            if self.n > 2:
+                raise GameUnavailable("minimised")
+            return CAREER
+
+    r = make(Gone(), tmp_path)
+    assert r.run(max_steps=10) == "game_unavailable"
+    assert len(list((tmp_path / "error").glob("*.png"))) == 1
+
+
+def test_unexpected_error_ends_run_and_saves_frame(tmp_path):
+    class Boom:
+        n = 0
+
+        def frame(self):
+            self.n += 1
+            if self.n > 1:
+                raise ValueError("bad")
+            return CAREER
+
+    r = make(Boom(), tmp_path)
+    assert r.run(max_steps=10) == "error"
+    assert len(list((tmp_path / "error").glob("*.png"))) == 1

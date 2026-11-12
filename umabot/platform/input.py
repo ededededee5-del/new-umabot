@@ -73,13 +73,14 @@ class SendInputSender:
 
 class Mouse:
     def __init__(self, window, settings: Settings, controls: _Controls, sender=None,
-                 rng: random.Random | None = None, sleep=time.sleep):
+                 rng: random.Random | None = None, sleep=time.sleep, log=print):
         self.window = window
         self.settings = settings
         self.controls = controls
         self.sender = sender or SendInputSender()
         self.rng = rng or random.Random()
         self.sleep = sleep
+        self.log = log
 
     def _check_failsafe(self) -> None:
         x, y = self.sender.cursor_pos()
@@ -93,11 +94,15 @@ class Mouse:
     def click(self, ref_pt: tuple[int, int], label: str) -> None:
         self.controls.check()
         self._check_failsafe()
-        self.window.focus()
+        if not self.window.focus(settle_s=0.2):
+            raise StopRequested("game window could not be brought to the front")
         j = self.settings.click_jitter_px
         x = ref_pt[0] + (self.rng.randint(-j, j) if j else 0)
         y = ref_pt[1] + (self.rng.randint(-j, j) if j else 0)
         sx, sy = ref_to_screen((x, y), self.window.client_rect())
+        if not self.window.owns_point(sx, sy):
+            raise StopRequested(f"game covered by another window at {sx},{sy}")
+        self.log(f"click {label} at ref {ref_pt}")
         self.sender.click(sx, sy)
         self.sleep(self.rng.uniform(self.settings.min_delay_s, self.settings.max_delay_s))
 
@@ -112,8 +117,9 @@ class DryRunMouse:
         self.clicks.append((ref_pt, label))
 
 
-def make_mouse(settings: Settings, live: bool, window, controls: _Controls, sender=None) -> Mouse | DryRunMouse:
+def make_mouse(settings: Settings, live: bool, window, controls: _Controls, sender=None,
+               log=print) -> Mouse | DryRunMouse:
     """Real input only when started with --live AND settings.dry_run is false."""
     if live and not settings.dry_run:
-        return Mouse(window, settings, controls, sender=sender)
+        return Mouse(window, settings, controls, sender=sender, log=log)
     return DryRunMouse()

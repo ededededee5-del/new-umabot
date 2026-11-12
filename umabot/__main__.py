@@ -51,7 +51,11 @@ def cmd_run(args) -> None:
     print(f"Watching the game. {settings.pause_key} = pause, {settings.stop_key} = stop.")
     lib = TemplateLibrary(ROOT / "assets" / "templates")
     runner = Runner(cap, lib, Ocr(), mouse, controls, settings)
-    reason = runner.run(max_steps=args.steps)
+    controls.start_listener()
+    try:
+        reason = runner.run(max_steps=args.steps)
+    finally:
+        controls.stop_listener()
     print(f"Runner ended: {reason}")
 
 

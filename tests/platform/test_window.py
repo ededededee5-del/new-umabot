@@ -95,3 +95,11 @@ def test_finds_real_game_window():
     w = GameWindow.find()
     assert w is not None
     assert w.client_rect().width > 600
+
+
+def test_owns_point_compares_root_window():
+    api = FakeWin32Api({2: GAME})
+    api.root_window_at = lambda x, y: 2 if x < 1000 else 7
+    w = GameWindow.find(api=api)
+    assert w.owns_point(500, 500) is True
+    assert w.owns_point(1500, 500) is False

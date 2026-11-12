@@ -38,19 +38,29 @@ class Win32Api:
         return win32gui.GetWindowText(hwnd)
 
     def process_exe(self, hwnd: int) -> str:
-        import win32api
-        import win32con
+        """Exe name via QueryFullProcessImageNameW with limited-query rights only.
+        (GetModuleFileNameEx reads the target's memory; we never do that to the game.)"""
         import win32process
 
         _, pid = win32process.GetWindowThreadProcessId(hwnd)
-        try:
-            h = win32api.OpenProcess(win32con.PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
-            try:
-                return os.path.basename(win32process.GetModuleFileNameEx(h, 0))
-            finally:
-                win32api.CloseHandle(h)
-        except Exception:  # noqa: BLE001 - protected or exited process
+        k32 = ctypes.windll.kernel32
+        h = k32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
             return ""
+        try:
+            buf = ctypes.create_unicode_buffer(1024)
+            size = ctypes.c_ulong(len(buf))
+            if not k32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(size)):
+                return ""
+            return os.path.basename(buf.value)
+        finally:
+            k32.CloseHandle(h)
+
+    def root_window_at(self, x: int, y: int) -> int:
+        import win32gui
+
+        hwnd = win32gui.WindowFromPoint((x, y))
+        return ctypes.windll.user32.GetAncestor(hwnd, 2) if hwnd else 0  # GA_ROOT
 
     def is_visible(self, hwnd: int) -> bool:
         import win32gui
@@ -122,6 +132,10 @@ class GameWindow:
 
     def is_foreground(self) -> bool:
         return self.api.get_foreground() == self.hwnd
+
+    def owns_point(self, x: int, y: int) -> bool:
+        """True if the topmost window at screen point (x, y) is the game."""
+        return self.api.root_window_at(x, y) == self.hwnd
 
     def focus(self, settle_s: float = 0.0) -> bool:
         """Bring the game to the front. Falls back to minimise+restore once

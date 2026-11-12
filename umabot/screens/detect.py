@@ -16,7 +16,7 @@ RULES: list[tuple[ScreenId, tuple[str, ...], tuple[str, ...]]] = [
     (ScreenId.SKILL_LIST, ("hdr_learn",), ()),
     (ScreenId.LESSONS, ("hdr_lessons",), ()),
     (ScreenId.CAREER_TURN, ("hdr_career", "rest_button"), ()),
-    (ScreenId.EVENT_DIALOGUE, ("hdr_career",), ("rest_button", "effects_button")),
+    (ScreenId.EVENT_DIALOGUE, ("hdr_career", "event_banner"), ("rest_button", "effects_button")),
     (ScreenId.HOME, ("home_team_rank",), ()),
 ]
 
