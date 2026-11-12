@@ -1,0 +1,116 @@
+﻿card_id,name,status,first_banner,best_surface,best_distances,best_styles,Turf,Dirt,Sprint,Mile,Medium,Long,Front,Pace,Late,End,growth_bonus,unique_skill
+100101,[Special Dreamer] Special Week,released,2021-01-01,Turf,Medium/Long,Pace/Late,A,G,F,C,A,A,G,A,A,C,Stamina+20% Wit+10%,Shooting Star
+100102,[Hopp'n♪Happy Heart] Special Week,released,2025-10-14,Turf,Medium/Long,Pace/Late,A,G,F,C,A,A,G,A,A,C,Stamina+10% Power+10% Guts+10%,Dazzl'n ♪ Diver
+100103,[Ruler of Japan] Special Week,released,,Turf,Medium/Long,Pace/Late,A,G,F,C,A,A,G,A,A,C,Speed+10% Stamina+10% Wit+10%,Dreams Donned with Pride!
+100201,[Innocent Silence] Silence Suzuka,released,2021-01-01,Turf,Mile/Medium,Front,A,G,D,A,A,E,A,C,E,G,Speed+20% Guts+10%,The View from the Lead Is Mine!
+100301,[Peak Joy] Tokai Teio,released,2021-01-01,Turf,Medium,Pace,A,G,F,E,A,B,D,A,C,E,Speed+20% Stamina+10%,Sky-High Teio Step
+100302,[Beyond the Horizon] Tokai Teio,released,2025-07-16,Turf,Medium,Pace,A,G,F,E,A,B,D,A,C,E,Speed+10% Stamina+10% Guts+10%,Certain Victory
+100401,[Formula R] Maruzensky,released,2021-01-01,Turf,Mile,Front,A,D,B,A,B,C,A,E,G,G,Speed+10% Wit+20%,Red Shift/LP1211-M
+100402,[Hot☆Summer Night] Maruzensky,released,2025-10-14,Turf,Mile,Front,A,D,B,A,B,C,A,E,G,G,Speed+15% Wit+15%,A Kiss for Courage
+100501,[Shooting Star Revue] Fuji Kiseki,released,2025-10-02,Turf,Mile,Pace,A,F,B,A,B,E,C,A,C,G,Power+20% Wit+10%,Lights of Vaudeville
+100502,[Succès Étoilé] Fuji Kiseki,released,2026-04-05,Turf,Mile,Pace,A,F,B,A,B,E,C,A,C,G,Speed+8% Power+14% Wit+8%,Ravissant
+100601,[Starlight Beat] Oguri Cap,released,2021-01-01,Turf,Mile/Medium,Pace/Late,A,B,E,A,A,B,F,A,A,D,Speed+20% Power+10%,Triumphant Pulse
+100602,[Ashen Miracle] Oguri Cap,released,2026-01-05,Turf,Mile/Medium,Pace/Late,A,B,E,A,A,B,F,A,A,D,Speed+15% Stamina+15%,Festive Miracle
+100701,[Red Strife] Gold Ship,released,2021-01-01,Turf,Medium/Long,End,A,G,G,C,A,A,G,B,B,A,Stamina+20% Power+10%,Anchors Aweigh!
+100702,[RUN! RUIN! LAUNCHER!] Gold Ship,released,2026-07-02,Turf,Medium/Long,End,A,G,G,C,A,A,G,B,B,A,Power+20% Wit+10%,564 Escapades
+100801,[Wild Top Gear] Vodka,released,2021-01-01,Turf,Mile/Medium,Late,A,G,F,A,A,F,C,B,A,F,Speed+10% Power+20%,Cut and Drive!
+100802,[Fiery Aqua Vitae] Vodka,released,2026-09-28,Turf,Mile/Medium,Late,A,G,F,A,A,E,C,B,A,F,Speed+20% Guts+10%,Into High Gear!
+100901,[Peak Blue] Daiwa Scarlet,released,2021-01-01,Turf,Mile/Medium,Front/Pace,A,G,F,A,A,B,A,A,E,G,Speed+10% Guts+20%,Resplendent Red Ace
+100902,[Nuit Étoilée de Scarlet] Daiwa Scarlet,released,2026-09-28,Turf,Medium/Long,Front/Pace,A,G,F,B,A,A,A,A,E,G,Speed+20% Wit+10%,Queen's Lumination
+101001,[Wild Frontier] Taiki Shuttle,released,2021-01-01,Turf,Sprint/Mile,Pace,A,B,A,A,E,G,C,A,E,G,Speed+20% Wit+10%,Shooting for Victory!
+101002,[Bubblegum☆Memories] Taiki Shuttle,released,2026-06-11,Turf,Sprint/Mile,Pace,A,B,A,A,E,G,C,A,E,G,Power+30%,Joyful Voyage!
+101101,[Stone-Piercing Blue] Grass Wonder,released,2021-01-01,Turf,Mile/Long,Pace/Late,A,G,G,A,B,A,F,A,A,F,Speed+20% Power+10%,"Where There's a Will, There's a Way"
+101102,[Saintly Jade Cleric] Grass Wonder,released,2025-09-21,Turf,Mile/Long,Pace/Late,A,G,G,A,B,A,F,A,A,F,Stamina+15% Wit+15%,Superior Heal
+101201,[Azure Amazon] Hishi Amazon,released,2025-09-17,Turf,Mile/Medium,End,A,E,D,A,A,B,G,B,C,A,Power+20% Guts+10%,You and Me! One-on-One!
+101301,[Frontline Elegance] Mejiro McQueen,released,2021-01-01,Turf,Medium/Long,Pace,A,E,G,F,A,A,B,A,D,F,Stamina+20% Wit+10%,The Duty of Dignity Calls
+101302,[End of the Skies] Mejiro McQueen,released,2025-07-16,Turf,Medium/Long,Pace,A,E,G,F,A,A,B,A,D,F,Stamina+10% Power+10% Wit+10%,Legacy of the Strong
+101303,[Fair Lady of the Waves] Mejiro McQueen,released,2026-07-02,Turf,Medium/Long,Pace,A,E,G,F,A,A,B,A,D,F,Speed+8% Stamina+8% Wit+14%,Your Smile Sparkles as the Waves
+101401,[El☆Número 1] El Condor Pasa,released,2021-01-01,Turf,Mile/Medium,Pace/Late,A,B,F,A,A,B,E,A,A,C,Speed+20% Wit+10%,Victoria por plancha ☆
+101402,[Kukulkan Warrior] El Condor Pasa,released,2025-09-21,Turf,Mile/Medium,Pace/Late,A,B,F,A,A,B,E,A,A,C,Speed+15% Guts+15%,Condor's Fury
+101501,[O Sole Suo!] T.M. Opera O,released,2025-06-26,Turf,Medium/Long,Pace/Late,A,E,G,E,A,A,C,A,A,G,Stamina+20% Wit+10%,This Dance Is for Vittoria!
+101502,"[New Year, Same Radiance!] T.M. Opera O",released,2026-01-29,Turf,Medium/Long,Pace/Late,A,E,G,E,A,A,C,A,A,G,Speed+14% Stamina+8% Wit+8%,Barcarole of Blessings
+101601,[Maverick] Narita Brian,released,2025-08-20,Turf,Medium/Long,Pace/Late,A,G,F,B,A,A,G,A,A,D,Speed+10% Stamina+20%,Shadow Break
+101602,[Ravenous Wolf] Narita Brian,released,2026-10-14,Turf,Medium/Long,Pace/Late,A,G,F,B,A,A,G,A,A,D,Speed+10% Stamina+10% Guts+10%,Free from the Ashes
+101701,[Emperor's Path] Symboli Rudolf,released,2021-01-01,Turf,Medium/Long,Pace/Late,A,G,E,C,A,A,B,A,A,C,Stamina+20% Guts+10%,Behold Thine Emperor's Divine Might
+101702,[Archer by Moonlight] Symboli Rudolf,released,2025-12-14,Turf,Medium/Long,Pace/Late,A,G,E,C,A,A,B,A,A,C,Speed+8% Stamina+14% Wit+8%,"Arrows Whistle, Shadows Disperse"
+101801,[Empress Road] Air Groove,released,2021-01-01,Turf,Medium,Pace/Late,A,G,C,B,A,E,D,A,A,G,Speed+10% Power+20%,Blazing Pride
+101802,[Quercus Civilis] Air Groove,released,2025-08-28,Turf,Medium,Pace/Late,A,G,C,B,A,E,D,A,A,G,Speed+10% Power+10% Guts+10%,Eternal Moments
+101901,[Full-Color Fangirling] Agnes Digital,released,2025-11-19,Turf/Dirt,Mile/Medium,Pace/Late,A,A,F,A,A,G,G,A,A,B,Speed+8% Stamina+8% Power+7% Wit+7%,OMG! (ﾟ∀ﾟ)  The Final Sprint! ☆
+101902,[Fanatic♡Jiangshi] Agnes Digital,released,2026-08-18,Turf/Dirt,Mile/Medium,Pace/Late,A,A,F,A,A,G,G,A,A,B,Speed+7% Stamina+7% Power+8% Guts+8%,THE MOE AAAA Thanks for My Life
+102001,[Reeling in the Big One] Seiun Sky,released,2025-09-07,Turf,Medium/Long,Front,A,G,G,C,A,A,A,B,D,E,Stamina+10% Wit+20%,Angling and Scheming
+102002,[Soirée des Chatons] Seiun Sky,released,2026-04-05,Turf,Medium/Long,Front,A,G,G,C,A,A,A,B,D,E,Speed+8% Power+8% Guts+14%,Break It Down!
+102101,[Fast as Lightning] Tamamo Cross,released,2026-01-22,Turf,Medium/Long,Pace/Late/End,A,F,G,E,A,A,G,A,A,A,Stamina+20% Power+10%,White Lightning Comin' Through!
+102102,[Raging Thunder] Tamamo Cross,released,2026-09-07,Turf,Medium/Long,Pace/Late/End,A,F,G,E,A,A,G,A,A,A,Speed+14% Stamina+8% Guts+8%,Lightning Flare
+102201,[Noble Seamair] Fine Motion,released,2026-01-15,Turf,Mile/Medium,Pace,A,G,F,A,A,C,D,A,E,C,Power+15% Wit+15%,Fairy Tale
+102202,[Titania] Fine Motion,released,2026-05-18,Turf,Mile/Medium,Pace,A,G,F,A,A,C,D,A,E,C,Guts+10% Wit+20%,Best Day Ever
+102301,[pf. Winning Equation...] Biwa Hayahide,released,2025-07-10,Turf,Medium/Long,Pace,A,F,F,C,A,A,E,A,B,E,Guts+10% Wit+20%,∴win Q.E.D.
+102302,[Rouge Caroler] Biwa Hayahide,released,2026-01-05,Turf,Medium/Long,Pace,A,F,F,C,A,A,E,A,B,E,Stamina+12% Power+12% Wit+6%,Presents from X
+102401,[Scramble☆Zone] Mayano Top Gun,released,2021-01-01,Turf,Medium/Long,Front/Pace,A,E,D,D,A,A,A,A,B,B,Stamina+20% Guts+10%,Flashy☆Landing
+102402,[Sunlight Bouquet] Mayano Top Gun,released,2025-08-28,Turf,Medium/Long,Front/Pace,A,E,D,D,A,A,A,A,B,B,Speed+10% Stamina+10% Wit+10%,Flowery☆Maneuver
+102501,[Creeping Shadow] Manhattan Cafe,released,2025-12-08,Turf,Long,Late,A,G,G,F,B,A,G,C,A,C,Stamina+30%,Chasing After You
+102601,[MB-19890425] Mihono Bourbon,released,2025-07-02,Turf,Medium,Front,A,G,C,B,A,B,A,E,G,G,Stamina+20% Power+10%,G00 1st. F∞;
+102602,[CODE: ICING] Mihono Bourbon,released,2026-02-18,Turf,Medium,Front,A,G,C,B,A,B,A,E,G,G,Speed+10% Stamina+10% Power+10%,Operation Cacao
+102701,[Down the Line] Mejiro Ryan,released,2021-01-01,Turf,Medium,Pace/Late,A,G,E,C,A,B,F,A,A,F,Power+20% Wit+10%,Let's Pump Some Iron!
+102702,[Marguerite Latte] Mejiro Ryan,released,2026-11-09,Turf,Medium,Pace/Late,A,G,E,C,A,B,F,A,A,F,Speed+20% Wit+10%,A Warm Cup for You
+102801,[Buono ☆ Alla Moda] Hishi Akebono,released,2025-11-11,Turf,Sprint,Pace,A,F,A,B,F,G,B,A,C,G,Power+20% Guts+10%,YUMMY☆SPEED!
+102901,[Darl'n Snowflake] Yukino Bijin,released,2026-08-05,Turf,Mile/Medium,Pace,A,B,D,A,A,E,C,A,F,G,Speed+10% Guts+20%,"Snow Bright, Snow Flight"
+103001,[Rosy Dreams] Rice Shower,released,2021-01-01,Turf,Medium/Long,Pace,A,G,E,C,A,A,B,A,C,G,Stamina+10% Guts+20%,Blue Rose Closer
+103002,[Vampire Makeover!] Rice Shower,released,2025-11-24,Turf,Medium/Long,Pace,A,G,E,C,A,A,B,A,C,G,Stamina+15% Power+15%,Every Rose Has Its Fangs
+103101,[Always Electrifying] Ines Fujin,released,2026-04-30,Turf,Mile/Medium,Front,A,G,G,A,A,C,A,C,G,G,Speed+15% Guts+15%,All Charged! It's Go Time!
+103102,[Melt Your Heart] Ines Fujin,released,2026-11-09,Turf,Mile/Medium,Front,A,G,G,A,A,C,A,C,G,G,Speed+14% Guts+8% Wit+8%,Fresh☆Parlor
+103201,[Tach-nology] Agnes Tachyon,released,2021-01-01,Turf,Medium,Pace,A,G,G,D,A,B,E,A,B,F,Speed+20% Guts+10%,U=ma2
+103301,[Starry Nocturne] Admire Vega,released,2026-03-05,Turf,Medium,End,A,G,F,C,A,C,G,G,B,A,Speed+10% Power+20%,Shooting Star of Dioskouroi
+103401,[Edomurasaki] Inari One,released,2026-05-28,Turf/Dirt,Medium/Long,End,A,A,F,B,A,A,G,B,B,A,Stamina+10% Power+20%,Now We're Cruisin'!
+103402,[Golden Dream] Inari One,released,2026-09-07,Turf/Dirt,Medium/Long,End,A,A,F,B,A,A,G,B,B,A,Speed+14% Power+8% Wit+8%,Firelight
+103501,[Get to Winning!] Winning Ticket,released,2021-01-01,Turf,Medium,Late,A,G,G,F,A,B,G,B,A,G,Stamina+10% Power+20%,Our Ticket to Win!
+103502,[Dream Deliverer] Winning Ticket,released,2026-07-27,Turf,Medium,Late,A,G,G,F,A,B,G,B,A,G,Speed+8% Power+14% Guts+8%,Ticket to Your Dreams!
+103601,[unsigned] Air Shakur,released,2026-06-18,Turf,Medium/Long,Late/End,A,G,G,E,A,A,G,C,A,A,Wit+30%,trigger:BEAT
+103701,[Meisterschaft] Eishin Flash,released,2025-10-30,Turf,Medium/Long,Late,A,G,G,F,A,A,G,B,A,C,Power+10% Wit+20%,Schwarzes Schwert
+103702,[Precise Chocolatier] Eishin Flash,released,2026-02-18,Turf,Medium/Long,Late,A,G,G,F,A,A,G,B,A,C,Stamina+8% Power+8% Wit+14%,Guten Appetit ♪
+103801,[Fille Éclair] Curren Chan,released,2025-07-27,Turf,Sprint,Pace,A,F,A,D,G,G,B,A,E,G,Speed+10% Power+20%,#LookatCurren
+103802,[Ma Chérie of the New Moon] Curren Chan,released,2026-05-18,Turf,Sprint,Pace,A,F,A,D,G,G,B,A,E,G,Speed+10% Power+10% Wit+10%,One True Color
+103901,[Princess of Pink] Kawakami Princess,released,2025-12-01,Turf,Medium,Late,A,G,D,B,A,F,G,C,A,D,Power+10% Guts+20%,A Princess Must Seize Victory!
+104001,[Authentic / 1928] Gold City,released,2025-10-07,Turf,Mile,Pace/Late,A,D,F,A,B,B,F,A,A,F,Power+10% Guts+20%,KEEP IT REAL.
+104002,[Autumn Cosmos] Gold City,released,2025-12-14,Turf,Mile,Pace/Late,A,D,F,A,B,B,F,A,A,F,Speed+8% Power+8% Wit+14%,Dancing in the Leaves
+104101,[Blossom in Learning] Sakura Bakushin O,released,2021-01-01,Turf,Sprint,Front/Pace,A,G,A,B,G,G,A,A,F,G,Speed+20% Wit+10%,Genius x Bakushin = Victory
+104201,[Rocket☆Star] Seeking the Pearl,released,2026-08-12,Turf,Sprint/Mile,Pace/Late,A,F,A,A,E,G,C,A,A,B,Speed+10% Wit+20%,I'm Possible!
+104401,[Platanus Witch] Sweep Tosho,released,2026-06-04,Turf,Mile/Medium,Late/End,A,G,E,A,A,D,G,G,A,A,Speed+10% Power+20%,Victory belongs to me—Strelitzia! ☆
+104501,[Murmuring Stream] Super Creek,released,2021-01-01,Turf,Medium/Long,Pace,A,G,G,G,A,A,D,A,B,G,Stamina+10% Wit+20%,Pure Heart
+104502,[Chiffon-Wrapped Mummy] Super Creek,released,2025-11-24,Turf,Medium/Long,Pace,A,G,G,G,A,A,D,A,B,G,Speed+14% Stamina+8% Guts+8%,Give Mummy a Hug ♡
+104601,[LOVE☆4EVER] Smart Falcon,released,2025-08-11,Dirt,Mile/Medium,Front,E,A,B,A,A,E,A,D,G,G,Speed+20% Power+10%,SPARKLY☆STARDOM
+104602,[Twilight Triumph] Smart Falcon,released,2026-07-22,Dirt,Mile/Medium,Front,E,A,B,A,A,E,A,D,G,G,Speed+20% Guts+10%,α-star*
+104701,[Heroic Author] Zenno Rob Roy,released,2026-10-07,Turf,Medium/Long,Pace/Late,A,G,G,E,A,A,G,A,A,E,Stamina+10% Wit+20%,Raise My Soul's Blade!
+104801,[Jokester ☆ Vibes] Tosen Jordan,released,2025-12-18,Turf,Medium,Pace,A,G,G,F,A,B,C,A,B,G,Speed+10% Power+10% Guts+10%,Pop & Polish
+104901,[Desperate Measures] Nakayama Festa,released,2026-09-15,Turf,Medium,Pace/Late,A,G,G,C,A,B,G,A,A,D,Speed+10% Stamina+10% Power+10%,Laugh at the Odds
+105001,[Nevertheless] Narita Taishin,released,2025-08-03,Turf,Medium/Long,End,A,G,F,D,A,A,G,F,B,A,Speed+10% Guts+20%,Nemesis
+105002,[Difference Engineer] Narita Taishin,released,2026-07-27,Turf,Medium/Long,End,A,G,F,D,A,A,G,F,B,A,Stamina+8% Guts+8% Wit+14%,Hephaestus
+105101,[Layered Petals] Nishino Flower,released,2026-04-12,Turf,Sprint/Mile,Pace/Late,A,F,A,A,E,G,F,A,A,G,Speed+15% Power+15%,Budding Blossom
+105201,[Bestest Prize ♪] Haru Urara,released,2021-01-01,Dirt,Sprint,Late,G,A,A,B,G,G,G,G,A,B,Power+10% Guts+20%,Super-Duper Climax
+105202,[New Year ♪ New Urara!] Haru Urara,released,2026-01-29,Dirt,Sprint/Mile,Late,G,A,A,A,G,G,G,G,A,B,Power+20% Guts+10%,114th Time's the Charm
+105301,[Iron Ambition] Bamboo Memory,released,2026-07-07,Turf,Sprint/Mile,Late,A,D,A,A,C,G,G,E,A,C,Speed+10% Power+10% Guts+10%,Red-Hot Discipline!
+105601,[Rising☆Fortune] Matikanefukukitaru,released,2021-01-01,Turf,Medium/Long,Late,A,F,F,C,A,A,G,B,A,F,Stamina+20% Power+10%,I See Victory in My Future!
+105602,[Lucky Tidings] Matikanefukukitaru,released,2025-11-06,Turf,Medium/Long,Late,A,F,F,C,A,A,G,B,A,F,Stamina+10% Guts+10% Wit+10%,Bountiful Harvest
+105801,[Turbulent Blue] Meisho Doto,released,2025-10-21,Turf,Medium/Long,Pace,A,E,G,F,A,A,F,A,B,E,Stamina+20% Guts+10%,I Never Goof Up!
+105802,[Dot-o'-Lantern] Meisho Doto,released,2026-08-18,Turf,Medium/Long,Pace,A,E,G,F,A,A,F,A,B,E,Power+15% Wit+15%,"Spooky, Scary, Happy"
+105901,[Off the Line] Mejiro Dober,released,2025-12-28,Turf,Mile/Medium,Late,A,G,E,A,A,F,C,B,A,G,Speed+10% Wit+20%,"Moving Past, and Beyond"
+105902,[Sapphire Sojourn] Mejiro Dober,released,2026-06-11,Turf,Mile/Medium,Late,A,G,E,A,A,F,C,B,A,G,Speed+20% Wit+10%,Wherever This Wonder Leads
+106001,[Poinsettia Ribbon] Nice Nature,released,2021-01-01,Turf,Medium/Long,Late,A,G,G,C,A,A,F,B,A,D,Power+20% Wit+10%,Just a Little Farther!
+106002,[Run & Win] Nice Nature,released,2026-04-26,Turf,Medium/Long,Late,A,G,G,C,A,A,F,B,A,D,Stamina+10% Power+10% Wit+10%,Go☆Go☆Goal!
+106101,[King of Emeralds] King Halo,released,2021-01-01,Turf,Sprint,Late,A,G,A,B,B,C,G,B,A,D,Power+20% Guts+10%,Prideful King
+106102,[Cheerleader in Noble White] King Halo,released,2026-04-26,Turf,Sprint,Late,A,G,A,B,B,C,G,B,A,D,Speed+10% Power+10% Guts+10%,Louder! Tracen Cheer!
+106201,[Clippety-Tippety-Clop] Matikanetannhauser,released,2026-03-12,Turf,Medium/Long,Pace/Late,A,G,G,D,A,A,F,A,A,E,Stamina+20% Guts+10%,"Go, Go, Mun!"
+106401,[Line Breakthrough] Mejiro Palmer,released,2026-05-10,Turf,Medium/Long,Front,A,G,G,F,A,A,A,E,F,G,Speed+10% Stamina+10% Guts+10%,Keep Pushing Ahead
+106501,[Fun☆Fun☆Party Night] Daitaku Helios,released,2026-11-05,Turf,Mile,Front/Pace,A,G,B,A,B,E,A,A,G,G,Speed+15% Power+15%,Hands in the Air Like Ya Don't Care!
+106701,[Natural Brilliance] Satono Diamond,released,2026-03-22,Turf,Medium/Long,Late,A,G,G,C,A,A,G,B,A,D,Stamina+15% Wit+15%,Eternal Encompassing Shine
+106702,[Jade's Prosperity] Satono Diamond,released,2026-10-20,Turf,Medium/Long,Late,A,G,G,C,A,A,G,B,A,D,Speed+15% Stamina+15%,Rain Cloud Bolt
+106801,[Gilded Shrine to Glory] Kitasan Black,released,2026-03-12,Turf,Medium/Long,Front,A,G,E,C,A,A,A,B,C,G,Speed+20% Stamina+10%,Victory Cheer!
+106802,[Crane's Ambition] Kitasan Black,released,2026-10-20,Turf,Medium/Long,Front,A,G,E,C,A,A,A,B,C,G,Speed+10% Power+10% Wit+10%,Bring on the Banquet!
+106901,[Strength in Full Bloom] Sakura Chiyono O,released,2026-02-11,Turf,Mile/Medium,Pace,A,G,E,A,A,E,B,A,F,G,Speed+10% Guts+10% Wit+10%,Ambition to Surpass the Sakura
+107101,[Crystalline] Mejiro Ardan,released,2026-02-25,Turf,Medium,Pace,A,F,E,B,A,D,C,A,D,G,Speed+10% Wit+20%,"A Lifelong Dream, A Moment's Flight"
+107201,"[Blazed Head, Covered Fists] Yaeno Muteki",released,2026-04-20,Turf,Medium,Pace/Late,A,E,G,B,A,E,F,A,A,G,Power+20% Guts+10%,Peerless Dance of Flowering Flames
+107401,[Brunissage Line] Mejiro Bright,released,2026-03-26,Turf,Medium/Long,Late/End,A,G,F,C,A,A,G,D,A,A,Stamina+14% Guts+8% Wit+8%,Lovely Spring Breeze
+107801,[Fluttertail Spirit] Yamanin Zephyr,released,2026-09-01,Turf,Mile/Medium,Pace,A,D,B,A,A,G,E,A,C,G,Speed+10% Guts+10% Wit+10%,Sunny Breeze
+108701,[Flare] Aston Machan,released,2026-08-25,Turf,Sprint,Front/Pace,A,G,A,B,G,G,A,A,G,G,Speed+20% Guts+10%,Silent Letter
+109801,[Eightfold☆Fortune] Copano Rickey,released,2026-07-16,Dirt,Mile/Medium,Front/Pace,F,A,C,A,A,G,A,A,C,G,Power+10% Wit+20%,Luck Runs My Way
+109901,[Starry Lightship] Hokko Tarumae,released,2026-10-24,Dirt,Mile/Medium,Pace,G,A,F,A,A,E,B,A,G,G,Speed+10% Stamina+10% Wit+10%,"Shine On, Tomakomai! ☆"
+110001,[Butterfly Sting] Wonder Acute,released,2026-09-23,Dirt,Mile/Medium,Pace,G,A,D,A,A,E,C,A,C,E,Guts+15% Wit+15%,Never Say Never

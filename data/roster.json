@@ -1,0 +1,4768 @@
+[
+  {
+    "card_id": 100101,
+    "name": "[Special Dreamer] Special Week",
+    "character": "Special Week",
+    "outfit": "[Special Dreamer]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "A",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 20,
+      "Wit": 10
+    },
+    "unique_skill": "Shooting Star",
+    "unique_skill_desc": "Ride the momentum to surge ahead and very slightly increase acceleration after passing another runner toward the front late-race.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 100102,
+    "name": "[Hopp'n♪Happy Heart] Special Week",
+    "character": "Special Week",
+    "outfit": "[Hopp'n♪Happy Heart]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "A",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 10,
+      "Power": 10,
+      "Guts": 10
+    },
+    "unique_skill": "Dazzl'n ♪ Diver",
+    "unique_skill_desc": "Recover endurance by relaxing after activating 2 skills when positioned midpack mid-race.",
+    "first_banner": "2025-10-14",
+    "status": "released"
+  },
+  {
+    "card_id": 100103,
+    "name": "[Ruler of Japan] Special Week",
+    "character": "Special Week",
+    "outfit": "[Ruler of Japan]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "A",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Stamina": 10,
+      "Wit": 10
+    },
+    "unique_skill": "Dreams Donned with Pride!",
+    "unique_skill_desc": "If the user activates another skill on the final corner late-race, take the crowd's cheers to heart and moderately increase velocity. If racing at Nakayama Racecourse, greatly increase velocity instead.",
+    "first_banner": "",
+    "status": "released"
+  },
+  {
+    "card_id": 100201,
+    "name": "[Innocent Silence] Silence Suzuka",
+    "character": "Silence Suzuka",
+    "outfit": "[Innocent Silence]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "D",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "C",
+      "Late": "E",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Guts": 10
+    },
+    "unique_skill": "The View from the Lead Is Mine!",
+    "unique_skill_desc": "Increase velocity by drawing on all remaining strength when in the lead by a fair margin in the second half of the race.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 100301,
+    "name": "[Peak Joy] Tokai Teio",
+    "character": "Tokai Teio",
+    "outfit": "[Peak Joy]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "E",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "D",
+      "Pace": "A",
+      "Late": "C",
+      "End": "E"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Stamina": 10
+    },
+    "unique_skill": "Sky-High Teio Step",
+    "unique_skill_desc": "When closing the gap to runners ahead late-race, greatly increase velocity with flashy footwork on the final straight.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 100302,
+    "name": "[Beyond the Horizon] Tokai Teio",
+    "character": "Tokai Teio",
+    "outfit": "[Beyond the Horizon]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "E",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "D",
+      "Pace": "A",
+      "Late": "C",
+      "End": "E"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Stamina": 10,
+      "Guts": 10
+    },
+    "unique_skill": "Certain Victory",
+    "unique_skill_desc": "Greatly increase velocity with an indomitable fighting spirit on the final straight after being on the heels of another runner toward the front on the final corner or later.",
+    "first_banner": "2025-07-16",
+    "status": "released"
+  },
+  {
+    "card_id": 100401,
+    "name": "[Formula R] Maruzensky",
+    "character": "Maruzensky",
+    "outfit": "[Formula R]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "D"
+    },
+    "distance": {
+      "Sprint": "B",
+      "Mile": "A",
+      "Medium": "B",
+      "Long": "C"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "E",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Wit": 20
+    },
+    "unique_skill": "Red Shift/LP1211-M",
+    "unique_skill_desc": "Increase acceleration by shifting gears when positioned toward the front on the final corner or later.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 100402,
+    "name": "[Hot☆Summer Night] Maruzensky",
+    "character": "Maruzensky",
+    "outfit": "[Hot☆Summer Night]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "D"
+    },
+    "distance": {
+      "Sprint": "B",
+      "Mile": "A",
+      "Medium": "B",
+      "Long": "C"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "E",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 15,
+      "Wit": 15
+    },
+    "unique_skill": "A Kiss for Courage",
+    "unique_skill_desc": "Increase velocity enthusiastically when positioned toward the front in the second half of the race after recovering endurance with a skill.",
+    "first_banner": "2025-10-14",
+    "status": "released"
+  },
+  {
+    "card_id": 100501,
+    "name": "[Shooting Star Revue] Fuji Kiseki",
+    "character": "Fuji Kiseki",
+    "outfit": "[Shooting Star Revue]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "B",
+      "Mile": "A",
+      "Medium": "B",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "A",
+      "Late": "C",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Power": 20,
+      "Wit": 10
+    },
+    "unique_skill": "Lights of Vaudeville",
+    "unique_skill_desc": "When just breaking out of the pack toward the front late-race, dazzle everyone and greatly increase velocity with 300m remaining.",
+    "first_banner": "2025-10-02",
+    "status": "released"
+  },
+  {
+    "card_id": 100502,
+    "name": "[Succès Étoilé] Fuji Kiseki",
+    "character": "Fuji Kiseki",
+    "outfit": "[Succès Étoilé]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "B",
+      "Mile": "A",
+      "Medium": "B",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "A",
+      "Late": "C",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 8,
+      "Power": 14,
+      "Wit": 8
+    },
+    "unique_skill": "Ravissant",
+    "unique_skill_desc": "When passing another racer at the front part of the pack on the final corner or later, perform a dazzling display that greatly increases velocity for a moderate duration.",
+    "first_banner": "2026-04-05",
+    "status": "released"
+  },
+  {
+    "card_id": 100601,
+    "name": "[Starlight Beat] Oguri Cap",
+    "character": "Oguri Cap",
+    "outfit": "[Starlight Beat]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "B"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Power": 10
+    },
+    "unique_skill": "Triumphant Pulse",
+    "unique_skill_desc": "Greatly increase ability to break out of the pack by opening up a path when positioned toward the front with 200m remaining.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 100602,
+    "name": "[Ashen Miracle] Oguri Cap",
+    "character": "Oguri Cap",
+    "outfit": "[Ashen Miracle]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "B"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 15,
+      "Stamina": 15
+    },
+    "unique_skill": "Festive Miracle",
+    "unique_skill_desc": "Control breathing and kick forward hard toward victory in the second half of the race after recovering endurance with skills at least 3 times.",
+    "first_banner": "2026-01-05",
+    "status": "released"
+  },
+  {
+    "card_id": 100701,
+    "name": "[Red Strife] Gold Ship",
+    "character": "Gold Ship",
+    "outfit": "[Red Strife]",
+    "base_stars": 2,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "B",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 20,
+      "Power": 10
+    },
+    "unique_skill": "Anchors Aweigh!",
+    "unique_skill_desc": "Moderately increase velocity steadily with a long spurt starting halfway through the race.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 100702,
+    "name": "[RUN! RUIN! LAUNCHER!] Gold Ship",
+    "character": "Gold Ship",
+    "outfit": "[RUN! RUIN! LAUNCHER!]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "B",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Power": 20,
+      "Wit": 10
+    },
+    "unique_skill": "564 Escapades",
+    "unique_skill_desc": "Slightly increase velocity sometime in the second half of the race. If you've got any cool rare skills lying around, go ahead and activate 2 regardless of their conditions—it's on the house.",
+    "first_banner": "2026-07-02",
+    "status": "released"
+  },
+  {
+    "card_id": 100801,
+    "name": "[Wild Top Gear] Vodka",
+    "character": "Vodka",
+    "outfit": "[Wild Top Gear]",
+    "base_stars": 2,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "F"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "B",
+      "Late": "A",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 20
+    },
+    "unique_skill": "Cut and Drive!",
+    "unique_skill_desc": "Become stronger at challenging rivals and increase velocity when positioned toward the front with 200m or less remaining.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 100802,
+    "name": "[Fiery Aqua Vitae] Vodka",
+    "character": "Vodka",
+    "outfit": "[Fiery Aqua Vitae]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "B",
+      "Late": "A",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Guts": 10
+    },
+    "unique_skill": "Into High Gear!",
+    "unique_skill_desc": "If positioned midpack on a downhill mid-race or later, increase velocity for a moderate duration after the downhill. If it's at Tokyo Racecourse, also kick into high gear.",
+    "first_banner": "2026-09-28",
+    "status": "released"
+  },
+  {
+    "card_id": 100901,
+    "name": "[Peak Blue] Daiwa Scarlet",
+    "character": "Daiwa Scarlet",
+    "outfit": "[Peak Blue]",
+    "base_stars": 2,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "A",
+      "Late": "E",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Front",
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Guts": 20
+    },
+    "unique_skill": "Resplendent Red Ace",
+    "unique_skill_desc": "Swell with the determination to be number one when positioned toward the front in the second half of the race.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 100902,
+    "name": "[Nuit Étoilée de Scarlet] Daiwa Scarlet",
+    "character": "Daiwa Scarlet",
+    "outfit": "[Nuit Étoilée de Scarlet]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "A",
+      "Late": "E",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Front",
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Wit": 10
+    },
+    "unique_skill": "Queen's Lumination",
+    "unique_skill_desc": "Moderately increase velocity continuously when toward the front on a straight in the second half of the race. Effect increases if leading and close to the runner behind.",
+    "first_banner": "2026-09-28",
+    "status": "released"
+  },
+  {
+    "card_id": 101001,
+    "name": "[Wild Frontier] Taiki Shuttle",
+    "character": "Taiki Shuttle",
+    "outfit": "[Wild Frontier]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "B"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "A",
+      "Medium": "E",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "A",
+      "Late": "E",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint",
+      "Mile"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Wit": 10
+    },
+    "unique_skill": "Shooting for Victory!",
+    "unique_skill_desc": "Increase acceleration with a pow, a wow, and a bang when well-positioned upon approaching the final straight.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 101002,
+    "name": "[Bubblegum☆Memories] Taiki Shuttle",
+    "character": "Taiki Shuttle",
+    "outfit": "[Bubblegum☆Memories]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "B"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "A",
+      "Medium": "E",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "A",
+      "Late": "E",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint",
+      "Mile"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Power": 30
+    },
+    "unique_skill": "Joyful Voyage!",
+    "unique_skill_desc": "If positioned toward the front with 200m remaining, increase velocity. Then, if also positioned near the leading Umamusume, gather strength to move slightly forward.",
+    "first_banner": "2026-06-11",
+    "status": "released"
+  },
+  {
+    "card_id": 101101,
+    "name": "[Stone-Piercing Blue] Grass Wonder",
+    "character": "Grass Wonder",
+    "outfit": "[Stone-Piercing Blue]",
+    "base_stars": 2,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "A",
+      "Medium": "B",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "A",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Power": 10
+    },
+    "unique_skill": "Where There's a Will, There's a Way",
+    "unique_skill_desc": "Increase velocity with a strong turn of foot when passing another runner toward the back on the final straight.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 101102,
+    "name": "[Saintly Jade Cleric] Grass Wonder",
+    "character": "Grass Wonder",
+    "outfit": "[Saintly Jade Cleric]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "A",
+      "Medium": "B",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "A",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 15,
+      "Wit": 15
+    },
+    "unique_skill": "Superior Heal",
+    "unique_skill_desc": "Greatly recover endurance with a gentle light when overtaken toward the back mid-race.",
+    "first_banner": "2025-09-21",
+    "status": "released"
+  },
+  {
+    "card_id": 101201,
+    "name": "[Azure Amazon] Hishi Amazon",
+    "character": "Hishi Amazon",
+    "outfit": "[Azure Amazon]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "E"
+    },
+    "distance": {
+      "Sprint": "D",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "C",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Power": 20,
+      "Guts": 10
+    },
+    "unique_skill": "You and Me! One-on-One!",
+    "unique_skill_desc": "Increase velocity on the final straight after passing another runner on the outside toward the back on the final corner or later.",
+    "first_banner": "2025-09-17",
+    "status": "released"
+  },
+  {
+    "card_id": 101301,
+    "name": "[Frontline Elegance] Mejiro McQueen",
+    "character": "Mejiro McQueen",
+    "outfit": "[Frontline Elegance]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "E"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "D",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 20,
+      "Wit": 10
+    },
+    "unique_skill": "The Duty of Dignity Calls",
+    "unique_skill_desc": "Increase velocity with determination to keep the lead when positioned toward the front on the final corner. If in a long-distance race and still going strong, increase velocity greatly instead.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 101302,
+    "name": "[End of the Skies] Mejiro McQueen",
+    "character": "Mejiro McQueen",
+    "outfit": "[End of the Skies]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "E"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "D",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 10,
+      "Power": 10,
+      "Wit": 10
+    },
+    "unique_skill": "Legacy of the Strong",
+    "unique_skill_desc": "Increase velocity continuously when pressured toward the front late-race on the final corner or later.",
+    "first_banner": "2025-07-16",
+    "status": "released"
+  },
+  {
+    "card_id": 101303,
+    "name": "[Fair Lady of the Waves] Mejiro McQueen",
+    "character": "Mejiro McQueen",
+    "outfit": "[Fair Lady of the Waves]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "E"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "D",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 8,
+      "Stamina": 8,
+      "Wit": 14
+    },
+    "unique_skill": "Your Smile Sparkles as the Waves",
+    "unique_skill_desc": "When positioned in the front part of the pack in the second half of the race, start a long spurt based on remaining endurance, slightly increasing velocity continuously.",
+    "first_banner": "2026-07-02",
+    "status": "released"
+  },
+  {
+    "card_id": 101401,
+    "name": "[El☆Número 1] El Condor Pasa",
+    "character": "El Condor Pasa",
+    "outfit": "[El☆Número 1]",
+    "base_stars": 2,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "B"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "E",
+      "Pace": "A",
+      "Late": "A",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Wit": 10
+    },
+    "unique_skill": "Victoria por plancha ☆",
+    "unique_skill_desc": "Hang onto the advantage when positioned toward the front with energy to spare on the final straight.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 101402,
+    "name": "[Kukulkan Warrior] El Condor Pasa",
+    "character": "El Condor Pasa",
+    "outfit": "[Kukulkan Warrior]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "B"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "E",
+      "Pace": "A",
+      "Late": "A",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 15,
+      "Guts": 15
+    },
+    "unique_skill": "Condor's Fury",
+    "unique_skill_desc": "Increase acceleration with blazing passion when aiming for the front from midpack on the final corner.",
+    "first_banner": "2025-09-21",
+    "status": "released"
+  },
+  {
+    "card_id": 101501,
+    "name": "[O Sole Suo!] T.M. Opera O",
+    "character": "T.M. Opera O",
+    "outfit": "[O Sole Suo!]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "E"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "E",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "A",
+      "Late": "A",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 20,
+      "Wit": 10
+    },
+    "unique_skill": "This Dance Is for Vittoria!",
+    "unique_skill_desc": "Increase velocity with royal brilliance when positioned toward the front and close to the runner ahead or behind on the final corner or later.",
+    "first_banner": "2025-06-26",
+    "status": "released"
+  },
+  {
+    "card_id": 101502,
+    "name": "[New Year, Same Radiance!] T.M. Opera O",
+    "character": "T.M. Opera O",
+    "outfit": "[New Year, Same Radiance!]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "E"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "E",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "A",
+      "Late": "A",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 14,
+      "Stamina": 8,
+      "Wit": 8
+    },
+    "unique_skill": "Barcarole of Blessings",
+    "unique_skill_desc": "Increase velocity when positioned in the front part of the pack with 400m remaining. If the skill user has activated at least 7 skills, increase velocity greatly instead.",
+    "first_banner": "2026-01-29",
+    "status": "released"
+  },
+  {
+    "card_id": 101601,
+    "name": "[Maverick] Narita Brian",
+    "character": "Narita Brian",
+    "outfit": "[Maverick]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Stamina": 20
+    },
+    "unique_skill": "Shadow Break",
+    "unique_skill_desc": "Increase velocity with beastly strength when passing another runner on the outside on the final corner or later. If the skill user engaged in a challenge mid-race, greatly increase velocity instead.",
+    "first_banner": "2025-08-20",
+    "status": "released"
+  },
+  {
+    "card_id": 101602,
+    "name": "[Ravenous Wolf] Narita Brian",
+    "character": "Narita Brian",
+    "outfit": "[Ravenous Wolf]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Stamina": 10,
+      "Guts": 10
+    },
+    "unique_skill": "Free from the Ashes",
+    "unique_skill_desc": "Increase velocity when in the front part of the pack on the latter half of the final corner late-race. If the race is long and the user engaged in a challenge mid-race, massively increase instead.",
+    "first_banner": "2026-10-14",
+    "status": "released"
+  },
+  {
+    "card_id": 101701,
+    "name": "[Emperor's Path] Symboli Rudolf",
+    "character": "Symboli Rudolf",
+    "outfit": "[Emperor's Path]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "A",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 20,
+      "Guts": 10
+    },
+    "unique_skill": "Behold Thine Emperor's Divine Might",
+    "unique_skill_desc": "Greatly increase velocity on the final straight after passing another runner 3 times late-race.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 101702,
+    "name": "[Archer by Moonlight] Symboli Rudolf",
+    "character": "Symboli Rudolf",
+    "outfit": "[Archer by Moonlight]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "A",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 8,
+      "Stamina": 14,
+      "Wit": 8
+    },
+    "unique_skill": "Arrows Whistle, Shadows Disperse",
+    "unique_skill_desc": "Burning spirit increases velocity continuously on the last corner and later when pressured while in the front of the pack late-race.",
+    "first_banner": "2025-12-14",
+    "status": "released"
+  },
+  {
+    "card_id": 101801,
+    "name": "[Empress Road] Air Groove",
+    "character": "Air Groove",
+    "outfit": "[Empress Road]",
+    "base_stars": 2,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "C",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "D",
+      "Pace": "A",
+      "Late": "A",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 20
+    },
+    "unique_skill": "Blazing Pride",
+    "unique_skill_desc": "Increase velocity with the stride of an empress when passing another runner from midpack or further back on the final corner.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 101802,
+    "name": "[Quercus Civilis] Air Groove",
+    "character": "Air Groove",
+    "outfit": "[Quercus Civilis]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "C",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "D",
+      "Pace": "A",
+      "Late": "A",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 10,
+      "Guts": 10
+    },
+    "unique_skill": "Eternal Moments",
+    "unique_skill_desc": "Increase velocity when starting to make a move from a position toward the front mid-race.",
+    "first_banner": "2025-08-28",
+    "status": "released"
+  },
+  {
+    "card_id": 101901,
+    "name": "[Full-Color Fangirling] Agnes Digital",
+    "character": "Agnes Digital",
+    "outfit": "[Full-Color Fangirling]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "A",
+      "End": "B"
+    },
+    "best_surface": [
+      "Turf",
+      "Dirt"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 8,
+      "Stamina": 8,
+      "Power": 7,
+      "Wit": 7
+    },
+    "unique_skill": "OMG! (ﾟ∀ﾟ)  The Final Sprint! ☆",
+    "unique_skill_desc": "Increase velocity and navigation with the pure euphoria of being within breathing distance of precious waifus after passing another runner 2 times late-race.",
+    "first_banner": "2025-11-19",
+    "status": "released"
+  },
+  {
+    "card_id": 101902,
+    "name": "[Fanatic♡Jiangshi] Agnes Digital",
+    "character": "Agnes Digital",
+    "outfit": "[Fanatic♡Jiangshi]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "A",
+      "End": "B"
+    },
+    "best_surface": [
+      "Turf",
+      "Dirt"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 7,
+      "Stamina": 7,
+      "Power": 8,
+      "Guts": 8
+    },
+    "unique_skill": "THE MOE AAAA Thanks for My Life",
+    "unique_skill_desc": "Simp hard and increase velocity when positioned midpack or further back on a mid-race corner and there are at least 3 beautiful radiant Umamusume nearby.",
+    "first_banner": "2026-08-18",
+    "status": "released"
+  },
+  {
+    "card_id": 102001,
+    "name": "[Reeling in the Big One] Seiun Sky",
+    "character": "Seiun Sky",
+    "outfit": "[Reeling in the Big One]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "B",
+      "Late": "D",
+      "End": "E"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 10,
+      "Wit": 20
+    },
+    "unique_skill": "Angling and Scheming",
+    "unique_skill_desc": "Increase acceleration at an opportune moment when in the lead on a corner late-race.",
+    "first_banner": "2025-09-07",
+    "status": "released"
+  },
+  {
+    "card_id": 102002,
+    "name": "[Soirée des Chatons] Seiun Sky",
+    "character": "Seiun Sky",
+    "outfit": "[Soirée des Chatons]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "B",
+      "Late": "D",
+      "End": "E"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 8,
+      "Power": 8,
+      "Guts": 14
+    },
+    "unique_skill": "Break It Down!",
+    "unique_skill_desc": "High spirits increase velocity when positioned toward the front on a late-race straight. If it's the backstretch, also slightly increase acceleration.",
+    "first_banner": "2026-04-05",
+    "status": "released"
+  },
+  {
+    "card_id": 102101,
+    "name": "[Fast as Lightning] Tamamo Cross",
+    "character": "Tamamo Cross",
+    "outfit": "[Fast as Lightning]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "E",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "A",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late",
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 20,
+      "Power": 10
+    },
+    "unique_skill": "White Lightning Comin' Through!",
+    "unique_skill_desc": "Bolt down the track like lightning when well-positioned or aiming for the front from midpack on a straight in the second half of the race.",
+    "first_banner": "2026-01-22",
+    "status": "released"
+  },
+  {
+    "card_id": 102102,
+    "name": "[Raging Thunder] Tamamo Cross",
+    "character": "Tamamo Cross",
+    "outfit": "[Raging Thunder]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "E",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "A",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late",
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 14,
+      "Stamina": 8,
+      "Guts": 8
+    },
+    "unique_skill": "Lightning Flare",
+    "unique_skill_desc": "Moderately increase velocity continuously when the skill user activates 2 skills mid-race. Increase this skill's effectiveness if the user activates another skill while it's active (up to 2 times).",
+    "first_banner": "2026-09-07",
+    "status": "released"
+  },
+  {
+    "card_id": 102201,
+    "name": "[Noble Seamair] Fine Motion",
+    "character": "Fine Motion",
+    "outfit": "[Noble Seamair]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "C"
+    },
+    "style": {
+      "Front": "D",
+      "Pace": "A",
+      "Late": "E",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Power": 15,
+      "Wit": 15
+    },
+    "unique_skill": "Fairy Tale",
+    "unique_skill_desc": "Increase velocity with the excitement of running when engaged in a challenge while well-positioned in the second half of the race.",
+    "first_banner": "2026-01-15",
+    "status": "released"
+  },
+  {
+    "card_id": 102202,
+    "name": "[Titania] Fine Motion",
+    "character": "Fine Motion",
+    "outfit": "[Titania]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "C"
+    },
+    "style": {
+      "Front": "D",
+      "Pace": "A",
+      "Late": "E",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Guts": 10,
+      "Wit": 20
+    },
+    "unique_skill": "Best Day Ever",
+    "unique_skill_desc": "If well-positioned late-race on the final corner or later, increase velocity. If there's a large distance left to the finish, also increase acceleration very slightly with perfect form.",
+    "first_banner": "2026-05-18",
+    "status": "released"
+  },
+  {
+    "card_id": 102301,
+    "name": "[pf. Winning Equation...] Biwa Hayahide",
+    "character": "Biwa Hayahide",
+    "outfit": "[pf. Winning Equation...]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "E",
+      "Pace": "A",
+      "Late": "B",
+      "End": "E"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Guts": 10,
+      "Wit": 20
+    },
+    "unique_skill": "∴win Q.E.D.",
+    "unique_skill_desc": "Increase velocity when positioned toward the front on the final corner or later late-race. If the skill user ran calmly, formulate the perfect plan and increase velocity greatly instead.",
+    "first_banner": "2025-07-10",
+    "status": "released"
+  },
+  {
+    "card_id": 102302,
+    "name": "[Rouge Caroler] Biwa Hayahide",
+    "character": "Biwa Hayahide",
+    "outfit": "[Rouge Caroler]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "E",
+      "Pace": "A",
+      "Late": "B",
+      "End": "E"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 12,
+      "Power": 12,
+      "Wit": 6
+    },
+    "unique_skill": "Presents from X",
+    "unique_skill_desc": "Increase velocity by deriving a path to victory mid-race after staying well-positioned from the start of the race up until the second half.",
+    "first_banner": "2026-01-05",
+    "status": "released"
+  },
+  {
+    "card_id": 102401,
+    "name": "[Scramble☆Zone] Mayano Top Gun",
+    "character": "Mayano Top Gun",
+    "outfit": "[Scramble☆Zone]",
+    "base_stars": 2,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "E"
+    },
+    "distance": {
+      "Sprint": "D",
+      "Mile": "D",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "A",
+      "Late": "B",
+      "End": "B"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Front",
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 20,
+      "Guts": 10
+    },
+    "unique_skill": "Flashy☆Landing",
+    "unique_skill_desc": "Increase ability to break out of the pack on the straight after engaging in a challenge toward the front on the final corner or later.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 102402,
+    "name": "[Sunlight Bouquet] Mayano Top Gun",
+    "character": "Mayano Top Gun",
+    "outfit": "[Sunlight Bouquet]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "E"
+    },
+    "distance": {
+      "Sprint": "D",
+      "Mile": "D",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "A",
+      "Late": "B",
+      "End": "B"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Front",
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Stamina": 10,
+      "Wit": 10
+    },
+    "unique_skill": "Flowery☆Maneuver",
+    "unique_skill_desc": "Increase velocity when passing another runner toward the front on the final corner or later. If passing toward the back, increase acceleration instead.",
+    "first_banner": "2025-08-28",
+    "status": "released"
+  },
+  {
+    "card_id": 102501,
+    "name": "[Creeping Shadow] Manhattan Cafe",
+    "character": "Manhattan Cafe",
+    "outfit": "[Creeping Shadow]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "B",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "C",
+      "Late": "A",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Long"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 30
+    },
+    "unique_skill": "Chasing After You",
+    "unique_skill_desc": "When positioned midpack in the second half of the race, moderately increase velocity steadily to chase Cafe's friend, very slightly intimidating runners ahead.",
+    "first_banner": "2025-12-08",
+    "status": "released"
+  },
+  {
+    "card_id": 102601,
+    "name": "[MB-19890425] Mihono Bourbon",
+    "character": "Mihono Bourbon",
+    "outfit": "[MB-19890425]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "C",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "E",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 20,
+      "Power": 10
+    },
+    "unique_skill": "G00 1st. F∞;",
+    "unique_skill_desc": "If the user didn't have a late start, increase velocity when toward the front on the final straight. If the user had kept position toward the front, greatly increase velocity instead.",
+    "first_banner": "2025-07-02",
+    "status": "released"
+  },
+  {
+    "card_id": 102602,
+    "name": "[CODE: ICING] Mihono Bourbon",
+    "character": "Mihono Bourbon",
+    "outfit": "[CODE: ICING]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "C",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "E",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Stamina": 10,
+      "Power": 10
+    },
+    "unique_skill": "Operation Cacao",
+    "unique_skill_desc": "Take a slight breather and increase velocity when in the front part of the pack and detecting another runner coming from behind on a corner mid-race.",
+    "first_banner": "2026-02-18",
+    "status": "released"
+  },
+  {
+    "card_id": 102701,
+    "name": "[Down the Line] Mejiro Ryan",
+    "character": "Mejiro Ryan",
+    "outfit": "[Down the Line]",
+    "base_stars": 1,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "A",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Power": 20,
+      "Wit": 10
+    },
+    "unique_skill": "Let's Pump Some Iron!",
+    "unique_skill_desc": "Increase acceleration in an attempt to move up on a corner late-race.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 102702,
+    "name": "[Marguerite Latte] Mejiro Ryan",
+    "character": "Mejiro Ryan",
+    "outfit": "[Marguerite Latte]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "A",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Wit": 10
+    },
+    "unique_skill": "A Warm Cup for You",
+    "unique_skill_desc": "Increase velocity for a moderate duration when 2nd or worse and within 4 lengths of the lead on a downhill just before late-race. If the race is medium, also very slightly increase acceleration.",
+    "first_banner": "2026-11-09",
+    "status": "released"
+  },
+  {
+    "card_id": 102801,
+    "name": "[Buono ☆ Alla Moda] Hishi Akebono",
+    "character": "Hishi Akebono",
+    "outfit": "[Buono ☆ Alla Moda]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "B",
+      "Medium": "F",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "C",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Power": 20,
+      "Guts": 10
+    },
+    "unique_skill": "YUMMY☆SPEED!",
+    "unique_skill_desc": "Kick forward hard with renewed vigor when starting to get tired while well-positioned halfway through the race.",
+    "first_banner": "2025-11-11",
+    "status": "released"
+  },
+  {
+    "card_id": 102901,
+    "name": "[Darl'n Snowflake] Yukino Bijin",
+    "character": "Yukino Bijin",
+    "outfit": "[Darl'n Snowflake]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "B"
+    },
+    "distance": {
+      "Sprint": "D",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "A",
+      "Late": "F",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Guts": 20
+    },
+    "unique_skill": "Snow Bright, Snow Flight",
+    "unique_skill_desc": "With 300m or less remaining, increase velocity when leading or positioned toward the front close to the lead runner.",
+    "first_banner": "2026-08-05",
+    "status": "released"
+  },
+  {
+    "card_id": 103001,
+    "name": "[Rosy Dreams] Rice Shower",
+    "character": "Rice Shower",
+    "outfit": "[Rosy Dreams]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "C",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 10,
+      "Guts": 20
+    },
+    "unique_skill": "Blue Rose Closer",
+    "unique_skill_desc": "When the skill user has passed another runner late-race and has reached the front part of the pack, draw on deep resolve to increase velocity on the final straight.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 103002,
+    "name": "[Vampire Makeover!] Rice Shower",
+    "character": "Rice Shower",
+    "outfit": "[Vampire Makeover!]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "C",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 15,
+      "Power": 15
+    },
+    "unique_skill": "Every Rose Has Its Fangs",
+    "unique_skill_desc": "Drain endurance from runners in front and moderately increase velocity when well-positioned mid-race.",
+    "first_banner": "2025-11-24",
+    "status": "released"
+  },
+  {
+    "card_id": 103101,
+    "name": "[Always Electrifying] Ines Fujin",
+    "character": "Ines Fujin",
+    "outfit": "[Always Electrifying]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "C"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "C",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 15,
+      "Guts": 15
+    },
+    "unique_skill": "All Charged! It's Go Time!",
+    "unique_skill_desc": "Moderately increase velocity when positioned toward the front with about 300m remaining. If coming out of an uphill, greatly increase velocity instead.",
+    "first_banner": "2026-04-30",
+    "status": "released"
+  },
+  {
+    "card_id": 103102,
+    "name": "[Melt Your Heart] Ines Fujin",
+    "character": "Ines Fujin",
+    "outfit": "[Melt Your Heart]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "C"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "C",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 14,
+      "Guts": 8,
+      "Wit": 8
+    },
+    "unique_skill": "Fresh☆Parlor",
+    "unique_skill_desc": "Moderately increase velocity continuously when positioned toward the front in the early part of mid-race. Oh, and have a dollop of moderate endurance recovery too!",
+    "first_banner": "2026-11-09",
+    "status": "released"
+  },
+  {
+    "card_id": 103201,
+    "name": "[Tach-nology] Agnes Tachyon",
+    "character": "Agnes Tachyon",
+    "outfit": "[tach-nology]",
+    "base_stars": 1,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "D",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "E",
+      "Pace": "A",
+      "Late": "B",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Guts": 10
+    },
+    "unique_skill": "U=ma2",
+    "unique_skill_desc": "Recover endurance and moderately increase velocity for a moderate duration when sitting off the pace on a corner in the second half of the race.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 103301,
+    "name": "[Starry Nocturne] Admire Vega",
+    "character": "Admire Vega",
+    "outfit": "[Starry Nocturne]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "C"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "G",
+      "Late": "B",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 20
+    },
+    "unique_skill": "Shooting Star of Dioskouroi",
+    "unique_skill_desc": "Increase velocity with guidance from the stars when far from the lead on the final straight. If positioned around the very back, greatly increase velocity instead.",
+    "first_banner": "2026-03-05",
+    "status": "released"
+  },
+  {
+    "card_id": 103401,
+    "name": "[Edomurasaki] Inari One",
+    "character": "Inari One",
+    "outfit": "[Edomurasaki]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "B",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf",
+      "Dirt"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 10,
+      "Power": 20
+    },
+    "unique_skill": "Now We're Cruisin'!",
+    "unique_skill_desc": "When competing for the lead if positioned in the midpack or further for the first half of the race, show off some Edo spirit and greatly increase velocity.",
+    "first_banner": "2026-05-28",
+    "status": "released"
+  },
+  {
+    "card_id": 103402,
+    "name": "[Golden Dream] Inari One",
+    "character": "Inari One",
+    "outfit": "[Golden Dream]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "B",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf",
+      "Dirt"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 14,
+      "Power": 8,
+      "Wit": 8
+    },
+    "unique_skill": "Firelight",
+    "unique_skill_desc": "Increase velocity on the final straight after pressuring a runner toward the back on a corner late-race. Effect increases for each time the user passed a runner on a corner late-race.",
+    "first_banner": "2026-09-07",
+    "status": "released"
+  },
+  {
+    "card_id": 103501,
+    "name": "[Get to Winning!] Winning Ticket",
+    "character": "Winning Ticket",
+    "outfit": "[Get to Winning!]",
+    "base_stars": 1,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "A",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 10,
+      "Power": 20
+    },
+    "unique_skill": "Our Ticket to Win!",
+    "unique_skill_desc": "Increase velocity with winning ambition when positioned toward the front on the final straight after engaging in a challenge on the final corner or later.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 103502,
+    "name": "[Dream Deliverer] Winning Ticket",
+    "character": "Winning Ticket",
+    "outfit": "[Dream Deliverer]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "A",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 8,
+      "Power": 14,
+      "Guts": 8
+    },
+    "unique_skill": "Ticket to Your Dreams!",
+    "unique_skill_desc": "Moderately increase velocity steadily when in midpack or further back on the final straight in the last spurt. Effect increases when activating a skill (up to 3 times).",
+    "first_banner": "2026-07-27",
+    "status": "released"
+  },
+  {
+    "card_id": 103601,
+    "name": "[unsigned] Air Shakur",
+    "character": "Air Shakur",
+    "outfit": "[unsigned]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "E",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "C",
+      "Late": "A",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Late",
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Wit": 30
+    },
+    "unique_skill": "trigger:BEAT",
+    "unique_skill_desc": "When near the inner rail midpack on the final corner or later, calculate the path to victory, increasing velocity and ability to navigate smoothly on the final straight.",
+    "first_banner": "2026-06-18",
+    "status": "released"
+  },
+  {
+    "card_id": 103701,
+    "name": "[Meisterschaft] Eishin Flash",
+    "character": "Eishin Flash",
+    "outfit": "[Meisterschaft]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "A",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Power": 10,
+      "Wit": 20
+    },
+    "unique_skill": "Schwarzes Schwert",
+    "unique_skill_desc": "Increase velocity when 3rd or worse on the final straight after racing calmly. If the user has maintained position in midpack, greatly increase velocity instead.",
+    "first_banner": "2025-10-30",
+    "status": "released"
+  },
+  {
+    "card_id": 103702,
+    "name": "[Precise Chocolatier] Eishin Flash",
+    "character": "Eishin Flash",
+    "outfit": "[Precise Chocolatier]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "A",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 8,
+      "Power": 8,
+      "Wit": 14
+    },
+    "unique_skill": "Guten Appetit ♪",
+    "unique_skill_desc": "Draw extra strength from pride, increasing velocity continuously on the final straight if the skill user passed another runner at least 2 times on the final corner or later.",
+    "first_banner": "2026-02-18",
+    "status": "released"
+  },
+  {
+    "card_id": 103801,
+    "name": "[Fille Éclair] Curren Chan",
+    "character": "Curren Chan",
+    "outfit": "[Fille Éclair]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "D",
+      "Medium": "G",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "E",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 20
+    },
+    "unique_skill": "#LookatCurren",
+    "unique_skill_desc": "Gain momentum and begin to advance when passing another runner while well-positioned around halfway through the race.",
+    "first_banner": "2025-07-27",
+    "status": "released"
+  },
+  {
+    "card_id": 103802,
+    "name": "[Ma Chérie of the New Moon] Curren Chan",
+    "character": "Curren Chan",
+    "outfit": "[Ma Chérie of the New Moon]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "D",
+      "Medium": "G",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "E",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 10,
+      "Wit": 10
+    },
+    "unique_skill": "One True Color",
+    "unique_skill_desc": "If positioned toward the front with 350m or less remaining and there is another Umamusume close behind, the determination to stay ahead makes it easier to break out of the pack.",
+    "first_banner": "2026-05-18",
+    "status": "released"
+  },
+  {
+    "card_id": 103901,
+    "name": "[Princess of Pink] Kawakami Princess",
+    "character": "Kawakami Princess",
+    "outfit": "[Princess of Pink]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "D",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "F"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "C",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Power": 10,
+      "Guts": 20
+    },
+    "unique_skill": "A Princess Must Seize Victory!",
+    "unique_skill_desc": "Increase velocity with pretty princess power when engaged in a challenge on the final straight.",
+    "first_banner": "2025-12-01",
+    "status": "released"
+  },
+  {
+    "card_id": 104001,
+    "name": "[Authentic / 1928] Gold City",
+    "character": "Gold City",
+    "outfit": "[Authentic / 1928]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "D"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "B",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "A",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Power": 10,
+      "Guts": 20
+    },
+    "unique_skill": "KEEP IT REAL.",
+    "unique_skill_desc": "Moderately increase acceleration continuously with a captivating performance when starting to make a move from midpack in the second half of the race.",
+    "first_banner": "2025-10-07",
+    "status": "released"
+  },
+  {
+    "card_id": 104002,
+    "name": "[Autumn Cosmos] Gold City",
+    "character": "Gold City",
+    "outfit": "[Autumn Cosmos]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "D"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "B",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "A",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 8,
+      "Power": 8,
+      "Wit": 14
+    },
+    "unique_skill": "Dancing in the Leaves",
+    "unique_skill_desc": "Increase ability to break out of the pack when engaged in a challenge in midpack on the final corner.",
+    "first_banner": "2025-12-14",
+    "status": "released"
+  },
+  {
+    "card_id": 104101,
+    "name": "[Blossom in Learning] Sakura Bakushin O",
+    "character": "Sakura Bakushin O",
+    "outfit": "[Blossom in Learning]",
+    "base_stars": 1,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "B",
+      "Medium": "G",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "A",
+      "Late": "F",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint"
+    ],
+    "best_styles": [
+      "Front",
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Wit": 10
+    },
+    "unique_skill": "Genius x Bakushin = Victory",
+    "unique_skill_desc": "Increase velocity with BAKUSHIN power when engaged in a challenge toward the front in the second half of the race.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 104201,
+    "name": "[Rocket☆Star] Seeking the Pearl",
+    "character": "Seeking the Pearl",
+    "outfit": "[Rocket☆Star]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "A",
+      "Medium": "E",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "A",
+      "Late": "A",
+      "End": "B"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint",
+      "Mile"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Wit": 20
+    },
+    "unique_skill": "I'm Possible!",
+    "unique_skill_desc": "Increase velocity when positioned 2nd or later within 4 lengths of the lead with 200m remaining. If within 2 lengths, increase velocity greatly instead.",
+    "first_banner": "2026-08-12",
+    "status": "released"
+  },
+  {
+    "card_id": 104401,
+    "name": "[Platanus Witch] Sweep Tosho",
+    "character": "Sweep Tosho",
+    "outfit": "[Platanus Witch]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "D"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "G",
+      "Late": "A",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Late",
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 20
+    },
+    "unique_skill": "Victory belongs to me—Strelitzia! ☆",
+    "unique_skill_desc": "If positioned toward the back and racing calmly until the start of the final corner, when there are 300m remaining, cast a magic spell to increase velocity continuously.",
+    "first_banner": "2026-06-04",
+    "status": "released"
+  },
+  {
+    "card_id": 104501,
+    "name": "[Murmuring Stream] Super Creek",
+    "character": "Super Creek",
+    "outfit": "[Murmuring Stream]",
+    "base_stars": 2,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "G",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "D",
+      "Pace": "A",
+      "Late": "B",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 10,
+      "Wit": 20
+    },
+    "unique_skill": "Pure Heart",
+    "unique_skill_desc": "Greatly recover endurance when well-positioned mid-race.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 104502,
+    "name": "[Chiffon-Wrapped Mummy] Super Creek",
+    "character": "Super Creek",
+    "outfit": "[Chiffon-Wrapped Mummy]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "G",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "D",
+      "Pace": "A",
+      "Late": "B",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 14,
+      "Stamina": 8,
+      "Guts": 8
+    },
+    "unique_skill": "Give Mummy a Hug ♡",
+    "unique_skill_desc": "Increase ability to break out of the pack when well-positioned and close to the runner ahead on the final straight.",
+    "first_banner": "2025-11-24",
+    "status": "released"
+  },
+  {
+    "card_id": 104601,
+    "name": "[LOVE☆4EVER] Smart Falcon",
+    "character": "Smart Falcon",
+    "outfit": "[LOVE☆4EVER]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "E",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "B",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "D",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Dirt"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Power": 10
+    },
+    "unique_skill": "SPARKLY☆STARDOM",
+    "unique_skill_desc": "Become empowered to keep the spotlight when positioned toward the front and close to the runner behind on a straight mid-race.",
+    "first_banner": "2025-08-11",
+    "status": "released"
+  },
+  {
+    "card_id": 104602,
+    "name": "[Twilight Triumph] Smart Falcon",
+    "character": "Smart Falcon",
+    "outfit": "[Twilight Triumph]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "E",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "B",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "D",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Dirt"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Guts": 10
+    },
+    "unique_skill": "α-star*",
+    "unique_skill_desc": "Moderately increase velocity steadily when positioned toward the lead around halfway through the race. Also moderately recover endurance if it's a dirt race.",
+    "first_banner": "2026-07-22",
+    "status": "released"
+  },
+  {
+    "card_id": 104701,
+    "name": "[Heroic Author] Zenno Rob Roy",
+    "character": "Zenno Rob Roy",
+    "outfit": "[Heroic Author]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "E",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "A",
+      "End": "E"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 10,
+      "Wit": 20
+    },
+    "unique_skill": "Raise My Soul's Blade!",
+    "unique_skill_desc": "Increase velocity when positioned toward the front late-race with 400m remaining. Increase velocity greatly instead if it's a G1 or similarly major race and the skill user is favored.",
+    "first_banner": "2026-10-07",
+    "status": "released"
+  },
+  {
+    "card_id": 104801,
+    "name": "[Jokester ☆ Vibes] Tosen Jordan",
+    "character": "Tosen Jordan",
+    "outfit": "[Jokester ☆ Vibes]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "A",
+      "Late": "B",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 10,
+      "Guts": 10
+    },
+    "unique_skill": "Pop & Polish",
+    "unique_skill_desc": "Get pumped and increase velocity when pressured or trying to pass another runner toward the front on the final straight.",
+    "first_banner": "2025-12-18",
+    "status": "released"
+  },
+  {
+    "card_id": 104901,
+    "name": "[Desperate Measures] Nakayama Festa",
+    "character": "Nakayama Festa",
+    "outfit": "[Desperate Measures]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "B"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Stamina": 10,
+      "Power": 10
+    },
+    "unique_skill": "Laugh at the Odds",
+    "unique_skill_desc": "Increase velocity when well-positioned with 400m or less remaining after trying to pass another runner on the final corner or later. If unfavored, greatly increase velocity instead.",
+    "first_banner": "2026-09-15",
+    "status": "released"
+  },
+  {
+    "card_id": 105001,
+    "name": "[Nevertheless] Narita Taishin",
+    "character": "Narita Taishin",
+    "outfit": "[Nevertheless]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "D",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "F",
+      "Late": "B",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Guts": 20
+    },
+    "unique_skill": "Nemesis",
+    "unique_skill_desc": "Increase velocity with smoldering ambition when moving up from midpack on the final corner or later.",
+    "first_banner": "2025-08-03",
+    "status": "released"
+  },
+  {
+    "card_id": 105002,
+    "name": "[Difference Engineer] Narita Taishin",
+    "character": "Narita Taishin",
+    "outfit": "[Difference Engineer]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "D",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "F",
+      "Late": "B",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 8,
+      "Guts": 8,
+      "Wit": 14
+    },
+    "unique_skill": "Hephaestus",
+    "unique_skill_desc": "Aim higher, increasing velocity from midpack upon approaching the final straight late-race.",
+    "first_banner": "2026-07-27",
+    "status": "released"
+  },
+  {
+    "card_id": 105101,
+    "name": "[Layered Petals] Nishino Flower",
+    "character": "Nishino Flower",
+    "outfit": "[Layered Petals]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "A",
+      "Medium": "E",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "A",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint",
+      "Mile"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 15,
+      "Power": 15
+    },
+    "unique_skill": "Budding Blossom",
+    "unique_skill_desc": "If the user engaged in a challenge on a mid-race corner, increase acceleration when well-positioned late-race at least halfway through the final corner.",
+    "first_banner": "2026-04-12",
+    "status": "released"
+  },
+  {
+    "card_id": 105201,
+    "name": "[Bestest Prize ♪] Haru Urara",
+    "character": "Haru Urara",
+    "outfit": "[Bestest Prize ♪]",
+    "base_stars": 1,
+    "surface": {
+      "Turf": "G",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "B",
+      "Medium": "G",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "G",
+      "Late": "A",
+      "End": "B"
+    },
+    "best_surface": [
+      "Dirt"
+    ],
+    "best_distances": [
+      "Sprint"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Power": 10,
+      "Guts": 20
+    },
+    "unique_skill": "Super-Duper Climax",
+    "unique_skill_desc": "Recover endurance with a glance at nearby runners when positioned toward the back on the final corner.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 105202,
+    "name": "[New Year ♪ New Urara!] Haru Urara",
+    "character": "Haru Urara",
+    "outfit": "[New Year ♪ New Urara!]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "G",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "A",
+      "Medium": "G",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "G",
+      "Late": "A",
+      "End": "B"
+    },
+    "best_surface": [
+      "Dirt"
+    ],
+    "best_distances": [
+      "Sprint",
+      "Mile"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Power": 20,
+      "Guts": 10
+    },
+    "unique_skill": "114th Time's the Charm",
+    "unique_skill_desc": "Give max effort when far from the lead on the final corner, moderately increasing velocity steadily for a duration proportional to distance from the lead.",
+    "first_banner": "2026-01-29",
+    "status": "released"
+  },
+  {
+    "card_id": 105301,
+    "name": "[Iron Ambition] Bamboo Memory",
+    "character": "Bamboo Memory",
+    "outfit": "[Iron Ambition]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "D"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "A",
+      "Medium": "C",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "E",
+      "Late": "A",
+      "End": "C"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint",
+      "Mile"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 10,
+      "Guts": 10
+    },
+    "unique_skill": "Red-Hot Discipline!",
+    "unique_skill_desc": "Very slightly increase acceleration for a brief duration when closing in from the back on the final corner or later late-race. Effect and duration increase when passing another runner (up to 3 times).",
+    "first_banner": "2026-07-07",
+    "status": "released"
+  },
+  {
+    "card_id": 105601,
+    "name": "[Rising☆Fortune] Matikanefukukitaru",
+    "character": "Matikanefukukitaru",
+    "outfit": "[Rising☆Fortune]",
+    "base_stars": 1,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "A",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 20,
+      "Power": 10
+    },
+    "unique_skill": "I See Victory in My Future!",
+    "unique_skill_desc": "Clear a path forward with the power of divination when the way ahead is jammed late-race.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 105602,
+    "name": "[Lucky Tidings] Matikanefukukitaru",
+    "character": "Matikanefukukitaru",
+    "outfit": "[Lucky Tidings]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "A",
+      "End": "F"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 10,
+      "Guts": 10,
+      "Wit": 10
+    },
+    "unique_skill": "Bountiful Harvest",
+    "unique_skill_desc": "Increase velocity with a surge of great fortune when pressured by another runner toward the back in the second half of the race.",
+    "first_banner": "2025-11-06",
+    "status": "released"
+  },
+  {
+    "card_id": 105801,
+    "name": "[Turbulent Blue] Meisho Doto",
+    "character": "Meisho Doto",
+    "outfit": "[Turbulent Blue]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "E"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "B",
+      "End": "E"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 20,
+      "Guts": 10
+    },
+    "unique_skill": "I Never Goof Up!",
+    "unique_skill_desc": "Aim for the front with unwavering determination when passing another runner late-race.",
+    "first_banner": "2025-10-21",
+    "status": "released"
+  },
+  {
+    "card_id": 105802,
+    "name": "[Dot-o'-Lantern] Meisho Doto",
+    "character": "Meisho Doto",
+    "outfit": "[Dot-o'-Lantern]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "E"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "B",
+      "End": "E"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Power": 15,
+      "Wit": 15
+    },
+    "unique_skill": "Spooky, Scary, Happy",
+    "unique_skill_desc": "Increase velocity and very slightly intimidate up to 2 runners ahead and up to 2 runners behind when positioned toward the front upon entering the final straight.",
+    "first_banner": "2026-08-18",
+    "status": "released"
+  },
+  {
+    "card_id": 105901,
+    "name": "[Off the Line] Mejiro Dober",
+    "character": "Mejiro Dober",
+    "outfit": "[Off the Line]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "F"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "B",
+      "Late": "A",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Wit": 20
+    },
+    "unique_skill": "Moving Past, and Beyond",
+    "unique_skill_desc": "Having run the race calmly, increase acceleration with hardened determination when making a move mid-race, or on a crucial corner late-race whilst in midpack.",
+    "first_banner": "2025-12-28",
+    "status": "released"
+  },
+  {
+    "card_id": 105902,
+    "name": "[Sapphire Sojourn] Mejiro Dober",
+    "character": "Mejiro Dober",
+    "outfit": "[Sapphire Sojourn]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "F"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "B",
+      "Late": "A",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Wit": 10
+    },
+    "unique_skill": "Wherever This Wonder Leads",
+    "unique_skill_desc": "If positioned midpack on a downhill just before late-race and there's a large distance left to the finish, enjoy the race to the fullest, increasing velocity.",
+    "first_banner": "2026-06-11",
+    "status": "released"
+  },
+  {
+    "card_id": 106001,
+    "name": "[Poinsettia Ribbon] Nice Nature",
+    "character": "Nice Nature",
+    "outfit": "[Poinsettia Ribbon]",
+    "base_stars": 1,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "B",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Power": 20,
+      "Wit": 10
+    },
+    "unique_skill": "Just a Little Farther!",
+    "unique_skill_desc": "Increase velocity with flaring fighting spirit when positioned 3rd and about to lose late-race.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 106002,
+    "name": "[Run & Win] Nice Nature",
+    "character": "Nice Nature",
+    "outfit": "[Run & Win]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "B",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 10,
+      "Power": 10,
+      "Wit": 10
+    },
+    "unique_skill": "Go☆Go☆Goal!",
+    "unique_skill_desc": "If the user passes another runner on the final corner or later, increase velocity from the midpack onward on the final straight. If the user isn't one of the top favorites, muster resolve to keep steadily increasing velocity.",
+    "first_banner": "2026-04-26",
+    "status": "released"
+  },
+  {
+    "card_id": 106101,
+    "name": "[King of Emeralds] King Halo",
+    "character": "King Halo",
+    "outfit": "[King of Emeralds]",
+    "base_stars": 1,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "B",
+      "Medium": "B",
+      "Long": "C"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Power": 20,
+      "Guts": 10
+    },
+    "unique_skill": "Prideful King",
+    "unique_skill_desc": "Greatly increase velocity in a true display of skill with 200m remaining after racing calmly.",
+    "first_banner": "2021-01-01",
+    "status": "released"
+  },
+  {
+    "card_id": 106102,
+    "name": "[Cheerleader in Noble White] King Halo",
+    "character": "King Halo",
+    "outfit": "[Cheerleader in Noble White]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "B",
+      "Medium": "B",
+      "Long": "C"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 10,
+      "Guts": 10
+    },
+    "unique_skill": "Louder! Tracen Cheer!",
+    "unique_skill_desc": "If the user stays toward the very back during the first half of the race without being rushed, unleash fighting spirit to increase acceleration on the final straight.",
+    "first_banner": "2026-04-26",
+    "status": "released"
+  },
+  {
+    "card_id": 106201,
+    "name": "[Clippety-Tippety-Clop] Matikanetannhauser",
+    "character": "Matikanetannhauser",
+    "outfit": "[Clippety-Tippety-Clop]",
+    "base_stars": 2,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "D",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "A",
+      "End": "E"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 20,
+      "Guts": 10
+    },
+    "unique_skill": "Go, Go, Mun!",
+    "unique_skill_desc": "Recover endurance and moderately increase velocity with newfound resolve when in midpack around halfway through the race.",
+    "first_banner": "2026-03-12",
+    "status": "released"
+  },
+  {
+    "card_id": 106401,
+    "name": "[Line Breakthrough] Mejiro Palmer",
+    "character": "Mejiro Palmer",
+    "outfit": "[Line Breakthrough]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "F",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "E",
+      "Late": "F",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Stamina": 10,
+      "Guts": 10
+    },
+    "unique_skill": "Keep Pushing Ahead",
+    "unique_skill_desc": "If positioned toward the front from the start of the race until the second half of the race, good vibes recover endurance and moderately increase velocity steadily.",
+    "first_banner": "2026-05-10",
+    "status": "released"
+  },
+  {
+    "card_id": 106501,
+    "name": "[Fun☆Fun☆Party Night] Daitaku Helios",
+    "character": "Daitaku Helios",
+    "outfit": "[Fun☆Fun☆Party Night]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "B",
+      "Mile": "A",
+      "Medium": "B",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "A",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile"
+    ],
+    "best_styles": [
+      "Front",
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 15,
+      "Power": 15
+    },
+    "unique_skill": "Hands in the Air Like Ya Don't Care!",
+    "unique_skill_desc": "Moderately crank the velocity when vibing toward the front sometime upon approaching late-race. If it's like a sprint or mile race or smth, moderately crank the velocity CONTINUOUSLY!",
+    "first_banner": "2026-11-05",
+    "status": "released"
+  },
+  {
+    "card_id": 106701,
+    "name": "[Natural Brilliance] Satono Diamond",
+    "character": "Satono Diamond",
+    "outfit": "[Natural Brilliance]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 15,
+      "Wit": 15
+    },
+    "unique_skill": "Eternal Encompassing Shine",
+    "unique_skill_desc": "If well-positioned at the start of the final straight, her strong willpower to win increases velocity. If positioned near the front, greatly increase velocity instead.",
+    "first_banner": "2026-03-22",
+    "status": "released"
+  },
+  {
+    "card_id": 106702,
+    "name": "[Jade's Prosperity] Satono Diamond",
+    "character": "Satono Diamond",
+    "outfit": "[Jade's Prosperity]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "B",
+      "Late": "A",
+      "End": "D"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 15,
+      "Stamina": 15
+    },
+    "unique_skill": "Rain Cloud Bolt",
+    "unique_skill_desc": "Shine brilliantly, increasing velocity and moderately recovering endurance when positioned midpack around halfway through the race.",
+    "first_banner": "2026-10-20",
+    "status": "released"
+  },
+  {
+    "card_id": 106801,
+    "name": "[Gilded Shrine to Glory] Kitasan Black",
+    "character": "Kitasan Black",
+    "outfit": "[Gilded Shrine to Glory]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "B",
+      "Late": "C",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Stamina": 10
+    },
+    "unique_skill": "Victory Cheer!",
+    "unique_skill_desc": "Moderately increase velocity when positioned toward the front on the third corner in the second half of the race. Or, kick forward hard when toward the front on the backstretch late-race.",
+    "first_banner": "2026-03-12",
+    "status": "released"
+  },
+  {
+    "card_id": 106802,
+    "name": "[Crane's Ambition] Kitasan Black",
+    "character": "Kitasan Black",
+    "outfit": "[Crane's Ambition]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "B",
+      "Late": "C",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 10,
+      "Wit": 10
+    },
+    "unique_skill": "Bring on the Banquet!",
+    "unique_skill_desc": "Surge ahead for a moderate duration and very slightly increase acceleration when positioned toward the front on a late-race corner far from the finish.",
+    "first_banner": "2026-10-20",
+    "status": "released"
+  },
+  {
+    "card_id": 106901,
+    "name": "[Strength in Full Bloom] Sakura Chiyono O",
+    "character": "Sakura Chiyono O",
+    "outfit": "[Strength in Full Bloom]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "F",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Guts": 10,
+      "Wit": 10
+    },
+    "unique_skill": "Ambition to Surpass the Sakura",
+    "unique_skill_desc": "Increase velocity with blossoming ambition when well-positioned and close to the runner ahead with 300m or less remaining.",
+    "first_banner": "2026-02-11",
+    "status": "released"
+  },
+  {
+    "card_id": 107101,
+    "name": "[Crystalline] Mejiro Ardan",
+    "character": "Mejiro Ardan",
+    "outfit": "[Crystalline]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "E",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "D"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "A",
+      "Late": "D",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Wit": 20
+    },
+    "unique_skill": "A Lifelong Dream, A Moment's Flight",
+    "unique_skill_desc": "Seize the moment when close to the runner behind on the final straight, slightly consuming endurance to greatly increase velocity for a moderate duration.",
+    "first_banner": "2026-02-25",
+    "status": "released"
+  },
+  {
+    "card_id": 107201,
+    "name": "[Blazed Head, Covered Fists] Yaeno Muteki",
+    "character": "Yaeno Muteki",
+    "outfit": "[Blazed Head, Covered Fists]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "E"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "F",
+      "Pace": "A",
+      "Late": "A",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace",
+      "Late"
+    ],
+    "growth_bonus_pct": {
+      "Power": 20,
+      "Guts": 10
+    },
+    "unique_skill": "Peerless Dance of Flowering Flames",
+    "unique_skill_desc": "If the user passes another runner on the final corner or later, increase velocity with fiery fighting spirit when in the front part of the pack with 300m or less remaining.",
+    "first_banner": "2026-04-20",
+    "status": "released"
+  },
+  {
+    "card_id": 107401,
+    "name": "[Brunissage Line] Mejiro Bright",
+    "character": "Mejiro Bright",
+    "outfit": "[Brunissage Line]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "C",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "D",
+      "Late": "A",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Late",
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Stamina": 14,
+      "Guts": 8,
+      "Wit": 8
+    },
+    "unique_skill": "Lovely Spring Breeze",
+    "unique_skill_desc": "From the midpack in the second half of the race, slightly increase velocity steadily for a duration based on remaining endurance.",
+    "first_banner": "2026-03-26",
+    "status": "released"
+  },
+  {
+    "card_id": 107801,
+    "name": "[Fluttertail Spirit] Yamanin Zephyr",
+    "character": "Yamanin Zephyr",
+    "outfit": "[Fluttertail Spirit]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "D"
+    },
+    "distance": {
+      "Sprint": "B",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "E",
+      "Pace": "A",
+      "Late": "C",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Guts": 10,
+      "Wit": 10
+    },
+    "unique_skill": "Sunny Breeze",
+    "unique_skill_desc": "Very slightly increase acceleration continuously for a long duration when toward the front on the latter half of the final corner after biding time in the race's first half. Effect increases if 2nd.",
+    "first_banner": "2026-09-01",
+    "status": "released"
+  },
+  {
+    "card_id": 108701,
+    "name": "[Flare] Aston Machan",
+    "character": "Aston Machan",
+    "outfit": "[Flare]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "A",
+      "Mile": "B",
+      "Medium": "G",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "A",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Sprint"
+    ],
+    "best_styles": [
+      "Front",
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 20,
+      "Guts": 10
+    },
+    "unique_skill": "Silent Letter",
+    "unique_skill_desc": "Increase ability to break out of the pack with a strong desire to linger in fans' hearts when pressured toward the front with 400m or less remaining.",
+    "first_banner": "2026-08-25",
+    "status": "released"
+  },
+  {
+    "card_id": 109801,
+    "name": "[Eightfold☆Fortune] Copano Rickey",
+    "character": "Copano Rickey",
+    "outfit": "[Eightfold☆Fortune]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "F",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "C",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "A",
+      "Late": "C",
+      "End": "G"
+    },
+    "best_surface": [
+      "Dirt"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Front",
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Power": 10,
+      "Wit": 20
+    },
+    "unique_skill": "Luck Runs My Way",
+    "unique_skill_desc": "Moderately increase velocity sometime upon approaching late-race, then increase velocity and acceleration based on how many passive skills the skill user has in effect.",
+    "first_banner": "2026-07-16",
+    "status": "released"
+  },
+  {
+    "card_id": 109901,
+    "name": "[Starry Lightship] Hokko Tarumae",
+    "character": "Hokko Tarumae",
+    "outfit": "[Starry Lightship]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "G",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "F",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "B",
+      "Pace": "A",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Dirt"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Stamina": 10,
+      "Wit": 10
+    },
+    "unique_skill": "Shine On, Tomakomai! ☆",
+    "unique_skill_desc": "Slightly increase acceleration when well-positioned in the last spurt after engaging in a challenge on a mid-race corner in a dirt race. Effect increases if still going strong.",
+    "first_banner": "2026-10-24",
+    "status": "released"
+  },
+  {
+    "card_id": 110001,
+    "name": "[Butterfly Sting] Wonder Acute",
+    "character": "Wonder Acute",
+    "outfit": "[Butterfly Sting]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "G",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "D",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "C",
+      "Pace": "A",
+      "Late": "C",
+      "End": "E"
+    },
+    "best_surface": [
+      "Dirt"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Guts": 15,
+      "Wit": 15
+    },
+    "unique_skill": "Never Say Never",
+    "unique_skill_desc": "Moderately increase velocity when positioned toward the front with 300m remaining. If it's a dirt race and the skill user is close to the lead, also moderately surge ahead.",
+    "first_banner": "2026-09-23",
+    "status": "released"
+  }
+]

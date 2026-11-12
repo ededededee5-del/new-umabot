@@ -1,0 +1,21 @@
+# roster_community.json: summary
+
+- **Built:** 2026-11-12, from `roster.json` (115 cards, not modified). Global/English sources only.
+- **Source 1, Game8 Character Tier List:** https://game8.co/games/Umamusume-Pretty-Derby/archives/536352 (updated 2026-11-09). Gives the Team Trials tiers by distance, the CM debuffer section and the Legacy list.
+- **Source 2, Game8 Team Trials Guide:** https://game8.co/games/Umamusume-Pretty-Derby/archives/536831 (updated 2026-11-09). Its TT tiers are identical to Source 1.
+- **Source 3, Game8 CM22 Aquarius Cup 2 guide:** https://game8.co/games/Umamusume-Pretty-Derby/archives/631341 (updated 2026-11-09). The cup is Tokyo 1600m Dirt, 17-27 Nov 2026. This page supplies `cm_tier`, `cm_style` and the debuffers. **`cm_tier` applies to this cup only, so re-check it each cup.**
+- **Source 4, Game8 per-card build guides:** 113 pages, mostly updated 2026-11-06 (range 2026-10-21 to 2026-11-10). They supply the recommended styles and distances, sparks, key skills and notes.
+- **Sources that gave nothing:**
+  - GameTora (only used to confirm aptitudes for the two newest cards; it has no ratings).
+  - uma.guide (its character pages need JavaScript and came back empty).
+  - Prydwen (fetches returned 403, and search found no Umamusume tier list).
+- **Coverage:** 115 of 115 cards have a TT tier (32 SS, 38 S, 42 A, 3 B). 18 have a CM22 tier and 9 are CM22 debuffers. 113 have a Game8 guide.
+  - Gold Ship [RUN! RUIN! LAUNCHER!] and Mejiro McQueen [Fair Lady of the Waves] have no Game8 guide. Their style comes from in-game aptitude, marked by `style_inferred_from_aptitude: true`.
+- **How fields are derived:**
+  - `tt_tier` is the card's best tier across distances. The full breakdown is in `tt_tier_by_distance`.
+  - `recommended` is sorted by tier, best first.
+  - `role` is "debuffer" if the card is in Game8's CM debuffer list (unless she is TT SS). Otherwise it is "ace" if she is TT SS or CM SS/S, else the role her guide states. Cards in the Legacy list become "parent", and any remaining TT S card becomes "ace".
+- **Conflict: "Off-Meta" labels.** Most Game8 guides carry an "Off-Meta" label, even for TT SS cards such as Kitasan Black [Gilded Shrine]. The label tracks the current CM list, not TT, so it was ignored.
+- **Conflict: CM style vs guide style.** CM22 wants End Closer for Oguri Cap [Starlight Beat] (with sparks), Agnes Digital [Full-Color] and Bamboo Memory. Their guides say Pace, Late and Late. Both are listed, with the CM style on Dirt first.
+- **Conflict: guide distance vs TT distance.** Some guides recommend a distance the TT list doesn't rank: Silence Suzuka Medium, Narita Taishin [Difference Engineer] Medium (TT ranks her Long SS), Gold Ship [Red Strife] Mile, Inari One [Edomurasaki] Mile. The reverse also happens: Seiun Sky [Reeling] is TT Mile SS, but her guide says Medium only.
+- **Conflict: debuffer lists.** Manhattan Cafe is a speed debuffer on the main tier list but is missing from the CM22 page. Kitasan Black [Gilded Shrine], Nishino Flower and Special Week [Special Dreamer] are framed as parents in their guides, but they rank TT SS/S.

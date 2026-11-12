@@ -1,0 +1,60 @@
+# Umabot
+
+A screen-reading bot that plays Career mode in Umamusume: Pretty Derby (Steam, Global, Windows). Design: `docs/superpowers/specs/2026-11-12-umabot-design.md`. Background research: `docs/research/`.
+
+## Hard rules
+
+- **Never spend carats.** Any confirm dialog with a carat cost gets Cancel, and the bot pauses. TP, alarm clocks and items may be spent.
+- Screen capture and mouse/keyboard only. No memory reading, injection, or talking to game servers.
+- When the bot is unsure (unknown screen, OCR number fails sanity checks), it stops and saves the frame. It never guesses.
+- master.mdb is opened read-only, from a copy.
+- Copy code from other bots only when it clearly helps: AkiraVD/uma-autoplay files written by AkiraVD (MIT, keep attribution). No code from GPL projects (uma-tools/Umalator) or unlicensed ones (samsulpanjul); ideas only.
+
+## Which skill or command to use when
+
+| Stage | Use |
+|---|---|
+| New feature or behaviour change | `superpowers:brainstorming`, then `superpowers:writing-plans` |
+| Carrying out a plan | `superpowers:subagent-driven-development` (or `superpowers:executing-plans`) |
+| Writing code | `superpowers:test-driven-development`; fixture screenshots in `tests/fixtures/` |
+| Screen reading, templates, OCR | `engineering-skills:senior-computer-vision` |
+| A small detector/classifier, if templates aren't enough | `engineering-skills:senior-ml-engineer` |
+| Library docs (OpenCV, OCR engines, mss, pywin32) | Context7 (`resolve-library-id`, then `query-docs`) |
+| Bugs, misreads, stuck bot | `superpowers:systematic-debugging` |
+| Before saying something works | `superpowers:verification-before-completion`, plus a real run in the game |
+| Reviewing changes | `/code-review`, `superpowers:requesting-code-review`, `/security-review` for input/clicking code |
+| Tuning scoring weights (milestone 3+) | `/autoresearch-agent:setup` with the scoring config as target and the run-report command as eval; then `/autoresearch-agent:ar-loop` |
+| Analysing logged runs | `engineering-skills:senior-data-scientist` |
+| Game mechanics, CM meta research | `anthropic-skills:deep-research` |
+| Looking at or driving the game during development | `anthropic-skills:computer-use` (grant `umamusumeprettyderby.exe`) |
+| Packaging game knowledge for future sessions (after milestone 1) | `anthropic-skills:skill-creator` to make an `umabot-dev` project skill |
+
+| Comparing competing approaches (e.g. OCR engines, scorers) side by side | `agenthub` (`/agenthub:hub-init`, `/agenthub:spawn`, `/agenthub:eval`) |
+| Slow turns / capture or OCR latency | `engineering-advanced-skills:performance-profiler` |
+| Proving a test really catches the bug | `engineering-skills:red-green-proof`; hostile review: `engineering-skills:adversarial-reviewer` |
+| Test strategy for vision fixtures | `engineering-skills:senior-qa` |
+| Charts of run results | `dataviz` |
+| Reading Umamusume guide videos | `watch` skill or the YouTube transcriber plugin |
+| Testing the `umabot-dev` project skill | `engineering-advanced-skills:skill-tester` |
+| Roster/run spreadsheets | `anthropic-skills:xlsx` |
+| Recalling past sessions (incl. the old UmaBot) | `episodic-memory` search, claude-mem `search` |
+| Duplicate code cleanup | `superpowers-lab:finding-duplicate-functions`, `/simplify` |
+
+The GSD skills are not used in this project. They overlap with superpowers.
+
+## Reference material (read-only, never run)
+
+- `C:\Users\edede\uma_ref\A` (~60 bots), `C` (helpers, OCR, event tools), `D` (data, simulators), `INDEX.json` (licence, platform per repo).
+- `C:\Users\edede\uma_ref\own\umabot`: the owner's old UmaBot (fresh build chosen over it; borrow code only).
+- Copying code is allowed (personal project). Add a comment naming the source repo and file.
+
+## Game facts
+
+- Exe: `C:\Program Files (x86)\Steam\steamapps\common\UmamusumePrettyDerby\UmamusumePrettyDerby.exe`, window title "Umamusume".
+- Data: `...\UmamusumePrettyDerby_Data\Persistent\master\master.mdb` (plain SQLite). `tools/export_roster.py` exports all trainees to `data/roster.json`.
+- PC layout: portrait game view on the left, side panel on the right (Log tab shows full event text; event choices list their exact effects).
+- Events have Skip and Quick buttons. Use them.
+
+## Commands
+
+- `python tools/export_roster.py`: refresh the trainee roster from master.mdb.

@@ -1,0 +1,4846 @@
+[
+  {
+    "card_id": 100101,
+    "name": "[Special Dreamer] Special Week",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "Late"
+      }
+    ],
+    "role": "parent",
+    "notes": "Solid Medium Pace Chaser and good parent via her unique, but weak on Dirt/Sprint and labeled Off-Meta.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536322",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S",
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium: S Rank",
+    "sparks_needed": "Recommended: 3+★ Medium sparks; 1-4★ Mile sparks for Trackblazer only",
+    "key_skills": [
+      "Shooting Star (unique)",
+      "Gourmand",
+      "Head-On",
+      "564 Escapades / In Body and Mind"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 100102,
+    "name": "[Hopp'n♪Happy Heart] Special Week",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Long",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Long Late Surger ace whose unique acts as gold recovery; lacks native late-race acceleration and has weak Sprint/Dirt.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/556853",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S",
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long S Rank badge",
+    "sparks_needed": "Prioritize Long and Turf sparks; recommended 3★ Long, 3★ Turf, 3★ Late Surger plus 9★ Stamina/Power; Mile spark optional",
+    "key_skills": [
+      "Dazzl'n ♪ Diver (unique, recovery)",
+      "Fast and Furious / Position Pilfer",
+      "It's On! / Ramp Up",
+      "On Your Left! / Claw Forward"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 100103,
+    "name": "[Ruler of Japan] Special Week",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Late"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "S-rank Long Late Surger whose unique shines at Nakayama (Arima Kinen etc.), but niche outside those races and stamina-hungry.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/603281",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Long: S",
+    "sparks_needed": "Not required for Late/Pace (A); End build needs End sparks (C->A); prioritize Stamina/Power then 3* Long sparks; 1-4* Mile sparks for Trackblazer",
+    "key_skills": [
+      "Best in Japan (Potential 5)",
+      "Long Straightaways / Long Corners",
+      "Overwhelming Pressure",
+      "Swinging Maestro"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 100201,
+    "name": "[Innocent Silence] Silence Suzuka",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Front"
+      },
+      {
+        "distance": "Mile",
+        "style": "Front"
+      },
+      {
+        "distance": "Medium",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Mile/Medium Runaway front-runner, but relies on a hidden event and has poor Sprint/Long/Late/End/Dirt aptitudes.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536321",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "SS",
+      "Mile": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Mile SS Rank",
+    "sparks_needed": "Recommended: 3★ Mile sparks to push Mile A to S (plus Legacy). Runaway needs hidden event 'An Inspiring Streak' (6 straight graded wins + Tenno Sho Autumn)",
+    "key_skills": [
+      "The View from the Lead is Mine! (unique)",
+      "Fast-Paced",
+      "Groundwork",
+      "Unrestrained"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 100301,
+    "name": "[Peak Joy] Tokai Teio",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Decent Medium Pace Chaser with good Speed/Wit growth, but modest skills and weak outside Medium/Turf.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536320",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: A Rank",
+    "sparks_needed": "Optional: 3★ Medium; 1★ Long spark (B->A) only if running Long, not mandatory",
+    "key_skills": [
+      "Sky-High Teio Step (unique)",
+      "Triumphant Pulse",
+      "Head-On",
+      "Medium/Pace Chaser corner & straight skills"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 100302,
+    "name": "[Beyond the Horizon] Tokai Teio",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Easy-to-build Medium Pace Chaser with recovery, but outclassed by specialists on 2000-2200m Medium tracks.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/537150",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long A Rank badge (Team Trials)",
+    "sparks_needed": "3★+ Medium sparks (A→S); optional 1 Long spark (B→A); 12+ Stamina sparks",
+    "key_skills": [
+      "Certain Victory (unique)",
+      "Race Planner",
+      "Head-On",
+      "Triumphant Pulse"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 100401,
+    "name": "[Formula R] Maruzensky",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Front"
+      }
+    ],
+    "role": "parent",
+    "notes": "Easy-to-build Mile Front Runner with a reliable unique, but only viable as Front on Mile.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536319",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Mile: S",
+    "sparks_needed": "3* Mile sparks recommended; Medium sparks optional (to A for career Medium races)",
+    "key_skills": [
+      "Red Shift/LP1211-M (unique)",
+      "Groundwork",
+      "Shifting Gears / Changing Gears",
+      "Professor of Curvature"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 100402,
+    "name": "[Hot☆Summer Night] Maruzensky",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Front"
+      },
+      {
+        "distance": "Medium",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Mile Front Runner with a useful mid-race unique, though weaker than before and outclassed by newer Speed cards in Grand Concert.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/556411",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "SS",
+      "Medium": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Mile SS Rank",
+    "sparks_needed": "Recommended: 3★+ Mile sparks (especially for Champions Meeting); 9+ Stamina sparks plus Power",
+    "key_skills": [
+      "A Kiss for Courage (unique)",
+      "Mile Maven",
+      "Speed Eater",
+      "Triple 7s"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 100501,
+    "name": "[Shooting Star Revue] Fuji Kiseki",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      },
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "An alright Mile Pace Chaser for CM/TT with a useful legacy unique, but 0% Speed/Stamina growth and narrow aptitudes.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/553122",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "A",
+      "Mile": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Mile: S Rank; CM22 tag (viable in CM and TT)",
+    "sparks_needed": "Recommended: 3★ Mile first, then 3★ Turf",
+    "key_skills": [
+      "Lights of Vaudeville (unique)",
+      "Mile Corners ◯",
+      "Professor of Curvature",
+      "Speed Star"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 100502,
+    "name": "[Succès Étoilé] Fuji Kiseki",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Viable Mile Pace Chaser for Team Trials with good Speed/Power/Wit growth; no recovery skill and poor at longer distances.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/554812",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "S",
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Mile S Rank",
+    "sparks_needed": "None needed for Mile (already A); Sprint spark if running Sprint",
+    "key_skills": [
+      "Head-On",
+      "Speed Star",
+      "Ravissant (unique)",
+      "Tantalizing Trick (situational debuff)"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 100601,
+    "name": "[Starlight Beat] Oguri Cap",
+    "tt_tier": "SS",
+    "cm_tier": "SS",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "End"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      },
+      {
+        "distance": "Dirt",
+        "style": "Pace"
+      },
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Needs Dirt and End Closer sparks for CM22; Triumphant Pulse keeps her strong; versatile Dirt/Mile Pace Chaser with a reliable unique and strong inheritable skill; needs a Dirt spark and weak at Sprint/Front.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536318",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "S",
+      "Mile": "SS",
+      "Medium": "S",
+      "Dirt": "SS"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "End",
+    "cm_needs_sparks": true,
+    "cm_debuffer_type": null,
+    "game8_label": "Team Trials Mile: SS; Dirt: SS (no Off-Meta label)",
+    "sparks_needed": "1 Dirt spark (B->A) recommended; Mile sparks for S; Long spark optional",
+    "key_skills": [
+      "Triumphant Pulse (unique)",
+      "Gourmand (Potential 3)",
+      "Head-On",
+      "564 Escapades / Homestretch Haste"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 100602,
+    "name": "[Ashen Miracle] Oguri Cap",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Late"
+      },
+      {
+        "distance": "Mile",
+        "style": "End"
+      },
+      {
+        "distance": "Dirt",
+        "style": "Pace"
+      },
+      {
+        "distance": "Dirt",
+        "style": "Late"
+      },
+      {
+        "distance": "Dirt",
+        "style": "End"
+      },
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      },
+      {
+        "distance": "Sprint",
+        "style": "Late"
+      },
+      {
+        "distance": "Sprint",
+        "style": "End"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Medium",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Excellent Medium Pace Chaser via a speed/accel/recovery unique, but needs three recovery skills to trigger, making it less reliable in Team Trials.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/572578",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "S",
+      "Mile": "SS",
+      "Medium": "S",
+      "Dirt": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; SS Rank badge (Mile, Dirt); called a must pull for Medium Champions Meeting",
+    "sparks_needed": "Optional 1 Long spark; End Closer build needs 7+ End Closer sparks to reach A",
+    "key_skills": [
+      "Festive Miracle (unique)",
+      "Hydrate",
+      "Triple 7s",
+      "Gourmand"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 100701,
+    "name": "[Red Strife] Gold Ship",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "End"
+      },
+      {
+        "distance": "Medium",
+        "style": "End"
+      },
+      {
+        "distance": "Mile",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong F2P End Closer for Long with a mid-race unique, but very high Stamina needs and Off-Meta label.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536305",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S",
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long: SS Rank",
+    "sparks_needed": "Long sparks recommended to improve Long aptitude; 12+ Stamina sparks; Mile/Medium builds for CM need matching sparks",
+    "key_skills": [
+      "Anchors Aweigh! (unique)",
+      "Straightaway Spurt",
+      "Daring Strike",
+      "Go-Home Specialist"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 100702,
+    "name": "[RUN! RUIN! LAUNCHER!] Gold Ship",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "End"
+      },
+      {
+        "distance": "Long",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Ranked by Game8 TT tier list only (newer card without a Game8 guide); style taken from in-game aptitude.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://gametora.com/umamusume/characters/100702-gold-ship"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "SS",
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": null,
+    "sparks_needed": null,
+    "key_skills": [],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": true,
+    "source_updated": "2026-11-09"
+  },
+  {
+    "card_id": 100801,
+    "name": "[Wild Top Gear] Vodka",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Good early-game Mile Late Surger for Team Trials; weak in Sprint, Long, Dirt and End.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536310",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Mile S Rank",
+    "sparks_needed": "3★ Mile spark; 10★ Long sparks only for Trackblazer",
+    "key_skills": [
+      "Furious Feat",
+      "Slick Surge",
+      "Updrafters",
+      "Late Surger Corners ◯"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 100802,
+    "name": "[Fiery Aqua Vitae] Vodka",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Decent Medium Late Surger whose unique is best at Tokyo 2400m (Japanese Derby), but weaker elsewhere and lacks innate recovery.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/617998",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: S",
+    "sparks_needed": "3* Medium spark recommended; 10* Long sparks only for Trackblazer (E->A)",
+    "key_skills": [
+      "No Stopping Me!",
+      "Top Gear",
+      "Full Throttle",
+      "Slick Surge"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 100901,
+    "name": "[Peak Blue] Daiwa Scarlet",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Medium turf front runner whose unique needs 1st/2nd position; weaker at Mile and on dirt.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536303",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium S Rank",
+    "sparks_needed": "Recommended: 3★ Medium spark; 1★ Long only for Trackblazer; 12★+ Stamina",
+    "key_skills": [
+      "Red Ace (unique)",
+      "Killer Tunes",
+      "Top Runner",
+      "Angling and Scheming"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 100902,
+    "name": "[Nuit Étoilée de Scarlet] Daiwa Scarlet",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Solid Long Front Runner, but her unique and Firm Resolve rely on a runner staying close behind.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/617997",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long: S Rank",
+    "sparks_needed": "Recommended: Long sparks to raise Long to S; Mile spark for Trackblazer",
+    "key_skills": [
+      "Queen's Lumination (unique)",
+      "Can't Even Catch My Shadow",
+      "564 Escapades",
+      "Restless"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 101001,
+    "name": "[Wild Frontier] Taiki Shuttle",
+    "tt_tier": "SS",
+    "cm_tier": "S",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "Pace"
+      },
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Flexible Sprint/Mile runner on Turf or Dirt, best as a Dirt Mile Pace Chaser; situational unique and poor Medium/Long.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536317",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "SS",
+      "Mile": "SS",
+      "Dirt": "SS"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "Pace",
+    "cm_needs_sparks": true,
+    "cm_debuffer_type": null,
+    "game8_label": "Dirt SS and S rank badges (event not named)",
+    "sparks_needed": "1 Dirt spark (B→A) plus Mile sparks toward S; Medium sparks for Trackblazer/hidden event",
+    "key_skills": [
+      "Shooting for Victory! (unique)",
+      "Changing Gears",
+      "Mile Maven",
+      "Head-On"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 101002,
+    "name": "[Bubblegum☆Memories] Taiki Shuttle",
+    "tt_tier": "SS",
+    "cm_tier": "A",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "Pace"
+      },
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Mile/Dirt Pace Chaser with 30% Power growth, though the regular Taiki is still a very good alternative and better legacy.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/603278",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "SS",
+      "Mile": "SS",
+      "Dirt": "SS"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "Pace",
+    "cm_needs_sparks": true,
+    "cm_debuffer_type": null,
+    "game8_label": "Mile: SS / A badges (no explicit tier or Off-Meta label)",
+    "sparks_needed": "Yes: at least 1 Dirt spark (B->A) plus Mile sparks for S",
+    "key_skills": [
+      "Joyful Voyage (unique)",
+      "Neck and Neck",
+      "Mile Maven",
+      "Triumphant Pulse (inherited)"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 101101,
+    "name": "[Stone-Piercing Blue] Grass Wonder",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Late"
+      }
+    ],
+    "role": "debuffer",
+    "notes": "Game8 lists her as a CM speed debuffer. Easy-to-get S-rank Mile Late Surger and frequently used CM debuffer; weak on Dirt/Sprint.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536306",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "S"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": "speed",
+    "game8_label": "Debuffer; Team Trials Mile S Rank",
+    "sparks_needed": "Recommended: Mile sparks; Medium spark optional for Trackblazer",
+    "key_skills": [
+      "Where There's a Will, There's a Way (unique)",
+      "On Your Left!",
+      "Position Pilfer",
+      "Dominator"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 101102,
+    "name": "[Saintly Jade Cleric] Grass Wonder",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Decent Long Late Surger with strong innate recovery, but 0% Speed/Power growth makes her support-card dependent.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/547831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long: SS Rank (badge, unlabeled context)",
+    "sparks_needed": "Recommended: Long sparks via Veterans, plus Stamina/Power",
+    "key_skills": [
+      "Cooldown",
+      "Relax",
+      "On Your Left!",
+      "Professor of Curvature"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 101201,
+    "name": "[Azure Amazon] Hishi Amazon",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "End"
+      },
+      {
+        "distance": "Medium",
+        "style": "End"
+      }
+    ],
+    "role": null,
+    "notes": "Usable Mile End Closer with 20% Power growth but a limited kit and an unreliable unique in Champions Meeting.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/547833",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "A",
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Mile A rank badge",
+    "sparks_needed": "Mile sparks (A→S); optional Long spark (B→A) for Trackblazer",
+    "key_skills": [
+      "You and Me! One-on-One! (unique)",
+      "564 Escapades",
+      "End Closer Corners ◯ / Straightaways ◯",
+      "Straightaway Spurt"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 101301,
+    "name": "[Frontline Elegance] Mejiro McQueen",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": "parent",
+    "notes": "Strong Long Pace Chaser with good recovery, but Off-Meta, weak at Mile/Sprint and very stamina-hungry.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536316",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Long: A",
+    "sparks_needed": "3* Long spark recommended; Trackblazer needs ~7 Mile sparks (Mile to C); Stamina sparks preferred",
+    "key_skills": [
+      "The Duty of Dignity Calls (unique)",
+      "Calm and Collected (Potential 5)",
+      "Swinging Maestro",
+      "Long Corners / Triumphant Pulse"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 101302,
+    "name": "[End of the Skies] Mejiro McQueen",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Solid Long stamina and survivability, but inconsistent unique and needs extra velocity/acceleration; an okay Long team addition.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/537151",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long A Rank",
+    "sparks_needed": "Recommended: 3★ Long sparks; Trackblazer needs 7★ Mile (C) or 10★ (B)",
+    "key_skills": [
+      "Legacy of the Strong (unique)",
+      "Cooldown",
+      "My True Strength",
+      "Beeline Burst"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 101303,
+    "name": "[Fair Lady of the Waves] Mejiro McQueen",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Ranked by Game8 TT tier list only (newer card without a Game8 guide); style taken from in-game aptitude.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://gametora.com/umamusume/characters/101303-mejiro-mcqueen"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": null,
+    "sparks_needed": null,
+    "key_skills": [],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": true,
+    "source_updated": "2026-11-09"
+  },
+  {
+    "card_id": 101401,
+    "name": "[El☆Número 1] El Condor Pasa",
+    "tt_tier": "S",
+    "cm_tier": "A",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Late"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Dirt",
+        "style": "Late"
+      }
+    ],
+    "role": "parent",
+    "notes": "Solid Mile runner and Dirt substitute with a good Pace Chaser unique, but low Stamina/Power/Guts growth.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536304",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "S",
+      "Medium": "S",
+      "Dirt": "S"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "Pace",
+    "cm_needs_sparks": true,
+    "cm_debuffer_type": null,
+    "game8_label": "S and A rank badges beside Mile, Dirt (mapping unclear); no Off-Meta label shown",
+    "sparks_needed": "Recommended: 3★ Mile; optional 1★ Dirt spark for Dirt runs",
+    "key_skills": [
+      "Victoria por Plancha ☆ (unique)",
+      "564 Escapades",
+      "Budding Blossom",
+      "Prepared to Pass"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 101402,
+    "name": "[Kukulkan Warrior] El Condor Pasa",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Late"
+      },
+      {
+        "distance": "Dirt",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Decent Mile Late Surger (also Dirt Mile); unique can misfire mid-race on tracks with an early final corner.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/547832",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "S",
+      "Dirt": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Mile S Rank",
+    "sparks_needed": "3★ Mile spark; at least 1 Dirt spark (B→A) if racing Dirt",
+    "key_skills": [
+      "Condor's Fury (unique)",
+      "Furious Feat",
+      "Rising Dragon",
+      "564 Escapades"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 101501,
+    "name": "[O Sole Suo!] T.M. Opera O",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Somewhat capable Long Pace Chaser, but stamina-dependent and lacks reliable acceleration on Medium.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536315",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long: A",
+    "sparks_needed": "Yes: 12+ Stamina sparks and Long sparks (A->S); 10* Mile sparks for Trackblazer (E->A)",
+    "key_skills": [
+      "This Dance Is for Vittoria! (unique)",
+      "My True Strength",
+      "Speed Star (Potential 3)",
+      "564 Escapades"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 101502,
+    "name": "[New Year, Same Radiance!] T.M. Opera O",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Excellent Long Pace Chaser and great parent thanks to an easy-to-proc unique; depends on staying near the front.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/575507",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long SS Rank",
+    "sparks_needed": "Recommended: Long sparks plus Stamina/Power; Mile sparks only for Trackblazer (C Mile for Rival Races)",
+    "key_skills": [
+      "Barcarole of Blessings (unique)",
+      "Headliner",
+      "Swinging Maestro",
+      "My True Strength"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 101601,
+    "name": "[Maverick] Narita Brian",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "Late"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Long/Medium ace and viable parent with a flexible unique, but has no innate recovery skills.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/541252",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long: S Rank; listed for Team Trials and CM22",
+    "sparks_needed": "Recommended: 3+★ Long sparks (to S); optional 1★ Mile for Trackblazer",
+    "key_skills": [
+      "Shadow Break (unique)",
+      "Head-On",
+      "My True Strength",
+      "Swinging Maestro"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 101602,
+    "name": "[Ravenous Wolf] Narita Brian",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Long Pace Chaser (guide advises against Late Surger) with easy Beast Mode access; only common recovery and Beast Mode struggles in Front-heavy lobbies.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/626493",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Long SS",
+    "sparks_needed": "Long sparks (A→S); Mile spark for Trackblazer",
+    "key_skills": [
+      "Beast Mode",
+      "Free from the Ashes (unique)",
+      "Hot Pursuit",
+      "All Set / Deep Breaths"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 101701,
+    "name": "[Emperor's Path] Symboli Rudolf",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Long",
+        "style": "Late"
+      }
+    ],
+    "role": "debuffer",
+    "notes": "Game8 lists her as a CM speed debuffer. Good parent and Medium/Mile CM debuffer via Dominator with strong Stamina growth, but Off-Meta and stamina-heavy for Long.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536314",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Long": "A"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": "speed",
+    "game8_label": "Off-Meta; Long: A",
+    "sparks_needed": "Recommended: 12+ Stamina sparks, 3*+ Medium sparks; four 4* Mile sparks for Trackblazer (C->A)",
+    "key_skills": [
+      "Behold Thine Emperor's Divine Might (unique)",
+      "Professor of Curvature",
+      "On Your Left!",
+      "564 Escapades (enables Dominator)"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 101702,
+    "name": "[Archer by Moonlight] Symboli Rudolf",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Decent Long Pace Chaser with 14% Stamina growth, but her unique is average and the default Symboli Rudolf is more useful long-term.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/570624",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long A Rank",
+    "sparks_needed": "Recommended: Long sparks plus Stamina/Power; Mile sparks only for Trackblazer (C to A)",
+    "key_skills": [
+      "Arrows Whistle, Shadows Disperse (unique)",
+      "My True Strength",
+      "Calm and Collected",
+      "Inside Scoop"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 101801,
+    "name": "[Empress Road] Air Groove",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Late"
+      },
+      {
+        "distance": "Mile",
+        "style": "Late"
+      }
+    ],
+    "role": "debuffer",
+    "notes": "Mile Late Surger with a fitting unique and an optional situational debuffer build, but outclassed by 3-star sprinters.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536302",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "A",
+      "Mile": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Mile: A Rank; CM22 tag",
+    "sparks_needed": "1 Mile spark (B->A); Sprint needs 4+ Sprint sparks (C->A)",
+    "key_skills": [
+      "Blazing Pride (unique)",
+      "On Your Left!",
+      "Leap Forward",
+      "Professor of Curvature"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 101802,
+    "name": "[Quercus Civilis] Air Groove",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Speed-focused Mile Pace Chaser with a strong kit, but her unique needs an overtake target and stronger options exist.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/541250",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Mile A Rank (Team Trials)",
+    "sparks_needed": "1 Mile spark (B→A); Stamina/Power sparks",
+    "key_skills": [
+      "Eternal Moments (unique)",
+      "Big-Sisterly / Unyielding Spirit",
+      "Head-On",
+      "Pace Chaser Corners ◯"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 101901,
+    "name": "[Full-Color Fangirling] Agnes Digital",
+    "tt_tier": "S",
+    "cm_tier": "SS",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "End"
+      },
+      {
+        "distance": "Mile",
+        "style": "Late"
+      },
+      {
+        "distance": "Dirt",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Top CM22 End Closer with Superstan and Lead the Charge!; flexible all-rounder with A Turf and Dirt, strong on Dirt Mile as a Late Surger; poor at Sprint/Long and Front.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/566109",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "S",
+      "Dirt": "S"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "End",
+    "cm_needs_sparks": false,
+    "cm_debuffer_type": null,
+    "game8_label": "Team Trials Dirt: S / SS (no Off-Meta label)",
+    "sparks_needed": "Mile aptitude sparks recommended; ~9 Stamina and some Power sparks",
+    "key_skills": [
+      "OMG! ☆ The Final Sprint (unique)",
+      "Superstan",
+      "Lead the Charge! (Potential 5)",
+      "Updrafters"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 101902,
+    "name": "[Fanatic♡Jiangshi] Agnes Digital",
+    "tt_tier": "S",
+    "cm_tier": "S",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "End"
+      },
+      {
+        "distance": "Dirt",
+        "style": "Late"
+      },
+      {
+        "distance": "Mile",
+        "style": "Late"
+      },
+      {
+        "distance": "Mile",
+        "style": "End"
+      },
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Medium",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Versatile Dirt Mile Late Surger with strong mid-race positioning, but weaker late-race than her base version and a weak pull for Dirt CM.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/613912",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Dirt": "S"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "End",
+    "cm_needs_sparks": false,
+    "cm_debuffer_type": null,
+    "game8_label": "S Rank icon for Dirt (no explicit tier text)",
+    "sparks_needed": "Recommended: 3★+ Mile sparks for Dirt Team Trials; 9+ Stamina sparks",
+    "key_skills": [
+      "Can't Keep Me Down",
+      "Uma Stan",
+      "Slick Surge",
+      "Triumphant Pulse"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 102001,
+    "name": "[Reeling in the Big One] Seiun Sky",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Front"
+      },
+      {
+        "distance": "Medium",
+        "style": "Front"
+      },
+      {
+        "distance": "Long",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Medium Front Runner and important Front Runner legacy, but her unique needs her leading on the late corner.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/547834",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "SS",
+      "Medium": "SS",
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium: SS Rank; Strong Front Runner Legacy",
+    "sparks_needed": "Yes: Medium sparks to raise Medium to S; 1+ Mile spark for Trackblazer",
+    "key_skills": [
+      "Angling and Scheming (unique)",
+      "Escape Artist",
+      "Fast-Paced",
+      "Groundwork / Taking the Lead"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 102002,
+    "name": "[Soirée des Chatons] Seiun Sky",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Called a strong Long Front Runner parent (also a Long ace); 0% Stamina/Wit growth, no innate gold recovery or Groundwork, weaker than base outside Long.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/557604",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long SS rank badge",
+    "sparks_needed": "Long sparks (A→S); 12+ Stamina sparks; Mile sparks for Trackblazer",
+    "key_skills": [
+      "Break It Down! (unique)",
+      "Escape Artist",
+      "Early Lead / Taking the Lead",
+      "Victory Cheer!"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 102101,
+    "name": "[Fast as Lightning] Tamamo Cross",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "End"
+      },
+      {
+        "distance": "Long",
+        "style": "Late"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "End"
+      },
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Long End Closer for Team Trials and Long CMs with built-in Straightaway Spurt and Tail Nine; weak outside Long.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/575246",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S",
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long: SS",
+    "sparks_needed": "Not required (Long/End A); Long to S highly recommended for PvP; 10* Mile sparks for Trackblazer; Stamina sparks preferred",
+    "key_skills": [
+      "Straightaway Spurt",
+      "Tail Nine",
+      "White Lightning Comin' Through! (unique)",
+      "Daring Strike / Professor of Curvature"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 102102,
+    "name": "[Raging Thunder] Tamamo Cross",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Reliable Medium Pace Chaser with strong mid-race, but less flexible than her original version and short on acceleration.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/617993",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium SS Rank",
+    "sparks_needed": "Recommended: Medium sparks for Medium S; Mile sparks only for Trackblazer; 12+ Stamina",
+    "key_skills": [
+      "Lightning Flare (unique)",
+      "It's On!",
+      "Killer Tunes",
+      "Head-On"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 102201,
+    "name": "[Noble Seamair] Fine Motion",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Good Medium Team Trials Pace Chaser with a fitting unique, but weak on Sprint, Long and Dirt.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/573474",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "A",
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: A Rank; Team Trials and CM22 tags",
+    "sparks_needed": "Yes: 3★+ Medium sparks; 4★ Long sparks for Trackblazer",
+    "key_skills": [
+      "Fairy Tale (unique)",
+      "Medium Corners ◯ / Pace Chaser Corners ◯",
+      "Head-On",
+      "Preferred Position"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 102202,
+    "name": "[Titania] Fine Motion",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Very good Mile Pace Chaser after the Neck and Neck buff; weak outside Mile, and training her blocks use of the Fine Motion Wit SSR.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/597847",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Mile S Rank",
+    "sparks_needed": "3★ Mile and 3★ Turf pink sparks; 4★ Long for Trackblazer Mile-Long builds",
+    "key_skills": [
+      "Neck and Neck",
+      "Changing Gears",
+      "Mile Corners",
+      "Best Day Ever (unique)"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 102301,
+    "name": "[pf. Winning Equation...] Biwa Hayahide",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Long Pace Chaser with good recovery and Wit growth, but zero Speed/Stamina/Power growth and needs more speed skills for PvP.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536325",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Long: A",
+    "sparks_needed": "Recommended, not required: Long sparks; 4* Mile sparks for Trackblazer",
+    "key_skills": [
+      "∴win Q.E.D. (unique)",
+      "Calm and Collected / Cooldown",
+      "Prepared to Pass / Straightaway Acceleration",
+      "My True Strength"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 102302,
+    "name": "[Rouge Caroler] Biwa Hayahide",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Decent Long Pace Chaser with good Stamina/Power/Wit growth, but 0% Speed growth.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/572583",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Long A Rank",
+    "sparks_needed": "Recommended but not strictly required: 3★ Long sparks; 4 Mile sparks for Trackblazer",
+    "key_skills": [
+      "In Body and Mind",
+      "VIP Pass",
+      "My True Strength",
+      "Pace Chaser Straightaways"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 102401,
+    "name": "[Scramble☆Zone] Mayano Top Gun",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "End"
+      },
+      {
+        "distance": "Long",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Versatile Long End Closer with A Medium/Long, but high Stamina needs and a strict unique activation.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536307",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S",
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Long: S Rank",
+    "sparks_needed": "Yes: at least 1 End Closer spark (B->A); 3★ Long spark recommended",
+    "key_skills": [
+      "No Stopping Me!",
+      "Breath of Fresh Air",
+      "Straightaway Spurt",
+      "Uma Stan"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 102402,
+    "name": "[Sunlight Bouquet] Mayano Top Gun",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "End"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "End"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": "debuffer",
+    "notes": "Game8 lists her as a CM stamina debuffer. End Closer ace for Long Team Trials with a CM debuffer option; weak on Dirt/Sprint/Mile and unsuited to Front Runner.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/541251",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Long": "A"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": "stamina",
+    "game8_label": "Long A rank badge",
+    "sparks_needed": "1 End Closer spark (B→A); 3★ Long plus Stamina/Power; 7★ Mile for Trackblazer",
+    "key_skills": [
+      "Flowery ☆ Maneuver (unique)",
+      "Straightaway Spurt / Nimble Navigator",
+      "Swinging Maestro",
+      "Mystifying Murmur (CM debuff option)"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 102501,
+    "name": "[Creeping Shadow] Manhattan Cafe",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Long Late Surger with +30% Stamina growth and recovery, but 0% growth elsewhere makes Speed/Power hard to build.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/568614",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "SS"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": "speed",
+    "game8_label": "Off-Meta; Team Trials Long: SS",
+    "sparks_needed": "Not strictly required: Stamina/Power first (12+ Stamina), then Long sparks; Medium/Mile only for Trackblazer",
+    "key_skills": [
+      "Chasing After You (unique)",
+      "Relax (Potential 3)",
+      "Swinging Maestro",
+      "On Your Left! / Scramble"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 102601,
+    "name": "[MB-19890425] Mihono Bourbon",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Front"
+      }
+    ],
+    "role": null,
+    "notes": "Solid Medium Front Runner for Team Trials, but limited to front-running and weak on Dirt.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536312",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium A Rank",
+    "sparks_needed": "Recommended: Medium sparks and Front Runner sparks (A to S); 1 Long spark optional",
+    "key_skills": [
+      "Taking the Lead",
+      "Trackblazer",
+      "Front Runner Straightaways/Corners",
+      "564 Escapades"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 102602,
+    "name": "[CODE: ICING] Mihono Bourbon",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Front"
+      },
+      {
+        "distance": "Mile",
+        "style": "Front"
+      },
+      {
+        "distance": "Medium",
+        "style": "Front"
+      },
+      {
+        "distance": "Long",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Self-sufficient, easy-to-build Front Runner with strong growths, but useless outside Front and on Dirt.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/580437",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "SS",
+      "Mile": "SS",
+      "Medium": "SS",
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Mile: SS Rank",
+    "sparks_needed": "Not required for Medium; 1 spark each to bring Mile or Long to A",
+    "key_skills": [
+      "Escape Artist",
+      "Groundwork",
+      "Concentration",
+      "Swinging Maestro"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 102701,
+    "name": "[Down the Line] Mejiro Ryan",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Long",
+        "style": "Late"
+      }
+    ],
+    "role": "parent",
+    "notes": "Strong Medium Late Surger and a frequently used CM legacy for her unique; gamble skill has strict triggers and her career is Long-heavy.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536297",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium A rank badge (Team Trials)",
+    "sparks_needed": "Medium sparks (A→S); at least 1 Long spark (B→A); Stamina/Power sparks",
+    "key_skills": [
+      "Let's Pump Some Iron (strict trigger)",
+      "Rising Dragon",
+      "On Your Left! / Professor of Curvature",
+      "Swinging Maestro"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-08"
+  },
+  {
+    "card_id": 102702,
+    "name": "[Marguerite Latte] Mejiro Ryan",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Strong on select Medium courses with downhills (esp. Kyoto 2200), but her unique and gold skills are track-dependent.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/636507",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: A",
+    "sparks_needed": "3* Medium spark and at least 1 Long spark (B->A); Stamina/Power prioritized",
+    "key_skills": [
+      "A Warm Cup For You (unique)",
+      "Determined Descent / Master of Declines",
+      "564 Escapades",
+      "Head-On / Nimble Navigator"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 9, 2026"
+  },
+  {
+    "card_id": 102801,
+    "name": "[Buono ☆ Alla Moda] Hishi Akebono",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Consistent Sprint Pace Chaser for Team Trials with a good unique, but average potential skills and little Champions Meeting value.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/564091",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Sprint S Rank",
+    "sparks_needed": "Recommended: 3★+ Sprint sparks; 1★ Mile in Trackblazer",
+    "key_skills": [
+      "YUMMY☆SPEED! (unique)",
+      "Head-On",
+      "Sprinting Gear",
+      "Professor of Curvature"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 8, 2026"
+  },
+  {
+    "card_id": 102901,
+    "name": "[Darl'n Snowflake] Yukino Bijin",
+    "tt_tier": "A",
+    "cm_tier": "A",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Solid Medium Pace Chaser with good acceleration, but not groundbreaking versus other Medium Pace Chasers.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/613639",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Dirt": "A"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "Pace",
+    "cm_needs_sparks": true,
+    "cm_debuffer_type": null,
+    "game8_label": "A rank shown for Medium and Pace Chaser; no tier/Off-Meta label",
+    "sparks_needed": "Not required; Medium A->S optional; 1 Dirt spark if running Dirt",
+    "key_skills": [
+      "No Stopping Me!",
+      "Head-On",
+      "Snow Bright, Snow Flight (unique)",
+      "Determined Descent"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 103001,
+    "name": "[Rosy Dreams] Rice Shower",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Decent Long Pace Chaser with built-in recovery; 0% Speed/Power growth and downhill-dependent acceleration.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536313",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long A rank badge",
+    "sparks_needed": "Long sparks plus Stamina/Power; Mile sparks only for Trackblazer",
+    "key_skills": [
+      "Cooldown",
+      "Determined Descent",
+      "My True Strength",
+      "Blue Rose Closer (unique)"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 103002,
+    "name": "[Vampire Makeover!] Rice Shower",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": "support/pacer",
+    "notes": "Solid Long pacer with niche CM debuffer use and innate recovery, but relies on other skills for velocity/acceleration.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/567547",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long: A",
+    "sparks_needed": "Not required; Stamina/Power sparks, preferably Long sparks on Veterans",
+    "key_skills": [
+      "Every Rose Has Its Fangs (unique, stamina drain)",
+      "Calm and Collected",
+      "My True Strength",
+      "Tantalizing Trick"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 103101,
+    "name": "[Always Electrifying] Ines Fujin",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Medium Front Runner especially at Tokyo, but weaker on other tracks amid tough Front competition.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/597585",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium S Rank",
+    "sparks_needed": "Recommended: 3★+ Medium sparks (A to S)",
+    "key_skills": [
+      "All Charged! It's Go Time! (unique)",
+      "Wild Wind",
+      "Restless",
+      "Fast-Paced"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 8, 2026"
+  },
+  {
+    "card_id": 103102,
+    "name": "[Melt Your Heart] Ines Fujin",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Front"
+      },
+      {
+        "distance": "Medium",
+        "style": "Front"
+      },
+      {
+        "distance": "Long",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Low-investment, nearly complete all-around Front Runner kit with an easy unique, but Speed-skewed growths.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/636508",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "SS",
+      "Medium": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; SS Rank beside Mile, Medium (context unlabeled)",
+    "sparks_needed": "Distance sparks for chosen distance; Long (C) needs spark improvements",
+    "key_skills": [
+      "Fresh☆Parlor (unique)",
+      "Groundwork",
+      "Front Runner Savvy ◯",
+      "Focus / Early Lead"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-09"
+  },
+  {
+    "card_id": 103201,
+    "name": "[Tach-nology] Agnes Tachyon",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": "debuffer",
+    "notes": "Game8 lists her as a CM speed debuffer. Strong Medium Pace Chaser/debuffer with recovery; weak Sprint/Mile/Dirt and a risky NHK Mile Cup goal switch.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536293",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S",
+      "Long": "S"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": "speed",
+    "game8_label": "Medium S rank badge",
+    "sparks_needed": "Medium sparks to reach S for Team Trials; Stamina/Power; Mile/Long for Trackblazer",
+    "key_skills": [
+      "U=ma2 (unique, recovery)",
+      "Race Planner",
+      "Dominator",
+      "Professor of Curvature"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 103301,
+    "name": "[Starry Nocturne] Admire Vega",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "End"
+      },
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Long",
+        "style": "End"
+      },
+      {
+        "distance": "Long",
+        "style": "Late"
+      }
+    ],
+    "role": null,
+    "notes": "Decent Medium End Closer with many End skills and recovery, but her unique's stronger version requires staying at the back.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/583792",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: A",
+    "sparks_needed": "Medium sparks to S suggested; Long needs 4 Long sparks (C->A); 4 Mile sparks for Trackblazer; Late sparks for Late build",
+    "key_skills": [
+      "Shooting Star of Dioskouroi (unique)",
+      "Serenity",
+      "Sturm und Drang",
+      "Nimble Navigator / Take the Chance"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 103401,
+    "name": "[Edomurasaki] Inari One",
+    "tt_tier": "S",
+    "cm_tier": "S",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "End"
+      },
+      {
+        "distance": "Medium",
+        "style": "End"
+      },
+      {
+        "distance": "Long",
+        "style": "End"
+      },
+      {
+        "distance": "Mile",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Solid, versatile End Closer but not a must-have; outclassed by stronger End Closers and her unique is inconsistent.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/597849",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S",
+      "Long": "S",
+      "Dirt": "S"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "End",
+    "cm_needs_sparks": false,
+    "cm_debuffer_type": null,
+    "game8_label": "S Rank icons for Dirt (meaning unclear; no explicit tier label)",
+    "sparks_needed": "Mile sparks as many as possible for Mile S; 12+ Stamina sparks; not stated as required",
+    "key_skills": [
+      "Now We're Cruisin' (unique)",
+      "Straightaway Spurt",
+      "Tail Nine",
+      "Master of the Sands"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 103402,
+    "name": "[Golden Dream] Inari One",
+    "tt_tier": "S",
+    "cm_tier": "A",
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "End"
+      },
+      {
+        "distance": "Dirt",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong late-race kit for Long End Closer, but lacks innate mid-race velocity and recovery.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/617994",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "S"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "End",
+    "cm_needs_sparks": false,
+    "cm_debuffer_type": null,
+    "game8_label": "Long: S Rank; A Rank (unlabeled category); no overall label",
+    "sparks_needed": "Yes: 3★ Long sparks; 1★ Mile for Trackblazer",
+    "key_skills": [
+      "Firelight (unique)",
+      "Encroaching Shadow",
+      "Innate Experience",
+      "Swinging Maestro / Serenity"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 103501,
+    "name": "[Get to Winning!] Winning Ticket",
+    "tt_tier": "B",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      }
+    ],
+    "role": null,
+    "notes": "Decent F2P Medium Late Surger; no innate recovery, block-dependent unique, weaker at Long.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536299",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "B",
+      "Long": "B"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium B Rank",
+    "sparks_needed": "Not strictly required (Medium A); Medium sparks on Veterans and Stamina/Power recommended; Mile for Trackblazer",
+    "key_skills": [
+      "Fast and Furious",
+      "Position Pilfer",
+      "Late Surger Corners / Straightaways",
+      "On Your Left! / Nimble Navigator"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 103502,
+    "name": "[Dream Deliverer] Winning Ticket",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Overall okay Medium Late Surger with a big stacking final-straight unique, but kit is late-race heavy and needs mid-race skills.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/607445",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: S",
+    "sparks_needed": "3*+ Medium sparks suggested; 10 Mile sparks for Trackblazer (F->B)",
+    "key_skills": [
+      "Ticket to Your Dreams! (unique)",
+      "Come What May (Potential 5)",
+      "15,000,000 CC / Position Pilfer",
+      "Slick Surge / Take the Chance"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 103601,
+    "name": "[unsigned] Air Shakur",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "End"
+      },
+      {
+        "distance": "Long",
+        "style": "End"
+      }
+    ],
+    "role": null,
+    "notes": "Usable Medium End Closer with two gold velocity skills, but no gold recovery, Wit-only growth, and outclassed by top options.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/603280",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium A Rank",
+    "sparks_needed": "Recommended: Medium sparks for Medium S; 7 Mile sparks in Trackblazer (B Mile)",
+    "key_skills": [
+      "trigger:BEAT (unique)",
+      "Moonlit Flash",
+      "Elated",
+      "Straightaway Spurt"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 103701,
+    "name": "[Meisterschaft] Eishin Flash",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Team Trials Medium Late Surger with good speed skills, but no recovery and 0% Stamina growth make her a gamble.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/558104",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: S Rank",
+    "sparks_needed": "Yes: Medium sparks to raise A->S",
+    "key_skills": [
+      "Schwarzes Schwert (unique)",
+      "Medium Corners ◯",
+      "In Body and Mind",
+      "Professor of Curvature"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 103702,
+    "name": "[Precise Chocolatier] Eishin Flash",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      }
+    ],
+    "role": "debuffer",
+    "notes": "Game8 lists her as a CM speed debuffer. Decent Medium Late Surger debuffer with Dominator; weak on Dirt/Sprint/Mile and easier Dominators exist.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/580438",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": "speed",
+    "game8_label": "Medium A rank badge",
+    "sparks_needed": "Medium sparks (A→S) for Team Trials",
+    "key_skills": [
+      "Guten Appetit ♪ (unique)",
+      "Dominator",
+      "Flash Forward",
+      "Homestretch Haste"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 103801,
+    "name": "[Fille Éclair] Curren Chan",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      },
+      {
+        "distance": "Sprint",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Easy-to-train Sprint Pace Chaser with good Speed/Power growth and debuffs, but Off-Meta and her unique can miss if she leads.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/537177",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Sprint: S",
+    "sparks_needed": "Recommended, not required: Power and Turf sparks; 7* Mile sparks for Trackblazer (D->A)",
+    "key_skills": [
+      "#LookatCurren (unique)",
+      "Prepared to Pass (Potential 4)",
+      "Adored by All (Potential 5, debuff)",
+      "Turbo Sprint / Sprinting Gear"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 103802,
+    "name": "[Ma Chérie of the New Moon] Curren Chan",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Okay Sprint Pace Chaser that shines on 1000m tracks but is more modest at the usual 1200m CM distance.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/597848",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Sprint SS Rank",
+    "sparks_needed": "Recommended: 3★+ Turf and 3★+ Sprint sparks; 7★ Mile for Trackblazer (D to A)",
+    "key_skills": [
+      "One True Color (unique)",
+      "Turbo Sprint",
+      "Pace Chaser Corners ◯",
+      "Budding Blossom"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 103901,
+    "name": "[Princess of Pink] Kawakami Princess",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Mile",
+        "style": "Late"
+      }
+    ],
+    "role": null,
+    "notes": "Competitive Medium Late Surger, but her unique is hard to trigger and she is crowded out by better options.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/568906",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium: A Rank",
+    "sparks_needed": "Recommended: Medium sparks for A->S (random)",
+    "key_skills": [
+      "A Princess Must Seize Victory! (unique)",
+      "Rising Dragon",
+      "No Stopping Me!",
+      "Corner Recovery ◯"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 104001,
+    "name": "[Authentic / 1928] Gold City",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Late"
+      }
+    ],
+    "role": null,
+    "notes": "Okay Mile Late Surger with good growth and On Your Left!; inconsistent unique and B Medium/Long.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/555980",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Mile A rank badge",
+    "sparks_needed": "3★+ Mile, 1★ Medium and 1★ Long sparks; 12+ Stamina sparks",
+    "key_skills": [
+      "KEEP IT REAL. (unique)",
+      "On Your Left!",
+      "Keen Eye",
+      "Slipstream"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 104002,
+    "name": "[Autumn Cosmos] Gold City",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Late"
+      },
+      {
+        "distance": "Medium",
+        "style": "Late"
+      }
+    ],
+    "role": null,
+    "notes": "Decent Mile Late Surger with good growth, but her unique is hard to trigger (needs her blocked) and she is Off-Meta.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/570623",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "A",
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: A (badge meaning unclear)",
+    "sparks_needed": "Not strictly required; 3*+ Mile sparks to reach S, plus 1* Medium and 1* Long for career races",
+    "key_skills": [
+      "Dancing in the Leaves (unique)",
+      "Slick Surge / Updrafters",
+      "Triumphant Pulse",
+      "Battle Formation (debuffer build)"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 104101,
+    "name": "[Blossom in Learning] Sakura Bakushin O",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Easy-to-build Sprint Front Runner with +20% Speed growth, but Off-Meta with weak Medium/Long.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536298",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Sprint S Rank",
+    "sparks_needed": "Sprint sparks for Team Trials; 1 Mile spark optional in Trackblazer (B to A); Power then Guts blue sparks",
+    "key_skills": [
+      "Groundwork",
+      "Turbo Sprint",
+      "Sprinting Gear",
+      "Playtime's Over!"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 104201,
+    "name": "[Rocket☆Star] Seeking the Pearl",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Flexible Sprint/Mile Pace Chaser with solid growths, but cannot fully use her kit until Evolution Skills.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/613773",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "S",
+      "Mile": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; S Rank for Mile and Sprint",
+    "sparks_needed": "Not strictly required; Mile sparks for Mile S suggested",
+    "key_skills": [
+      "I'm Possible! (unique)",
+      "Big-Sisterly",
+      "Head-On",
+      "Mile Corners ◯"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 104401,
+    "name": "[Platanus Witch] Sweep Tosho",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "End"
+      },
+      {
+        "distance": "Long",
+        "style": "End"
+      }
+    ],
+    "role": "debuffer",
+    "notes": "Strong Medium End Closer speed debuffer; 0% Stamina growth, few mid-race velocity skills, weak Long.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/603277",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S",
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium S rank badge",
+    "sparks_needed": "Medium sparks via Veterans; 7 Long sparks for Trackblazer (D→A)",
+    "key_skills": [
+      "Petrifying Gaze",
+      "Victory Belongs to Me—Strelitzia! (unique)",
+      "From the Brink",
+      "Daring Strike"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 104501,
+    "name": "[Murmuring Stream] Super Creek",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong F2P Long Pace Chaser with two solid recovery skills, but weak off Long and needs maxed Potential.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536309",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long: SS",
+    "sparks_needed": "Not strictly required; Long, Stamina and Power sparks; 10* Mile sparks for Trackblazer (G->C)",
+    "key_skills": [
+      "Clear Heart (unique, recovery)",
+      "Swinging Maestro (Potential 5)",
+      "Head-On / My True Strength",
+      "Professor of Curvature / Long Corners"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 104502,
+    "name": "[Chiffon-Wrapped Mummy] Super Creek",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": "debuffer",
+    "notes": "Game8 lists her as a CM stamina debuffer. Good Medium Pace Chaser for Team Trials and useful parent for shorter-distance Pace Chaser aces; low Stamina growth hurts Long.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/567548",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": "stamina",
+    "game8_label": "Off-Meta; Medium A Rank; Champions Meeting 'pretty average'",
+    "sparks_needed": "Recommended: 3★ Medium sparks; Sprint/Mile builds need many sparks (10★ reaches C)",
+    "key_skills": [
+      "Give Mummy a Hug ♡ (unique)",
+      "Pace Chaser Corners ◯",
+      "Professor of Curvature",
+      "Mystifying Murmur"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 104601,
+    "name": "[LOVE☆4EVER] Smart Falcon",
+    "tt_tier": "SS",
+    "cm_tier": "S",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "Front"
+      },
+      {
+        "distance": "Mile",
+        "style": "Front"
+      },
+      {
+        "distance": "Medium",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Dirt Front Runner with mid-race unique; pairs well with Copano Rickey; strong Dirt Front Runner ace with rare Dirt aptitude, weak on Turf and Long.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/541253",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "SS",
+      "Dirt": "SS"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "Front",
+    "cm_needs_sparks": false,
+    "cm_debuffer_type": null,
+    "game8_label": "SS and S rank badges beside Dirt (unlabeled); no Off-Meta label",
+    "sparks_needed": "Mile sparks suggested for Dirt TT build; Turf would need 10 sparks",
+    "key_skills": [
+      "SPARKLY☆STARDOM (unique)",
+      "Trending in the Charts!",
+      "Oi Racecourse ◯",
+      "Front Runner Corners ◯"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 104602,
+    "name": "[Twilight Triumph] Smart Falcon",
+    "tt_tier": "SS",
+    "cm_tier": "A",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "Front"
+      },
+      {
+        "distance": "Mile",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Good Dirt Front Runner with a useful mid-race unique, but usually outperformed by a well-built Copano Rickey.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/607408",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Dirt": "SS"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "Front",
+    "cm_needs_sparks": false,
+    "cm_debuffer_type": null,
+    "game8_label": null,
+    "sparks_needed": "None for Dirt (already A); Mile sparks to S; at least 6 Stamina sparks; Turf sparks only for Turf",
+    "key_skills": [
+      "α-star (unique)",
+      "Front Runner Corners ◯",
+      "Top Runner / Trending in the Charts!",
+      "Be the Center!"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 104701,
+    "name": "[Heroic Author] Zenno Rob Roy",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Solid Medium Pace Chaser with built-in gold recovery and velocity, but lacks acceleration and is not a CM standout.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/626491",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: S",
+    "sparks_needed": "Not required; Medium sparks to S suggested for TT/CM; Mile sparks for Trackblazer",
+    "key_skills": [
+      "Race Planner",
+      "Refraction Arc",
+      "Pace Chaser Corners",
+      "Medium Corners"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 104801,
+    "name": "[Jokester ☆ Vibes] Tosen Jordan",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Mixed-bag kit; a workable Medium Pace Chaser but her unique's conditions limit consistency.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/571291",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium A Rank",
+    "sparks_needed": "Recommended: 3★ Medium spark; Mile/Long sparks only for Trackblazer",
+    "key_skills": [
+      "Pop & Polish (unique)",
+      "Race Planner",
+      "564 Escapades",
+      "Professor of Curvature"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 104901,
+    "name": "[Desperate Measures] Nakayama Festa",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "Late"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Best as a Medium Late Surger, but RNG-dependent unique and no innate recovery keep her from the top.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/617995",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium: A Rank",
+    "sparks_needed": "Recommended (not required): Medium sparks; Mile/Long for Trackblazer",
+    "key_skills": [
+      "Laugh at the Odds (unique)",
+      "Late Surger Straightaways / Medium Straightaways",
+      "Be Still",
+      "Nothing Ventured"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 105001,
+    "name": "[Nevertheless] Narita Taishin",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong PvP Long End Closer thanks to Nemesis and Encroaching Shadow; poor Sprint/Mile and high Stamina needs.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/541215",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long SS rank badge",
+    "sparks_needed": "3★+ Long pink sparks for Team Trials; 4-7★ Mile only for Trackblazer",
+    "key_skills": [
+      "Nemesis (unique)",
+      "Encroaching Shadow",
+      "Sleeping Lion",
+      "Straightaway Spurt"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 105002,
+    "name": "[Difference Engineer] Narita Taishin",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "End"
+      },
+      {
+        "distance": "Medium",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Medium End Closer with great late acceleration and a good unique, but stamina-heavy career and Off-Meta.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/607444",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long: SS",
+    "sparks_needed": "3*+ Medium sparks for TT; 7* Mile spark for Trackblazer (D->A); 12+ Stamina sparks",
+    "key_skills": [
+      "Hephaestus (unique)",
+      "From the Brink (Potential 5)",
+      "Breakin' Ahead",
+      "564 Escapades"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 105101,
+    "name": "[Layered Petals] Nishino Flower",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Sprint Pace Chaser ace and meta Sprint/Mile parent via Budding Blossom; strict positioning and zero Stamina growth.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/590844",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "SS",
+      "Mile": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Sprint SS Rank; described as meta parent for Sprint and Mile",
+    "sparks_needed": "Recommended: 3★ Sprint and 3★ Turf (Sprint A to S); 10★ Medium only for Medium events/Trackblazer",
+    "key_skills": [
+      "Budding Blossom (unique)",
+      "564 Escapades",
+      "Beeline Burst",
+      "Pace Chaser Corners ◯"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 105201,
+    "name": "[Bestest Prize ♪] Haru Urara",
+    "tt_tier": "B",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "Late"
+      },
+      {
+        "distance": "Mile",
+        "style": "Late"
+      }
+    ],
+    "role": null,
+    "notes": "Easy-to-max Dirt Late Surger fallback, but Off-Meta with poor growths and most Dirt options are better.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536294",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Dirt": "B"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Dirt: B Rank",
+    "sparks_needed": "Recommended: Mile sparks (B->A); 10+ Turf sparks for Trackblazer",
+    "key_skills": [
+      "564 Escapades",
+      "Position Pilfer",
+      "Leap Forward",
+      "Comeback"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 105202,
+    "name": "[New Year ♪ New Urara!] Haru Urara",
+    "tt_tier": "A",
+    "cm_tier": "S",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "End"
+      },
+      {
+        "distance": "Dirt",
+        "style": "Late"
+      },
+      {
+        "distance": "Mile",
+        "style": "Late"
+      },
+      {
+        "distance": "Mile",
+        "style": "End"
+      },
+      {
+        "distance": "Sprint",
+        "style": "Late"
+      },
+      {
+        "distance": "Sprint",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Dirt Mile/Sprint Late Surger ace for Team Trials; poor Turf/Long and Hard Worker triggers too early for CM.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/575508",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Dirt": "A"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "End",
+    "cm_needs_sparks": false,
+    "cm_debuffer_type": null,
+    "game8_label": "Dirt A and S rank badges (event not named)",
+    "sparks_needed": "3★ Mile sparks plus Stamina/Power; 10★ Turf only for Trackblazer",
+    "key_skills": [
+      "114th Time's the Charm (unique)",
+      "Hard Worker",
+      "On Your Left! / Slick Surge",
+      "Mile Straightaways / Late Surger Corners"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 105301,
+    "name": "[Iron Ambition] Bamboo Memory",
+    "tt_tier": "A",
+    "cm_tier": "S",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "End"
+      },
+      {
+        "distance": "Sprint",
+        "style": "Late"
+      },
+      {
+        "distance": "Mile",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Mile Late Surger and viable CM pick with two gold velocity skills, but acceleration is inconsistent.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/607406",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "A",
+      "Mile": "A"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "End",
+    "cm_needs_sparks": true,
+    "cm_debuffer_type": null,
+    "game8_label": "Mile: A / S badges (no Off-Meta label)",
+    "sparks_needed": "Mile sparks recommended (to S); Long sparks needed for Long races (G)",
+    "key_skills": [
+      "Red-Hot Discipline! (unique)",
+      "Rising Dragon",
+      "Full of Vigor",
+      "Fearless"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 105601,
+    "name": "[Rising☆Fortune] Matikanefukukitaru",
+    "tt_tier": "B",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Late"
+      }
+    ],
+    "role": null,
+    "notes": "A Long Late Surger stand-in with 20% Stamina growth but a lackluster kit and hard-to-activate unique; easily replaceable.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536296",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "B",
+      "Long": "B"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long B Rank",
+    "sparks_needed": "Recommended: 3★+ Long sparks (A to S); 4★ Mile in Trackblazer; 12+ Stamina",
+    "key_skills": [
+      "Slick Surge",
+      "Scramble",
+      "Swinging Maestro",
+      "Professor of Curvature"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 105602,
+    "name": "[Lucky Tidings] Matikanefukukitaru",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Late"
+      }
+    ],
+    "role": null,
+    "notes": "Solid Long Late Surger with an easy unique, but no innate recovery and heavy Stamina needs.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/562609",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long: A Rank",
+    "sparks_needed": "Recommended: 3★+ Long sparks to reach S; Mile only for Trackblazer",
+    "key_skills": [
+      "Bountiful Harvest (unique)",
+      "Innate Experience",
+      "Overwhelming Pressure",
+      "Slick Surge / Scramble"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 105801,
+    "name": "[Turbulent Blue] Meisho Doto",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Competitive Medium Pace Chaser with a useful unique; needs better recovery for Long and has poor Sprint/Mile/Dirt.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/557789",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium A Rank",
+    "sparks_needed": "Medium sparks plus Stamina/Power; 10★ Mile only for Trackblazer",
+    "key_skills": [
+      "I Never Goof Up! (unique)",
+      "Speed Star",
+      "Up-Tempo",
+      "Gourmand / Swinging Maestro"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 105802,
+    "name": "[Dot-o'-Lantern] Meisho Doto",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Decent Medium Pace Chaser, more consistent than her original, but no clear edge over other Pace Chasers.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/613913",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: S",
+    "sparks_needed": "Recommended: Medium sparks to S; 10 Mile sparks for Trackblazer (to B)",
+    "key_skills": [
+      "Swinging Maestro",
+      "Neck and Neck",
+      "On the Attack",
+      "Spooky, Scary, Happy (unique)"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 105901,
+    "name": "[Off the Line] Mejiro Dober",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Medium Late Surger ace and good Legacy for Late/End runners, but strict unique conditions and 0% Stamina growth.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/572255",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium S Rank",
+    "sparks_needed": "Not required (Medium A); 3★+ Medium sparks suggested",
+    "key_skills": [
+      "Moving Past, and Beyond (unique)",
+      "Late Surger Corners ◯",
+      "Slick Surge",
+      "Come What May"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 105902,
+    "name": "[Sapphire Sojourn] Mejiro Dober",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Very competitive Late Surger on downhill Medium tracks (Kyoto/Hanshin), but her unique fails on some tracks and RNG-heavy kit.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/603279",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: S Rank",
+    "sparks_needed": "Yes: 3★ Medium sparks (A->S)",
+    "key_skills": [
+      "Wherever This Wonder Leads (unique)",
+      "From the Brink",
+      "Let's Pump Some Iron",
+      "Moving Past, and Beyond"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 106001,
+    "name": "[Poinsettia Ribbon] Nice Nature",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      }
+    ],
+    "role": "debuffer",
+    "notes": "Game8 lists her as a CM stamina debuffer. Great Late Surger debuffer in Champions Meeting; needs high Stamina and max Potential to unlock her best debuffs.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536287",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": "stamina",
+    "game8_label": "Team Trials Medium A Rank",
+    "sparks_needed": "3★ Medium aptitude spark recommended; Stamina/Power sparks",
+    "key_skills": [
+      "Mystifying Murmur",
+      "All-Seeing Eyes",
+      "Swinging Maestro",
+      "Ramp Up"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 106002,
+    "name": "[Run & Win] Nice Nature",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Late"
+      },
+      {
+        "distance": "Long",
+        "style": "Late"
+      }
+    ],
+    "role": "debuffer",
+    "notes": "Game8 lists her as a CM speed debuffer. Late-race Medium ace and CM speed debuffer, but positioning-dependent and skippable per the guide.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/596601",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Long": "A"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": "speed",
+    "game8_label": "Medium: A; tagged Debuffer (no Off-Meta label)",
+    "sparks_needed": "Not strictly required; Medium sparks for S chance; 4 Mile sparks for Trackblazer",
+    "key_skills": [
+      "Go☆Go☆Goal! (unique)",
+      "No Stopping Me! (Potential 5)",
+      "Dominator",
+      "Professor of Curvature / See Ya Later!"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 106101,
+    "name": "[King of Emeralds] King Halo",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Late"
+      }
+    ],
+    "role": null,
+    "notes": "Free Turf Sprint Late Surger stand-in for Team Trials with a hard-to-trigger unique and weak potential skills.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536295",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Sprint A Rank",
+    "sparks_needed": "Optional; 3★+ Sprint sparks recommended; Mile/Medium sparks optional for career",
+    "key_skills": [
+      "Call Me King (unique)",
+      "Blinding Flash",
+      "On Your Left!",
+      "Sprinting Gear"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 106102,
+    "name": "[Cheerleader in Noble White] King Halo",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Late"
+      },
+      {
+        "distance": "Sprint",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Strong Sprint Late Surger and permanent Sprint team member, but needs high Wit to avoid Rushed disabling her unique.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/596602",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Sprint: SS Rank",
+    "sparks_needed": "Sprint sparks recommended for Team Trials; End Closer build needs 7 End sparks (D->A)",
+    "key_skills": [
+      "Louder! Tracen Cheer! (unique)",
+      "Late Surger Straightaways",
+      "Rising Dragon",
+      "564 Escapades"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 106201,
+    "name": "[Clippety-Tippety-Clop] Matikanetannhauser",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Late"
+      },
+      {
+        "distance": "Long",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Solid budget Long ace with recovery unique and 20% Stamina growth; unremarkable kit and weak outside Medium/Long.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/585855",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long A Rank badge",
+    "sparks_needed": "3★ Long pink spark plus Stamina/Power; Mile only for Trackblazer (needs C)",
+    "key_skills": [
+      "Go, Go, Mun! (unique, recovery)",
+      "Overwhelming Pressure",
+      "Swinging Maestro",
+      "On Your Left!"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 106401,
+    "name": "[Line Breakthrough] Mejiro Palmer",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Front"
+      },
+      {
+        "distance": "Long",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Long Front Runner/Runaway with good survivability, also usable as sacrificial lead, but weaker than Kitasan Black.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/597845",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Long": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Long: A",
+    "sparks_needed": "Long sparks (to S) worth getting; Mile sparks for Trackblazer (F->B)",
+    "key_skills": [
+      "Keep Pushing Ahead (unique)",
+      "Groundwork",
+      "Swinging Maestro",
+      "Vanguard Spirit"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 106501,
+    "name": "[Fun☆Fun☆Party Night] Daitaku Helios",
+    "tt_tier": "SS",
+    "cm_tier": "A",
+    "recommended": [
+      {
+        "distance": "Mile",
+        "style": "Front"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      },
+      {
+        "distance": "Dirt",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Flexible Mile racer (Runaway recommended for Team Trials) with 15% Speed/Power growth; weak at Long and on Dirt.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/636506",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "SS"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "Pace",
+    "cm_needs_sparks": true,
+    "cm_debuffer_type": null,
+    "game8_label": "Unlabeled rank badges (SS-style next to Mile, A-style beside it); no explicit tier text",
+    "sparks_needed": "Recommended: Mile sparks for Mile S; Long sparks only for optional Arima Kinen hidden event",
+    "key_skills": [
+      "Changing Gears",
+      "Mile Straightaways",
+      "Mile Corners",
+      "Reckless Charge"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 106701,
+    "name": "[Natural Brilliance] Satono Diamond",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Late"
+      },
+      {
+        "distance": "Medium",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Solid Medium/Long Late Surger ace with a Gold Recovery, but nothing in her kit sets her apart.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/587494",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A",
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Long: S Rank; CM22 linked",
+    "sparks_needed": "Yes: plenty of Long sparks to reach S",
+    "key_skills": [
+      "Eternal Encompassing Shine (unique)",
+      "Lie in Wait",
+      "Scramble",
+      "Behold Thine Emperor's Divine Might"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 106702,
+    "name": "[Jade's Prosperity] Satono Diamond",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Late"
+      }
+    ],
+    "role": "ace",
+    "notes": "Decent Long Late Surger with a fitting kit and built-in recovery; narrow Long focus and stronger options expected later.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/626494",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": null,
+    "sparks_needed": "Plenty of Long sparks to reach S",
+    "key_skills": [
+      "Claw Forward",
+      "Stamina Siphon",
+      "Rain Cloud Bolt (unique)",
+      "Swinging Maestro"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-10-21"
+  },
+  {
+    "card_id": 106801,
+    "name": "[Gilded Shrine to Glory] Kitasan Black",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "One of the best parents for Long Front Runners via Victory Cheer!, but narrow outside the Long/Front niche.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/583950",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Long: SS",
+    "sparks_needed": "Long sparks recommended; 4* Mile sparks for Trackblazer only",
+    "key_skills": [
+      "Victory Cheer! (unique)",
+      "Taking the Lead / Early Lead",
+      "Leader's Pride",
+      "Swinging Maestro"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 106802,
+    "name": "[Crane's Ambition] Kitasan Black",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Meta Medium Front Runner and great Front Runner parent; needs recovery skills and is poor on Dirt/Sprint.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/626492",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Medium SS Rank; described as the Medium Front Runner meta choice",
+    "sparks_needed": "Recommended: Medium sparks for Team Trials; 4★ Mile only for Trackblazer; 12+ Stamina",
+    "key_skills": [
+      "Taking the Lead",
+      "Groundwork",
+      "Escape Artist",
+      "Rosy Outlook"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 106901,
+    "name": "[Strength in Full Bloom] Sakura Chiyono O",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Decent Medium Pace Chaser for Team Trials with an easy unique, but Spring Spectacle is seasonal and aptitudes are narrow.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/579926",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Medium: A Rank",
+    "sparks_needed": "Optional: 3★+ Mile/Medium sparks if racing those distances",
+    "key_skills": [
+      "Ambition to Surpass the Sakura (unique)",
+      "Medium Corners ◯",
+      "Pace Chaser Savvy ◯",
+      "Speed Star"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 107101,
+    "name": "[Crystalline] Mejiro Ardan",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Solid Medium Pace Chaser with 20% Wit growth; low Speed growth, weak Long/Dirt, and Legs of Glass penalty.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/581631",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; A rank badge",
+    "sparks_needed": "Medium A→S optional; 7 Long sparks only if targeting the Kikuka Sho",
+    "key_skills": [
+      "A Lifelong Dream, A Moment's Flight (unique)",
+      "Come What May",
+      "Head-On",
+      "Race Planner"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-10"
+  },
+  {
+    "card_id": 107201,
+    "name": "[Blazed Head, Covered Fists] Yaeno Muteki",
+    "tt_tier": "A",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Okay Medium Pace Chaser with a decent unique, but 0% Speed/Stamina growth makes her Off-Meta.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/595720",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Medium": "A"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Medium: A",
+    "sparks_needed": "Medium sparks recommended for S; single Mile spark suggested",
+    "key_skills": [
+      "Peerless Dance of Flowering Flames (unique)",
+      "Unyielding (Potential 5)",
+      "It's On!",
+      "Gourmand"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 107401,
+    "name": "[Brunissage Line] Mejiro Bright",
+    "tt_tier": "S",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Long",
+        "style": "Late"
+      },
+      {
+        "distance": "Long",
+        "style": "End"
+      }
+    ],
+    "role": "ace",
+    "notes": "Viable Long Late Surger with strong recovery, but needs heavy Stamina and lacks innate speed skills for PvP.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/541718",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Long": "S"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Team Trials Long S Rank",
+    "sparks_needed": "Recommended (not strictly required): Long sparks; 4 Mile sparks in Trackblazer",
+    "key_skills": [
+      "Lovely Spring Breeze (unique)",
+      "Indomitable",
+      "Of Calm Mind",
+      "Swinging Maestro"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 107801,
+    "name": "[Fluttertail Spirit] Yamanin Zephyr",
+    "tt_tier": "A",
+    "cm_tier": "A",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      },
+      {
+        "distance": "Sprint",
+        "style": "Pace"
+      }
+    ],
+    "role": null,
+    "notes": "Competent Mile/Sprint Pace Chaser with strong mid-race positioning, but weak unique and not a must-have.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/616984",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Mile": "A"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "Pace",
+    "cm_needs_sparks": true,
+    "cm_debuffer_type": null,
+    "game8_label": null,
+    "sparks_needed": "Recommended: several Mile sparks; 9+ Stamina sparks",
+    "key_skills": [
+      "Changing Gears",
+      "Ambitious Breeze",
+      "Head-On",
+      "Triumphant Pulse"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 108701,
+    "name": "[Flare] Aston Machan",
+    "tt_tier": "SS",
+    "cm_tier": null,
+    "recommended": [
+      {
+        "distance": "Sprint",
+        "style": "Front"
+      }
+    ],
+    "role": "ace",
+    "notes": "Excellent Sprint Front Runner and Sprint Front Runner legacy, notable for Sprint CMs; poor Medium/Long and G Late/End.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/613914",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831"
+    ],
+    "tt_tier_by_distance": {
+      "Sprint": "SS"
+    },
+    "cm_event": null,
+    "cm_style": null,
+    "cm_needs_sparks": null,
+    "cm_debuffer_type": null,
+    "game8_label": "Off-Meta; Sprint SS rank badge",
+    "sparks_needed": "Sprint sparks to reach S; Turf sparks for Power; 1+ Mile spark for Trackblazer Mile",
+    "key_skills": [
+      "Silent Letter (unique)",
+      "Groundwork",
+      "In High Spirits",
+      "Taking the Lead"
+    ],
+    "legacy_listed": true,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  },
+  {
+    "card_id": 109801,
+    "name": "[Eightfold☆Fortune] Copano Rickey",
+    "tt_tier": "SS",
+    "cm_tier": "S",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "Front"
+      },
+      {
+        "distance": "Dirt",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Front"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Meta Dirt Front Runner; wants 6 applicable passives, innate Solid Steps; top competitive Dirt pick with an always-activating unique, but needs ~6 green skills and is hard to build.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/607426",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Dirt": "SS"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "Front",
+    "cm_needs_sparks": false,
+    "cm_debuffer_type": null,
+    "game8_label": "Dirt: SS / S badges (no Off-Meta label)",
+    "sparks_needed": "3*+ Mile sparks recommended; Turf/Sprint sparks only for Trackblazer Triple Tiara route",
+    "key_skills": [
+      "Luck Runs My Way (unique)",
+      "Chance of Victory",
+      "Sunny Sign",
+      "Groundwork"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 109901,
+    "name": "[Starry Lightship] Hokko Tarumae",
+    "tt_tier": "S",
+    "cm_tier": "S",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      },
+      {
+        "distance": "Medium",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Unique accel Shine On, Tomakomai! fires at late-race start; competitive Dirt Mile Pace Chaser with a well-timed unique, but strict conditions make it a gamble and her legacy version is weak.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/626495",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Dirt": "S"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "Pace",
+    "cm_needs_sparks": false,
+    "cm_debuffer_type": null,
+    "game8_label": null,
+    "sparks_needed": "Recommended: Mile sparks for Mile S; 9+ Stamina plus Power",
+    "key_skills": [
+      "Shine On, Tomakomai! ☆ (unique)",
+      "Calm and Collected",
+      "Trending in the Charts!",
+      "Head-On"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "November 6, 2026"
+  },
+  {
+    "card_id": 110001,
+    "name": "[Butterfly Sting] Wonder Acute",
+    "tt_tier": "S",
+    "cm_tier": "A",
+    "recommended": [
+      {
+        "distance": "Dirt",
+        "style": "Pace"
+      },
+      {
+        "distance": "Mile",
+        "style": "Pace"
+      }
+    ],
+    "role": "ace",
+    "notes": "Usable Dirt/Mile Pace Chaser for Team Trials with reliable skills, but trails Copano Rickey for Champions Meeting.",
+    "sources": [
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/617996",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536352",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/536831",
+      "https://game8.co/games/Umamusume-Pretty-Derby/archives/631341"
+    ],
+    "tt_tier_by_distance": {
+      "Dirt": "S"
+    },
+    "cm_event": "CM22 Aquarius Cup 2 (Tokyo 1600m Dirt, 2026-11-17..27)",
+    "cm_style": "Pace",
+    "cm_needs_sparks": false,
+    "cm_debuffer_type": null,
+    "game8_label": "S and A rank badges beside Dirt (unlabeled); no Off-Meta label",
+    "sparks_needed": "Recommended: Mile sparks for Mile S",
+    "key_skills": [
+      "Never Say Never (unique)",
+      "Dancer in the Dirt",
+      "Big-Sisterly",
+      "Head-On"
+    ],
+    "legacy_listed": false,
+    "style_inferred_from_aptitude": false,
+    "source_updated": "2026-11-06"
+  }
+]
