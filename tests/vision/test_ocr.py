@@ -65,3 +65,11 @@ def test_multiline_reads_choice_panel(ocr):
     text = ocr.read_text(frame, (1060, 290, 580, 340), multiline=True)
     assert "Friendship" in text
     assert "Practice Perfect" in text
+
+
+@pytest.mark.slow
+def test_multiline_after_single_line_still_detects():
+    o = Ocr()  # fresh engine: single-line read first, then multiline (order used by the bot)
+    frame = cv2.imread(str(CHOICE_PANEL))
+    o.read_text(frame, (1100, 300, 300, 40))
+    assert "Practice Perfect" in o.read_text(frame, (1060, 290, 580, 340), multiline=True)

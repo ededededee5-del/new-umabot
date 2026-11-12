@@ -49,7 +49,8 @@ class Ocr:
         if crop.size == 0:
             return ""
         if multiline:
-            result = self._eng()(crop)
+            # Flags must be explicit: RapidOCR keeps use_det/use_cls from the previous call.
+            result = self._eng()(crop, use_det=True, use_cls=True, use_rec=True)
         else:
             big = cv2.resize(crop, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
             gray = cv2.cvtColor(big, cv2.COLOR_BGR2GRAY) if big.ndim == 3 else big
