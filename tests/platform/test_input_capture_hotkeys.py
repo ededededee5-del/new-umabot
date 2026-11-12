@@ -55,14 +55,31 @@ def settings(**kw):
 def test_frame_is_reference_size():
     grabbed = []
 
-    def grab(rect):
+    def grab(window):
+        rect = window.client_rect()
         grabbed.append(rect)
         return np.full((rect.height, rect.width, 3), 100, np.uint8)
 
-    frame = Capturer(FakeWindow(), grab=grab).frame()
+    frame = Capturer(FakeWindow(), grab=grab, fallback=None).frame()
     assert frame.shape == (1080, 1920, 3)
     assert frame.dtype == np.uint8
     assert grabbed == [CLIENT]
+
+
+def test_black_window_capture_falls_back_to_screen_grab():
+    def black(window):
+        return np.zeros((735, 1307, 3), np.uint8)
+
+    def screen(window):
+        return np.full((735, 1307, 3), 120, np.uint8)
+
+    frame = Capturer(FakeWindow(), grab=black, fallback=screen).frame()
+    assert frame.mean() == pytest.approx(120, abs=1)
+
+
+def test_black_capture_without_fallback_is_returned_as_is():
+    frame = Capturer(FakeWindow(), grab=lambda w: np.zeros((735, 1307, 3), np.uint8), fallback=None).frame()
+    assert frame.max() == 0
 
 
 # --- mouse -----------------------------------------------------------------
