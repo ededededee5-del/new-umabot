@@ -6,10 +6,13 @@ Numbers on the white panels (stats, caps, skill points, performance points) are 
 "solid" fonts turn_* in assets/glyphs; ~1 ms each). So are three of the text boxes (golden round 2, for latency):
 the turns left (`turn_goal`, lavender digits on white), the mood word (`turn_mood`, one light glyph per word, the
 bouncing icon left out) and the concert line ("16 turn(s)": `concert_digit` per digit and `concert_word` for "turn(s)";
-"after this turn" is one `concert_word` glyph). OCR reads the date, the goal and whatever the glyphs refused (a char
-or a mood not cut yet, a glyph cut by its box, a line of another shape), in one batch. A value read by glyphs is not
-read again by OCR: OCR costs ~30 ms a line on this laptop (ADR 0007), and OCR on these boxes had no wrong and no
-unsure read on the 143 dev turn frames, so it stays the fallback rather than a second vote.
+"after this turn" is one `concert_word` glyph). So is the date (golden round 3, for latency): "<year> Year
+<Early|Late> <month>" or "Junior Year Pre-Debut", one `turn_date` glyph per word, read on `glyphs.max_channel` of the
+line (brown letters with a white rim on a translucent pill: the pill and the sky behind it go white). OCR reads the goal
+and whatever the glyphs refused (a char, word or mood not cut yet, a glyph cut by its box, a line of another shape),
+in one batch. A value read by glyphs is not read again by OCR: OCR costs ~30 ms a line on this laptop (ADR 0007), and
+OCR on these boxes had no wrong and no unsure read on the dev turn frames, so it stays the fallback rather than a
+second vote.
 
 Before the Grand Concert starts (golden round 3: turns 1-4; the scenario starts on turn 4 and the countdown shows from
 turn 5) the concert box shows a "?" and there is no performance panel: `concert_not_yet` reads that "?" (one glyph of
@@ -36,6 +39,7 @@ from umabot.perception.match.templates import TemplateLibrary, to_reference
 from umabot.perception.ocr.glyphs import (
     Font,
     char_at,
+    dark_region,
     ink_parts,
     light_region,
     read_solid_number,
@@ -60,8 +64,8 @@ TURN_BOXES: dict[str, Box] = {
     # Right-aligned; three digits (golden-c: 100-188) start at x 203. The panel is white from x 188-189 (dev).
     **{p: (191, y, 62, 28) for p, y in _PERF_Y.items()},
 }
-TEXT_BOXES = ("date", "goal", "goal_left", "concert_in", "mood")  # OCR boxes (the last three: when glyphs refuse)
-OCR_ALWAYS = ("date", "goal")
+TEXT_BOXES = ("date", "goal", "goal_left", "concert_in", "mood")  # OCR boxes (all but the goal: when glyphs refuse)
+OCR_ALWAYS = ("goal",)
 # Glyph boxes for three text fields (dev, 143 turn frames). Turns left: the panel is white from x 263; one digit sits at
 # x 279-308, two at 269-325 ("turn(s) left" starts right of 326). Mood: the word sits at x 731-789, y 129-143; the
 # icon left of it bounces (right edge 724-730, top above y 122 on 13 frames), so it stays out. Concert: the countdown
@@ -77,6 +81,15 @@ NOT_YET = "?"
 MAKE_DEBUT_TURN = 12  # Junior Year Late Jun; "Run in Junior Make Debut" counts down to it (ruling in the M2 ledger)
 _MAKE_DEBUT = re.compile(r"make\s*debut", re.IGNORECASE)
 GOAL_MIN_SCORE = 0.9  # the goal line names Make Debut only when OCR reads it at least this clearly
+# The date line: brown words with a white rim on a translucent pill, read on its max_channel. Dev (216 labelled turn
+# frames): at ink 60-80 the letters of a word are <= 2 px apart and words 5+, and every line splits into its 3 or 4
+# words; at 40 the pill's edge joins the letters (147 frames), at 100 letters break up (37). Ink 70 in the font.
+DATE_LINE: Box = TURN_BOXES["date"]
+DATE_WORD_GAP = 3
+YEAR_WORDS = ("Junior", "Classic", "Senior")
+HALF_WORDS = ("Early", "Late")
+PRE_DEBUT = "Pre-Debut"
+MONTH_WORDS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 AFTER_THIS_TURN = "after this turn"
 TURNS = "turn(s)"
 NUMBER_FONTS: dict[str, str] = {  # box -> glyph font
@@ -133,6 +146,7 @@ class TextFonts:
     concert_digit: Font  # light digits of the concert countdown
     concert_word: Font  # light whole glyphs: "turn(s)", "after this turn"
     concert_mark: Font  # the "?" before the scenario starts (dark on the greyed box)
+    date: Font  # turn_date: one glyph per word of the date line
 
 
 def text_fonts() -> TextFonts:
@@ -142,6 +156,7 @@ def text_fonts() -> TextFonts:
         concert_digit=shipped_font("concert_digit"),
         concert_word=shipped_font("concert_word"),
         concert_mark=shipped_font("concert_mark"),
+        date=shipped_font("turn_date"),
     )
 
 
@@ -205,6 +220,35 @@ def concert_glyphs(img: np.ndarray, fonts: TextFonts) -> int:
     return int(digits)
 
 
+def date_words(img: np.ndarray, ink: int) -> tuple[np.ndarray, list[list[Box]]]:
+    """`max_channel` of the date line (DATE_LINE plus a margin) and its blobs grouped into words, left to right, in
+    that image's pixels. Unsure when a glyph is cut by the box."""
+    dark, box = dark_region(img, DATE_LINE, "date")
+    try:
+        parts = ink_parts(dark, box, ink)
+    except ValueError as e:
+        raise Unsure("date", str(e)) from e
+    words: list[list[Box]] = []
+    for p in parts:
+        if words and p[0] - max(q[0] + q[2] for q in words[-1]) <= DATE_WORD_GAP:
+            words[-1].append(p)
+        else:
+            words.append([p])
+    return dark, words
+
+
+def date_glyphs(img: np.ndarray, fonts: TextFonts) -> str:
+    """The date line by glyphs, one per word: "Classic Year Early Jan" or "Junior Year Pre-Debut". Unsure unless
+    every word reads clearly and the words make a date."""
+    dark, words = date_words(img, fonts.date.ink)
+    got = [char_at(dark, fonts.date, union_box(w), "date", f"word {i + 1}")[0].char for i, w in enumerate(words)]
+    debut = got == ["Junior", "Year", PRE_DEBUT]
+    dated = len(got) == 4 and got[0] in YEAR_WORDS and got[1] == "Year" and got[2] in HALF_WORDS
+    if not (debut or (dated and got[3] in MONTH_WORDS)):
+        raise Unsure("date", f"words read {got}, not a date")
+    return " ".join(got)
+
+
 def concert_not_yet(img: np.ndarray, fonts: TextFonts) -> bool:
     """True when the concert box shows its "?" (the scenario has not started: no countdown, no performance panel).
     Unsure unless that one glyph reads clearly: anything else in its box, a faded or blended "?", no "?" at all."""
@@ -258,6 +302,9 @@ def read_turn(
     for key, read in (("goal_left", goal_glyphs), ("mood", mood_glyphs), ("concert_in", concert_glyphs)):
         with contextlib.suppress(Unsure):  # refused: OCR reads it
             texts[key] = read(img, fonts)
+    date_text: str | None = None
+    with contextlib.suppress(Unsure):  # refused: OCR reads it
+        date_text = date_glyphs(img, fonts)
     not_yet = False  # the concert box shows "?": no countdown and no performance panel yet
     if "concert_in" not in texts:
         with contextlib.suppress(Unsure):  # refused: OCR reads the box, as before
@@ -267,9 +314,10 @@ def read_turn(
     for key in numbers:
         with contextlib.suppress(Unsure):  # refused: OCR reads it
             glyphs[key] = read_solid_number(img, shipped_font(NUMBER_FONTS[key]), TURN_BOXES[key], key).text
-    # The date, the goal and what the glyphs refused, in one OCR batch; then everything parsed in the old order.
+    # The goal and what the glyphs refused (the date among them), in one OCR batch; then everything parsed in order.
     ocr_keys = [
-        *(k for k in TEXT_BOXES if k in OCR_ALWAYS or (k not in texts and not (not_yet and k == "concert_in"))),
+        *(k for k in TEXT_BOXES if k in OCR_ALWAYS or (k == "date" and date_text is None)),
+        *(k for k in ("goal_left", "concert_in", "mood") if k not in texts and not (not_yet and k == "concert_in")),
         *(k for k in numbers if k not in glyphs),
     ]
     reads = dict(zip(ocr_keys, ocr.read_texts_scored(img, [TURN_BOXES[k] for k in ocr_keys]), strict=True))
@@ -282,7 +330,8 @@ def read_turn(
             return value
         return number_from(*reads[key], lo, hi, field or key).value
 
-    date_text = reads["date"][0]
+    if date_text is None:
+        date_text = reads["date"][0]
     year, date_turn = parse_date(date_text)
     if not_yet:
         concert_in: int | None = None

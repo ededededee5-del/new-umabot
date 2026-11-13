@@ -309,6 +309,7 @@ def test_every_font_is_shipped() -> None:
         "gain",
         "gain_small",
         "turn_cap",
+        "turn_date",
         "turn_goal",
         "turn_mood",
         "turn_perf",

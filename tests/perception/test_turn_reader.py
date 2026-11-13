@@ -137,10 +137,10 @@ class ScriptedTurnOcr(Ocr):
         return [(self.answers.get(n, ""), 0.99 if n in self.answers else 0.0) for n in names]
 
 
-def test_turn_numbers_come_from_glyphs() -> None:  # OCR only reads the date and the goal
+def test_turn_numbers_come_from_glyphs() -> None:  # OCR only reads the goal (the date: glyphs, golden round 3)
     o = ScriptedTurnOcr(TEXT_ANSWERS)
     s = read_turn(frame(cv2.imread(str(FS_TURN))), o, LIB)
-    assert o.batches == [["date", "goal"]]
+    assert o.batches == [["goal"]]
     assert s.stats == {"speed": 233, "stamina": 74, "power": 126, "guts": 132, "wit": 173}
     assert s.caps == {"speed": 1624, "stamina": 1300, "power": 1304, "guts": 1504, "wit": 1309}
     assert s.skill_pts == 191 and s.performance == {"da": 10, "pa": 19, "vo": 23, "vi": 10, "co": 19}
@@ -173,15 +173,122 @@ def test_text_boxes_come_from_glyphs(path: Path, goal_left: int, concert_in: int
         o = ScriptedTurnOcr({**TEXT_ANSWERS, **WRONG_TEXTS})
         s = read_turn(frame(img), o, LIB)
         assert (s.goal_turns_left, s.concert_in, s.mood) == (goal_left, concert_in, mood)
-        assert o.batches == [["date", "goal"]]
+        assert o.batches == [["goal"]]
 
 
-def test_a_mood_the_glyphs_refuse_is_read_by_ocr() -> None:  # e.g. NORMAL, BAD, AWFUL: dev has shown none yet
+DATES = [  # (frame, its date line), every year word, both halves and Pre-Debut
+    (FS_TURN, "Junior Year Pre-Debut"),
+    (TURN_C / "golden-d-79e2c5a1b3f0.png", "Junior Year Pre-Debut"),
+    (TURN_C / "golden-b-7711fcbd06e4.png", "Classic Year Early Jun"),
+    (TURN_C / "golden-b-6a1713417569.png", "Classic Year Early Jul"),  # summer camp
+    (TURN_C / "golden-c-8710f9b38d05.png", "Senior Year Late Sep"),
+    (TURN_C / "golden-c-6a7eb0a45e8e.png", "Senior Year Late Dec"),
+]
+
+
+@pytest.mark.parametrize("path,text", DATES)
+def test_the_date_comes_from_glyphs(path: Path, text: str) -> None:  # golden round 3, for latency: one OCR run less
+    from umabot.perception.readers.turn import date_glyphs, text_fonts
+
+    assert date_glyphs(cv2.imread(str(path)), text_fonts()) == text
+
+
+def test_a_date_the_glyphs_refuse_is_read_by_ocr() -> None:  # a word not cut yet (e.g. a URA finale date)
+    img = cv2.imread(str(FS_TURN)).copy()
+    img[38:55, 480:545] = img[38:55, 479:480]  # "Pre-Debut" smeared over with the line's background beside it
+    o = ScriptedTurnOcr(TEXT_ANSWERS)
+    s = read_turn(frame(img), o, LIB)
+    assert o.batches == [["date", "goal"]] and (s.year, s.turn) == ("junior", 8)
+
+
+def _date_word(img: np.ndarray, k: int) -> tuple[int, int]:
+    """Top-left of word `k` of the date line (reference px; `date_words` gives it on the line's region)."""
+    from umabot.perception.ocr.glyphs import LIGHT_MARGIN, union_box
+    from umabot.perception.readers.turn import DATE_LINE, date_words, text_fonts
+
+    x, y, _, _ = union_box(date_words(img, text_fonts().date.ink)[1][k])
+    return DATE_LINE[0] - LIGHT_MARGIN + x, DATE_LINE[1] - LIGHT_MARGIN + y
+
+
+DATE_SWAPS = [  # (frame, word index, the words of its kind that could take its place)
+    (TURN_C / "golden-c-8710f9b38d05.png", 3, "months"),  # "Sep" in "Senior Year Late Sep"
+    (TURN_C / "golden-b-7711fcbd06e4.png", 3, "months"),  # "Jun" in "Classic Year Early Jun"
+    (TURN_C / "golden-c-8710f9b38d05.png", 2, ("Early",)),  # "Late"
+    (TURN_C / "golden-c-8710f9b38d05.png", 0, ("Junior", "Classic")),  # "Senior"
+]
+
+
+def _rivals(original: str, k: int, rivals: object) -> list[str]:
+    from umabot.perception.readers.turn import MONTH_WORDS
+
+    return [w for w in MONTH_WORDS if w != original.split()[k]] if rivals == "months" else list(rivals)  # type: ignore[call-overload]
+
+
+@pytest.mark.parametrize("path,k,rivals", DATE_SWAPS)
+def test_a_date_word_drawn_over_never_reads_as_the_original(path: Path, k: int, rivals: object) -> None:
+    """Any other word of its kind (every variant) drawn over one word of the date, shifted up to 1 px, 75 % or fully
+    opaque: Unsure or another date, never the original one. (At 50 % over a word still drawn in full, the original
+    can still read: 10 of the 432 such pastes on these frames, e.g. a half "Jul" over "Jun". A real change of date fades
+    the old word out as the new one comes in: the cross-fades below.)"""
+    from umabot.perception.readers.turn import date_glyphs, text_fonts
+
+    fonts = text_fonts()
+    base = cv2.imread(str(path))
+    original = date_glyphs(base, fonts)
+    x, y = _date_word(base, k)
+    for word in _rivals(original, k, rivals):
+        for g in fonts.date.glyphs[word]:
+            for dx, dy, alpha in SWAPS:
+                if alpha < 0.75:
+                    continue
+                img = base.copy()
+                _paste(img, g, x + g.dx + dx, y + g.dy + dy, alpha)
+                with contextlib.suppress(Unsure):
+                    assert date_glyphs(img, fonts) != original, (word, g.sources[0], dx, dy, alpha)
+
+
+@pytest.mark.parametrize("path,k,rivals", DATE_SWAPS)
+def test_a_date_word_cross_faded_never_reads_as_the_original(path: Path, k: int, rivals: object) -> None:
+    """The date changing: the word's box blended between itself and another word of its kind (every variant, up to
+    1 px off) at 50 % and 75 %: Unsure or another date, never the original one."""
+    from umabot.perception.ocr.glyphs import LIGHT_MARGIN, union_box
+    from umabot.perception.readers.turn import DATE_LINE, date_glyphs, date_words, text_fonts
+
+    fonts = text_fonts()
+    base = cv2.imread(str(path))
+    original = date_glyphs(base, fonts)
+    _, words = date_words(base, fonts.date.ink)
+    bx, by, bw, bh = union_box(words[k])
+    x0, y0 = DATE_LINE[0] - LIGHT_MARGIN + bx, DATE_LINE[1] - LIGHT_MARGIN + by
+    box = (slice(y0 - 2, y0 + bh + 6), slice(x0 - 2, x0 + bw + 30))  # room for a longer word
+    for word in _rivals(original, k, rivals):
+        for g in fonts.date.glyphs[word]:
+            for dx, dy, alpha in [(dx, dy, a) for dx in (-1, 0, 1) for dy in (-1, 0, 1) for a in (0.5, 0.75)]:
+                other = base.copy()
+                other[box] = 255  # the old word gone (the pill reads white on max_channel) ...
+                _paste(other, g, x0 + g.dx + dx, y0 + g.dy + dy, 1.0)  # ... and the new one in its place
+                img = base.copy()
+                img[box] = ((1 - alpha) * base[box] + alpha * other[box]).astype(np.uint8)
+                with contextlib.suppress(Unsure):
+                    assert date_glyphs(img, fonts) != original, (word, g.sources[0], dx, dy, alpha)
+
+
+@pytest.mark.parametrize("towards", [0, 255])
+def test_a_fading_date_is_unsure(towards: int) -> None:  # the line drawn half way in: correlation alone can't tell
+    from umabot.perception.readers.turn import date_glyphs, text_fonts
+
+    img = cv2.imread(str(TURN_C / "golden-c-8710f9b38d05.png")).astype(np.float32)
+    img[34:58, 386:580] = 0.5 * img[34:58, 386:580] + 0.5 * towards
+    with pytest.raises(Unsure, match="date"):
+        date_glyphs(img.astype(np.uint8), text_fonts())
+
+
+def test_a_mood_the_glyphs_refuse_is_read_by_ocr() -> None:  # e.g. BAD, AWFUL: dev has shown neither yet
     img = cv2.imread(str(FS_TURN)).copy()
     img[127:146, 745:790] = img[127:146, 744:745]  # the word smeared over with the button colour beside it
     o = ScriptedTurnOcr(TEXT_ANSWERS)
     assert read_turn(frame(img), o, LIB).mood is Mood.GOOD
-    assert o.batches == [["date", "goal", "mood"]]
+    assert o.batches == [["goal", "mood"]]
 
 
 @pytest.mark.parametrize("value", ["4", "16"])
@@ -289,7 +396,7 @@ def test_before_the_concert_starts_there_is_no_countdown_and_no_performance(name
     assert (s.goal_turns_left, s.mood) == (goal_left, Mood.NORMAL)
     assert s.stats == stats and s.skill_pts == sp
     assert s.caps == {"speed": 1620, "stamina": 1320, "power": 1300, "guts": 1504, "wit": 1309}
-    assert not [n for b in o.batches for n in b if n in ("concert_in", "da", "pa", "vo", "vi", "co")]
+    assert o.batches == [["goal"]]  # no concert box, no performance; the date and NORMAL by glyphs
 
 
 def test_the_concert_mark_is_read_by_a_glyph() -> None:
@@ -362,7 +469,7 @@ def test_a_number_the_glyphs_refuse_is_read_by_ocr() -> None:  # e.g. a cap with
     img[730:742, 330:342] = img[730:742, 329:330]  # smudge the middle 3 of "233"
     o = ScriptedTurnOcr({**TEXT_ANSWERS, "speed": "238"})
     s = read_turn(frame(img), o, LIB)
-    assert o.batches == [["date", "goal", "speed"]] and s.stats["speed"] == 238
+    assert o.batches == [["goal", "speed"]] and s.stats["speed"] == 238
 
 
 def test_a_number_neither_can_read_is_unsure() -> None:

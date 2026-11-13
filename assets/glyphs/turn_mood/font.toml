@@ -1,4 +1,4 @@
-# Cut by tools/cut_glyphs.py from 142 labelled samples on dev sessions dev-a, dev-d, golden-b, golden-c. Each glyph lists the frames its variant was cut from.
+# Cut by tools/cut_glyphs.py from 214 labelled samples on dev sessions dev-a, dev-d, golden-b, golden-c, golden-d. Each glyph lists the frames its variant was cut from.
 name = "turn_mood"
 kind = "solid"
 
@@ -9,7 +9,7 @@ max_digits = 1  # chars, '/' included
 light = true  # white text on a colour: read and cut on glyphs.light_text
 
 [thresholds]
-# from 142 dev samples: lowest true score per char {'GOOD': 0.999, 'GREAT': 1.0},
+# from 214 dev samples: lowest true score per char {'GOOD': 0.999, 'GREAT': 1.0, 'NORMAL': 0.998},
 # smallest lead of a true digit over the runner-up 0.713,
 # highest best score in an empty slot -,
 # largest pixel difference of a true glyph 1.6
@@ -17,18 +17,25 @@ margin = 0.12
 absent = 0.0
 max_diff = 12.0
 residual = 119.0  # most stray ink beside a true glyph on dev 99.0, plus 20
-accept = { "GOOD" = 0.9, "GREAT" = 0.9 }
+accept = { "GOOD" = 0.9, "GREAT" = 0.9, "NORMAL" = 0.9 }
 
 [[glyph]]
 char = "GOOD"
 file = "GOOD_0.png"
 dx = -1
 dy = -1
-sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221", "5775d184d181", "8ddba70f2da5", "27c3cd290754"]
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221", "5775d184d181", "8ddba70f2da5", "27c3cd290754", "79e2c5a1b3f0", "7e07a9eead0e", "ea5e358dd263", "08182b999c92", "80a569f91319", "029d32b482f5", "6530a0321d30", "fee4602178bf", "ff125ea445a3", "95db196e4db8", "9f5ba160ea8b", "dd7574eb75df", "5e73491d844b", "e102ed665c21", "bdec3a8e9d04", "122e6a68e73d", "e0de500dfe52", "836af814f2f5", "2155bde9116a", "c8bbb7954b47"]
 
 [[glyph]]
 char = "GREAT"
 file = "GREAT_0.png"
 dx = -1
 dy = -1
-sources = ["945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "3c73bbeeb7af", "7711fcbd06e4", "f1769bdd4566", "d50af9bda6e9", "ecbe01b828a2", "6a1713417569", "f289dff394b3", "edc597b3e451", "42829c84dcfd", "5fb874f61221", "8e401de7a618", "31c15fac63c8", "f3659aee2cb7", "fa88ef05096a", "89dc5c7d62a3", "710eb206d818", "2e6f179e4230", "a912c1cc9961", "02b9cde5325d", "11cdde304e0a", "f9aff9b24e9a", "9a9ca3efd06e", "267adf4b138a", "07cf1b3f8b60", "754a529e1556", "eb4b3b4e1fb6", "7042d9c72229", "bca707fe9658", "e0402bb8db2b", "0e32a541e895", "65181e3e85df", "a49e65cef7d6", "5cc9f5c2801e", "2f189b881c62", "30d62e6ea736", "eaa7b1036719", "c6f4264a188c", "2034aa022330", "1a917f99e05d", "d161c897e4e8", "fd2c33d7fb29", "fba4bb817679", "b96945122df2", "4ad5cd566e2c", "45df797d2ff1", "3d6a8b315cbb", "0c7cb23d8b32", "adf4ba432ec3", "383ae74a977e", "dd82eb997134", "9796eb3cfc71", "cfba6b06525e", "2f4763bc28b1", "ec9aa7beabce", "33264d3c2546", "461332d77c9b", "2697338e6742", "308f97fc146f", "e3d7221c1edc", "97bf55060de2", "171236e9a0f4", "dbf0fdd5ad22", "93a0921d76a9", "8710f9b38d05", "41328d2e9927", "bd1510f44973", "baa61e72e858", "91269ecbad9a", "7a7c0871946e", "bc4a4916d0ce", "d3718c6b759d", "b6adf3bdfeb8", "f5e172e64cb2", "69a4d14a79ee", "111154e18119", "b6c194039c9b", "6a7eb0a45e8e", "5fe43db542a2"]
+sources = ["945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "3c73bbeeb7af", "7711fcbd06e4", "f1769bdd4566", "d50af9bda6e9", "ecbe01b828a2", "6a1713417569", "f289dff394b3", "edc597b3e451", "42829c84dcfd", "5fb874f61221", "8e401de7a618", "31c15fac63c8", "f3659aee2cb7", "fa88ef05096a", "89dc5c7d62a3", "710eb206d818", "2e6f179e4230", "a912c1cc9961", "02b9cde5325d", "11cdde304e0a", "f9aff9b24e9a", "9a9ca3efd06e", "267adf4b138a", "07cf1b3f8b60", "754a529e1556", "eb4b3b4e1fb6", "7042d9c72229", "bca707fe9658", "e0402bb8db2b", "0e32a541e895", "65181e3e85df", "a49e65cef7d6", "5cc9f5c2801e", "2f189b881c62", "30d62e6ea736", "eaa7b1036719", "c6f4264a188c", "2034aa022330", "1a917f99e05d", "d161c897e4e8", "fd2c33d7fb29", "fba4bb817679", "b96945122df2", "4ad5cd566e2c", "45df797d2ff1", "3d6a8b315cbb", "0c7cb23d8b32", "adf4ba432ec3", "383ae74a977e", "dd82eb997134", "9796eb3cfc71", "cfba6b06525e", "2f4763bc28b1", "ec9aa7beabce", "33264d3c2546", "461332d77c9b", "2697338e6742", "308f97fc146f", "e3d7221c1edc", "97bf55060de2", "171236e9a0f4", "dbf0fdd5ad22", "93a0921d76a9", "8710f9b38d05", "41328d2e9927", "bd1510f44973", "baa61e72e858", "91269ecbad9a", "7a7c0871946e", "bc4a4916d0ce", "d3718c6b759d", "b6adf3bdfeb8", "f5e172e64cb2", "69a4d14a79ee", "111154e18119", "b6c194039c9b", "6a7eb0a45e8e", "5fe43db542a2", "47c45a0942dd", "b9efc3c2a780", "c834dcd4a039", "1995eb62aeee", "b46aa3121575", "e5f650c29c00", "4689396fb621", "9b94b66041c2", "e4fa7f3e285a", "6ceca5047f3a", "aeeea8e4848b", "8379f12b73b2", "6460c4d4e47e", "65e3cce3d7ff", "4d721a538a17", "ad52e8dc4aaa", "c8455ab643b9", "f10dcdc99343", "4645c03bdda8", "b7d45c5e2f90", "a8174e9e2268", "458f879abe26", "9e9daa8f515c", "370bd4039545", "eb05c9de5b49", "db13c3661f7a", "84fd86139fe9", "9e933e613d09", "f4b7f9dc7070", "dea70755974c", "401542745297", "42a94ce77908", "44f0feb2f2a6", "7bb1dbbd3d61", "402bd83eacb5", "8ae1efa3705c", "1e1b25bf6be9", "393fb0685c3a", "e29e7915e1e0", "f29aa02030c3", "23ed437351fb", "2e1382035210", "6f9b00ac0e71", "28e7ee3bc818", "ee81d473ac34", "5d23aa90d2ab"]
+
+[[glyph]]
+char = "NORMAL"
+file = "NORMAL_0.png"
+dx = -1
+dy = -1
+sources = ["2b7b6f6d7d8d", "7f06e89b383a", "fdbd210f00d7", "cfc19e2db9e4", "390c76014364", "059f11cbb8e2"]
