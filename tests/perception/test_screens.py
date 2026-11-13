@@ -117,6 +117,8 @@ def test_race_result_with_watch_concert_is_result() -> None:  # the Next button 
     img = fixture("result", "golden-b-1d0c8e01e32d")
     assert screen_of(img) is Screen.RESULT
     img[1000:1045, 340:510] = 230
+    assert screen_of(img) is Screen.RESULT  # the Next label beside it, when caught still
+    img[1005:1040, 640:720] = 230
     assert screen_of(img) is Screen.UNKNOWN
 
 
@@ -174,6 +176,52 @@ def test_trainee_event_without_header_text_is_event_dialogue() -> None:
     assert screen_of(img) is Screen.EVENT_DIALOGUE
     img[160:210, 220:380] = 230  # the "Trainee Event" banner label
     assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_racing_carnival_home_is_home_by_its_tab_bar() -> None:  # golden-c round 2: the team-rank anchor 0.73
+    img = fixture("home", "golden-c-5e5d4b1b3318")
+    assert screen_of(img) is Screen.HOME
+    img[1040:1070, 515:590] = 230  # the selected "Home" tab label
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_home_crossfading_with_now_loading_is_not_home() -> None:  # "Now Loading" ghosted over the Scout tab
+    assert screen_of(fixture("transition", "dev-d-8218cee65da7")) is Screen.UNKNOWN
+
+
+def test_continue_career_over_home_is_confident() -> None:  # the dialog opens over Home; its tab bar shows through
+    img = fixture("continue_career", "dev-a-5cbccb14131f")
+    assert LIB.find(img, "scout_tab") and LIB.find(img, "home_tab")  # Home is matched too ...
+    g = classify(frame(img), LIB, RULES, FEATS)
+    assert g.screen is Screen.CONTINUE_CAREER
+    assert not any(k.startswith("ambiguous_with") for k in g.scores)  # ... and expected
+
+
+def test_landscape_now_loading_is_loading() -> None:  # golden-c round 2: the loading screen can fill the window
+    img = fixture("loading", "golden-c-5593cb2e04c1")
+    assert screen_of(img) is Screen.LOADING
+    img[980:1045, 1480:1740] = 255
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_support_event_before_the_header_is_drawn_is_event_dialogue() -> None:  # golden-c round 2 (Connecting)
+    img = fixture("event_dialogue", "golden-c-2ea49810e686")
+    assert screen_of(img) is Screen.EVENT_DIALOGUE
+    img[165:200, 240:410] = 120  # the "Support Card Event" banner label
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_race_result_with_the_chibi_next_button_is_result() -> None:  # dev-d: URA Finale races have no concert
+    img = fixture("result", "dev-d-ccca4ff88869")
+    assert screen_of(img) is Screen.RESULT
+    img[1005:1040, 510:600] = 120  # the button's "Next" label
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_skill_list_before_the_list_is_drawn_is_not_skill_list() -> None:  # header and portrait, no list yet
+    assert screen_of(fixture("transition", "golden-b-1b38a891bb1f")) is Screen.UNKNOWN
+    for p in sorted((FIX / "skill_list").glob("*.png")):
+        assert screen_of(cv2.imread(str(p))) is Screen.SKILL_LIST, p.name
 
 
 def test_two_rules_for_the_same_screen_do_not_halve_confidence() -> None:

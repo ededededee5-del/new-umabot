@@ -178,3 +178,28 @@ search = [310, 900, 180, 120]
 box = [866, 228, 50, 18]
 threshold = 0.75  # dev: MAX cards 0.915-1.0, every other card slot <= 0.37
 search = [846, 218, 90, 40]  # first card slot; readers pass one slot at a time (pitch 97 px)
+
+[home_tab]  # the selected "Home" tab label, from golden-c frame 5e5d4b1b3318 (Racing Carnival home; the team-rank
+box = [524, 1044, 58, 20]  # anchor scored 0.73 there: its laurel shows the sky behind it)
+threshold = 0.85  # dev: home 0.945-1.0 (and the Continue Career dialog over Home); other screens <= 0.42
+search = [490, 1010, 130, 70]
+
+[scout_tab]  # the "Scout" tab label on the Home screen, from dev-d frame cf304957c001
+box = [766, 1045, 52, 19]
+threshold = 0.95  # dev: home 1.0 (7 frames, 3 sessions); "Now Loading" ghosted over it in a crossfade 0.79-0.91;
+search = [736, 1010, 112, 70]  # other screens <= 0.36
+
+[now_loading_wide]  # "Now Loadin(g)" on the loading screen that fills the window (landscape), golden-c 5593cb2e04c1
+box = [1488, 990, 240, 46]
+threshold = 0.85  # dev: those 3 frames 1.0; everything else <= 0.36
+search = [1468, 972, 280, 82]
+
+[next_chibi]  # "Next" on the after-race Next button that carries the trainee's chibi, from dev-d frame ccca4ff88869
+box = [521, 1014, 62, 20]  # (URA Finale races: no Watch Concert beside it); the chibi itself is left out
+threshold = 0.85  # dev: alone 1.0, beside Watch Concert 0.96-0.97; other screens <= 0.42
+search = [496, 994, 240, 60]  # covers both places: alone (x 521) and beside Watch Concert (x 649)
+
+[skill_reset]  # "Reset" under the skill list, from dev-d frame db2e869aa7a5
+box = [740, 900, 64, 26]
+threshold = 0.85  # dev: skill list 0.966-1.0 (75 frames); the list not drawn yet <= 0.31; other screens <= 0.66
+search = [710, 870, 124, 86]
