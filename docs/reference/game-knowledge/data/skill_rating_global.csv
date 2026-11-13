@@ -1,0 +1,743 @@
+id,name,rarity,grade_value,base_cost,rating_per_sp,group_id,disabled_in_career,condition_1,description
+202331,Strong Steps,2,461,120,3.842,20233,1,ground_type==2&base_power>=1200,"Increase Speed when the Power attribute exceeds a certain amount. If Power greatly exceeds that amount, increase Speed greatly instead. (Dirt)"
+202351,Dust Cloud Idol,2,461,120,3.842,20235,1,ground_type==2&accumulatetime>=10&phase==0&order<=1&bashin_diff_behind<=1,Decrease the velocity of a runner directly behind the skill user when leading early-race. (Dirt)
+200772,Tantalizing Trick,2,508,140,3.629,20077,1,phase==1&order_rate<=50&temptation_opponent_count_behind>=1,Increase fatigue for rushed runners behind when positioned toward the front mid-race.
+200014,Right-Handed Demon,2,461,130,3.546,20001,1,rotation==1,"Increase proficiency in right-handed tracks, increasing Speed and Power."
+200064,Yodo Invicta,2,461,130,3.546,20006,1,track_id==10008,"Increase performance at Kyoto Racecourse, increasing Stamina, Wit, and Speed."
+200154,Firm Course Menace,2,461,130,3.546,20015,1,ground_condition==1,"Increase performance on firm ground, boosting Power and Speed."
+200174,Spring Spectacle,2,461,130,3.546,20017,1,season==1@season==5,"Increase performance in spring, boosting Speed and Power."
+200194,Fall Frenzy,2,461,130,3.546,20019,1,season==3,"Increase performance in fall, boosting Speed and Power."
+202341,Maestro of the Mud,2,461,130,3.546,20234,1,ground_type==2&ground_condition==3@ground_type==2&ground_condition==4,"Increase performance on soft and heavy ground, increasing Speed and Power. (Dirt)"
+200963,Shocking Flash,2,508,150,3.387,20096,1,distance_type==1&straight_random==1,Increase velocity on a straight. (Sprint)
+201103,Flash Forward,2,508,150,3.387,20110,1,distance_type==3&straight_random==1,Increase velocity on a straight. (Medium)
+201113,Refraction Arc,2,508,150,3.387,20111,1,distance_type==3&all_corner_random==1,Increase velocity on corners. (Medium)
+201173,Blast Forward,2,508,150,3.387,20117,1,distance_type==4&straight_random==1,Increase velocity on a straight. (Long)
+201383,Sharp Streak,2,508,150,3.387,20138,1,running_style==3&straight_random==1,Increase velocity on a straight. (Late Surger)
+201453,Moonlit Flash,2,508,150,3.387,20145,1,running_style==4&straight_random==1,Increase velocity on straights. (End Closer)
+202291,Crystal Clear,2,508,150,3.387,20229,1,ground_type==2&order_rate>=50&activate_count_heal>=1&distance_rate<=42&phase==1,Increase velocity when positioned toward the back in the early part of mid-race after recovering endurance with a skill. (Dirt)
+200441,Iron Will,2,508,160,3.175,20044,1,phase<=1&accumulatetime>=5&blocked_front_continuetime>=1,"When the way ahead is jammed early or mid-race, draw on firm willpower to recover endurance and increase navigation."
+200651,Turbo Sprint,2,508,160,3.175,20065,1,distance_type==1&phase_random==2,Increase acceleration late-race. (Sprint)
+200671,Blinding Flash,2,508,160,3.175,20067,1,distance_type==1&phase_random==2&order_rate>50,Increase spurting ability when positioned toward the back late-race. (Sprint)
+200681,Mile Maven,2,508,160,3.175,20068,1,distance_type==2&phase_laterhalf_random==0&order_rate<=50,Widen the margin when positioned toward the front upon approaching mid-race. (Mile)
+200691,Keen Eye,2,508,160,3.175,20069,1,distance_type==2&phase_laterhalf_random==0&order_rate>50,"Decrease fatigue, then moderately decrease velocity of runners ahead when positioned toward the back upon approaching mid-race. (Mile)"
+200701,Furious Feat,2,508,160,3.175,20070,1,distance_type==2&phase_random==2&order_rate>50,Increase passing ability when positioned toward the back late-race. (Mile)
+200711,Trackblazer,2,508,160,3.175,20071,1,distance_type==3&phase_random==1&order<=3,Decrease fatigue when positioned toward the front mid-race. (Medium)
+200721,Killer Tunes,2,508,160,3.175,20072,1,distance_type==3&phase_random==1&order_rate<=50,Increase positioning ability when positioned toward the front mid-race. (Medium)
+200731,Unyielding,2,508,160,3.175,20073,1,distance_type==3&is_finalcorner==1&overtake_target_time>=2,Increase velocity and very slightly increase acceleration when pressured on the final corner or later. (Medium)
+200741,Cooldown,2,508,160,3.175,20074,1,distance_type==4&phase_random==1,Take a breather and decrease fatigue mid-race. (Long)
+200751,Innate Experience,2,508,160,3.175,20075,1,distance_type==4&is_finalcorner==1&corner!=0&lane_type==0,Increase velocity when near the inner rail on the final corner. (Long)
+200761,Adrenaline Rush,2,508,160,3.175,20076,1,distance_type==4&hp_per<=30,"When endurance is running low, rekindle determination and increase velocity. (Long)"
+200991,Plan X,2,508,160,3.175,20099,1,distance_type==1&phase_laterhalf_random==1&order>=2&order_rate<=50,Increase passing ability when positioned toward the front upon approaching late-race. (Sprint)
+201051,Changing Gears,2,508,160,3.175,20105,1,distance_type==2&phase_random==1&order_rate<=50,Increase passing ability when positioned toward the front mid-race. (Mile)
+201061,Step on the Gas!,2,508,160,3.175,20106,1,distance_type==2&distance_rate>=50&change_order_onetime<0,Increase acceleration when passing another runner in the second half of the race. (Mile)
+201091,Battle Formation,2,508,160,3.175,20109,1,distance_type==2&phase_random==0&order_rate>50&accumulatetime>=3,Dull movement for runners ahead when positioned toward the back early-race. (Mile)
+201141,Miraculous Step,2,508,160,3.175,20114,1,distance_type==3&is_move_lane==1&accumulatetime>=10@distance_type==3&is_move_lane==2&accumulatetime>=10,Decrease fatigue when moving sideways. (Medium)
+201151,Dominator,2,508,160,3.175,20115,1,distance_type==3&phase_random==2&order_rate>50,Decrease velocity of runners ahead when positioned toward the back late-race. (Medium)
+201161,Mystifying Murmur,2,508,160,3.175,20116,1,distance_type==3&phase==1&blocked_front_continuetime>=1,Disturb runners directly ahead mid-race. (Medium)
+201191,Vanguard Spirit,2,508,160,3.175,20119,1,distance_type==4&phase_random==1&bashin_diff_behind>=1&order==1,Increase ability to maintain the lead when leading by a fair margin mid-race. (Long)
+201201,VIP Pass,2,508,160,3.175,20120,1,distance_type==4&is_overtake==1&accumulatetime>=5,Decrease fatigue when determined to pass another runner. (Long)
+201211,Overwhelming Pressure,2,508,160,3.175,20121,1,distance_type==4&phase==2&change_order_onetime<0,Increase velocity and very slightly increase acceleration after passing another runner late-race. (Long)
+201592,Superstan,2,508,160,3.175,20159,1,near_count>=3&accumulatetime>=5,Increase velocity when close to many runners.
+201652,Perfect Spot!,2,508,160,3.175,20165,1,infront_near_lane_time>=3&accumulatetime>=10,Reduce wind resistance when following directly behind a runner.
+201662,See Ya Later!,2,508,160,3.175,20166,1,behind_near_lane_time>=3&accumulatetime>=10,Increase velocity when followed by another runner directly behind for a long time.
+201701,Come What May,2,508,160,3.175,20170,1,distance_type==3&is_lastspurt==1&corner==0&order_rate>=20&order_rate<=60,Increase velocity when well-positioned on a straight in the last spurt. (Medium)
+202011,Headliner,2,508,160,3.175,20201,1,distance_type==4&phase_laterhalf_random==1&order_rate<=50,Increase velocity when positioned toward the front upon approaching late-race. (Long)
+202041,In High Spirits,2,508,160,3.175,20204,1,distance_type==1&phase_laterhalf_random==1&order_rate<=50,Increase velocity when positioned toward the front upon approaching late-race. (Sprint)
+202081,From the Brink,2,508,160,3.175,20208,1,distance_type==3&phase_firsthalf_random==2&order_rate>=40,Increase acceleration when positioned midpack or further back in the early part of late-race. (Medium)
+202091,Burning Soul,2,508,160,3.175,20209,1,distance_type==3&phase==1&order_rate<=80&order_rate>=30&blocked_side_continuetime>=2,Moderately recover endurance and increase velocity when engaging in a challenge midpack mid-race. (Medium)
+202101,Elated,2,508,160,3.175,20210,1,distance_type==3&phase_random==1&order_rate>=50,"When positioned toward the back mid-race, increase velocity. (Medium)"
+202111,Full of Vigor,2,508,160,3.175,20211,1,distance_type==2&is_finalcorner_random==1&order_rate>=50,"When positioned toward the back on the final corner, increase velocity. (Mile)"
+202131,Wild Wind,2,508,160,3.175,20213,1,distance_type==3&phase_random==1&order<=3,"When positioned toward the front mid-race, increase velocity and slightly decrease the velocity of runners behind the user. (Medium)"
+202151,Keep Going!,2,508,160,3.175,20215,1,running_style==3&phase_random==1,Moderately expend endurance to greatly increase velocity mid-race. (Late Surger)
+202301,Dancer in the Dirt,2,508,160,3.175,20230,1,ground_type==2&accumulatetime>=5&infront_near_lane_time>=3,Increase velocity when following directly behind a runner. (Dirt)
+210011,Burning Spirit SPD,2,633,200,3.165,21001,1,phase_random==1,"Burn bright with team spirit, increasing velocity in proportion to the total Speed of racing team members mid-race."
+210021,Burning Spirit STA,2,633,200,3.165,21002,1,phase_random==1,"Burn bright with team spirit, recovering endurance in proportion to the total Stamina of racing team members mid-race."
+210031,Burning Spirit PWR,2,633,200,3.165,21003,1,phase_random==2,"Burn bright with team spirit, increasing acceleration in proportion to the total Power of racing team members late-race."
+210041,Burning Spirit GUTS,2,633,200,3.165,21004,1,phase_random==2,"Burn bright with team spirit, increasing vigor in proportion to the total Guts of racing team members late-race."
+210051,Burning Spirit WIT,2,633,200,3.165,21005,1,phase_random==0,"Burn bright with team spirit, increasing strategic navigation for a medium duration in proportion to the total Wit of racing team members early-race."
+210061,Radiant Star,2,633,200,3.165,21006,1,distance_rate_after_random==50,Control breathing and kick forward in the second half of the race. Effect is increased in proportion to number of career wins.
+210071,I Wanna Win with You,2,633,200,3.165,21007,1,distance_rate_after_random==50&order_rate<=65,Increase velocity and slightly increase acceleration when positioned toward the front in the second half of the race. Increase this skill's effectiveness based on the user's number of fans.
+210081,Past My Limits,2,633,200,3.165,21008,1,is_lastspurt==1&phase_random==3,Increase velocity in the last spurt. Increase this skill's effectiveness based on the value of the user's highest attribute.
+201121,Clairvoyance,2,334,110,3.036,20112,1,distance_type==3&phase_random==0,Widen field of view with heightened observation early-race. (Medium)
+201231,Illusionist,2,334,110,3.036,20123,1,distance_type==4&phase_random==2,Narrow the field of view for runners ahead late-race. (Long)
+201261,Sixth Sense,2,334,110,3.036,20126,1,running_style==1&phase==0&blocked_front_continuetime>=1@running_style==1&phase==0&blocked_side_continuetime>=1,Avoid becoming surrounded early-race. (Front Runner)
+201371,Dazzling Disorientation,2,334,110,3.036,20137,1,running_style==2&phase_random==2&order_rate<=50,Moderately narrow the field of view for runners behind when positioned toward the front late-race. (Pace Chaser)
+201471,The Coast Is Clear!,2,334,110,3.036,20147,1,running_style==4&is_move_lane==1@running_style==4&is_move_lane==2,Moderately widen field of view with situational awareness when moving sideways. (End Closer)
+201501,Crusader,2,334,110,3.036,20150,1,running_style==4&phase_random==2&order_rate>50,Widen field of view when positioned toward the back late-race. (End Closer)
+201561,Super Lucky Seven,2,334,110,3.036,20156,1,random_lot==50&post_number==7,Good things may happen when in bracket 7.
+200351,Swinging Maestro,2,508,170,2.988,20035,1,corner_random==1@corner_random==2@corner_random==3@corner_random==4,Recover endurance on a corner with efficient turning.
+200361,Beeline Burst,2,508,170,2.988,20036,1,straight_random==1,Increase velocity on a straight.
+200371,Rushing Gale!,2,508,170,2.988,20037,1,straight_random==1,Increase acceleration and slightly increase velocity on a straight.
+200381,Breath of Fresh Air,2,508,170,2.988,20038,1,phase==1&corner==0,Recover endurance on a mid-race straight.
+200461,It's On!,2,508,170,2.988,20046,1,phase==1&change_order_onetime<0,Increase velocity when passing another runner mid-race.
+200471,Indomitable,2,508,170,2.988,20047,1,phase==1&change_order_onetime>0,Recover endurance when passed by another runner mid-race.
+200481,Unruffled,2,508,170,2.988,20048,1,phase==1&is_surrounded==1,Recover endurance when surrounded mid-race.
+200511,In Body and Mind,2,508,170,2.988,20051,1,is_lastspurt==1&phase_firsthalf_random==3,Increase velocity in the last spurt.
+200981,Staggering Lead,2,508,170,2.988,20098,1,distance_type==1&phase==1&bashin_diff_behind>=3&order==1,Increase ability to maintain the lead when leading by a large margin mid-race. (Sprint)
+201011,Adored by All,2,508,170,2.988,20101,1,distance_type==1&phase_random==0&order_rate<=50&accumulatetime>=5,Intimidate runners behind when positioned toward the front early-race. (Sprint)
+201021,You've Got No Shot,2,508,170,2.988,20102,1,distance_type==1&phase_random==0&order_rate>50&accumulatetime>=5,Cause panic in and moderately dull movement for runners ahead when positioned toward the back early-race. (Sprint)
+201481,Go-Home Specialist,2,508,170,2.988,20148,1,running_style==4&slope==2&accumulatetime>=10,Reduce fatigue on a downhill. (End Closer)
+202071,Of Calm Mind,2,508,170,2.988,20207,1,distance_type==4&phase_firsthalf_random==1&order_rate>=40&order_rate<=80,Slightly decrease velocity and greatly recover endurance when positioned midpack in the early part of mid-race. (Long)
+202191,Heart All Set,2,508,170,2.988,20219,1,is_badstart==0&running_style==2&distance_type==4&phase_firsthalf_random==1,"If the skill user began the race without a late start, greatly recover endurance in the early part of mid-race. (Pace, Long)"
+202431,Solid Strike,2,508,170,2.988,20243,1,distance_type==3&running_style==2&phase_laterhalf_random==1&distance_diff_top<=10,"Moderately increase velocity and acceleration upon approaching late-race when leading or within 4 lengths of the lead. (Pace, Medium)"
+201081,Greed for Speed,2,461,160,2.881,20108,1,distance_type==2&phase_random==1&order<=3,Moderately steal velocity from runners behind when positioned toward the front mid-race. (Mile)
+201221,Stamina Siphon,2,461,160,2.881,20122,1,distance_type==4&phase_random==1&order>=5,Slightly steal endurance from runners ahead when positioned toward the back mid-race. (Long)
+200331,Professor of Curvature,2,508,180,2.822,20033,1,all_corner_random==1,Increase velocity on a corner with skilled turning.
+200341,Corner Connoisseur,2,508,180,2.822,20034,1,all_corner_random==1,Increase acceleration on a corner with masterful turning.
+200541,Escape Artist,2,508,180,2.822,20054,1,running_style==1&phase_random==1&order_rate<=50,Increase ability to go to the front mid-race. (Front Runner)
+200551,Unrestrained,2,508,180,2.822,20055,1,running_style==1&is_finalcorner_random==1&order==1,Increase ability to keep the lead on the final corner. (Front Runner)
+200561,Calm and Collected,2,508,180,2.822,20056,1,running_style==2&phase_laterhalf_random==0&order_rate<=50,Decrease fatigue upon approaching mid-race. (Pace Chaser)
+200571,Race Planner,2,508,180,2.822,20057,1,running_style==2&phase_random==1&order_rate<=50,Decrease fatigue mid-race. (Pace Chaser)
+200581,Speed Star,2,508,180,2.822,20058,1,running_style==2&is_finalcorner_random==1&order_rate<=50,Increase ability to break out of the pack on the final corner. (Pace Chaser)
+200591,Fast & Furious,2,508,180,2.822,20059,1,running_style==3&phase_random==1&order_rate>=40,Increase velocity when positioned midpack or further back mid-race. (Late Surger)
+200601,On Your Left!,2,508,180,2.822,20060,1,running_style==3&phase_firsthalf_random==2&order_rate>=40,Increase acceleration when positioned midpack or further back in the early part of late-race. (Late Surger)
+200611,Rising Dragon,2,508,180,2.822,20061,1,running_style==3&is_finalcorner==1&corner!=0&is_behind_in==1&change_order_onetime<0,Increase velocity when passing another runner on the outside on the final corner. (Late Surger)
+200621,Sleeping Lion,2,508,180,2.822,20062,1,running_style==4&phase_random==1&distance_diff_rate>=75,Decrease fatigue mid-race. (End Closer)
+200631,Sturm und Drang,2,508,180,2.822,20063,1,running_style==4&phase_firsthalf_random==3&is_lastspurt==1,Increase velocity during the last spurt when positioned toward the back late-race. (End Closer)
+200641,Encroaching Shadow,2,508,180,2.822,20064,1,running_style==4&is_lastspurt==1&corner==0,Increase acceleration on a straight in the last spurt. (End Closer)
+201271,Top Runner,2,508,180,2.822,20127,1,running_style==1&phase<=1&change_order_onetime>0&accumulatetime>=5@running_style==1&phase<=1&blocked_side_continuetime>=2&accumulatetime>=5,Increase ability to pass or challenge another runner early-race or mid-race. (Front Runner)
+201281,Restless,2,508,180,2.822,20128,1,running_style==1&slope==1&accumulatetime>=10,Reduce fatigue on an uphill. (Front Runner)
+201291,Reignition,2,508,180,2.822,20129,1,running_style==1&phase_random==2,Moderately expend endurance to increase acceleration late-race. (Front Runner)
+201351,Gourmand,2,508,180,2.822,20135,1,running_style==2&phase_random==1,Recover endurance mid-race. (Pace Chaser)
+201421,Relax,2,508,180,2.822,20142,1,running_style==3&phase_random==1&order_rate>=40,Recover endurance when positioned midpack or further back mid-race. (Late Surger)
+201441,All-Seeing Eyes,2,508,180,2.822,20144,1,running_style==3&phase_random==2&order_rate>50,Startle other runners late-race. (Late Surger)
+201491,Serenity,2,508,180,2.822,20149,1,running_style==4&infront_near_lane_time>=1&accumulatetime>=10,Relax and recover endurance when following directly behind a runner. (End Closer)
+201511,Petrifying Gaze,2,508,180,2.822,20151,1,running_style==4&phase_random==2&order>=2,Unnerve runners in focus late-race. (End Closer)
+201612,Tail Nine,2,508,180,2.822,20161,1,activate_count_middle>=3,Increase velocity after activating many skills mid-race.
+201671,Trending in the Charts!,2,508,180,2.822,20167,1,ground_type==2&phase==1&blocked_side_continuetime>=2,Increase velocity when engaged in a challenge mid-race. (Dirt)
+201691,Lie in Wait,2,508,180,2.822,20169,1,running_style==3&phase_laterhalf_random==0&order_rate>=40,Recover endurance when positioned midpack or further back upon approaching mid-race. (Late Surger)
+201901,Neck and Neck,2,508,180,2.822,20190,1,running_style==2&phase_firsthalf_random==2&order_rate<=50,Increase acceleration when positioned toward the front in the early part of late-race. (Pace Chaser)
+202021,Daring Strike,2,508,180,2.822,20202,1,running_style==4&phase_random==1&order_rate>=50,Moderately increase velocity for a medium duration when positioned toward the back mid-race. (End Closer)
+202121,Dauntless,2,508,180,2.822,20212,1,running_style==3&distance_rate_after_random==50&order_rate>=30&order_rate<=80,"When positioned in the midpack during the second half of the race, increase velocity and very slightly increase acceleration. (Late Surger)"
+202261,Chance of Victory,2,508,180,2.822,20226,1,ground_type==2&phase_laterhalf_random==1&order_rate<=50,Increase velocity when positioned toward the front upon approaching late-race. (Dirt)
+202271,Can't Keep Me Down,2,508,180,2.822,20227,1,ground_type==2&phase_random==1&order_rate>=50,Increase velocity when positioned toward the back mid-race. (Dirt)
+202281,Full Speed!,2,508,180,2.822,20228,1,ground_type==2&phase_random==3&order_rate<=50&is_lastspurt==1,Increase velocity when positioned toward the front in the last spurt. (Dirt)
+202311,Be the Center!,2,508,180,2.822,20231,1,ground_type==2&phase_random==2&order_rate<=50,Increase acceleration when positioned toward the front late-race. (Dirt)
+202321,Run Like Crazy!,2,508,180,2.822,20232,1,ground_type==2&phase_random==2&order_rate>=50,Increase acceleration when positioned midpack or further back late-race. (Dirt)
+202361,Catch 'Em Off Guard,2,508,180,2.822,20236,1,ground_type==2&distance_rate>=50&is_other_character_activate_advantage_skill==9,Intimidate a runner who used a recovery skill in the second half of the race. (Dirt)
+202371,Unstoppable,2,508,180,2.822,20237,1,phase_random==1&running_style==2,Increase velocity mid-race. (Pace Chaser)
+202381,Breakin' Ahead,2,508,180,2.822,20238,1,phase_random==1&running_style==4&order_rate>=75,Increase velocity and increase navigation when positioned around the very back mid-race. (End Closer)
+202391,Givin' It 1000%,2,508,180,2.822,20239,1,phase_firsthalf_random==1&running_style==1,Greatly expend endurance and greatly increase velocity in the early part of mid-race. (Front Runner)
+202401,Lightning Surge,2,508,180,2.822,20240,1,distance_type==1&phase>=2&order_rate>=50&is_overtake==1@distance_type==2&phase>=2&order_rate>=50&is_overtake==1,Increase acceleration when trying to pass another runner from the back late-race. (Sprint/Mile)
+202411,Ambitious Breeze,2,508,180,2.822,20241,1,running_style==2&order>=2&distance_diff_top<=5&distance_rate>=60&phase==1,Moderately increase velocity for a medium duration when positioned 2nd or later and within 2 lengths of the lead just before late-race. (Pace Chaser)
+202421,Claw Forward,2,508,180,2.822,20242,1,distance_type==4&running_style==3&is_lastspurt==1&order_rate>=40,"Moderately expend endurance to increase acceleration when positioned midpack or further back in the last spurt. (Late, Long)"
+202441,Risk-Maker,2,508,180,2.822,20244,1,popularity<=3&random_lot==30,"Occasionally tap into untold inner strength, greatly increasing Speed, Power, and Guts. More likely to activate when skill user is unfavored."
+202451,Top Gear,2,508,180,2.822,20245,1,running_style==3&is_finalcorner==1&corner==0&order>=2&distance_diff_top<=10,Greatly increase velocity when positioned 2nd or further back within 4 lengths of the lead on the final straight. (Late Surger)
+202461,Can't Even Catch My Shadow,2,508,180,2.822,20246,1,running_style==1&is_finalcorner==1&corner==0&order==1&bashin_diff_behind<=1,Greatly increase velocity when leading on the final straight and there's another runner within 1 length behind. (Front Runner)
+202471,Hot Pursuit,2,508,180,2.822,20247,1,running_style==2&distance_rate>=50&is_overtake==1@running_style==3&distance_rate>=50&is_overtake==1,Increase velocity when trying to pass another runner in the second half of the race. (Pace/Late)
+202481,Beast Mode,2,508,180,2.822,20248,1,distance_type==4&running_style==2&phase==2,"Increase acceleration late-race if the skill user led or was within 4 lengths of the lead just before late-race. (Pace, Long)"
+202491,Razor-Sharp Steps,2,508,180,2.822,20249,1,running_style==4&phase_firsthalf_random==2,Increase acceleration in the early part of late-race if the skill user stayed toward the back without rushing until the start of late-race. (End Closer)
+202501,Reckless Charge,2,508,180,2.822,20250,1,distance_type==2&phase_laterhalf_random==1&order_rate<=50,Increase velocity when positioned toward the front upon approaching late-race. (Mile)
+200431,Concentration,2,394,140,2.814,20043,1,always==1,Decrease time lost to slow starts.
+201001,Perfect Prep!,2,394,140,2.814,20100,1,distance_type==1&phase_random==1,Prepare to make for the finish line for a medium duration mid-race. (Sprint)
+201131,Lightning Step,2,394,140,2.814,20113,1,distance_type==3&phase_random==1,Avoid becoming surrounded for a medium duration mid-race. (Medium)
+201681,Lead the Charge!,2,394,140,2.814,20168,1,ground_type==2&phase_random==2,Prepare to aim for the front late-race. (Dirt)
+200451,Center Stage,2,334,120,2.783,20045,1,phase_random==0,Greatly increase navigation early-race.
+200501,Lane Legerdemain,2,334,120,2.783,20050,1,phase_random==2,Increase navigation late-race.
+200531,Taking the Lead,2,334,120,2.783,20053,1,running_style==1&phase==0,Increase ability to go to the front early-race. (Front Runner)
+201071,Big-Sisterly,2,334,120,2.783,20107,1,distance_type==2&is_overtake==1&accumulatetime>=5,Increase passing ability. (Mile)
+201331,Technician,2,334,120,2.783,20133,1,running_style==2&is_move_lane==1@running_style==2&is_move_lane==2,Moderately increase ability to navigate smoothly. (Pace Chaser)
+201341,Determined Descent,2,334,120,2.783,20134,1,running_style==2&down_slope_random==1,Moderately improve running on a downhill. (Pace Chaser)
+201361,Shatterproof,2,334,120,2.783,20136,1,running_style==2&phase_random==1&order_rate>40,Moderately increase acceleration when positioned toward the back mid-race. (Pace Chaser)
+201401,Hard Worker,2,334,120,2.783,20140,1,running_style==3&is_overtake==1&accumulatetime>=5,Moderately increase acceleration for a medium duration when trying to pass another runner. (Late Surger)
+201411,"15,000,000 CC",2,334,120,2.783,20141,1,running_style==3&up_slope_random==1,Increase velocity on an uphill. (Late Surger)
+201431,The Bigger Picture,2,334,120,2.783,20143,1,running_style==3&phase_random==1,Widen field of view with heightened observation mid-race. (Late Surger)
+202031,Nothing Ventured,2,334,120,2.783,20203,1,distance_rate_after_random==50,"Greatly increase velocity in the second half of the race, but also greatly increase fatigue sometimes."
+200491,No Stopping Me!,2,394,150,2.627,20049,1,infront_near_lane_time>=1&is_lastspurt==1&hp_per>=1,Increase maneuverability when the way ahead is blocked in the last spurt.
+202001,Master of the Sands,2,508,200,2.54,20200,1,ground_type==2&phase_random==1&order_rate>=50,Recover endurance and increase velocity when positioned toward the back mid-race. (Dirt)
+200961,Sprint Straightaways ◎,1,262,110,2.382,20096,1,distance_type==1&straight_random==1,Moderately increase velocity on a straight. (Sprint)
+200971,Sprint Corners ◎,1,262,110,2.382,20097,1,distance_type==1&all_corner_random==1,Moderately increase velocity on a corner. (Sprint)
+201031,Mile Straightaways ◎,1,262,110,2.382,20103,1,distance_type==2&straight_random==1,Moderately increase velocity on a straight. (Mile)
+201041,Mile Corners ◎,1,262,110,2.382,20104,1,distance_type==2&all_corner_random==1,Moderately increase velocity on a corner. (Mile)
+201101,Medium Straightaways ◎,1,262,110,2.382,20110,1,distance_type==3&straight_random==1,Moderately increase velocity on a straight. (Medium)
+201111,Medium Corners ◎,1,262,110,2.382,20111,1,distance_type==3&all_corner_random==1,Moderately increase velocity on a corner. (Medium)
+201171,Long Straightaways ◎,1,262,110,2.382,20117,1,distance_type==4&straight_random==1,Moderately increase velocity on a straight. (Long)
+201181,Long Corners ◎,1,262,110,2.382,20118,1,distance_type==4&all_corner_random==1,Moderately increase velocity on a corner. (Long)
+200962,Sprint Straightaways ○,1,217,100,2.17,20096,0,distance_type==1&straight_random==1,Slightly increase velocity on a straight. (Sprint)
+200972,Sprint Corners ○,1,217,100,2.17,20097,0,distance_type==1&all_corner_random==1,Slightly increase velocity on a corner. (Sprint)
+201032,Mile Straightaways ○,1,217,100,2.17,20103,0,distance_type==2&straight_random==1,Slightly increase velocity on a straight. (Mile)
+201042,Mile Corners ○,1,217,100,2.17,20104,0,distance_type==2&all_corner_random==1,Slightly increase velocity on a corner. (Mile)
+201102,Medium Straightaways ○,1,217,100,2.17,20110,0,distance_type==3&straight_random==1,Slightly increase velocity on a straight. (Medium)
+201112,Medium Corners ○,1,217,100,2.17,20111,0,distance_type==3&all_corner_random==1,Slightly increase velocity on a corner. (Medium)
+201172,Long Straightaways ○,1,217,100,2.17,20117,0,distance_type==4&straight_random==1,Slightly increase velocity on a straight. (Long)
+201182,Long Corners ○,1,217,100,2.17,20118,0,distance_type==4&all_corner_random==1,Slightly increase velocity on a corner. (Long)
+201601,Groundwork,1,217,100,2.17,20160,0,activate_count_start>=3,Slightly increase acceleration after activating many skills early-race.
+201611,Tail Held High,1,217,100,2.17,20161,0,activate_count_middle>=3,Slightly increase velocity after activating many skills mid-race.
+201621,Shake It Out,1,217,100,2.17,20162,0,activate_count_end_after>=3,Slightly recover endurance after activating many skills late-race.
+200081,Sapporo Racecourse ◎,1,174,90,1.933,20008,1,track_id==10001,Increase performance at Sapporo Racecourse.
+200091,Hakodate Racecourse ◎,1,174,90,1.933,20009,1,track_id==10002,Increase performance at Hakodate Racecourse.
+200101,Fukushima Racecourse ◎,1,174,90,1.933,20010,1,track_id==10004,Increase performance at Fukushima Racecourse.
+200111,Niigata Racecourse ◎,1,174,90,1.933,20011,1,track_id==10003,Increase performance at Niigata Racecourse.
+200121,Kokura Racecourse ◎,1,174,90,1.933,20012,1,track_id==10010,Increase performance at Kokura Racecourse.
+202201,Kawasaki Racecourse ◎,1,174,90,1.933,20220,1,track_id==10103,Increase performance at Kawasaki Racecourse.
+202211,Funabashi Racecourse ◎,1,174,90,1.933,20221,1,track_id==10104,Increase performance at Funabashi Racecourse.
+202221,Morioka Racecourse ◎,1,174,90,1.933,20222,1,track_id==10105,Increase performance at Morioka Racecourse.
+202231,Night Races ◎,1,174,90,1.933,20223,1,time==4,Increase performance at night.
+202241,Sharp Turns ◎,1,174,90,1.933,20224,1,track_id==10001@track_id==10002@track_id==10004@track_id==10010@track_id==10103@track_id==10104,Increase performance on tracks with sharp turns.
+202251,Collaborative Graded Races ◎,1,174,90,1.933,20225,1,is_dirtgrade==1,Increase performance in collaborative graded races.
+201241,Front Runner Straightaways ◎,1,262,140,1.871,20124,1,running_style==1&straight_random==1,Moderately increase velocity on a straight. (Front Runner)
+201251,Front Runner Corners ◎,1,262,140,1.871,20125,1,running_style==1&all_corner_random==1,Moderately increase velocity on a corner. (Front Runner)
+201311,Pace Chaser Straightaways ◎,1,262,140,1.871,20131,1,running_style==2&straight_random==1,Moderately increase velocity on a straight. (Pace Chaser)
+201321,Pace Chaser Corners ◎,1,262,140,1.871,20132,1,running_style==2&all_corner_random==1,Moderately increase velocity on a corner. (Pace Chaser)
+201381,Late Surger Straightaways ◎,1,262,140,1.871,20138,1,running_style==3&straight_random==1,Moderately increase velocity on a straight. (Late Surger)
+201391,Late Surger Corners ◎,1,262,140,1.871,20139,1,running_style==3&all_corner_random==1,Moderately increase velocity on a corner. (Late Surger)
+201451,End Closer Straightaways ◎,1,262,140,1.871,20145,1,running_style==4&straight_random==1,Moderately increase velocity on a straight. (End Closer)
+201461,End Closer Corners ◎,1,262,140,1.871,20146,1,running_style==4&all_corner_random==1,Moderately increase velocity on a corner. (End Closer)
+202051,Runaway,2,370,200,1.85,20205,1,running_style==1,Attempt to gain an especially large lead and keep it until the finish. (Front Runner)
+200082,Sapporo Racecourse ○,1,129,70,1.843,20008,0,track_id==10001,Moderately increase performance at Sapporo Racecourse.
+200092,Hakodate Racecourse ○,1,129,70,1.843,20009,0,track_id==10002,Moderately increase performance at Hakodate Racecourse.
+200102,Fukushima Racecourse ○,1,129,70,1.843,20010,0,track_id==10004,Moderately increase performance at Fukushima Racecourse.
+200112,Niigata Racecourse ○,1,129,70,1.843,20011,0,track_id==10003,Moderately increase performance at Niigata Racecourse.
+200122,Kokura Racecourse ○,1,129,70,1.843,20012,0,track_id==10010,Moderately increase performance at Kokura Racecourse.
+201631,Sympathy,1,129,70,1.843,20163,0,same_skill_horse_count>=5,Moderately increase performance when many runners share a sympathetic heart.
+201641,Lone Wolf,1,129,70,1.843,20164,0,same_skill_horse_count==1,Moderately increase performance when no other runners have the heart of a lone wolf.
+202202,Kawasaki Racecourse ○,1,129,70,1.843,20220,0,track_id==10103,Moderately increase performance at Kawasaki Racecourse.
+202212,Funabashi Racecourse ○,1,129,70,1.843,20221,0,track_id==10104,Moderately increase performance at Funabashi Racecourse.
+202222,Morioka Racecourse ○,1,129,70,1.843,20222,0,track_id==10105,Moderately increase performance at Morioka Racecourse.
+202232,Night Races ○,1,129,70,1.843,20223,0,time==4,Moderately increase performance at night.
+202242,Sharp Turns ○,1,129,70,1.843,20224,0,track_id==10001@track_id==10002@track_id==10004@track_id==10010@track_id==10103@track_id==10104,Moderately increase performance on tracks with sharp turns.
+202252,Collaborative Graded Races ○,1,129,70,1.843,20225,0,is_dirtgrade==1,Moderately increase performance in collaborative graded races.
+200532,Early Lead,1,217,120,1.808,20053,0,running_style==1&phase==0,Slightly increase ability to go to the front early-race. (Front Runner)
+201072,Unyielding Spirit,1,217,120,1.808,20107,0,distance_type==2&is_overtake==1&accumulatetime>=5,Slightly increase passing ability. (Mile)
+201332,Shrewd Step,1,217,120,1.808,20133,0,running_style==2&is_move_lane==1@running_style==2&is_move_lane==2,Slightly increase ability to navigate smoothly. (Pace Chaser)
+201342,Straight Descent,1,217,120,1.808,20134,0,running_style==2&down_slope_random==1,Slightly improve running on a downhill. (Pace Chaser)
+201362,Tactical Tweak,1,217,120,1.808,20136,0,running_style==2&phase_random==1&order_rate>40,Slightly increase acceleration when positioned toward the back mid-race. (Pace Chaser)
+201402,Fighter,1,217,120,1.808,20140,0,running_style==3&is_overtake==1&accumulatetime>=5,Slightly increase acceleration for a medium duration when trying to pass another runner. (Late Surger)
+201412,"1,500,000 CC",1,217,120,1.808,20141,0,running_style==3&up_slope_random==1,Slightly increase velocity on an uphill. (Late Surger)
+200831,Subdued Front Runners,1,217,130,1.669,20083,0,running_style_count_nige_otherself>=1&phase_random==0&accumulatetime>=5,Slightly increase fatigue for front runners early-race.
+200841,Flustered Front Runners,1,217,130,1.669,20084,0,running_style_count_nige_otherself>=1&phase_random==1,Slightly increase fatigue for front runners mid-race.
+200851,Hesitant Front Runners,1,217,130,1.669,20085,0,running_style_count_nige_otherself>=1&phase_random==2,Slightly decrease velocity of front runners late-race.
+200861,Subdued Pace Chasers,1,217,130,1.669,20086,0,running_style_count_senko_otherself>=1&phase_random==0&accumulatetime>=5,Slightly increase fatigue for pace chasers early-race.
+200871,Flustered Pace Chasers,1,217,130,1.669,20087,0,running_style_count_senko_otherself>=1&phase_random==1,Slightly increase fatigue for pace chasers mid-race.
+200881,Hesitant Pace Chasers,1,217,130,1.669,20088,0,running_style_count_senko_otherself>=1&phase_random==2,Slightly decrease velocity of pace chasers late-race.
+200891,Subdued Late Surgers,1,217,130,1.669,20089,0,running_style_count_sashi_otherself>=1&phase_random==0&accumulatetime>=5,Slightly increase fatigue for late surgers early-race.
+200901,Flustered Late Surgers,1,217,130,1.669,20090,0,running_style_count_sashi_otherself>=1&phase_random==1,Slightly increase fatigue for late surgers mid-race.
+200911,Hesitant Late Surgers,1,217,130,1.669,20091,0,running_style_count_sashi_otherself>=1&phase_random==2,Slightly decrease velocity of late surgers late-race.
+200921,Subdued End Closers,1,217,130,1.669,20092,0,running_style_count_oikomi_otherself>=1&phase_random==0&accumulatetime>=5,Slightly increase fatigue for end closers early-race.
+200931,Flustered End Closers,1,217,130,1.669,20093,0,running_style_count_oikomi_otherself>=1&phase_random==1,Slightly increase fatigue for end closers mid-race.
+200941,Hesitant End Closers,1,217,130,1.669,20094,0,running_style_count_oikomi_otherself>=1&phase_random==2,Slightly decrease velocity of end closers late-race.
+201242,Front Runner Straightaways ○,1,217,130,1.669,20124,0,running_style==1&straight_random==1,Slightly increase velocity on a straight. (Front Runner)
+201252,Front Runner Corners ○,1,217,130,1.669,20125,0,running_style==1&all_corner_random==1,Slightly increase velocity on a corner. (Front Runner)
+201302,Restart,1,217,130,1.669,20130,0,running_style==1&phase_random==0&order>=2&accumulatetime>=5,Slightly dull movement for runners ahead when not in the lead early-race. (Front Runner)
+201312,Pace Chaser Straightaways ○,1,217,130,1.669,20131,0,running_style==2&straight_random==1,Slightly increase velocity on a straight. (Pace Chaser)
+201322,Pace Chaser Corners ○,1,217,130,1.669,20132,0,running_style==2&all_corner_random==1,Slightly increase velocity on a corner. (Pace Chaser)
+201382,Late Surger Straightaways ○,1,217,130,1.669,20138,0,running_style==3&straight_random==1,Slightly increase velocity on a straight. (Late Surger)
+201392,Late Surger Corners ○,1,217,130,1.669,20139,0,running_style==3&all_corner_random==1,Slightly increase velocity on a corner. (Late Surger)
+201452,End Closer Straightaways ○,1,217,130,1.669,20145,0,running_style==4&straight_random==1,Slightly increase velocity on a straight. (End Closer)
+201462,End Closer Corners ○,1,217,130,1.669,20146,0,running_style==4&all_corner_random==1,Slightly increase velocity on a corner. (End Closer)
+201521,Front Runner Savvy ◎,1,217,130,1.669,20152,1,running_style==1,Increase ability to get into a good position. (Front Runner)
+201531,Pace Chaser Savvy ◎,1,217,130,1.669,20153,1,running_style==2,Increase ability to get into a good position. (Pace Chaser)
+201541,Late Surger Savvy ◎,1,217,130,1.669,20154,1,running_style==3,Increase ability to get into a good position. (Late Surger)
+201551,End Closer Savvy ◎,1,217,130,1.669,20155,1,running_style==4,Increase ability to get into a good position. (End Closer)
+200011,Right-Handed ◎,1,174,110,1.582,20001,1,rotation==1,Increase performance on right-handed tracks.
+200021,Left-Handed ◎,1,174,110,1.582,20002,1,rotation==2,Increase performance on left-handed tracks.
+200031,Tokyo Racecourse ◎,1,174,110,1.582,20003,1,track_id==10006,Increase performance at Tokyo Racecourse.
+200041,Nakayama Racecourse ◎,1,174,110,1.582,20004,1,track_id==10005,Increase performance at Nakayama Racecourse.
+200051,Hanshin Racecourse ◎,1,174,110,1.582,20005,1,track_id==10009,Increase performance at Hanshin Racecourse.
+200061,Kyoto Racecourse ◎,1,174,110,1.582,20006,1,track_id==10008,Increase performance at Kyoto Racecourse.
+200071,Chukyo Racecourse ◎,1,174,110,1.582,20007,1,track_id==10007,Increase performance at Chukyo Racecourse.
+200131,Standard Distance ◎,1,174,110,1.582,20013,1,is_basis_distance==1,Increase performance over standard distances (multiples of 400m).
+200141,Non-Standard Distance ◎,1,174,110,1.582,20014,1,is_basis_distance==0,Increase performance over non-standard distances (non-multiples of 400m).
+200151,Firm Conditions ◎,1,174,110,1.582,20015,1,ground_condition==1,Increase performance on firm ground.
+200161,Wet Conditions ◎,1,174,110,1.582,20016,1,ground_condition==2@ground_condition==3@ground_condition==4,"Increase performance on good, soft, and heavy ground."
+200171,Spring Runner ◎,1,174,110,1.582,20017,1,season==1@season==5,Increase performance in spring.
+200181,Summer Runner ◎,1,174,110,1.582,20018,1,season==2,Increase performance in summer.
+200191,Fall Runner ◎,1,174,110,1.582,20019,1,season==3,Increase performance in fall.
+200201,Winter Runner ◎,1,174,110,1.582,20020,1,season==4,Increase performance in winter.
+200211,Sunny Days ◎,1,174,110,1.582,20021,1,weather==1,Increase performance in sunny weather.
+200221,Cloudy Days ◎,1,174,110,1.582,20022,1,weather==2,Increase performance in cloudy weather.
+200231,Rainy Days ◎,1,174,110,1.582,20023,1,weather==3,Increase performance in rainy weather.
+200241,Snowy Days ◎,1,174,110,1.582,20024,1,weather==4,Increase performance in snowy weather.
+200251,Inner Post Proficiency ◎,1,174,110,1.582,20025,1,post_number<=3,Increase performance in brackets 1–3.
+200261,Outer Post Proficiency ◎,1,174,110,1.582,20026,1,post_number>=6,Increase performance in brackets 6–8.
+200271,Maverick ◎,1,174,110,1.582,20027,1,running_style_count_same<=1,Greatly increase performance when no other runners are using the same strategy.
+200281,Competitive Spirit ◎,1,174,110,1.582,20028,1,running_style_count_same_rate>=40,Increase performance when many other runners are using the same strategy.
+200291,Target in Sight ◎,1,174,110,1.582,20029,1,running_style_equal_popularity_one==1,Increase performance when the favorite is using the same strategy.
+200301,Long Shot ◎,1,174,110,1.582,20030,1,popularity>=4,Increase performance when 4th favorite or below.
+200951,Oi Racecourse ◎,1,174,110,1.582,20095,1,track_id==10101,Increase performance at Oi Racecourse.
+201522,Front Runner Savvy ○,1,174,110,1.582,20152,0,running_style==1,Moderately increase ability to get into a good position. (Front Runner)
+201532,Pace Chaser Savvy ○,1,174,110,1.582,20153,0,running_style==2,Moderately increase ability to get into a good position. (Pace Chaser)
+201542,Late Surger Savvy ○,1,174,110,1.582,20154,0,running_style==3,Moderately increase ability to get into a good position. (Late Surger)
+201552,End Closer Savvy ○,1,174,110,1.582,20155,0,running_style==4,Moderately increase ability to get into a good position. (End Closer)
+201562,Lucky Seven,1,174,110,1.582,20156,0,random_lot==50&post_number==7,Moderately good things may happen when in bracket 7.
+202342,Muddy ◎,1,174,110,1.582,20234,1,ground_type==2&ground_condition==3@ground_type==2&ground_condition==4,"Increase performance on soft and heavy ground, increasing Speed. (Dirt)"
+200771,Trick (Front),1,217,140,1.55,20077,0,phase==1&order_rate<=50&temptation_opponent_count_behind>=1,Slightly increase fatigue for rushed runners behind when positioned toward the front mid-race.
+200781,Trick (Rear),1,217,140,1.55,20078,0,phase==1&order_rate>50&temptation_opponent_count_infront>=1,Slightly increase fatigue for rushed runners ahead when positioned toward the back mid-race.
+200982,Huge Lead,1,262,170,1.541,20098,0,distance_type==1&phase==1&bashin_diff_behind>=3&order==1,Slightly increase ability to maintain the lead when leading by a large margin mid-race. (Sprint)
+201012,Intimidate,1,262,170,1.541,20101,0,distance_type==1&phase_random==0&order_rate<=50&accumulatetime>=5,Moderately intimidate runners behind when positioned toward the front early-race. (Sprint)
+201022,Stop Right There!,1,262,170,1.541,20102,0,distance_type==1&phase_random==0&order_rate>50&accumulatetime>=5,Slightly cause panic in and very slightly dull movement for runners ahead when positioned toward the back early-race. (Sprint)
+202332,Solid Steps,1,174,120,1.45,20233,0,ground_type==2&base_power>=1200,"Slightly increase Speed when the Power attribute exceeds a certain amount. If Power greatly exceeds that amount, increase Speed moderately instead. (Dirt)"
+202352,Dust Cloud,1,174,120,1.45,20235,0,ground_type==2&accumulatetime>=10&phase==0&order<=1&bashin_diff_behind<=1,Slightly decrease the velocity of a runner directly behind the skill user when leading early-race. (Dirt)
+202292,Rational,1,217,150,1.447,20229,0,ground_type==2&order_rate>=50&activate_count_heal>=1&distance_rate<=42&phase==1,Slightly increase velocity when positioned toward the back in the early part of mid-race after recovering endurance with a skill. (Dirt)
+200012,Right-Handed ○,1,129,90,1.433,20001,0,rotation==1,Moderately increase performance on right-handed tracks.
+200022,Left-Handed ○,1,129,90,1.433,20002,0,rotation==2,Moderately increase performance on left-handed tracks.
+200032,Tokyo Racecourse ○,1,129,90,1.433,20003,0,track_id==10006,Moderately increase performance at Tokyo Racecourse.
+200042,Nakayama Racecourse ○,1,129,90,1.433,20004,0,track_id==10005,Moderately increase performance at Nakayama Racecourse.
+200052,Hanshin Racecourse ○,1,129,90,1.433,20005,0,track_id==10009,Moderately increase performance at Hanshin Racecourse.
+200062,Kyoto Racecourse ○,1,129,90,1.433,20006,0,track_id==10008,Moderately increase performance at Kyoto Racecourse.
+200072,Chukyo Racecourse ○,1,129,90,1.433,20007,0,track_id==10007,Moderately increase performance at Chukyo Racecourse.
+200132,Standard Distance ○,1,129,90,1.433,20013,0,is_basis_distance==1,Moderately increase performance over standard distances (multiples of 400m).
+200142,Non-Standard Distance ○,1,129,90,1.433,20014,0,is_basis_distance==0,Moderately increase performance over non-standard distances (non-multiples of 400m).
+200152,Firm Conditions ○,1,129,90,1.433,20015,0,ground_condition==1,Moderately increase performance on firm ground.
+200162,Wet Conditions ○,1,129,90,1.433,20016,0,ground_condition==2@ground_condition==3@ground_condition==4,"Moderately increase performance on good, soft, and heavy ground."
+200172,Spring Runner ○,1,129,90,1.433,20017,0,season==1@season==5,Moderately increase performance in spring.
+200182,Summer Runner ○,1,129,90,1.433,20018,0,season==2,Moderately increase performance in summer.
+200192,Fall Runner ○,1,129,90,1.433,20019,0,season==3,Moderately increase performance in fall.
+200202,Winter Runner ○,1,129,90,1.433,20020,0,season==4,Moderately increase performance in winter.
+200212,Sunny Days ○,1,129,90,1.433,20021,0,weather==1,Moderately increase performance in sunny weather.
+200222,Cloudy Days ○,1,129,90,1.433,20022,0,weather==2,Moderately increase performance in cloudy weather.
+200232,Rainy Days ○,1,129,90,1.433,20023,0,weather==3,Moderately increase performance in rainy weather.
+200242,Snowy Days ○,1,129,90,1.433,20024,0,weather==4,Moderately increase performance in snowy weather.
+200252,Inner Post Proficiency ○,1,129,90,1.433,20025,0,post_number<=3,Moderately increase performance in brackets 1–3.
+200262,Outer Post Proficiency ○,1,129,90,1.433,20026,0,post_number>=6,Moderately increase performance in brackets 6–8.
+200272,Maverick ○,1,129,90,1.433,20027,0,running_style_count_same<=1,Increase performance when no other runners are using the same strategy.
+200282,Competitive Spirit ○,1,129,90,1.433,20028,0,running_style_count_same_rate>=40,Moderately increase performance when many other runners are using the same strategy.
+200292,Target in Sight ○,1,129,90,1.433,20029,0,running_style_equal_popularity_one==1,Moderately increase performance when the favorite is using the same strategy.
+200302,Long Shot ○,1,129,90,1.433,20030,0,popularity>=4,Moderately increase performance when 4th favorite or below.
+200952,Oi Racecourse ○,1,129,90,1.433,20095,0,track_id==10101,Moderately increase performance at Oi Racecourse.
+202343,Muddy ○,1,129,90,1.433,20234,0,ground_type==2&ground_condition==3@ground_type==2&ground_condition==4,"Increase performance on soft and heavy ground, moderately increasing Speed. (Dirt)"
+202061,Best in Japan,2,508,360,1.411,20206,1,distance_type==4&is_finalcorner_random==1,"Everyone's expectations strongly inspire the user, increasing velocity on the final corner. (Long)"
+200442,Lay Low,1,217,160,1.356,20044,0,phase<=1&accumulatetime>=5&blocked_front_continuetime>=1,"When the way ahead is jammed early or mid-race, lay low to slightly recover endurance and slightly increase navigation."
+200652,Sprinting Gear,1,217,160,1.356,20065,0,distance_type==1&phase_random==2,Slightly increase acceleration late-race. (Sprint)
+200662,Wait-and-See,1,217,160,1.356,20066,0,distance_type==1&phase_random==1&order_rate>50,Slightly decrease fatigue and very slightly increase acceleration when positioned toward the back mid-race. (Sprint)
+200672,Gap Closer,1,217,160,1.356,20067,0,distance_type==1&phase_random==2&order_rate>50,Slightly increase spurting ability when positioned toward the back late-race. (Sprint)
+200682,Productive Plan,1,217,160,1.356,20068,0,distance_type==2&phase_laterhalf_random==0&order_rate<=50,Slightly widen the margin when positioned toward the front upon approaching mid-race. (Mile)
+200692,Watchful Eye,1,217,160,1.356,20069,0,distance_type==2&phase_laterhalf_random==0&order_rate>50,"Slightly decrease fatigue, then very slightly decrease velocity of runners ahead when positioned toward the back upon approaching mid-race. (Mile)"
+200702,Updrafters,1,217,160,1.356,20070,0,distance_type==2&phase_random==2&order_rate>50,Slightly increase passing ability when positioned toward the back late-race. (Mile)
+200712,Rosy Outlook,1,217,160,1.356,20071,0,distance_type==3&phase_random==1&order<=3,Slightly decrease fatigue when positioned toward the front mid-race. (Medium)
+200722,Up-Tempo,1,217,160,1.356,20072,0,distance_type==3&phase_random==1&order_rate<=50,Slightly increase positioning ability when positioned toward the front mid-race. (Medium)
+200732,Steadfast,1,217,160,1.356,20073,0,distance_type==3&is_finalcorner==1&overtake_target_time>=2,Slightly increase velocity and very minimally increase acceleration when pressured on the final corner or later. (Medium)
+200742,Deep Breaths,1,217,160,1.356,20074,0,distance_type==4&phase_random==1,Take a breather and slightly decrease fatigue mid-race. (Long)
+200752,Inside Scoop,1,217,160,1.356,20075,0,distance_type==4&is_finalcorner==1&corner!=0&lane_type==0,Slightly increase velocity when near the inner rail on the final corner. (Long)
+200762,Extra Tank,1,217,160,1.356,20076,0,distance_type==4&hp_per<=30,Slightly regain the energy to run when close to exhausting strength. (Long)
+200992,Countermeasure,1,217,160,1.356,20099,0,distance_type==1&phase_laterhalf_random==1&order>=2&order_rate<=50,Slightly increase passing ability when positioned toward the front upon approaching late-race. (Sprint)
+201052,Shifting Gears,1,217,160,1.356,20105,0,distance_type==2&phase_random==1&order_rate<=50,Slightly increase passing ability when positioned toward the front mid-race. (Mile)
+201062,Acceleration,1,217,160,1.356,20106,0,distance_type==2&distance_rate>=50&change_order_onetime<0,Slightly increase acceleration when passing another runner in the second half of the race. (Mile)
+201082,Speed Eater,1,217,160,1.356,20108,0,distance_type==2&phase_random==1&order<=3,Slightly steal velocity from runners behind when positioned toward the front mid-race. (Mile)
+201092,Opening Gambit,1,217,160,1.356,20109,0,distance_type==2&phase_random==0&order_rate>50&accumulatetime>=3,Slightly dull movement for runners ahead when positioned toward the back early-race. (Mile)
+201142,Soft Step,1,217,160,1.356,20114,0,distance_type==3&is_move_lane==1&accumulatetime>=10@distance_type==3&is_move_lane==2&accumulatetime>=10,Slightly decrease fatigue when moving sideways. (Medium)
+201152,Tether,1,217,160,1.356,20115,0,distance_type==3&phase_random==2&order_rate>50,Slightly decrease velocity of runners ahead when positioned toward the back late-race. (Medium)
+201162,Murmur,1,217,160,1.356,20116,0,distance_type==3&phase==1&blocked_front_continuetime>=1,Slightly disturb runners directly ahead mid-race. (Medium)
+201192,Keeping the Lead,1,217,160,1.356,20119,0,distance_type==4&phase_random==1&bashin_diff_behind>=1&order==1,Slightly increase ability to maintain the lead when leading by a fair margin mid-race. (Long)
+201202,Passing Pro,1,217,160,1.356,20120,0,distance_type==4&is_overtake==1&accumulatetime>=5,Slightly decrease fatigue when determined to pass another runner. (Long)
+201212,Pressure,1,217,160,1.356,20121,0,distance_type==4&phase==2&change_order_onetime<0,Slightly increase velocity and very minimally increase acceleration after passing another runner late-race. (Long)
+201222,Stamina Eater,1,217,160,1.356,20122,0,distance_type==4&phase_random==1&order>=5,Very slightly steal endurance from runners ahead when positioned toward the back mid-race. (Long)
+201571,Triple 7s,1,217,160,1.356,20157,0,remain_distance<=778&remain_distance>=776,Slightly gain energy with 777m remaining.
+201581,Highlander,1,217,160,1.356,20158,0,up_slope_random==1,Slightly improve running on an uphill.
+201591,Uma Stan,1,217,160,1.356,20159,0,near_count>=3&accumulatetime>=5,Slightly increase velocity when close to many runners.
+201651,Slipstream,1,217,160,1.356,20165,0,infront_near_lane_time>=3&accumulatetime>=10,Slightly decrease wind resistance when following directly behind another runner.
+201661,Playtime's Over!,1,217,160,1.356,20166,0,behind_near_lane_time>=3&accumulatetime>=10,Slightly increase velocity when followed by another runner directly behind for a long time.
+201702,All I've Got,1,217,160,1.356,20170,0,distance_type==3&is_lastspurt==1&corner==0&order_rate>=20&order_rate<=60,Slightly increase velocity when well-positioned on a straight in the last spurt. (Medium)
+202012,Feature Act,1,217,160,1.356,20201,0,distance_type==4&phase_laterhalf_random==1&order_rate<=50,Slightly increase velocity when positioned toward the front upon approaching late-race. (Long)
+202042,Light as a Feather,1,217,160,1.356,20204,0,distance_type==1&phase_laterhalf_random==1&order_rate<=50,Slightly increase velocity when positioned toward the front upon approaching late-race. (Sprint)
+202082,Take the Chance,1,217,160,1.356,20208,0,distance_type==3&phase_firsthalf_random==2&order_rate>=40,Slightly increase acceleration when positioned midpack or further back in the early part of late-race. (Medium)
+202092,Fighting Spirit,1,217,160,1.356,20209,0,distance_type==3&phase==1&order_rate<=80&order_rate>=30&blocked_side_continuetime>=2,"When engaged in a challenge midpack mid-race, very slightly recover endurance and slightly increase velocity. (Medium)"
+202102,Eager,1,217,160,1.356,20210,0,distance_type==3&phase_random==1&order_rate>=50,"When positioned toward the back mid-race, slightly increase velocity. (Medium)"
+202112,Pumped,1,217,160,1.356,20211,0,distance_type==2&is_finalcorner_random==1&order_rate>=50,"When positioned toward the back on the final corner, slightly increase velocity. (Mile)"
+202132,With All My Soul,1,217,160,1.356,20213,0,distance_type==3&phase_random==1&order<=3,"When positioned toward the front mid-race, slightly increase velocity and minimally decrease the velocity of runners behind the user. (Medium)"
+202152,Full Throttle,1,217,160,1.356,20215,0,running_style==3&phase_random==1,Moderately expend endurance to moderately increase velocity mid-race. (Late Surger)
+202161,Restraint,1,217,160,1.356,20216,0,always==1,Increase Wit and moderately decrease the chance of being Rushed.
+202302,Down in the Dirt ○,1,217,160,1.356,20230,0,ground_type==2&accumulatetime>=5&infront_near_lane_time>=3,Slightly increase velocity when following directly behind a runner. (Dirt)
+200791,Frenzied Front Runners,1,174,130,1.338,20079,0,running_style_temptation_opponent_count_nige>=1&is_temptation==0,Increase time needed for front runners to calm down when they become rushed.
+200801,Frenzied Pace Chasers,1,174,130,1.338,20080,0,running_style_temptation_opponent_count_senko>=1&is_temptation==0,Increase time needed for pace chasers to calm down when they become rushed.
+200811,Frenzied Late Surgers,1,174,130,1.338,20081,0,running_style_temptation_opponent_count_sashi>=1&is_temptation==0,Increase time needed for late surgers to calm down when they become rushed.
+200821,Frenzied End Closers,1,174,130,1.338,20082,0,running_style_temptation_opponent_count_oikomi>=1&is_temptation==0,Increase time needed for end closers to calm down when they become rushed.
+210012,Ignited Spirit SPD,1,263,200,1.315,21001,0,phase_random==1,"Burn bright with team spirit, slightly increasing velocity in proportion to the total Speed of racing team members mid-race."
+210022,Ignited Spirit STA,1,263,200,1.315,21002,0,phase_random==1,"Burn bright with team spirit, slightly recovering endurance in proportion to the total Stamina of racing team members mid-race."
+210032,Ignited Spirit PWR,1,263,200,1.315,21003,0,phase_random==2,"Burn bright with team spirit, slightly increasing acceleration in proportion to the total Power of racing team members late-race."
+210042,Ignited Spirit GUTS,1,263,200,1.315,21004,0,phase_random==2,"Burn bright with team spirit, very slightly increasing vigor in proportion to the total Guts of racing team members late-race."
+210052,Ignited Spirit WIT,1,263,200,1.315,21005,0,phase_random==0,"Burn bright with team spirit, slightly increasing strategic navigation for a medium duration in proportion to the total Wit of racing team members early-race."
+210062,Glittering Star,1,263,200,1.315,21006,0,distance_rate_after_random==50,Very slightly control breathing and kick forward in the second half of the race. Effect is increased in proportion to number of career wins.
+210072,On the Way to Our Dream,1,263,200,1.315,21007,0,distance_rate_after_random==50&order_rate<=65,Slightly increase velocity and minimally increase acceleration when positioned toward the front in the second half of the race. Increase this skill's effectiveness based on the user's number of fans.
+210082,Eyes on the Goal,1,263,200,1.315,21008,0,is_lastspurt==1&phase_random==3,Slightly increase velocity in the last spurt. Increase this skill's effectiveness based on the value of the user's highest attribute.
+200352,Corner Recovery ○,1,217,170,1.276,20035,0,corner_random==1@corner_random==2@corner_random==3@corner_random==4,Slightly recover endurance on a corner with efficient turning.
+200362,Straightaway Adept,1,217,170,1.276,20036,0,straight_random==1,Slightly increase velocity on a straight.
+200372,Straightaway Acceleration,1,217,170,1.276,20037,0,straight_random==1,Slightly increase acceleration on a straight.
+200382,Straightaway Recovery,1,217,170,1.276,20038,0,phase==1&corner==0,Slightly recover endurance on a mid-race straight.
+200462,Ramp Up,1,217,170,1.276,20046,0,phase==1&change_order_onetime<0,Slightly increase velocity when passing another runner mid-race.
+200472,Pace Strategy,1,217,170,1.276,20047,0,phase==1&change_order_onetime>0,Slightly recover endurance when passed by another runner mid-race.
+200482,Calm in a Crowd,1,217,170,1.276,20048,0,phase==1&is_surrounded==1,Slightly recover endurance when surrounded mid-race.
+200512,Homestretch Haste,1,217,170,1.276,20051,0,is_lastspurt==1&phase_firsthalf_random==3,Slightly increase velocity in the last spurt.
+201482,After-School Stroll,1,217,170,1.276,20148,0,running_style==4&slope==2&accumulatetime>=10,Slightly reduce fatigue on a downhill. (End Closer)
+202072,Free-Spirited,1,217,170,1.276,20207,0,distance_type==4&phase_firsthalf_random==1&order_rate>=40&order_rate<=80,Slightly decrease velocity and moderately recover endurance when positioned midpack in the early part of mid-race. (Long)
+202172,Downhill Speedster,1,217,170,1.276,20217,0,down_slope_random==1,Slightly increase velocity on downhills.
+202192,All Set,1,217,170,1.276,20219,0,is_badstart==0&running_style==2&distance_type==4&phase_firsthalf_random==1,"If the skill user began the race without a late start, moderately recover endurance in the early part of mid-race. (Pace, Long)"
+202432,Steady Gait,1,217,170,1.276,20243,0,distance_type==3&running_style==2&phase_laterhalf_random==1&distance_diff_top<=10,"Very slightly increase velocity and acceleration upon approaching late-race when leading or within 4 lengths of the lead. (Pace, Medium)"
+201002,Meticulous Measures,1,174,140,1.243,20100,0,distance_type==1&phase_random==1,Moderately prepare to make for the finish line for a medium duration mid-race. (Sprint)
+201132,Thunderbolt Step,1,174,140,1.243,20113,0,distance_type==3&phase_random==1,Moderately avoid becoming surrounded for a medium duration mid-race. (Medium)
+201682,"Forward, March!",1,174,140,1.243,20168,0,ground_type==2&phase_random==2,Moderately prepare to aim for the front late-race. (Dirt)
+200332,Corner Adept ○,1,217,180,1.206,20033,0,all_corner_random==1,Slightly increase velocity on a corner with skilled turning.
+200342,Corner Acceleration ○,1,217,180,1.206,20034,0,all_corner_random==1,Slightly increase acceleration on a corner with masterful turning.
+200542,Fast-Paced,1,217,180,1.206,20054,0,running_style==1&phase_random==1&order_rate<=50,Slightly increase ability to go to the front mid-race. (Front Runner)
+200552,Final Push,1,217,180,1.206,20055,0,running_style==1&is_finalcorner_random==1&order==1,Slightly increase ability to keep the lead on the final corner. (Front Runner)
+200562,Stamina to Spare,1,217,180,1.206,20056,0,running_style==2&phase_laterhalf_random==0&order_rate<=50,Slightly decrease fatigue upon approaching mid-race. (Pace Chaser)
+200572,Preferred Position,1,217,180,1.206,20057,0,running_style==2&phase_random==1&order_rate<=50,Slightly decrease fatigue mid-race. (Pace Chaser)
+200582,Prepared to Pass,1,217,180,1.206,20058,0,running_style==2&is_finalcorner_random==1&order_rate<=50,Slightly increase ability to break out of the pack on the final corner. (Pace Chaser)
+200592,Position Pilfer,1,217,180,1.206,20059,0,running_style==3&phase_random==1&order_rate>=40,Slightly increase velocity when positioned midpack or further back mid-race. (Late Surger)
+200602,Slick Surge,1,217,180,1.206,20060,0,running_style==3&phase_firsthalf_random==2&order_rate>=40,Slightly increase acceleration when positioned midpack or further back in the early part of late-race. (Late Surger)
+200612,Outer Swell,1,217,180,1.206,20061,0,running_style==3&is_finalcorner==1&corner!=0&is_behind_in==1&change_order_onetime<0,Slightly increase velocity when passing another runner on the outside on the final corner. (Late Surger)
+200622,Standing By,1,217,180,1.206,20062,0,running_style==4&phase_random==1&distance_diff_rate>=75,Slightly decrease fatigue mid-race. (End Closer)
+200632,Masterful Gambit,1,217,180,1.206,20063,0,running_style==4&phase_firsthalf_random==3&is_lastspurt==1,Slightly increase velocity during the last spurt when positioned toward the back late-race. (End Closer)
+200642,Straightaway Spurt,1,217,180,1.206,20064,0,running_style==4&is_lastspurt==1&corner==0,Slightly increase acceleration on a straight in the last spurt. (End Closer)
+201272,Leader's Pride,1,217,180,1.206,20127,0,running_style==1&phase<=1&change_order_onetime>0&accumulatetime>=5@running_style==1&phase<=1&blocked_side_continuetime>=2&accumulatetime>=5,Slightly increase ability to pass or challenge another runner early-race or mid-race. (Front Runner)
+201282,Moxie,1,217,180,1.206,20128,0,running_style==1&slope==1&accumulatetime>=10,Slightly reduce fatigue on an uphill. (Front Runner)
+201292,Second Wind,1,217,180,1.206,20129,0,running_style==1&phase_random==2,Moderately expend endurance to slightly increase acceleration late-race. (Front Runner)
+201352,Hydrate,1,217,180,1.206,20135,0,running_style==2&phase_random==1,Slightly recover endurance mid-race. (Pace Chaser)
+201422,A Small Breather,1,217,180,1.206,20142,0,running_style==3&phase_random==1&order_rate>=40,Slightly recover endurance when positioned midpack or further back mid-race. (Late Surger)
+201442,Sharp Gaze,1,217,180,1.206,20144,0,running_style==3&phase_random==2&order_rate>50,Slightly startle other runners late-race. (Late Surger)
+201492,Levelheaded,1,217,180,1.206,20149,0,running_style==4&infront_near_lane_time>=1&accumulatetime>=10,Relax and slightly recover endurance when following directly behind a runner. (End Closer)
+201512,Intense Gaze,1,217,180,1.206,20151,0,running_style==4&phase_random==2&order>=2,Slightly unnerve runners in focus late-race. (End Closer)
+201672,Top Pick,1,217,180,1.206,20167,0,ground_type==2&phase==1&blocked_side_continuetime>=2,Slightly increase velocity when engaged in a challenge mid-race. (Dirt)
+201692,Be Still,1,217,180,1.206,20169,0,running_style==3&phase_laterhalf_random==0&order_rate>=40,Slightly recover endurance when positioned midpack or further back upon approaching mid-race. (Late Surger)
+201902,Head-On,1,217,180,1.206,20190,0,running_style==2&phase_firsthalf_random==2&order_rate<=50,Slightly increase acceleration when positioned toward the front in the early part of late-race. (Pace Chaser)
+202002,Familiar Ground,1,217,180,1.206,20200,0,ground_type==2&phase_random==1&order_rate>=50,Slightly recover endurance when positioned toward the back mid-race. (Dirt)
+202022,Early Start,1,217,180,1.206,20202,0,running_style==4&phase_random==1&order_rate>=50,Very slightly increase velocity for a medium duration when positioned toward the back mid-race. (End Closer)
+202122,Fearless,1,217,180,1.206,20212,0,running_style==3&distance_rate_after_random==50&order_rate>=30&order_rate<=80,"When positioned in the midpack during the second half of the race, slightly increase velocity and very minimally increase acceleration. (Late Surger)"
+202262,Sunny Sign,1,217,180,1.206,20226,0,ground_type==2&phase_laterhalf_random==1&order_rate<=50,Slightly increase velocity when positioned toward the front upon approaching late-race. (Dirt)
+202272,Comeback,1,217,180,1.206,20227,0,ground_type==2&phase_random==1&order_rate>=50,Slightly increase velocity when positioned toward the back mid-race. (Dirt)
+202282,Full Tilt,1,217,180,1.206,20228,0,ground_type==2&phase_random==3&order_rate<=50&is_lastspurt==1,Slightly increase velocity when positioned toward the front in the last spurt. (Dirt)
+202312,Got the Spirit!,1,217,180,1.206,20231,0,ground_type==2&phase_random==2&order_rate<=50,Slightly increase acceleration when positioned toward the front late-race. (Dirt)
+202322,Rapid Gain,1,217,180,1.206,20232,0,ground_type==2&phase_random==2&order_rate>=50,Slightly increase acceleration when positioned midpack or further back late-race. (Dirt)
+202362,Oppression,1,217,180,1.206,20236,0,ground_type==2&distance_rate>=50&is_other_character_activate_advantage_skill==9,Slightly intimidate a runner who used a recovery skill in the second half of the race. (Dirt)
+202372,On the Attack,1,217,180,1.206,20237,0,phase_random==1&running_style==2,Slightly increase velocity mid-race. (Pace Chaser)
+202382,Breakin' Out,1,217,180,1.206,20238,0,phase_random==1&running_style==4&order_rate>=75,Slightly increase velocity and slightly increase navigation when positioned around the very back mid-race. (End Closer)
+202392,Mad Dash,1,217,180,1.206,20239,0,phase_firsthalf_random==1&running_style==1,Greatly expend endurance and moderately increase velocity in the early part of mid-race. (Front Runner)
+202402,Leap Forward,1,217,180,1.206,20240,0,distance_type==1&phase>=2&order_rate>=50&is_overtake==1@distance_type==2&phase>=2&order_rate>=50&is_overtake==1,Slightly increase acceleration when trying to pass another runner from the back late-race. (Sprint/Mile)
+202412,Aspire,1,217,180,1.206,20241,0,running_style==2&order>=2&distance_diff_top<=5&distance_rate>=60&phase==1,Very slightly increase velocity for a medium duration when positioned 2nd or later and within 2 lengths of the lead just before late-race. (Pace Chaser)
+202422,Scramble,1,217,180,1.206,20242,0,distance_type==4&running_style==3&is_lastspurt==1&order_rate>=40,"Moderately expend endurance to slightly increase acceleration when positioned midpack or further back in the last spurt. (Late, Long)"
+202442,Risk-Taker,1,217,180,1.206,20244,0,popularity<=3&random_lot==15,"Very occasionally tap into untold inner strength, moderately increasing Speed, Power, and Guts. More likely to activate when skill user is unfavored."
+202452,Pedal to the Metal,1,217,180,1.206,20245,0,running_style==3&is_finalcorner==1&corner==0&order>=2&distance_diff_top<=10,Moderately increase velocity when positioned 2nd or further back within 4 lengths of the lead on the final straight. (Late Surger)
+202462,Firm Resolve,1,217,180,1.206,20246,0,running_style==1&is_finalcorner==1&corner==0&order==1&bashin_diff_behind<=1,Moderately increase velocity when leading on the final straight and there's another runner within 1 length behind. (Front Runner)
+202472,Latch On,1,217,180,1.206,20247,0,running_style==2&distance_rate>=50&is_overtake==1@running_style==3&distance_rate>=50&is_overtake==1,Slightly increase velocity when trying to pass another runner in the second half of the race. (Pace/Late)
+202482,My True Strength,1,217,180,1.206,20248,0,distance_type==4&running_style==2&phase==2,"Slightly increase acceleration late-race if the skill user led or was within 4 lengths of the lead just before late-race. (Pace, Long)"
+202492,Sharp Steps,1,217,180,1.206,20249,0,running_style==4&phase_firsthalf_random==2,Slightly increase acceleration in the early part of late-race if the skill user stayed toward the back without rushing until the start of late-race. (End Closer)
+202502,No Looking Back,1,217,180,1.206,20250,0,distance_type==2&phase_laterhalf_random==1&order_rate<=50,Slightly increase velocity when positioned toward the front upon approaching late-race. (Mile)
+201122,Hawkeye,1,129,110,1.173,20112,0,distance_type==3&phase_random==0,Moderately widen field of view with heightened observation early-race. (Medium)
+201232,Smoke Screen,1,129,110,1.173,20123,0,distance_type==4&phase_random==2,Moderately narrow the field of view for runners ahead late-race. (Long)
+201262,Dodging Danger,1,129,110,1.173,20126,0,running_style==1&phase==0&blocked_front_continuetime>=1@running_style==1&phase==0&blocked_side_continuetime>=1,Moderately avoid becoming surrounded early-race. (Front Runner)
+200492,Nimble Navigator,1,174,150,1.16,20049,0,infront_near_lane_time>=1&is_lastspurt==1&hp_per>=1,Slightly increase maneuverability when the way ahead is blocked in the last spurt.
+210091,Racing Spirit: Speed,1,174,150,1.16,21009,0,phase_laterhalf_random==1,Slightly increase velocity upon approaching late-race.
+210101,Racing Spirit: Stamina,1,174,150,1.16,21010,0,phase_random==3&hp_per>=2&is_lastspurt==1,Moderately expend endurance to moderately increase velocity in the last spurt.
+210111,Racing Spirit: Power,1,174,150,1.16,21011,0,phase==3&is_overtake==1&is_lastspurt==1,Slightly increase velocity for a medium duration when trying to pass another runner in the last spurt.
+210121,Racing Spirit: Guts,1,174,150,1.16,21012,0,compete_fight_count>0,Slightly increase acceleration when dueling.
+210131,Racing Spirit: Wit,1,174,150,1.16,21013,0,activate_count_later_half>=2,Slightly increase velocity upon activating 2 skills during the second half of the race.
+210141,Racing Spirit: Mood,1,174,150,1.16,21014,0,motivation>=4,"Stamina, Guts, and Wit might moderately increase when mood is good or great."
+200452,Prudent Positioning,1,129,120,1.075,20045,0,phase_random==0,Increase navigation early-race.
+200502,Go with the Flow,1,129,120,1.075,20050,0,phase_random==2,Moderately increase navigation late-race.
+202032,Risky Business,1,129,120,1.075,20203,0,distance_rate_after_random==50,"Moderately increase velocity in the second half of the race, but also greatly increase fatigue sometimes."
+200432,Focus,1,129,140,0.921,20043,0,always==1,Slightly decrease time lost to slow starts.
+900011,Shooting Star,1,180,200,0.9,90001,1,phase>=2&order>=1&order_rate<=50&change_order_onetime<0,"After passing another runner toward the front late-race, slightly surge ahead, and very minimally increase acceleration."
+900021,The View from the Lead Is Mine!,1,180,200,0.9,90002,1,distance_rate>=50&order==1&bashin_diff_behind>=1,Slightly increase velocity when in the lead by a fair margin in the second half of the race.
+900031,Sky-High Teio Step,1,180,200,0.9,90003,1,is_finalcorner==1&corner==0,Moderately increase velocity when closing the gap to runners ahead on the final straight late-race.
+900041,Red Shift/LP1211-M,1,180,200,0.9,90004,1,is_finalcorner==1&order<=5&order_rate<=50,Slightly increase acceleration when positioned toward the front on the final corner or later.
+900051,Lights of Vaudeville,1,180,200,0.9,90005,1,remain_distance<=300,Moderately increase velocity when just breaking out of the pack toward the front late-race with 300m or less remaining.
+900061,Triumphant Pulse,1,180,200,0.9,90006,1,order>=2&order<=5&order_rate<=50&remain_distance<=201&remain_distance>=199,Moderately increase ability to break out of the pack when positioned toward the front with 200m remaining.
+900071,Anchors Aweigh!,1,180,200,0.9,90007,1,distance_rate>=50&distance_rate<=60&order_rate>50,Very slightly increase velocity steadily with a long spurt starting halfway through the race.
+900081,Cut and Drive!,1,180,200,0.9,90008,1,order>=3&order_rate<=50&remain_distance<=200&bashin_diff_infront<=1@order>=3&order_rate<=50&remain_distance<=200&bashin_diff_behind<=1,Slightly increase velocity when positioned toward the front with 200m or less remaining.
+900091,Resplendent Red Ace,1,180,200,0.9,90009,1,distance_rate>=50&order==1&bashin_diff_behind<=1@distance_rate>=50&order==2&is_overtake==1,Very slightly swell with the determination to be number one when positioned toward the front in the second half of the race.
+900101,Shooting for Victory!,1,180,200,0.9,90010,1,is_finalcorner_laterhalf==1&corner!=0&order>=3&order_rate<=40,Slightly increase acceleration when well-positioned upon approaching the final straight.
+900111,"Where There's a Will, There's a Way",1,180,200,0.9,90011,1,is_finalcorner==1&corner==0&change_order_onetime<0&order>=3,Slightly increase velocity when passing another runner toward the back on the final straight.
+900121,You and Me! One-on-One!,1,180,200,0.9,90012,1,is_finalcorner==1&corner==0,Slightly increase velocity on the final straight after passing another runner on the outside toward the back on the final corner or later.
+900131,The Duty of Dignity Calls,1,180,200,0.9,90013,1,is_finalcorner==1&corner!=0&distance_diff_rate<=30&distance_type==4&lastspurt==2,"Slightly increase velocity when positioned toward the front on the final corner. If still going strong in a long-distance race, increase velocity moderately instead."
+900141,Victoria por plancha ☆,1,180,200,0.9,90014,1,is_finalcorner==1&corner==0&hp_per>=30&order<=2,Very slightly hang on to the advantage when positioned toward the front with energy to spare on the final straight.
+900151,This Dance Is for Vittoria!,1,180,200,0.9,90015,1,is_finalcorner==1&bashin_diff_behind<=1&order<=4@is_finalcorner==1&bashin_diff_infront<=1&order<=4,Slightly increase velocity when positioned toward the front and close to the runner ahead or behind on the final corner or later.
+900161,Shadow Break,1,180,200,0.9,90016,1,is_finalcorner==1&order>=2&order_rate<=75&is_behind_in==1&change_order_onetime<0,"Slightly increase velocity when passing another runner on the outside on the final corner or later. If the skill user engaged in a challenge mid-race, moderately increase velocity instead."
+900171,Behold Thine Emperor's Divine Might,1,180,200,0.9,90017,1,is_finalcorner==1&change_order_up_end_after>=3&corner==0,Moderately increase velocity on the final straight after passing another runner 3 times late-race.
+900181,Blazing Pride,1,180,200,0.9,90018,1,is_finalcorner==1&corner!=0&order>=3&change_order_onetime<0,Slightly increase velocity when passing another runner from midpack or further back on the final corner.
+900191,OMG! (ﾟ∀ﾟ)  The Final Sprint! ☆,1,180,200,0.9,90019,1,change_order_up_end_after>=2,Slightly increase velocity and navigation after passing another runner 2 times late-race.
+900201,Angling and Scheming,1,180,200,0.9,90020,1,phase>=2&corner!=0&order==1,Slightly increase acceleration when in the lead on a corner late-race.
+900211,White Lightning Comin' Through!,1,180,200,0.9,90021,1,distance_rate>=50&corner==0&order_rate>=70&order_rate<=75&is_overtake==1@distance_rate>=50&corner==0&order_rate<=30&order_rate>=20,Slightly bolt down the track when well-positioned or aiming for the front from midpack on a straight in the second half of the race.
+900221,Fairy Tale,1,180,200,0.9,90022,1,distance_rate>=50&order>=2&order_rate<=40&blocked_side_continuetime>=2,Slightly increase velocity when engaged in a challenge while well-positioned in the second half of the race.
+900231,∴win Q.E.D.,1,180,200,0.9,90023,1,phase>=2&is_finalcorner==1&order<=4&temptation_count==0,"Slightly increase velocity when positioned toward the front on the final corner or later late-race. If the skill user ran calmly, increase velocity moderately instead."
+900241,Flashy☆Landing,1,180,200,0.9,90024,1,is_finalcorner==1&blocked_side_continuetime>=2&order<=3,Very slightly increase ability to break out of the pack on the straight after engaging in a challenge toward the front on the final corner or later.
+900251,Chasing After You,1,180,200,0.9,90025,1,distance_rate>=50&order_rate>=40&order_rate<=70,"When positioned midpack in the second half of the race, very slightly increase velocity steadily and very minimally intimidate runners ahead."
+900261,G00 1st. F∞;,1,180,200,0.9,90026,1,is_badstart==0&order<=3&is_finalcorner==1&corner==0&order_rate_in20_continue==1,"If the user didn't have a late start, slightly increase velocity when toward the front on the final straight. If the user had kept position toward the front, moderately increase velocity instead."
+900271,Let's Pump Some Iron!,1,180,200,0.9,90027,1,phase>=2&corner!=0&order_rate>=65&order_rate<=70,Slightly increase acceleration in an attempt to move up on a corner late-race.
+900281,YUMMY☆SPEED!,1,180,200,0.9,90028,1,distance_rate>=45&distance_rate<=60&order>=3&order_rate<=50&hp_per<=70,Very slightly kick forward when moderately tired while well-positioned halfway through the race.
+900291,"Snow Bright, Snow Flight",1,180,200,0.9,90029,1,distance_diff_top<=5&remain_distance<=300&order_rate<=40,Slightly increase velocity when leading or positioned toward the front close to the lead runner with 300m or less remaining.
+900301,Blue Rose Closer,1,180,200,0.9,90030,1,is_finalcorner==1&corner==0,Slightly increase velocity on the final straight when the skill user has passed another runner late-race and has reached the front part of the pack.
+900311,All Charged! It's Go Time!,1,180,200,0.9,90031,1,remain_distance<=299&remain_distance>=295&order<=2&slope==0@remain_distance<=299&remain_distance>=295&order<=2&slope==2,"Very slightly increase velocity when positioned toward the front with about 300m remaining. If coming out of an uphill, moderately increase velocity instead."
+900321,U=ma2,1,180,200,0.9,90032,1,distance_rate>=50&corner!=0&order>=3&order_rate<=40,Slightly recover endurance and very slightly increase velocity for a moderate duration when sitting off the pace on a corner in the second half of the race.
+900331,Shooting Star of Dioskouroi,1,180,200,0.9,90033,1,is_finalcorner==1&corner==0&distance_diff_top>=5&order_rate<80,"Slightly increase velocity when far from the lead on the final straight. If positioned around the very back, moderately increase velocity instead."
+900341,Now We're Cruisin'!,1,180,200,0.9,90034,1,compete_fight_count>0,"When competing for the lead if positioned in the midpack or further for the first half of the race, moderately increase velocity."
+900351,Our Ticket to Win!,1,180,200,0.9,90035,1,is_finalcorner==1&corner==0&order<=5,Slightly increase velocity when positioned toward the front on the final straight after engaging in a challenge on the final corner or later.
+900361,trigger:BEAT,1,180,200,0.9,90036,1,is_finalcorner==1&corner==0,"When near the inner rail midpack on the final corner or later, slightly increase velocity and ability to navigate smoothly on the final straight."
+900371,Schwarzes Schwert,1,180,200,0.9,90037,1,temptation_count==0&order>=3&is_finalcorner==1&corner==0&order_rate_in80_continue==1&order_rate_out40_continue==1,"Slightly increase velocity when 3rd or worse on the final straight after racing calmly. If the user has maintained position in midpack, moderately increase velocity instead."
+900381,#LookatCurren,1,180,200,0.9,90038,1,distance_rate>=50&distance_rate<=65&order>=2&order_rate<=40&change_order_onetime<0,Very slightly begin to advance when passing another runner while well-positioned around halfway through the race.
+900391,A Princess Must Seize Victory!,1,180,200,0.9,90039,1,is_finalcorner==1&corner==0&blocked_side_continuetime>=2,Slightly increase velocity when engaged in a challenge on the final straight.
+900401,KEEP IT REAL.,1,180,200,0.9,90040,1,distance_rate>=50&order_rate>=40&order_rate<=70&is_overtake==1,Very slightly increase acceleration continuously when starting to make a move from midpack in the second half of the race.
+900411,Genius x Bakushin = Victory,1,180,200,0.9,90041,1,distance_rate>=50&order<=3&blocked_side_continuetime>=2,Slightly increase velocity when engaged in a challenge toward the front in the second half of the race.
+900421,I'm Possible!,1,180,200,0.9,90042,1,remain_distance<=201&remain_distance>=199&distance_diff_top<=5&order>=2,"Slightly increase velocity when positioned 2nd or later within 4 lengths of the lead with 200m remaining. If within 2 lengths, increase velocity moderately instead."
+900441,Victory belongs to me—Strelitzia! ☆,1,180,200,0.9,90044,1,remain_distance<=300,"If positioned toward the back and racing calmly until the start of the final corner, when there are 300m remaining, slightly increase velocity continuously."
+900451,Pure Heart,1,180,200,0.9,90045,1,phase_random==1&order>=2&order_rate<=40,Moderately recover endurance when well-positioned mid-race.
+900461,SPARKLY☆STARDOM,1,180,200,0.9,90046,1,phase==1&corner==0&order<=2&bashin_diff_behind<=1,Become very slightly empowered to keep the advantage when positioned toward the front and close to the runner behind on a straight mid-race.
+900471,Raise My Soul's Blade!,1,180,200,0.9,90047,1,phase>=2&remain_distance<=401&remain_distance>=399&order_rate<=40&grade==100&popularity<=3,"Slightly increase velocity when positioned toward the front late-race with 400m remaining. If it's a G1 or similarly major race and the skill user is favored, increase velocity moderately instead."
+900481,Pop & Polish,1,180,200,0.9,90048,1,is_finalcorner==1&corner==0&order_rate<=40&overtake_target_time>=1@is_finalcorner==1&corner==0&order_rate<=40&is_overtake==1,Slightly increase velocity when pressured or trying to pass another runner toward the front on the final straight.
+900491,Laugh at the Odds,1,180,200,0.9,90049,1,remain_distance<=400&order_rate>=30&order_rate<=50&popularity>=4,"Slightly increase velocity when well-positioned with 400m or less remaining after trying to pass another runner on the final corner or later. If unfavored, moderately increase velocity instead."
+900501,Nemesis,1,180,200,0.9,90050,1,is_finalcorner==1&order_rate>=40&order_rate<=75&is_overtake==1,Slightly increase velocity when moving up from midpack on the final corner or later.
+900511,Budding Blossom,1,180,200,0.9,90051,1,phase>=2&is_finalcorner_laterhalf==1&order>=3&order_rate<=40@phase>=2&is_finalcorner==1&corner==0&order>=3&order_rate<=40,"If the user engaged in a challenge on a mid-race corner, slightly increase acceleration when well-positioned late-race at least halfway through the final corner."
+900521,Super-Duper Climax,1,180,200,0.9,90052,1,is_finalcorner==1&corner!=0&order_rate>50&near_count>=1,Slightly recover endurance with a glance at nearby runners when positioned toward the back on the final corner.
+900531,Red-Hot Discipline!,1,180,200,0.9,90053,1,phase>=2&order_rate>=50&is_finalcorner==1&bashin_diff_infront<=1,Very minimally increase acceleration for a brief duration when closing in from the back on the final corner or later late-race. Effect and duration increase when passing (up to 3 times).
+900561,I See Victory in My Future!,1,180,200,0.9,90056,1,phase>=2&order>=3&blocked_front==1,Slightly clear a path forward depending on divination results when the way ahead is jammed late-race.
+900581,I Never Goof Up!,1,180,200,0.9,90058,1,phase>=2&change_order_onetime<0,Very slightly aim for the front when passing another runner late-race.
+900591,"Moving Past, and Beyond",1,180,200,0.9,90059,1,phase>=2&corner!=0&is_finalcorner==0&temptation_count==0&order_rate>=50&order_rate<=70@phase==1&corner!=0&is_finalcorner==1&temptation_count==0&order_rate>=50&order_rate<=70,"Having run the race calmly, slightly increase acceleration when making a move mid-race, or on a crucial corner late-race whilst in midpack."
+900601,Just a Little Farther!,1,180,200,0.9,90060,1,phase>=2&order==3&bashin_diff_behind<=1,Slightly increase velocity when positioned 3rd and about to lose late-race.
+900611,Prideful King,1,180,200,0.9,90061,1,temptation_count==0&remain_distance<=201&remain_distance>=199&order>=4&order_rate<=70,Moderately increase velocity in a true display of skill with 200m remaining after racing calmly.
+900621,"Go, Go, Mun!",1,180,200,0.9,90062,1,distance_rate>=50&phase==1&order>=3&order_rate<=70,Slightly recover endurance and very slightly increase velocity when in midpack around halfway through the race.
+900641,Keep Pushing Ahead,1,180,200,0.9,90064,1,distance_rate>=50&order_rate_in20_continue==1,"If positioned toward the front from the start of the race until the second half of the race, slightly recover endurance and very slightly increase velocity steadily."
+900671,Eternal Encompassing Shine,1,180,200,0.9,90067,1,is_last_straight_onetime==1&order>=2&order<=5&distance_diff_top<=5,"If well-positioned at the start of the final straight, slightly increase velocity. If positioned near the front, moderately increase velocity instead."
+900681,Victory Cheer!,1,180,200,0.9,90068,1,phase==2&straight_front_type==2&order<=2,"Very slightly increase velocity when positioned toward the front on the third corner in the second half of the race. Or, very slightly kick forward when toward the front on the backstretch late-race."
+900691,Ambition to Surpass the Sakura,1,180,200,0.9,90069,1,remain_distance<=300&order_rate<=40&bashin_diff_infront<=1,Slightly increase velocity when well-positioned and close to the runner ahead with 300m or less remaining.
+900711,"A Lifelong Dream, A Moment's Flight",1,180,200,0.9,90071,1,is_finalcorner==1&corner==0&bashin_diff_behind<=1,Slightly consume endurance to moderately increase velocity for a moderate duration when close to the runner behind on the final straight.
+900721,Peerless Dance of Flowering Flames,1,180,200,0.9,90072,1,remain_distance<=300&order_rate<=40,"If the user passed another runner on the final corner or later, slightly increase velocity when in the front part of the pack with 300m or less remaining."
+900741,Lovely Spring Breeze,1,180,200,0.9,90074,1,distance_rate>=50&order_rate>=40&order_rate<=80,"From the midpack in the second half of the race, minimally increase velocity steadily for a duration based on remaining endurance."
+900781,Sunny Breeze,1,180,200,0.9,90078,1,is_finalcorner_laterhalf==1&distance_diff_rate<=50&order==2,Very minimally increase acceleration continuously for a long duration when toward the front on the latter half of the final corner after biding time in the race's first half. Effect increases if 2nd.
+900871,Silent Letter,1,180,200,0.9,90087,1,remain_distance<=400&order<=2&overtake_target_time>=1,Very slightly increase ability to break out of the pack when pressured toward the front with 400m or less remaining.
+900981,Luck Runs My Way,1,180,200,0.9,90098,1,phase_laterhalf_random==1,Very slightly increase velocity sometime upon approaching late-race.
+900991,"Shine On, Tomakomai! ☆",1,180,200,0.9,90099,1,is_lastspurt==1&order_rate<=40&order_rate>=30&ground_type==2,Minimally increase acceleration when well-positioned in the last spurt after engaging in a challenge on a mid-race corner in a dirt race.
+901001,Never Say Never,1,180,200,0.9,90100,1,remain_distance>=299&remain_distance<=301&order_rate>=20&order_rate<=40&distance_diff_top<=5&ground_type==2,"Very slightly increase velocity when positioned toward the front with 300m remaining. If it's a dirt race and the skill user is close to the lead, also very slightly surge ahead."
+910011,Dazzl'n ♪ Diver,1,180,200,0.9,91001,1,phase==1&order>=2&order_rate<=70&activate_count_middle>=2,Slightly recover endurance after activating 2 skills mid-race.
+910031,Certain Victory,1,180,200,0.9,91003,1,is_finalcorner==1&corner==0,Moderately increase velocity on the final straight after being on the heels of another runner toward the front on the final corner or later.
+910041,A Kiss for Courage,1,180,200,0.9,91004,1,distance_rate>=50&activate_count_heal>=1&order<=3,Slightly increase velocity when positioned toward the front in the second half of the race after recovering endurance with a skill.
+910051,Ravissant,1,180,200,0.9,91005,1,is_finalcorner==1&change_order_onetime<0&order_rate<=40,"When passing another racer at the front part of the pack on the final corner or later, moderately increase velocity for a moderate duration."
+910061,Festive Miracle,1,180,200,0.9,91006,1,activate_count_heal>=3&distance_rate>=50,Very slightly control breathing and kick forward toward victory in the second half of the race after recovering endurance with skills at least 3 times.
+910071,564 Escapades,1,180,200,0.9,91007,1,distance_rate_after_random==50,Minimally increase velocity sometime in the second half of the race and activate 1 rare skill regardless of its conditions.
+910081,Into High Gear!,1,180,200,0.9,91008,1,slope==0@slope==1,"If positioned midpack on a downhill mid-race or later, slightly increase velocity for a moderate duration after the downhill. If it's at Tokyo Racecourse, also kick into high gear."
+910091,Queen's Lumination,1,180,200,0.9,91009,1,distance_rate>=50&corner==0&order==1&bashin_diff_behind<=1,Very slightly increase velocity continuously when toward the front on a straight in the second half of the race. Effect increases if leading and close to the runner behind.
+910101,Joyful Voyage!,1,180,200,0.9,91010,1,distance_diff_top<=5&order>=2&order_rate<=40&remain_distance<=201&remain_distance>=199,"If positioned toward the front with 200m remaining, slightly increase velocity. Then, if also positioned near the leading Umamusume, move minimally forward."
+910111,Superior Heal,1,180,200,0.9,91011,1,phase==1&change_order_onetime>0&order_rate>=40,Moderately recover endurance when overtaken toward the back mid-race.
+910131,Legacy of the Strong,1,180,200,0.9,91013,1,phase>=2&is_finalcorner==1&order<=4&overtake_target_time>=1,Slightly increase velocity continuously when pressured toward the front late-race on the final corner or later.
+910141,Condor's Fury,1,180,200,0.9,91014,1,is_finalcorner==1&corner!=0&is_overtake==1&order>=4&order_rate<=75,Slightly increase acceleration when aiming for the front from midpack on the final corner.
+910151,Barcarole of Blessings,1,180,200,0.9,91015,1,remain_distance<=401&remain_distance>=399&order_rate<=40&activate_count_all>=7,"Slightly increase velocity when positioned in the front part of the pack with 400m remaining. If the skill user has activated at least 7 skills, increase velocity moderately instead."
+910161,Free from the Ashes,1,180,200,0.9,91016,1,phase>=2&is_finalcorner_laterhalf==1&order_rate<=40,Slightly increase velocity when positioned in the front part of the pack on the latter half of the final corner late-race.
+910171,"Arrows Whistle, Shadows Disperse",1,180,200,0.9,91017,1,is_finalcorner==1,Slightly increase velocity continuously on the last corner and later when pressured while in the front of the pack late-race.
+910181,Eternal Moments,1,180,200,0.9,91018,1,phase==1&order>=3&order_rate<=50&is_overtake==1,Slightly increase velocity when starting to make a move from a position toward the front mid-race.
+910191,THE MOE AAAA Thanks for My Life,1,180,200,0.9,91019,1,near_count>=3&phase==1&corner!=0&order_rate>=40,Slightly increase velocity when positioned midpack or further back on a mid-race corner and there are at least 3 runners nearby.
+910201,Break It Down!,1,180,200,0.9,91020,1,phase>=2&corner==0&order<=2&straight_front_type==2,"Slightly increase velocity when positioned toward the front on a late-race straight. If it's the backstretch, also minimally increase acceleration."
+910211,Lightning Flare,1,180,200,0.9,91021,1,activate_count_middle>=2,Very slightly increase velocity continuously when the skill user activates 2 skills mid-race. Increase this skill's effectiveness if the user activates another skill while it's active (up to 2 times).
+910221,Best day ever,1,180,200,0.9,91022,1,remain_distance>=401&phase>=2&is_finalcorner==1&order_rate>=20&order_rate<=40,"If well-positioned late-race on the final corner or later, slightly increase velocity. If there's a large distance left to the finish, also increase acceleration very minimally."
+910231,Presents from X,1,180,200,0.9,91023,1,order_rate_in50_continue==1&phase==1&distance_rate>=50&order>=2&order_rate<=40,Slightly increase velocity mid-race after staying well-positioned from the start of the race up until the second half.
+910241,Flowery☆Maneuver,1,180,200,0.9,91024,1,is_finalcorner==1&order_rate<=40&change_order_onetime<0,"Slightly increase velocity when passing another runner toward the front on the final corner or later. If passing toward the back, slightly increase acceleration instead."
+910261,Operation Cacao,1,180,200,0.9,91026,1,order<=4&phase==1&corner!=0&bashin_diff_behind<=3,Take a minimal breather and slightly increase velocity when in the front part of the pack and there's another runner coming from behind on a corner mid-race.
+910301,Every Rose Has Its Fangs,1,180,200,0.9,91030,1,phase==1&order>=2&order_rate<=50,Slightly drain endurance from runners in front and very slightly increase velocity when well-positioned mid-race.
+910341,Firelight,1,180,200,0.9,91034,1,is_last_straight_onetime==1,Slightly increase velocity on the final straight after pressuring a runner toward the back on a corner late-race. Effect increases for each time the user passed a runner on a corner late-race.
+910351,Ticket to Your Dreams!,1,180,200,0.9,91035,1,is_lastspurt==1&is_finalcorner==1&corner==0&order_rate>=40,Very slightly increase velocity steadily when in midpack or further back on the final straight in the last spurt. Effect increases when activating a skill (up to 3 times).
+910371,Guten Appetit ♪,1,180,200,0.9,91037,1,change_order_up_finalcorner_after>=2&is_finalcorner==1&corner==0,Slightly increase velocity continuously on the final straight if the skill user passed another runner at least 2 times on the final corner or later.
+910381,One True Color,1,180,200,0.9,91038,1,remain_distance<=350&order_rate<=40&order_rate>=20&bashin_diff_behind<=1,"If positioned toward the front with 350m remaining and there is another Umamusume close behind, break out of the pack slightly more easily."
+910401,Dancing in the Leaves,1,180,200,0.9,91040,1,is_finalcorner==1&corner!=0&order_rate>=30&order_rate<=70&blocked_side_continuetime>=2,Very slightly increase ability to break out of the pack when engaged in a challenge in midpack on the final corner.
+910451,Give Mummy a Hug ♡,1,180,200,0.9,91045,1,is_finalcorner==1&corner==0&order<=4&bashin_diff_infront<=1,Very slightly increase ability to break out of the pack when well-positioned and close to the runner ahead on the final straight.
+910461,α-star*,1,180,200,0.9,91046,1,distance_rate>=40&distance_rate<=50&distance_diff_rate<=10&ground_type==2,Very slightly increase velocity steadily when positioned toward the lead around halfway through the race. Also very slightly recover endurance if it's a dirt race.
+910501,Hephaestus,1,180,200,0.9,91050,1,phase>=2&is_finalcorner_laterhalf==1&order_rate<=75&order_rate>=40,Slightly increase velocity from midpack upon approaching the final straight late-race.
+910521,114th Time's the Charm,1,180,200,0.9,91052,1,is_finalcorner==1&corner!=0&distance_diff_top>=7,"Give max effort when far from the lead on the final corner, very slightly increasing velocity steadily for a duration proportional to distance from the lead."
+910561,Bountiful Harvest,1,180,200,0.9,91056,1,distance_rate>=50&order_rate>=40&overtake_target_time>=2,Slightly increase velocity with a surge of fortune when pressured by another runner toward the back in the second half of the race.
+910581,"Spooky, Scary, Happy",1,180,200,0.9,91058,1,is_last_straight_onetime==1&order_rate<=40,Slightly increase velocity and very minimally intimidate up to 2 runners ahead and up to 2 runners behind when positioned toward the front upon entering the final straight.
+910591,Wherever This Wonder Leads,1,180,200,0.9,91059,1,distance_rate>=60&slope==2&phase==1&order_rate>=40&order_rate<=80&remain_distance>=500,"If positioned midpack on a downhill just before late-race and there's a large distance left to the finish, slightly increase velocity."
+910601,Go☆Go☆Goal!,1,180,200,0.9,91060,1,is_finalcorner==1&corner==0&order_rate>=40&order_rate<=70&popularity>=4,"If the user passed another runner on the final corner or later, slightly increase velocity from the midpack onward on the final straight. If the user isn't one of the top favorites, keep steadily increasing velocity slightly."
+910611,Louder! Tracen Cheer!,1,180,200,0.9,91061,1,is_finalcorner==1&corner==0,"If the user stayed toward the very back during the first half of the race without being rushed, slightly increase acceleration on the final straight."
+910671,Rain Cloud Bolt,1,180,200,0.9,91067,1,distance_rate>=40&distance_rate<=50&order_rate>=40&order_rate<=80,Slightly increase velocity and very slightly recover endurance when positioned midpack around halfway through the race.
+910681,Bring on the Banquet!,1,180,200,0.9,91068,1,phase>=2&corner!=0&remain_distance>=600&order<=3,Slightly surge ahead for a moderate duration and very minimally increase acceleration when positioned toward the front on a late-race corner far from the finish.
+920011,Dreams Donned with Pride!,1,180,200,0.9,92001,1,phase>=2&is_finalcorner==1&corner!=0&is_activate_any_skill==1,"If the user activates another skill on the final corner late-race, very slightly increase velocity. If racing at Nakayama Racecourse, moderately increase velocity instead."
+920131,Your Smile Sparkles as the Waves,1,180,200,0.9,92013,1,distance_rate>=50&order_rate<=40,"When positioned in the front part of the pack in the second half of the race, start a long spurt based on remaining endurance, minimally increasing velocity continuously."
+201372,Disorient,1,85,110,0.773,20137,0,running_style==2&phase_random==2&order_rate<=50,Slightly narrow the field of view for runners behind when positioned toward the front late-race. (Pace Chaser)
+201472,I Can See Right Through You,1,85,110,0.773,20147,0,running_style==4&is_move_lane==1@running_style==4&is_move_lane==2,Slightly widen field of view with situational awareness when moving sideways. (End Closer)
+201502,Strategist,1,85,110,0.773,20150,0,running_style==4&phase_random==2&order_rate>50,Slightly widen field of view when positioned toward the back late-race. (End Closer)
+201432,Studious,1,85,120,0.708,20143,0,running_style==3&phase_random==1,Slightly widen field of view with heightened observation mid-race. (Late Surger)
+10071,Warning Shot!,3,240,,,1007,1,distance_rate>=50&distance_rate<=60&order_rate>50,Slightly increase velocity with a long spurt starting halfway through the race.
+10081,Xceleration,3,240,,,1008,1,order>=3&order_rate<=50&remain_distance<=200&bashin_diff_infront<=1@order>=3&order_rate<=50&remain_distance<=200&bashin_diff_behind<=1,Become stronger at challenging rivals and moderately increase velocity when positioned toward the front with 200m or less remaining.
+10091,Red Ace,3,240,,,1009,1,distance_rate>=50&order==1&bashin_diff_behind<=1@distance_rate>=50&order==2&is_overtake==1,Slightly swell with the determination to be number one when positioned toward the front in the second half of the race.
+10111,Focused Mind,3,240,,,1011,1,is_finalcorner==1&corner==0&change_order_onetime<0&order>=3,Moderately increase velocity with a strong turn of foot when passing another runner toward the back on the final straight.
+10141,Corazón ☆ Ardiente,3,240,,,1014,1,is_finalcorner==1&corner==0&hp_per>=30&order<=2,Slightly hang on to the advantage when positioned toward the front with energy to spare on the final straight.
+10181,Empress's Pride,3,240,,,1018,1,is_finalcorner==1&corner!=0&order>=3&change_order_onetime<0,Moderately increase velocity with the stride of an empress when passing another runner from midpack or further back on the final corner.
+10241,1st Place Kiss☆,3,240,,,1024,1,is_finalcorner==1&blocked_side_continuetime>=2&order<=3,Slightly increase ability to break out of the pack on the straight after engaging in a challenge toward the front on the final corner or later.
+10271,Feel the Burn!,3,240,,,1027,1,phase>=2&corner!=0&order_rate>=65&order_rate<=70,Moderately increase acceleration in an attempt to move up on a corner late-race.
+10321,Introduction to Physiology,3,240,,,1032,1,distance_rate>=50&corner!=0&order>=3&order_rate<=40,Moderately recover endurance and slightly increase velocity for a moderate duration when sitting off the pace on a corner in the second half of the race.
+10351,V Is for Victory!,3,240,,,1035,1,is_finalcorner==1&corner==0&order<=5,Moderately increase velocity with winning ambition when positioned toward the front on the final straight after engaging in a challenge on the final corner or later.
+10411,Class Rep + Speed = Bakushin,3,240,,,1041,1,distance_rate>=50&order<=3&blocked_side_continuetime>=2,Moderately increase velocity with BAKUSHIN power when engaged in a challenge toward the front in the second half of the race.
+10451,Clear Heart,3,240,,,1045,1,phase_random==1&order>=2&order_rate<=40,Recover endurance when well-positioned mid-race.
+10521,Super-Duper Stoked,3,240,,,1052,1,is_finalcorner==1&corner!=0&order_rate>50&near_count>=1,Moderately recover endurance with a glance at nearby runners when positioned toward the back on the final corner.
+10561,Luck Be with Me!,3,240,,,1056,1,phase>=2&order>=3&blocked_front==1,Moderately clear a path forward with the power of divination when the way ahead is jammed late-race.
+10601,"I Can Win Sometimes, Right?",3,240,,,1060,1,phase>=2&order==3&bashin_diff_behind<=1,Moderately increase velocity with an arousal of fighting spirit when positioned 3rd and about to lose late-race.
+10611,Call Me King,3,240,,,1061,1,temptation_count==0&remain_distance<=201&remain_distance>=199&order>=4&order_rate<=70,Increase velocity in a true display of skill with 200m remaining after racing calmly.
+10621,"Ready, Go!",3,240,,,1062,1,distance_rate>=50&phase==1&order>=3&order_rate<=70,Moderately recover endurance and slightly increase velocity with newfound resolve when in midpack around halfway through the race.
+100011,Shooting Star,5,340,,,10001,1,phase>=2&order>=1&order_rate<=50&change_order_onetime<0,Ride the momentum to surge ahead and very slightly increase acceleration after passing another runner toward the front late-race.
+100021,The View from the Lead Is Mine!,5,340,,,10002,1,distance_rate>=50&order==1&bashin_diff_behind>=1,Increase velocity by drawing on all remaining strength when in the lead by a fair margin in the second half of the race.
+100031,Sky-High Teio Step,5,340,,,10003,1,is_finalcorner==1&corner==0,"When closing the gap to runners ahead late-race, greatly increase velocity with flashy footwork on the final straight."
+100041,Red Shift/LP1211-M,5,340,,,10004,1,is_finalcorner==1&order<=5&order_rate<=50,Increase acceleration by shifting gears when positioned toward the front on the final corner or later.
+100051,Lights of Vaudeville,5,340,,,10005,1,remain_distance<=300,"When just breaking out of the pack toward the front late-race, dazzle everyone and greatly increase velocity with 300m remaining."
+100061,Triumphant Pulse,5,340,,,10006,1,order>=2&order<=5&order_rate<=50&remain_distance<=201&remain_distance>=199,Greatly increase ability to break out of the pack by opening up a path when positioned toward the front with 200m remaining.
+100071,Anchors Aweigh!,4,340,,,10007,1,distance_rate>=50&distance_rate<=60&order_rate>50,Moderately increase velocity steadily with a long spurt starting halfway through the race.
+100081,Cut and Drive!,4,340,,,10008,1,order>=3&order_rate<=50&remain_distance<=200&bashin_diff_infront<=1@order>=3&order_rate<=50&remain_distance<=200&bashin_diff_behind<=1,Become stronger at challenging rivals and increase velocity when positioned toward the front with 200m or less remaining.
+100091,Resplendent Red Ace,4,340,,,10009,1,distance_rate>=50&order==1&bashin_diff_behind<=1@distance_rate>=50&order==2&is_overtake==1,Swell with the determination to be number one when positioned toward the front in the second half of the race.
+100101,Shooting for Victory!,5,340,,,10010,1,is_finalcorner_laterhalf==1&corner!=0&order>=3&order_rate<=40,"Increase acceleration with a pow, a wow, and a bang when well-positioned upon approaching the final straight."
+100111,"Where There's a Will, There's a Way",4,340,,,10011,1,is_finalcorner==1&corner==0&change_order_onetime<0&order>=3,Increase velocity with a strong turn of foot when passing another runner toward the back on the final straight.
+100121,You and Me! One-on-One!,5,340,,,10012,1,is_finalcorner==1&corner==0,Increase velocity on the final straight after passing another runner on the outside toward the back on the final corner or later.
+100131,The Duty of Dignity Calls,5,340,,,10013,1,is_finalcorner==1&corner!=0&distance_diff_rate<=30&distance_type==4&lastspurt==2,"Increase velocity with determination to keep the lead when positioned toward the front on the final corner. If in a long-distance race and still going strong, increase velocity greatly instead."
+100141,Victoria por plancha ☆,4,340,,,10014,1,is_finalcorner==1&corner==0&hp_per>=30&order<=2,Hang onto the advantage when positioned toward the front with energy to spare on the final straight.
+100151,This Dance Is for Vittoria!,5,340,,,10015,1,is_finalcorner==1&bashin_diff_behind<=1&order<=4@is_finalcorner==1&bashin_diff_infront<=1&order<=4,Increase velocity with royal brilliance when positioned toward the front and close to the runner ahead or behind on the final corner or later.
+100161,Shadow Break,5,340,,,10016,1,is_finalcorner==1&order>=2&order_rate<=75&is_behind_in==1&change_order_onetime<0,"Increase velocity with beastly strength when passing another runner on the outside on the final corner or later. If the skill user engaged in a challenge mid-race, greatly increase velocity instead."
+100171,Behold Thine Emperor's Divine Might,5,340,,,10017,1,is_finalcorner==1&change_order_up_end_after>=3&corner==0,Greatly increase velocity on the final straight after passing another runner 3 times late-race.
+100181,Blazing Pride,4,340,,,10018,1,is_finalcorner==1&corner!=0&order>=3&change_order_onetime<0,Increase velocity with the stride of an empress when passing another runner from midpack or further back on the final corner.
+100191,OMG! (ﾟ∀ﾟ)  The Final Sprint! ☆,5,340,,,10019,1,change_order_up_end_after>=2,Increase velocity and navigation with the pure euphoria of being within breathing distance of precious waifus after passing another runner 2 times late-race.
+100201,Angling and Scheming,5,340,,,10020,1,phase>=2&corner!=0&order==1,Increase acceleration at an opportune moment when in the lead on a corner late-race.
+100211,White Lightning Comin' Through!,5,340,,,10021,1,distance_rate>=50&corner==0&order_rate>=70&order_rate<=75&is_overtake==1@distance_rate>=50&corner==0&order_rate<=30&order_rate>=20,Bolt down the track like lightning when well-positioned or aiming for the front from midpack on a straight in the second half of the race.
+100221,Fairy Tale,5,340,,,10022,1,distance_rate>=50&order>=2&order_rate<=40&blocked_side_continuetime>=2,Increase velocity with the excitement of running when engaged in a challenge while well-positioned in the second half of the race.
+100231,∴win Q.E.D.,5,340,,,10023,1,phase>=2&is_finalcorner==1&order<=4&temptation_count==0,"Increase velocity when positioned toward the front on the final corner or later late-race. If the skill user ran calmly, formulate the perfect plan and increase velocity greatly instead."
+100241,Flashy☆Landing,4,340,,,10024,1,is_finalcorner==1&blocked_side_continuetime>=2&order<=3,Increase ability to break out of the pack on the straight after engaging in a challenge toward the front on the final corner or later.
+100251,Chasing After You,5,340,,,10025,1,distance_rate>=50&order_rate>=40&order_rate<=70,"When positioned midpack in the second half of the race, moderately increase velocity steadily to chase Cafe's friend, very slightly intimidating runners ahead."
+100261,G00 1st. F∞;,5,340,,,10026,1,is_badstart==0&order<=3&is_finalcorner==1&corner==0&order_rate_in20_continue==1,"If the user didn't have a late start, increase velocity when toward the front on the final straight. If the user had kept position toward the front, greatly increase velocity instead."
+100271,Let's Pump Some Iron!,4,340,,,10027,1,phase>=2&corner!=0&order_rate>=65&order_rate<=70,Increase acceleration in an attempt to move up on a corner late-race.
+100281,YUMMY☆SPEED!,5,340,,,10028,1,distance_rate>=45&distance_rate<=60&order>=3&order_rate<=50&hp_per<=70,Kick forward hard with renewed vigor when starting to get tired while well-positioned halfway through the race.
+100291,"Snow Bright, Snow Flight",5,340,,,10029,1,distance_diff_top<=5&remain_distance<=300&order_rate<=40,"With 300m or less remaining, increase velocity when leading or positioned toward the front close to the lead runner."
+100301,Blue Rose Closer,5,340,,,10030,1,is_finalcorner==1&corner==0,"When the skill user has passed another runner late-race and has reached the front part of the pack, draw on deep resolve to increase velocity on the final straight."
+100311,All Charged! It's Go Time!,5,340,,,10031,1,remain_distance<=299&remain_distance>=295&order<=2&slope==0@remain_distance<=299&remain_distance>=295&order<=2&slope==2,"Moderately increase velocity when positioned toward the front with about 300m remaining. If coming out of an uphill, greatly increase velocity instead."
+100321,U=ma2,4,340,,,10032,1,distance_rate>=50&corner!=0&order>=3&order_rate<=40,Recover endurance and moderately increase velocity for a moderate duration when sitting off the pace on a corner in the second half of the race.
+100331,Shooting Star of Dioskouroi,5,340,,,10033,1,is_finalcorner==1&corner==0&distance_diff_top>=5&order_rate<80,"Increase velocity with guidance from the stars when far from the lead on the final straight. If positioned around the very back, greatly increase velocity instead."
+100341,Now We're Cruisin'!,5,340,,,10034,1,compete_fight_count>0,"When competing for the lead if positioned in the midpack or further for the first half of the race, show off some Edo spirit and greatly increase velocity."
+100351,Our Ticket to Win!,4,340,,,10035,1,is_finalcorner==1&corner==0&order<=5,Increase velocity with winning ambition when positioned toward the front on the final straight after engaging in a challenge on the final corner or later.
+100361,trigger:BEAT,5,340,,,10036,1,is_finalcorner==1&corner==0,"When near the inner rail midpack on the final corner or later, calculate the path to victory, increasing velocity and ability to navigate smoothly on the final straight."
+100371,Schwarzes Schwert,5,340,,,10037,1,temptation_count==0&order>=3&is_finalcorner==1&corner==0&order_rate_in80_continue==1&order_rate_out40_continue==1,"Increase velocity when 3rd or worse on the final straight after racing calmly. If the user has maintained position in midpack, greatly increase velocity instead."
+100381,#LookatCurren,5,340,,,10038,1,distance_rate>=50&distance_rate<=65&order>=2&order_rate<=40&change_order_onetime<0,Gain momentum and begin to advance when passing another runner while well-positioned around halfway through the race.
+100391,A Princess Must Seize Victory!,5,340,,,10039,1,is_finalcorner==1&corner==0&blocked_side_continuetime>=2,Increase velocity with pretty princess power when engaged in a challenge on the final straight.
+100401,KEEP IT REAL.,5,340,,,10040,1,distance_rate>=50&order_rate>=40&order_rate<=70&is_overtake==1,Moderately increase acceleration continuously with a captivating performance when starting to make a move from midpack in the second half of the race.
+100411,Genius x Bakushin = Victory,4,340,,,10041,1,distance_rate>=50&order<=3&blocked_side_continuetime>=2,Increase velocity with BAKUSHIN power when engaged in a challenge toward the front in the second half of the race.
+100421,I'm Possible!,5,340,,,10042,1,remain_distance<=201&remain_distance>=199&distance_diff_top<=5&order>=2,"Increase velocity when positioned 2nd or later within 4 lengths of the lead with 200m remaining. If within 2 lengths, increase velocity greatly instead."
+100441,Victory belongs to me—Strelitzia! ☆,5,340,,,10044,1,remain_distance<=300,"If positioned toward the back and racing calmly until the start of the final corner, when there are 300m remaining, cast a magic spell to increase velocity continuously."
+100451,Pure Heart,4,340,,,10045,1,phase_random==1&order>=2&order_rate<=40,Greatly recover endurance when well-positioned mid-race.
+100461,SPARKLY☆STARDOM,5,340,,,10046,1,phase==1&corner==0&order<=2&bashin_diff_behind<=1,Become empowered to keep the spotlight when positioned toward the front and close to the runner behind on a straight mid-race.
+100471,Raise My Soul's Blade!,5,340,,,10047,1,phase>=2&remain_distance<=401&remain_distance>=399&order_rate<=40&grade==100&popularity<=3,Increase velocity when positioned toward the front late-race with 400m remaining. Increase velocity greatly instead if it's a G1 or similarly major race and the skill user is favored.
+100481,Pop & Polish,5,340,,,10048,1,is_finalcorner==1&corner==0&order_rate<=40&overtake_target_time>=1@is_finalcorner==1&corner==0&order_rate<=40&is_overtake==1,Get pumped and increase velocity when pressured or trying to pass another runner toward the front on the final straight.
+100491,Laugh at the Odds,5,340,,,10049,1,remain_distance<=400&order_rate>=30&order_rate<=50&popularity>=4,"Increase velocity when well-positioned with 400m or less remaining after trying to pass another runner on the final corner or later. If unfavored, greatly increase velocity instead."
+100501,Nemesis,5,340,,,10050,1,is_finalcorner==1&order_rate>=40&order_rate<=75&is_overtake==1,Increase velocity with smoldering ambition when moving up from midpack on the final corner or later.
+100511,Budding Blossom,5,340,,,10051,1,phase>=2&is_finalcorner_laterhalf==1&order>=3&order_rate<=40@phase>=2&is_finalcorner==1&corner==0&order>=3&order_rate<=40,"If the user engaged in a challenge on a mid-race corner, increase acceleration when well-positioned late-race at least halfway through the final corner."
+100521,Super-Duper Climax,4,340,,,10052,1,is_finalcorner==1&corner!=0&order_rate>50&near_count>=1,Recover endurance with a glance at nearby runners when positioned toward the back on the final corner.
+100531,Red-Hot Discipline!,5,340,,,10053,1,phase>=2&order_rate>=50&is_finalcorner==1&bashin_diff_infront<=1,Very slightly increase acceleration for a brief duration when closing in from the back on the final corner or later late-race. Effect and duration increase when passing another runner (up to 3 times).
+100561,I See Victory in My Future!,4,340,,,10056,1,phase>=2&order>=3&blocked_front==1,Clear a path forward with the power of divination when the way ahead is jammed late-race.
+100581,I Never Goof Up!,5,340,,,10058,1,phase>=2&change_order_onetime<0,Aim for the front with unwavering determination when passing another runner late-race.
+100591,"Moving Past, and Beyond",5,340,,,10059,1,phase>=2&corner!=0&is_finalcorner==0&temptation_count==0&order_rate>=50&order_rate<=70@phase==1&corner!=0&is_finalcorner==1&temptation_count==0&order_rate>=50&order_rate<=70,"Having run the race calmly, increase acceleration with hardened determination when making a move mid-race, or on a crucial corner late-race whilst in midpack."
+100601,Just a Little Farther!,4,340,,,10060,1,phase>=2&order==3&bashin_diff_behind<=1,Increase velocity with flaring fighting spirit when positioned 3rd and about to lose late-race.
+100611,Prideful King,4,340,,,10061,1,temptation_count==0&remain_distance<=201&remain_distance>=199&order>=4&order_rate<=70,Greatly increase velocity in a true display of skill with 200m remaining after racing calmly.
+100621,"Go, Go, Mun!",4,340,,,10062,1,distance_rate>=50&phase==1&order>=3&order_rate<=70,Recover endurance and moderately increase velocity with newfound resolve when in midpack around halfway through the race.
+100641,Keep Pushing Ahead,5,340,,,10064,1,distance_rate>=50&order_rate_in20_continue==1,"If positioned toward the front from the start of the race until the second half of the race, good vibes recover endurance and moderately increase velocity steadily."
+100671,Eternal Encompassing Shine,5,340,,,10067,1,is_last_straight_onetime==1&order>=2&order<=5&distance_diff_top<=5,"If well-positioned at the start of the final straight, her strong willpower to win increases velocity. If positioned near the front, greatly increase velocity instead."
+100681,Victory Cheer!,5,340,,,10068,1,phase==2&straight_front_type==2&order<=2,"Moderately increase velocity when positioned toward the front on the third corner in the second half of the race. Or, kick forward hard when toward the front on the backstretch late-race."
+100691,Ambition to Surpass the Sakura,5,340,,,10069,1,remain_distance<=300&order_rate<=40&bashin_diff_infront<=1,Increase velocity with blossoming ambition when well-positioned and close to the runner ahead with 300m or less remaining.
+100711,"A Lifelong Dream, A Moment's Flight",5,340,,,10071,1,is_finalcorner==1&corner==0&bashin_diff_behind<=1,"Seize the moment when close to the runner behind on the final straight, slightly consuming endurance to greatly increase velocity for a moderate duration."
+100721,Peerless Dance of Flowering Flames,5,340,,,10072,1,remain_distance<=300&order_rate<=40,"If the user passes another runner on the final corner or later, increase velocity with fiery fighting spirit when in the front part of the pack with 300m or less remaining."
+100741,Lovely Spring Breeze,5,340,,,10074,1,distance_rate>=50&order_rate>=40&order_rate<=80,"From the midpack in the second half of the race, slightly increase velocity steadily for a duration based on remaining endurance."
+100781,Sunny Breeze,5,340,,,10078,1,is_finalcorner_laterhalf==1&distance_diff_rate<=50&order==2,Very slightly increase acceleration continuously for a long duration when toward the front on the latter half of the final corner after biding time in the race's first half. Effect increases if 2nd.
+100871,Silent Letter,5,340,,,10087,1,remain_distance<=400&order<=2&overtake_target_time>=1,Increase ability to break out of the pack with a strong desire to linger in fans' hearts when pressured toward the front with 400m or less remaining.
+100981,Luck Runs My Way,5,340,,,10098,1,phase_laterhalf_random==1,"Moderately increase velocity sometime upon approaching late-race, then increase velocity and acceleration based on how many passive skills the skill user has in effect."
+100991,"Shine On, Tomakomai! ☆",5,340,,,10099,1,is_lastspurt==1&order_rate<=40&order_rate>=30&ground_type==2&lastspurt==2,Slightly increase acceleration when well-positioned in the last spurt after engaging in a challenge on a mid-race corner in a dirt race. Effect increases if still going strong.
+101001,Never Say Never,5,340,,,10100,1,remain_distance>=299&remain_distance<=301&order_rate>=20&order_rate<=40&distance_diff_top<=5&ground_type==2,"Moderately increase velocity when positioned toward the front with 300m remaining. If it's a dirt race and the skill user is close to the lead, also moderately surge ahead."
+110011,Dazzl'n ♪ Diver,5,340,,,11001,1,phase==1&order>=2&order_rate<=70&activate_count_middle>=2,Recover endurance by relaxing after activating 2 skills when positioned midpack mid-race.
+110031,Certain Victory,5,340,,,11003,1,is_finalcorner==1&corner==0,Greatly increase velocity with an indomitable fighting spirit on the final straight after being on the heels of another runner toward the front on the final corner or later.
+110041,A Kiss for Courage,5,340,,,11004,1,distance_rate>=50&activate_count_heal>=1&order<=3,Increase velocity enthusiastically when positioned toward the front in the second half of the race after recovering endurance with a skill.
+110051,Ravissant,5,340,,,11005,1,is_finalcorner==1&change_order_onetime<0&order_rate<=40,"When passing another racer at the front part of the pack on the final corner or later, perform a dazzling display that greatly increases velocity for a moderate duration."
+110061,Festive Miracle,5,340,,,11006,1,activate_count_heal>=3&distance_rate>=50,Control breathing and kick forward hard toward victory in the second half of the race after recovering endurance with skills at least 3 times.
+110071,564 Escapades,5,340,,,11007,1,distance_rate_after_random==50,"Slightly increase velocity sometime in the second half of the race. If you've got any cool rare skills lying around, go ahead and activate 2 regardless of their conditions—it's on the house."
+110081,Into High Gear!,5,340,,,11008,1,slope==0@slope==1,"If positioned midpack on a downhill mid-race or later, increase velocity for a moderate duration after the downhill. If it's at Tokyo Racecourse, also kick into high gear."
+110091,Queen's Lumination,5,340,,,11009,1,distance_rate>=50&corner==0&order==1&bashin_diff_behind<=1,Moderately increase velocity continuously when toward the front on a straight in the second half of the race. Effect increases if leading and close to the runner behind.
+110101,Joyful Voyage!,5,340,,,11010,1,distance_diff_top<=5&order>=2&order_rate<=40&remain_distance<=201&remain_distance>=199,"If positioned toward the front with 200m remaining, increase velocity. Then, if also positioned near the leading Umamusume, gather strength to move slightly forward."
+110111,Superior Heal,5,340,,,11011,1,phase==1&change_order_onetime>0&order_rate>=40,Greatly recover endurance with a gentle light when overtaken toward the back mid-race.
+110131,Legacy of the Strong,5,340,,,11013,1,phase>=2&is_finalcorner==1&order<=4&overtake_target_time>=1,Increase velocity continuously when pressured toward the front late-race on the final corner or later.
+110141,Condor's Fury,5,340,,,11014,1,is_finalcorner==1&corner!=0&is_overtake==1&order>=4&order_rate<=75,Increase acceleration with blazing passion when aiming for the front from midpack on the final corner.
+110151,Barcarole of Blessings,5,340,,,11015,1,remain_distance<=401&remain_distance>=399&order_rate<=40&activate_count_all>=7,"Increase velocity when positioned in the front part of the pack with 400m remaining. If the skill user has activated at least 7 skills, increase velocity greatly instead."
+110161,Free from the Ashes,5,340,,,11016,1,distance_type==4&phase>=2&is_finalcorner_laterhalf==1&order_rate<=40,"Increase velocity when in the front part of the pack on the latter half of the final corner late-race. If the race is long and the user engaged in a challenge mid-race, massively increase instead."
+110171,"Arrows Whistle, Shadows Disperse",5,340,,,11017,1,is_finalcorner==1,Burning spirit increases velocity continuously on the last corner and later when pressured while in the front of the pack late-race.
+110181,Eternal Moments,5,340,,,11018,1,phase==1&order>=3&order_rate<=50&is_overtake==1,Increase velocity when starting to make a move from a position toward the front mid-race.
+110191,THE MOE AAAA Thanks for My Life,5,340,,,11019,1,near_count>=3&phase==1&corner!=0&order_rate>=40,Simp hard and increase velocity when positioned midpack or further back on a mid-race corner and there are at least 3 beautiful radiant Umamusume nearby.
+110201,Break It Down!,5,340,,,11020,1,phase>=2&corner==0&order<=2&straight_front_type==2,"High spirits increase velocity when positioned toward the front on a late-race straight. If it's the backstretch, also slightly increase acceleration."
+110211,Lightning Flare,5,340,,,11021,1,activate_count_middle>=2,Moderately increase velocity continuously when the skill user activates 2 skills mid-race. Increase this skill's effectiveness if the user activates another skill while it's active (up to 2 times).
+110221,Best Day Ever,5,340,,,11022,1,remain_distance>=401&phase>=2&is_finalcorner==1&order_rate>=20&order_rate<=40,"If well-positioned late-race on the final corner or later, increase velocity. If there's a large distance left to the finish, also increase acceleration very slightly with perfect form."
+110231,Presents from X,5,340,,,11023,1,order_rate_in50_continue==1&phase==1&distance_rate>=50&order>=2&order_rate<=40,Increase velocity by deriving a path to victory mid-race after staying well-positioned from the start of the race up until the second half.
+110241,Flowery☆Maneuver,5,340,,,11024,1,is_finalcorner==1&order_rate<=40&change_order_onetime<0,"Increase velocity when passing another runner toward the front on the final corner or later. If passing toward the back, increase acceleration instead."
+110261,Operation Cacao,5,340,,,11026,1,order<=4&phase==1&corner!=0&bashin_diff_behind<=3,Take a slight breather and increase velocity when in the front part of the pack and detecting another runner coming from behind on a corner mid-race.
+110301,Every Rose Has Its Fangs,5,340,,,11030,1,phase==1&order>=2&order_rate<=50,Drain endurance from runners in front and moderately increase velocity when well-positioned mid-race.
+110341,Firelight,5,340,,,11034,1,is_last_straight_onetime==1,Increase velocity on the final straight after pressuring a runner toward the back on a corner late-race. Effect increases for each time the user passed a runner on a corner late-race.
+110351,Ticket to Your Dreams!,5,340,,,11035,1,is_lastspurt==1&is_finalcorner==1&corner==0&order_rate>=40,Moderately increase velocity steadily when in midpack or further back on the final straight in the last spurt. Effect increases when activating a skill (up to 3 times).
+110371,Guten Appetit ♪,5,340,,,11037,1,change_order_up_finalcorner_after>=2&is_finalcorner==1&corner==0,"Draw extra strength from pride, increasing velocity continuously on the final straight if the skill user passed another runner at least 2 times on the final corner or later."
+110381,One True Color,5,340,,,11038,1,remain_distance<=350&order_rate<=40&order_rate>=20&bashin_diff_behind<=1,"If positioned toward the front with 350m or less remaining and there is another Umamusume close behind, the determination to stay ahead makes it easier to break out of the pack."
+110401,Dancing in the Leaves,5,340,,,11040,1,is_finalcorner==1&corner!=0&order_rate>=30&order_rate<=70&blocked_side_continuetime>=2,Increase ability to break out of the pack when engaged in a challenge in midpack on the final corner.
+110451,Give Mummy a Hug ♡,5,340,,,11045,1,is_finalcorner==1&corner==0&order<=4&bashin_diff_infront<=1,Increase ability to break out of the pack when well-positioned and close to the runner ahead on the final straight.
+110461,α-star*,5,340,,,11046,1,distance_rate>=40&distance_rate<=50&distance_diff_rate<=10&ground_type==2,Moderately increase velocity steadily when positioned toward the lead around halfway through the race. Also moderately recover endurance if it's a dirt race.
+110501,Hephaestus,5,340,,,11050,1,phase>=2&is_finalcorner_laterhalf==1&order_rate<=75&order_rate>=40,"Aim higher, increasing velocity from midpack upon approaching the final straight late-race."
+110521,114th Time's the Charm,5,340,,,11052,1,is_finalcorner==1&corner!=0&distance_diff_top>=7,"Give max effort when far from the lead on the final corner, moderately increasing velocity steadily for a duration proportional to distance from the lead."
+110561,Bountiful Harvest,5,340,,,11056,1,distance_rate>=50&order_rate>=40&overtake_target_time>=2,Increase velocity with a surge of great fortune when pressured by another runner toward the back in the second half of the race.
+110581,"Spooky, Scary, Happy",5,340,,,11058,1,is_last_straight_onetime==1&order_rate<=40,Increase velocity and very slightly intimidate up to 2 runners ahead and up to 2 runners behind when positioned toward the front upon entering the final straight.
+110591,Wherever This Wonder Leads,5,340,,,11059,1,distance_rate>=60&slope==2&phase==1&order_rate>=40&order_rate<=80&remain_distance>=500,"If positioned midpack on a downhill just before late-race and there's a large distance left to the finish, enjoy the race to the fullest, increasing velocity."
+110601,Go☆Go☆Goal!,5,340,,,11060,1,is_finalcorner==1&corner==0&order_rate>=40&order_rate<=70&popularity>=4,"If the user passes another runner on the final corner or later, increase velocity from the midpack onward on the final straight. If the user isn't one of the top favorites, muster resolve to keep steadily increasing velocity."
+110611,Louder! Tracen Cheer!,5,340,,,11061,1,is_finalcorner==1&corner==0,"If the user stays toward the very back during the first half of the race without being rushed, unleash fighting spirit to increase acceleration on the final straight."
+110671,Rain Cloud Bolt,5,340,,,11067,1,distance_rate>=40&distance_rate<=50&order_rate>=40&order_rate<=80,"Shine brilliantly, increasing velocity and moderately recovering endurance when positioned midpack around halfway through the race."
+110681,Bring on the Banquet!,5,340,,,11068,1,phase>=2&corner!=0&remain_distance>=600&order<=3,Surge ahead for a moderate duration and very slightly increase acceleration when positioned toward the front on a late-race corner far from the finish.
+120011,Dreams Donned with Pride!,5,340,,,12001,1,phase>=2&is_finalcorner==1&corner!=0&is_activate_any_skill==1,"If the user activates another skill on the final corner late-race, take the crowd's cheers to heart and moderately increase velocity. If racing at Nakayama Racecourse, greatly increase velocity instead."
+120131,Your Smile Sparkles as the Waves,5,340,,,12013,1,distance_rate>=50&order_rate<=40,"When positioned in the front part of the pack in the second half of the race, start a long spurt based on remaining endurance, slightly increasing velocity continuously."
+202141,You're Not the Boss of Me!,1,-174,0,,20214,1,always==1,Increase time lost to slow starts and moderately decrease Wit.
+202181,99 Problems,1,-174,0,,20218,1,always==1,"Get overwhelmed by powerful opponents, moderately decreasing Guts and Wit."
+300011,Unquenched Thirst,1,0,,,30001,1,track_id==10008,Moderately increase performance with the desire to race.
+300021,Unchanging,2,0,,,30002,1,season==4,Greatly increase performance with the same ambition of days past.
+300031,Towards the Scenery I Seek,1,0,,,30003,1,always==1,Moderately increase performance in pursuit of that long sought-after scenery.
+300041,Creeping Anxiety,1,0,,,30004,1,always==1,Moderately decrease performance due to Trainer's anxiety.
+300051,Blatant Fear,2,0,,,30005,1,remain_distance>=800&remain_distance<=850,Greatly decrease velocity on a corner in the second half of the race due to Trainer's obvious anxiety.
+300061,Dream Run,2,0,,,30006,1,is_finalcorner==1&corner==0,Increase velocity on the final straight due to a strong desire to cross the finish line carrying everyone's hopes and dreams.
+300071,Show Me What Lies Beyond!,1,0,,,30007,1,is_exist_chara_id==1002,Moderately increase Silence Suzuka's performance thanks to the desire to see her running reach new heights.
+300081,Hoiya! Have a Good Run!,1,0,,,30008,1,is_exist_chara_id==1002,Moderately increase Silence Suzuka's performance thanks to a charm that guarantees a satisfying run.
+300091,As a Friend and Rival,1,0,,,30009,1,is_exist_chara_id==1002,Moderately increase Silence Suzuka's performance through the happiness felt seeing a friend find their running style.
+300101,Cheers of a Fellow Dreamer,2,0,,,30010,1,is_exist_chara_id==1002&remain_distance_viewer_id>=800&remain_distance_viewer_id<=850,Recover Silence Suzuka's endurance on a corner in the second half of the race through a friend's cheers of support.
+300111,"Chin Up, Derby Umamusume!",1,0,,,30011,1,always==1,"Feel closer to being Japan's top racer, moderately increasing performance."
+300121,For the Team,2,0,,,30012,1,always==1,"The whole team feels super determined to win this special race, greatly increasing performance."
+300131,Ruler of Japan,5,340,,,30013,1,remain_distance>=350&remain_distance<=400,I'll tackle this with everything I've got!
+300141,Indomitable,5,340,,,30014,1,remain_distance>=350&remain_distance<=400,I'll rise up to the challenge!
+1000011,Carnival Bonus,1,0,,,100001,1,,Increase attributes by +{0}％ in the Racing Carnival. {1}％ chance to also raise runner's mood to Great. This skill will disappear when the event ends.
+1000012,Carnival Bonus,1,0,,,100001,1,,Increase attributes by +{0}％ in the Racing Carnival. {1}％ chance to also raise runner's mood to Great. This skill will disappear when the event ends.
+1000013,Carnival Bonus,1,0,,,100001,1,,Increase attributes by +{0}％ in the Racing Carnival. {1}％ chance to also raise runner's mood to Great. This skill will disappear when the event ends.
+1100011,Feelin' a Bit Silly,1,-500,,,110001,1,always==1,Greatly decrease the racer's proficiency in starting races. Effects include slow starts and reduced starting acceleration. Removed at the end of the Career playthrough.
+1200011,Medium Race Enthusiast,1,508,,,120001,1,distance_type==3&ground_type==1,Increase performance in Medium Turf races. This skill is exclusive to the event.
+1200021,Long Race Enthusiast,1,508,,,120002,1,distance_type==4&ground_type==1,Increase performance in Long Turf races. This skill is exclusive to the event.
+1200031,Mile Race Enthusiast,1,508,,,120003,1,distance_type==2&ground_type==1,Increase performance in Mile Turf races. This skill is exclusive to the event.
+1200041,Sprint Race Enthusiast,1,508,,,120004,1,distance_type==1&ground_type==1,Increase performance in turf sprint races. (Event Exclusive)
+1200051,Dirt Race Enthusiast,1,508,,,120005,1,distance_type==3&ground_type==2,Increase performance in medium-distance dirt races. (Event Exclusive)
+200433,Gatekept,1,-174,70,-2.486,20043,1,always==1,Moderately increase time lost to slow starts.
+200013,Right-Handed ×,1,-129,50,-2.58,20001,1,rotation==1,Moderately decrease performance on right-handed tracks.
+200023,Left-Handed ×,1,-129,50,-2.58,20002,1,rotation==2,Moderately decrease performance on left-handed tracks.
+200033,Tokyo Racecourse ×,1,-129,50,-2.58,20003,1,track_id==10006,Moderately decrease performance at Tokyo Racecourse.
+200043,Nakayama Racecourse ×,1,-129,50,-2.58,20004,1,track_id==10005,Moderately decrease performance at Nakayama Racecourse.
+200053,Hanshin Racecourse ×,1,-129,50,-2.58,20005,1,track_id==10009,Moderately decrease performance at Hanshin Racecourse.
+200063,Kyoto Racecourse ×,1,-129,50,-2.58,20006,1,track_id==10008,Moderately decrease performance at Kyoto Racecourse.
+200073,Chukyo Racecourse ×,1,-129,50,-2.58,20007,1,track_id==10007,Moderately decrease performance at Chukyo Racecourse.
+200133,Standard Distance ×,1,-129,50,-2.58,20013,1,is_basis_distance==1,Moderately decrease performance over standard distances (multiples of 400m).
+200143,Non-Standard Distance ×,1,-129,50,-2.58,20014,1,is_basis_distance==0,Moderately decrease performance over non-standard distances (non-multiples of 400m).
+200153,Firm Conditions ×,1,-129,50,-2.58,20015,1,ground_condition==1,Moderately decrease performance on firm ground.
+200163,Wet Conditions ×,1,-129,50,-2.58,20016,1,ground_condition==2@ground_condition==3@ground_condition==4,"Moderately decrease performance on good, soft, and heavy ground."
+200173,Spring Runner ×,1,-129,50,-2.58,20017,1,season==1@season==5,Moderately decrease performance in spring.
+200183,Summer Runner ×,1,-129,50,-2.58,20018,1,season==2,Moderately decrease performance in summer.
+200193,Fall Runner ×,1,-129,50,-2.58,20019,1,season==3,Moderately decrease performance in fall.
+200203,Winter Runner ×,1,-129,50,-2.58,20020,1,season==4,Moderately decrease performance in winter.
+200233,Rainy Days ×,1,-129,50,-2.58,20023,1,weather==3,Moderately decrease performance in rainy weather.
+200253,Inner Post Averseness,1,-129,50,-2.58,20025,1,post_number<=3,Moderately decrease performance in brackets 1–3.
+200263,Outer Post Averseness,1,-129,50,-2.58,20026,1,post_number>=6,Moderately decrease performance in brackets 6–8.
+200283,Wallflower,1,-129,50,-2.58,20028,1,running_style_count_same_rate>=40,Moderately decrease performance when many other runners are using the same strategy.
+200311,G1 Averseness,1,-129,50,-2.58,20031,1,grade==100,Moderately decrease performance in G1 or otherwise important races.
+200321,Paddock Fright,1,-129,50,-2.58,20032,1,popularity==1,Moderately decrease performance when the favorite.
+200953,Oi Racecourse ×,1,-129,50,-2.58,20095,1,track_id==10101,Moderately decrease performance at Oi Racecourse.
+201801,♡ 3D Nail Art,1,-129,50,-2.58,20180,1,ground_condition==1,Moderately decrease performance on firm ground.
+202344,Muddy ×,1,-129,50,-2.58,20234,1,ground_type==2&ground_condition==3@ground_type==2&ground_condition==4,"Decrease performance on soft and heavy ground, moderately decreasing Speed. (Dirt)"
+200333,Corner Adept ×,1,-262,100,-2.62,20033,1,all_corner_random==1,Moderately decrease velocity on a corner with clumsy turning.
+200343,Corner Acceleration ×,1,-262,100,-2.62,20034,1,all_corner_random==1,Moderately decrease acceleration on a corner with awkward turning.
+200353,Corner Recovery ×,1,-262,100,-2.62,20035,1,corner_random==1@corner_random==2@corner_random==3@corner_random==4,Moderately lose endurance on a corner with inefficient turning.
+200391,Ramp Revulsion,1,-262,100,-2.62,20039,1,up_slope_random==1,Moderately increase fatigue on an uphill.
+200401,Packphobia,1,-262,100,-2.62,20040,1,accumulatetime>=2&is_surrounded==1,Moderately lose endurance when surrounded.
+200411,Defeatist,1,-262,100,-2.62,20041,1,last_straight_random==1&distance_diff_rate>=75,Moderately increase urge to give up when positioned around the very back on the final straight.
+200421,Reckless,1,-262,100,-2.62,20042,1,remain_distance==200&order==1&bashin_diff_behind>=1,Moderately increase carelessness when in the lead with around 200m remaining.
+200521,Running Idle,1,-262,100,-2.62,20052,1,accumulatetime>=2&order==1&bashin_diff_behind>=1,Moderately increase fatigue when in the lead by too large of a margin.
+202303,Down in the Dirt ×,1,-262,100,-2.62,20230,1,ground_type==2&accumulatetime>=5&infront_near_lane_time>=3,Moderately decrease velocity when following directly behind a runner. (Dirt)
+200083,Sapporo Racecourse ×,1,-129,40,-3.225,20008,1,track_id==10001,Moderately decrease performance at Sapporo Racecourse.
+200093,Hakodate Racecourse ×,1,-129,40,-3.225,20009,1,track_id==10002,Moderately decrease performance at Hakodate Racecourse.
+200103,Fukushima Racecourse ×,1,-129,40,-3.225,20010,1,track_id==10004,Moderately decrease performance at Fukushima Racecourse.
+200113,Niigata Racecourse ×,1,-129,40,-3.225,20011,1,track_id==10003,Moderately decrease performance at Niigata Racecourse.
+200123,Kokura Racecourse ×,1,-129,40,-3.225,20012,1,track_id==10010,Moderately decrease performance at Kokura Racecourse.
+202203,Kawasaki Racecourse ×,1,-129,40,-3.225,20220,1,track_id==10103,Moderately decrease performance at Kawasaki Racecourse.
+202213,Funabashi Racecourse ×,1,-129,40,-3.225,20221,1,track_id==10104,Moderately decrease performance at Funabashi Racecourse.
+202223,Morioka Racecourse ×,1,-129,40,-3.225,20222,1,track_id==10105,Moderately decrease performance at Morioka Racecourse.
+202233,Night Races ×,1,-129,40,-3.225,20223,1,time==4,Moderately decrease performance at night.
+202243,Sharp Turns ×,1,-129,40,-3.225,20224,1,track_id==10001@track_id==10002@track_id==10004@track_id==10010@track_id==10103@track_id==10104,Moderately decrease performance on tracks with sharp turns.
+202253,Collaborative Graded Races ×,1,-129,40,-3.225,20225,1,is_dirtgrade==1,Moderately decrease performance in collaborative graded races.

@@ -47,6 +47,7 @@ The GSD skills are not used in this project. They overlap with superpowers.
 - `C:\Users\edede\uma_ref\A` (~60 bots), `C` (helpers, OCR, event tools), `D` (data, simulators), `INDEX.json` (licence, platform per repo).
 - `C:\Users\edede\uma_ref\own\umabot`: the owner's old UmaBot (fresh build chosen over it; borrow code only).
 - Copying code is allowed (personal project). Add a comment naming the source repo and file.
+- Owner's reference material (2026-11-13): `docs/reference/README.md`. It covers per-trainee Grand Concert plans (`data/trainee_guide.xlsx` → `data/trainee_plans.json`), game formulas and the rating table (`docs/reference/game-knowledge/`), and Erzzy's Global reference document. M4 decisions use these.
 
 ## Game facts
 

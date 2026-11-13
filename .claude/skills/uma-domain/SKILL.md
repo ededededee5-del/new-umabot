@@ -60,3 +60,16 @@ description: Umamusume Pretty Derby (Global) game knowledge for UmaBot. Use when
 - GameTora (select the Global database): https://gametora.com/umamusume
 - Umalator / VFalator race simulator (Global): https://kachi-dev.github.io/uma-tools/umalator-global/
 - uma.guide, Game8 and Prydwen guides for scenario strategy.
+
+## Owner's reference material (2026-11-13; index: `docs/reference/README.md`)
+- **Per-trainee plans:** `data/trainee_guide.xlsx` (the owner edits it) → `data/trainee_plans.json` (`tools/trainee_guide_to_json.py`).
+  - All 115 Global trainees for Grand Concert: style, distance, surface, stat targets, training priority, skills to buy and skip, deck, parents, extra races (hidden events, fan thresholds), notes.
+  - Its "Grand Concert reference" sheet holds the stat caps, rating formula, rank thresholds, deck templates, the lesson and song plan, and stamina by distance.
+  - "Use? (Y)" marks the trainees the owner wants raised.
+- **Formulas and strategy:** `docs/reference/game-knowledge/`.
+  - Training, failure and energy formulas.
+  - The exact rating formula: `data/stat_score_table.csv`, `rank_thresholds.csv`, and `skill_rating_global.csv` (rating per SP).
+  - Grand Concert and other scenario notes, turn-by-turn strategy, race mechanics, inheritance.
+- **Community guide:** `docs/reference/umamusume-global-reference-document.txt` (Erzzy's Global reference, CC BY-NC). Strategy, required stamina, racing styles, skills, uma-specific tips. Its banner and tier sections are dated.
+- Treat all of these as (verify) evidence under the rules of evidence above. The game's data (master.mdb) and our own logs win. Formulas may be JP-tuned.
+- The simulator source that came with the game-knowledge zip is AGPL/GPL and lives in `C:\Users\edede\uma_ref\D\game-knowledge-2026-11-03\`: ideas only.

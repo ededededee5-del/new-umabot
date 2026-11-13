@@ -1,0 +1,131 @@
+scenario,facility,level,failure_const,speed,stamina,power,guts,wit,skill_pts,energy
+"URA Finale (ura)",speed,1,520,11,0,6,0,0,4,-21
+"URA Finale (ura)",speed,2,524,12,0,6,0,0,4,-22
+"URA Finale (ura)",speed,3,528,13,0,6,0,0,4,-23
+"URA Finale (ura)",speed,4,532,14,0,7,0,0,4,-25
+"URA Finale (ura)",speed,5,536,15,0,8,0,0,4,-27
+"URA Finale (ura)",power,1,516,0,6,9,0,0,4,-20
+"URA Finale (ura)",power,2,520,0,6,10,0,0,4,-21
+"URA Finale (ura)",power,3,524,0,6,11,0,0,4,-22
+"URA Finale (ura)",power,4,528,0,7,12,0,0,4,-24
+"URA Finale (ura)",power,5,532,0,8,13,0,0,4,-26
+"URA Finale (ura)",guts,1,532,5,0,5,8,0,4,-22
+"URA Finale (ura)",guts,2,536,5,0,5,9,0,4,-23
+"URA Finale (ura)",guts,3,540,5,0,5,10,0,4,-24
+"URA Finale (ura)",guts,4,544,5,0,5,12,0,4,-26
+"URA Finale (ura)",guts,5,548,6,0,5,13,0,4,-28
+"URA Finale (ura)",stamina,1,507,0,10,0,6,0,4,-19
+"URA Finale (ura)",stamina,2,511,0,11,0,6,0,4,-20
+"URA Finale (ura)",stamina,3,515,0,12,0,6,0,4,-21
+"URA Finale (ura)",stamina,4,519,0,13,0,7,0,4,-23
+"URA Finale (ura)",stamina,5,523,0,14,0,8,0,4,-25
+"URA Finale (ura)",wit,1,320,2,0,0,0,10,5,5
+"URA Finale (ura)",wit,2,321,2,0,0,0,11,5,5
+"URA Finale (ura)",wit,3,322,2,0,0,0,12,5,5
+"URA Finale (ura)",wit,4,323,3,0,0,0,13,5,5
+"URA Finale (ura)",wit,5,324,4,0,0,0,14,5,5
+"Unity Cup (aoharu)",speed,1,520,8,0,4,0,0,4,-19
+"Unity Cup (aoharu)",speed,2,524,9,0,4,0,0,4,-20
+"Unity Cup (aoharu)",speed,3,528,10,0,4,0,0,4,-21
+"Unity Cup (aoharu)",speed,4,532,11,0,5,0,0,4,-23
+"Unity Cup (aoharu)",speed,5,536,12,0,6,0,0,4,-25
+"Unity Cup (aoharu)",power,1,516,0,4,9,0,0,4,-20
+"Unity Cup (aoharu)",power,2,520,0,4,10,0,0,4,-21
+"Unity Cup (aoharu)",power,3,524,0,4,11,0,0,4,-22
+"Unity Cup (aoharu)",power,4,528,0,5,12,0,0,4,-24
+"Unity Cup (aoharu)",power,5,532,0,6,13,0,0,4,-26
+"Unity Cup (aoharu)",guts,1,532,3,0,3,6,0,4,-20
+"Unity Cup (aoharu)",guts,2,536,3,0,3,7,0,4,-21
+"Unity Cup (aoharu)",guts,3,540,3,0,3,8,0,4,-22
+"Unity Cup (aoharu)",guts,4,544,4,0,3,9,0,4,-24
+"Unity Cup (aoharu)",guts,5,548,4,0,4,10,0,4,-26
+"Unity Cup (aoharu)",stamina,1,507,0,8,0,6,0,4,-20
+"Unity Cup (aoharu)",stamina,2,511,0,9,0,6,0,4,-21
+"Unity Cup (aoharu)",stamina,3,515,0,10,0,6,0,4,-22
+"Unity Cup (aoharu)",stamina,4,519,0,11,0,7,0,4,-24
+"Unity Cup (aoharu)",stamina,5,523,0,12,0,8,0,4,-26
+"Unity Cup (aoharu)",wit,1,320,2,0,0,0,6,5,5
+"Unity Cup (aoharu)",wit,2,321,2,0,0,0,7,5,5
+"Unity Cup (aoharu)",wit,3,322,2,0,0,0,8,5,5
+"Unity Cup (aoharu)",wit,4,323,3,0,0,0,9,5,5
+"Unity Cup (aoharu)",wit,5,324,4,0,0,0,10,5,5
+"Trackblazer / MANT (climax)",speed,1,520,8,0,4,0,0,2,-19
+"Trackblazer / MANT (climax)",speed,2,524,9,0,4,0,0,2,-20
+"Trackblazer / MANT (climax)",speed,3,528,10,0,4,0,0,2,-21
+"Trackblazer / MANT (climax)",speed,4,532,11,0,5,0,0,2,-23
+"Trackblazer / MANT (climax)",speed,5,536,12,0,6,0,0,2,-25
+"Trackblazer / MANT (climax)",power,1,516,0,4,6,0,0,2,-18
+"Trackblazer / MANT (climax)",power,2,520,0,4,7,0,0,2,-19
+"Trackblazer / MANT (climax)",power,3,524,0,4,8,0,0,2,-20
+"Trackblazer / MANT (climax)",power,4,528,0,5,9,0,0,2,-22
+"Trackblazer / MANT (climax)",power,5,532,0,6,10,0,0,2,-24
+"Trackblazer / MANT (climax)",guts,1,532,3,0,3,6,0,2,-20
+"Trackblazer / MANT (climax)",guts,2,536,3,0,3,7,0,2,-21
+"Trackblazer / MANT (climax)",guts,3,540,3,0,3,8,0,2,-22
+"Trackblazer / MANT (climax)",guts,4,544,4,0,3,9,0,2,-24
+"Trackblazer / MANT (climax)",guts,5,548,4,0,4,10,0,2,-26
+"Trackblazer / MANT (climax)",stamina,1,507,0,7,0,3,0,2,-17
+"Trackblazer / MANT (climax)",stamina,2,511,0,8,0,3,0,2,-18
+"Trackblazer / MANT (climax)",stamina,3,515,0,9,0,3,0,2,-19
+"Trackblazer / MANT (climax)",stamina,4,519,0,10,0,4,0,2,-21
+"Trackblazer / MANT (climax)",stamina,5,523,0,11,0,5,0,2,-23
+"Trackblazer / MANT (climax)",wit,1,320,2,0,0,0,6,3,5
+"Trackblazer / MANT (climax)",wit,2,321,2,0,0,0,7,3,5
+"Trackblazer / MANT (climax)",wit,3,322,2,0,0,0,8,3,5
+"Trackblazer / MANT (climax)",wit,4,323,3,0,0,0,9,3,5
+"Trackblazer / MANT (climax)",wit,5,324,4,0,0,0,10,3,5
+"Grand Concert / Grand Live (live)",speed,1,520,8,0,4,0,0,4,-19
+"Grand Concert / Grand Live (live)",speed,2,524,9,0,4,0,0,4,-20
+"Grand Concert / Grand Live (live)",speed,3,528,10,0,4,0,0,4,-21
+"Grand Concert / Grand Live (live)",speed,4,532,11,0,5,0,0,4,-23
+"Grand Concert / Grand Live (live)",speed,5,536,12,0,6,0,0,4,-25
+"Grand Concert / Grand Live (live)",power,1,516,0,4,9,0,0,4,-20
+"Grand Concert / Grand Live (live)",power,2,520,0,4,10,0,0,4,-21
+"Grand Concert / Grand Live (live)",power,3,524,0,4,11,0,0,4,-22
+"Grand Concert / Grand Live (live)",power,4,528,0,5,12,0,0,4,-24
+"Grand Concert / Grand Live (live)",power,5,532,0,6,13,0,0,4,-26
+"Grand Concert / Grand Live (live)",guts,1,532,2,0,2,7,0,4,-20
+"Grand Concert / Grand Live (live)",guts,2,536,2,0,2,8,0,4,-21
+"Grand Concert / Grand Live (live)",guts,3,540,2,0,2,9,0,4,-22
+"Grand Concert / Grand Live (live)",guts,4,544,3,0,2,10,0,4,-24
+"Grand Concert / Grand Live (live)",guts,5,548,3,0,3,11,0,4,-26
+"Grand Concert / Grand Live (live)",stamina,1,507,0,8,0,6,0,4,-20
+"Grand Concert / Grand Live (live)",stamina,2,511,0,9,0,6,0,4,-21
+"Grand Concert / Grand Live (live)",stamina,3,515,0,10,0,6,0,4,-22
+"Grand Concert / Grand Live (live)",stamina,4,519,0,11,0,7,0,4,-24
+"Grand Concert / Grand Live (live)",stamina,5,523,0,12,0,8,0,4,-26
+"Grand Concert / Grand Live (live)",wit,1,320,2,0,0,0,6,5,5
+"Grand Concert / Grand Live (live)",wit,2,321,2,0,0,0,7,5,5
+"Grand Concert / Grand Live (live)",wit,3,322,2,0,0,0,8,5,5
+"Grand Concert / Grand Live (live)",wit,4,323,3,0,0,0,9,5,5
+"Grand Concert / Grand Live (live)",wit,5,324,4,0,0,0,10,5,5
+"Grand Masters (gm, Global Dec 2026)",speed,1,520,10,0,3,0,0,5,-19
+"Grand Masters (gm, Global Dec 2026)",speed,2,524,11,0,3,0,0,5,-20
+"Grand Masters (gm, Global Dec 2026)",speed,3,528,12,0,3,0,0,5,-21
+"Grand Masters (gm, Global Dec 2026)",speed,4,532,13,0,4,0,0,5,-23
+"Grand Masters (gm, Global Dec 2026)",speed,5,536,14,0,5,0,0,5,-25
+"Grand Masters (gm, Global Dec 2026)",speed,6,536,15,0,6,0,0,5,-25
+"Grand Masters (gm, Global Dec 2026)",power,1,516,0,4,9,0,0,5,-20
+"Grand Masters (gm, Global Dec 2026)",power,2,520,0,4,10,0,0,5,-21
+"Grand Masters (gm, Global Dec 2026)",power,3,524,0,4,11,0,0,5,-22
+"Grand Masters (gm, Global Dec 2026)",power,4,528,0,5,12,0,0,5,-24
+"Grand Masters (gm, Global Dec 2026)",power,5,532,0,6,13,0,0,5,-26
+"Grand Masters (gm, Global Dec 2026)",power,6,532,0,7,14,0,0,5,-26
+"Grand Masters (gm, Global Dec 2026)",guts,1,532,2,0,3,9,0,5,-20
+"Grand Masters (gm, Global Dec 2026)",guts,2,536,2,0,3,10,0,5,-21
+"Grand Masters (gm, Global Dec 2026)",guts,3,540,2,0,3,11,0,5,-22
+"Grand Masters (gm, Global Dec 2026)",guts,4,544,3,0,3,12,0,5,-24
+"Grand Masters (gm, Global Dec 2026)",guts,5,548,3,0,4,13,0,5,-26
+"Grand Masters (gm, Global Dec 2026)",guts,6,548,4,0,5,14,0,5,-26
+"Grand Masters (gm, Global Dec 2026)",stamina,1,507,0,8,0,6,0,5,-20
+"Grand Masters (gm, Global Dec 2026)",stamina,2,511,0,9,0,6,0,5,-21
+"Grand Masters (gm, Global Dec 2026)",stamina,3,515,0,10,0,6,0,5,-22
+"Grand Masters (gm, Global Dec 2026)",stamina,4,519,0,11,0,7,0,5,-24
+"Grand Masters (gm, Global Dec 2026)",stamina,5,523,0,12,0,8,0,5,-26
+"Grand Masters (gm, Global Dec 2026)",stamina,6,523,0,13,0,9,0,5,-26
+"Grand Masters (gm, Global Dec 2026)",wit,1,320,2,0,0,0,8,5,5
+"Grand Masters (gm, Global Dec 2026)",wit,2,321,2,0,0,0,9,5,5
+"Grand Masters (gm, Global Dec 2026)",wit,3,322,2,0,0,0,10,5,5
+"Grand Masters (gm, Global Dec 2026)",wit,4,323,3,0,0,0,11,5,5
+"Grand Masters (gm, Global Dec 2026)",wit,5,324,4,0,0,0,12,5,5
+"Grand Masters (gm, Global Dec 2026)",wit,6,324,5,0,0,0,13,5,5
