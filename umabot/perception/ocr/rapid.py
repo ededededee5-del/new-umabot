@@ -17,6 +17,7 @@ import cv2
 import numpy as np
 
 from umabot.perception.match.templates import to_reference
+from umabot.perception.readers.base import Read, Unsure
 
 Box = tuple[int, int, int, int]
 
@@ -29,6 +30,20 @@ def digits_in_range(text: str, lo: int, hi: int) -> int | None:
     if not digits:
         return None
     value = int(digits)
+    return value if lo <= value <= hi else None
+
+
+_NUMBER = re.compile(r"^[+/]?\s*(\d{1,3}(?:,\d{3})+|\d+)\s*%?$")
+# A recognition below this score (0..1, RapidOCR's own) is not trusted for a number.
+MIN_NUMBER_SCORE = 0.9
+
+
+def parse_number(text: str, lo: int, hi: int) -> int | None:
+    """Strict: only digits with an optional leading + or /, thousands commas and a trailing %. Letters = misread."""
+    m = _NUMBER.match((text or "").strip())
+    if not m:
+        return None
+    value = int(m.group(1).replace(",", ""))
     return value if lo <= value <= hi else None
 
 
@@ -50,6 +65,32 @@ class Ocr:
             logging.getLogger("RapidOCR").setLevel(logging.WARNING)
             self._engine = RapidOCR()
         return self._engine
+
+    def read_scored(self, img: np.ndarray, box: Box | None) -> tuple[str, float]:
+        """Single-line recognition: the text and RapidOCR's score (0 when nothing was read)."""
+        crop = _crop(img, box)
+        if crop.size == 0:
+            return "", 0.0
+        k = SINGLE_LINE_UPSCALE
+        big = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+        gray = cv2.cvtColor(big, cv2.COLOR_BGR2GRAY) if big.ndim == 3 else big
+        result = self._eng()(cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), use_det=False, use_cls=False)
+        txts = getattr(result, "txts", None) or ()
+        scores = getattr(result, "scores", None) or ()
+        text = " ".join(t.strip() for t in txts if t and t.strip())
+        return text, float(min(scores)) if scores and text else 0.0
+
+    def read_number(
+        self, img: np.ndarray, box: Box, lo: int, hi: int, field: str, min_score: float = MIN_NUMBER_SCORE
+    ) -> Read[int]:
+        """A number in a known box, or Unsure(field). Never a guess."""
+        text, score = self.read_scored(img, box)
+        if score < min_score:
+            raise Unsure(field, f"read {text!r} with score {score:.2f}")
+        value = parse_number(text, lo, hi)
+        if value is None:
+            raise Unsure(field, f"{text!r} is not a number in {lo}..{hi}")
+        return Read(value, score)
 
     def read_text(self, img: np.ndarray, box: Box | None = None, multiline: bool = False) -> str:
         crop = _crop(img, box)

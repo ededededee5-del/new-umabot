@@ -1,0 +1,74 @@
+"""What the bot reads off the screen, as validated, frozen domain types (prompt §8.1, ADR 0011)."""
+
+from __future__ import annotations
+
+from enum import IntEnum
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+STATS = ("speed", "stamina", "power", "guts", "wit")
+PERF = ("da", "pa", "vo", "vi", "co")  # Grand Concert performance types: Dance, Passion, Vocal, Visual, Composure
+Year = Literal["junior", "classic", "senior"]
+Bond = Literal["blue", "green", "orange", "max"]
+
+
+class Mood(IntEnum):
+    AWFUL = 1
+    BAD = 2
+    NORMAL = 3
+    GOOD = 4
+    GREAT = 5
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+def _keys_exactly(d: dict[str, int], keys: tuple[str, ...], what: str) -> None:
+    if set(d) != set(keys):
+        raise ValueError(f"{what} needs exactly {keys}, got {sorted(d)}")
+
+
+class TurnState(_Frozen):
+    year: Year
+    turn: int = Field(ge=1, le=78)
+    date_text: str
+    goal_text: str
+    goal_turns_left: int | None = Field(default=None, ge=0, le=72)
+    energy: int = Field(ge=0, le=100)  # percent of the energy bar
+    mood: Mood
+    stats: dict[str, int]
+    caps: dict[str, int]
+    skill_pts: int = Field(ge=0, le=9999)
+    infirmary_active: bool
+    concert_in: int | None = Field(default=None, ge=0, le=72)  # Grand Concert only
+    performance: dict[str, int] | None = None  # Grand Concert only
+
+    @model_validator(mode="after")
+    def _check(self) -> TurnState:
+        _keys_exactly(self.stats, STATS, "stats")
+        _keys_exactly(self.caps, STATS, "caps")
+        for s in STATS:
+            if not 1 <= self.stats[s] <= self.caps[s] <= 2500:
+                raise ValueError(f"{s} {self.stats[s]} / cap {self.caps[s]} is impossible")
+        if self.performance is not None:
+            _keys_exactly(self.performance, PERF, "performance")
+        return self
+
+
+class FacilityRead(_Frozen):
+    facility: Literal["speed", "stamina", "power", "guts", "wit"]
+    level: int = Field(ge=1, le=5)
+    gains: dict[str, int]  # every stat plus "sp"; 0 when the facility doesn't raise it
+    failure: int = Field(ge=0, le=99)  # percent
+    bonds: tuple[Bond, ...]
+    hints: int = Field(ge=0, le=6)
+    performance_gain: dict[str, int]  # Grand Concert: type -> points
+
+    @model_validator(mode="after")
+    def _check(self) -> FacilityRead:
+        _keys_exactly(self.gains, (*STATS, "sp"), "gains")
+        if any(v < 0 or v > 100 for v in self.gains.values()):
+            raise ValueError(f"gains out of range: {self.gains}")
+        return self
