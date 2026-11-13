@@ -40,6 +40,8 @@ class Win32(Protocol):
     def show_window(self, hwnd: int, cmd: int) -> None: ...
     def set_foreground(self, hwnd: int) -> None: ...
     def get_foreground(self) -> int: ...
+    def post_close(self, hwnd: int) -> None: ...
+    def pid(self, hwnd: int) -> int: ...
 
 
 class Win32Api:
@@ -127,6 +129,19 @@ class Win32Api:
         import win32gui
 
         return int(win32gui.GetForegroundWindow())
+
+    def post_close(self, hwnd: int) -> None:
+        """Ask the window to close (what its X button does); the game may ignore it when hung."""
+        import win32con
+        import win32gui
+
+        win32gui.PostMessage(hwnd, win32con.WM_CLOSE, 0, 0)
+
+    def pid(self, hwnd: int) -> int:
+        import win32process
+
+        _, pid = win32process.GetWindowThreadProcessId(hwnd)
+        return int(pid)
 
 
 class GameWindow:

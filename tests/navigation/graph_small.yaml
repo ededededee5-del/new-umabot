@@ -1,0 +1,48 @@
+# A small screen graph for the graph model's tests (tests/navigation/test_graph.py). Not the real catalogue
+# (config/graph.yaml, Task 6). Screens: career_turn, training_preview, skill_list, loading, event_choice, dialog.
+needs_policy: [event_choice]  # left only by a commit edge: the policy decides
+edges:
+  - id: open_training
+    from: career_turn
+    tap: {template: training_button}
+    to: [training_preview]
+    timeout_s: 10
+  - id: back_training
+    from: training_preview
+    tap: {template: back_button}
+    to: [career_turn]
+    timeout_s: 10
+  - id: train
+    from: training_preview
+    tap: {facility: selected}
+    to: [career_turn, event_choice]
+    timeout_s: 30
+    commit: true
+    guard: facility_selected
+  - id: open_skills
+    from: career_turn
+    tap: {template: skills_button}
+    to: [skill_list]
+    timeout_s: 10
+  - id: back_skills
+    from: skill_list
+    back: {}
+    to: [career_turn]
+    timeout_s: 10
+  - id: boot_wait
+    from: loading
+    wait: {}
+    to: [career_turn]
+    timeout_s: 120
+  - id: choose_top
+    from: event_choice
+    tap: {template: choice_row, pick: top}
+    to: [career_turn]
+    timeout_s: 10
+    commit: true
+  - id: rest
+    from: career_turn
+    tap: {template: rest_button}
+    to: [dialog]
+    timeout_s: 10
+    opens: rest_confirm

@@ -74,6 +74,7 @@ class TimedDevice:
         self.i = 0
         self.last_click_t = last_click_t
         self.clicks: list[tuple[NormPoint, str]] = []
+        self.keys: list[tuple[str, str]] = []
 
     def frame(self):  # type: ignore[no-untyped-def]
         from umabot.device.port import Frame
@@ -84,6 +85,9 @@ class TimedDevice:
 
     def click(self, p: NormPoint, label: str) -> None:
         self.clicks.append((p, label))
+
+    def key(self, key: str, label: str) -> None:
+        self.keys.append((key, label))
 
     def is_foreground(self) -> bool:
         return True
@@ -112,3 +116,39 @@ def test_fake_device_records_its_last_click_time() -> None:
     f = dev.frame()
     dev.click(NormPoint(x=0.5, y=0.5), "x")
     assert dev.last_click_t is not None and dev.last_click_t > f.t
+
+
+class FakeClock:
+    def __init__(self) -> None:
+        self.t = 0.0
+
+    def now(self) -> float:
+        return self.t
+
+    def sleep(self, s: float) -> None:
+        self.t += s
+
+
+def test_back_allowed_on_carat_dialog() -> None:  # Escape only cancels or closes (ADR 0002)
+    dev = FakeDevice([CARAT], VP)
+    actor(dev).back("cancel carat")
+    assert dev.keys == [("escape", "cancel carat")] and dev.clicks == []
+
+
+def test_back_waits_for_a_frame_after_the_last_input() -> None:
+    dev = TimedDevice([(TURN, 1.0), (TURN, 1.6), (TURN, 2.0)], last_click_t=1.5)  # 1.6 is too soon after 1.5
+    clk = FakeClock()
+    a = Actor(dev, LIB, FakeOcr(), log=lambda s: None, settle_s=0.3, clock=clk.now, sleep=clk.sleep)  # type: ignore[arg-type]
+    a.back("back")
+    assert dev.i == 3 and dev.keys == [("escape", "back")]
+
+
+def test_back_without_a_fresh_frame_sends_nothing() -> None:
+    from umabot.device.port import GameUnavailable
+
+    dev = TimedDevice([(TURN, 1.0)], last_click_t=1.5)
+    clk = FakeClock()
+    a = Actor(dev, LIB, FakeOcr(), log=lambda s: None, max_wait_s=3.0, clock=clk.now, sleep=clk.sleep)  # type: ignore[arg-type]
+    with pytest.raises(GameUnavailable):
+        a.back("back")
+    assert dev.keys == [] and 3.0 <= clk.now() < 3.1  # waited on the injected clock, not real time

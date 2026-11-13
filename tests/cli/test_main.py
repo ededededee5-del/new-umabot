@@ -102,8 +102,64 @@ def test_game_not_found_is_a_clear_error(monkeypatch: pytest.MonkeyPatch, tmp_pa
     assert result.exit_code == 1 and "Start the game first" in result.output
 
 
-def test_rss_reading_is_real() -> None:
-    assert 10 < cli._rss_mb() < 4096  # this Python process uses tens of MB
+class ScriptedChild:
+    """A bot process that exits with `code` on its first poll."""
+
+    def __init__(self, code: int) -> None:
+        self.pid = 4000 + code
+        self.code = code
+
+    def poll(self) -> int | None:
+        return self.code
+
+    def kill(self) -> None:
+        pass
+
+
+def test_watch_command_passes_heartbeat_and_resume(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    import sys
+
+    argvs: list[list[str]] = []
+    codes = [1, 0]  # the first bot crashes, the restarted one finishes
+
+    def spawn_bot(argv: list[str]) -> ScriptedChild:
+        argvs.append(argv)
+        return ScriptedChild(codes.pop(0))
+
+    monkeypatch.setattr(cli, "spawn_bot", spawn_bot)
+    monkeypatch.setattr(cli, "RUNS_DIR_OVERRIDE", tmp_path / "runs")
+    cfg = tmp_path / "umabot.yaml"
+    cfg.write_text("watchdog:\n  check_s: 0.01\nnotify:\n  windows: false\n", encoding="utf-8")
+    result = CliRunner().invoke(app, ["watch", "--config", str(cfg), "--", "tour", "--rounds", "2", "--live"])
+    assert result.exit_code == 0, result.output
+    (run_dir,) = (tmp_path / "runs").iterdir()
+    hb = str(run_dir / "heartbeat.json")
+    first = [sys.executable, "-m", "umabot.cli", "tour", "--rounds", "2", "--live", "--heartbeat", hb]
+    assert argvs == [first, [*first, "--resume"]]
+    assert (run_dir / "watchdog.jsonl").read_text(encoding="utf-8").count("\n") >= 2
+    assert "code 1" in (run_dir / "notifications.jsonl").read_text(encoding="utf-8")
+
+
+def test_watch_returns_the_bots_pause(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(cli, "spawn_bot", lambda argv: ScriptedChild(3))
+    monkeypatch.setattr(cli, "RUNS_DIR_OVERRIDE", tmp_path / "runs")
+    cfg = tmp_path / "umabot.yaml"
+    cfg.write_text("watchdog:\n  check_s: 0.01\nnotify:\n  windows: false\n", encoding="utf-8")
+    result = CliRunner().invoke(app, ["watch", "--config", str(cfg), "--", "run", "--resume"])
+    assert result.exit_code == 3, result.output
+
+
+def test_notify_command_sends_one_info(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    import json
+
+    monkeypatch.setattr(cli, "RUNS_DIR_OVERRIDE", tmp_path / "runs")
+    cfg = tmp_path / "umabot.yaml"
+    cfg.write_text("notify:\n  windows: false\n", encoding="utf-8")
+    result = CliRunner().invoke(app, ["notify", "Umabot M3 test", "--config", str(cfg)])
+    assert result.exit_code == 0, result.output
+    (log,) = (tmp_path / "runs").glob("*/notifications.jsonl")
+    row = json.loads(log.read_text(encoding="utf-8"))
+    assert row["level"] == "info" and row["body"] == "Umabot M3 test"
 
 
 def test_record_saves_frames_to_the_dataset(

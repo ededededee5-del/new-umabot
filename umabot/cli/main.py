@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import ctypes
+import json
 import statistics
+import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -21,12 +22,14 @@ from umabot.device.calibrate import CalibrationError
 from umabot.device.port import Device, GameUnavailable, StopRequested
 from umabot.navigation.actor import Actor
 from umabot.perception.dataset import Dataset
+from umabot.supervisor.heartbeat import rss_mb
 from umabot.telemetry.log import new_run
 
 if TYPE_CHECKING:
     from umabot.device.port import Frame
     from umabot.perception.bench import BenchReader
     from umabot.perception.classify.screens import ScreenGuess
+    from umabot.supervisor.watchdog import Child
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Umabot: Umamusume Career bot (Steam).")
 
@@ -116,28 +119,11 @@ def _session(cfg: UmabotConfig, live: bool) -> Session:
         raise typer.Exit(1) from e
 
 
-def _rss_mb() -> float:
-    class _PMC(ctypes.Structure):
-        _fields_ = [
-            ("cb", ctypes.c_ulong),
-            ("PageFaultCount", ctypes.c_ulong),
-            ("PeakWorkingSetSize", ctypes.c_size_t),
-            ("WorkingSetSize", ctypes.c_size_t),
-            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
-            ("QuotaPagedPoolUsage", ctypes.c_size_t),
-            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
-            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
-            ("PagefileUsage", ctypes.c_size_t),
-            ("PeakPagefileUsage", ctypes.c_size_t),
-        ]
+def spawn_bot(argv: list[str]) -> Child:
+    """Start one bot process for the watchdog (tests replace this)."""
+    from umabot.supervisor.watchdog import spawn_process
 
-    pmc = _PMC()
-    pmc.cb = ctypes.sizeof(pmc)
-    k32, psapi = ctypes.windll.kernel32, ctypes.windll.psapi
-    k32.GetCurrentProcess.restype = ctypes.c_void_p  # a 64-bit pseudo-handle; the default int would truncate it
-    psapi.GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(_PMC), ctypes.c_ulong]
-    psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
-    return float(pmc.WorkingSetSize) / (1024 * 1024)
+    return spawn_process(argv)
 
 
 @app.callback()
@@ -194,7 +180,50 @@ def bench_capture(seconds: float = 5.0, config: ConfigOpt = DEFAULT_CONFIG) -> N
     p95 = statistics.quantiles(ages, n=20)[-1] if len(ages) >= 2 else ages[0]
     typer.echo(f"fps {len(seen) / seconds:.1f} (target {cfg.capture.min_fps:.0f})")
     typer.echo(f"frame age p50 {statistics.median(ages):.0f} ms, p95 {p95:.0f} ms")
-    typer.echo(f"RAM {_rss_mb():.0f} MB")
+    typer.echo(f"RAM {rss_mb():.0f} MB")
+
+
+@app.command(context_settings={"ignore_unknown_options": True})
+def watch(
+    args: Annotated[list[str], typer.Argument(help="The bot command and its options, after --")],
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Run a bot command under the watchdog: `umabot watch -- tour --live`. Restarts it (with --resume) when it
+    crashes, hangs or uses too much RAM; never after a pause, an owner stop or the stop key."""
+    from umabot.supervisor.notify import build_notifiers
+    from umabot.supervisor.watchdog import Watchdog
+
+    cfg = _load(config)
+    run = new_run(_runs_dir(cfg))
+    heartbeat = run.dir / "heartbeat.json"
+    log_path = run.dir / "watchdog.jsonl"
+
+    def log(msg: str) -> None:
+        line = json.dumps({"ts": datetime.now().isoformat(timespec="milliseconds"), "run_id": run.run_id, "msg": msg})
+        with log_path.open("a", encoding="utf-8") as f:
+            f.write(line + "\n")
+        typer.echo(f"watchdog: {msg}")
+
+    base = [sys.executable, "-m", "umabot.cli", *args, "--heartbeat", str(heartbeat)]
+
+    def spawn(resume: bool) -> Child:
+        return spawn_bot([*base, "--resume"] if resume and "--resume" not in args else base)
+
+    log(f"watching: {' '.join(args)} (run folder {run.dir})")
+    notifier = build_notifiers(cfg.notify, run.dir, log=log)
+    code = Watchdog(spawn, heartbeat, cfg.watchdog, notifier, log=log).run()
+    raise typer.Exit(int(code))
+
+
+@app.command()
+def notify(text: str, config: ConfigOpt = DEFAULT_CONFIG) -> None:
+    """Send one notification through the configured notifiers (Windows toast, the run log, Discord if set)."""
+    from umabot.supervisor.notify import build_notifiers
+
+    cfg = _load(config)
+    run = new_run(_runs_dir(cfg))
+    build_notifiers(cfg.notify, run.dir, log=typer.echo).notify("Umabot", text, "info")
+    typer.echo(f"sent; logged in {run.dir / 'notifications.jsonl'}")
 
 
 @app.command()
