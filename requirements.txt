@@ -1,10 +1,1 @@
-numpy>=2.0
-opencv-python>=4.10
-mss>=9
-pywin32>=306
-rapidocr>=3
-onnxruntime>=1.18
-rapidfuzz>=3
-pytest>=8
-pywebview>=6
-pillow>=11
+# see pyproject.toml; install with: .venv/Scripts/uv sync
