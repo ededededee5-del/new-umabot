@@ -181,3 +181,45 @@ def test_two_rules_for_the_same_screen_do_not_halve_confidence() -> None:
     assert g.screen is Screen.RACE_LIST
     assert g.confidence > 0.5
     assert not any(k.startswith("ambiguous_with") for k in g.scores)
+
+
+class _Spy(TemplateLibrary):
+    """Records what classify asks the library for."""
+
+    def __init__(self, directory: Path) -> None:
+        super().__init__(directory)
+        self.exact: list[str] = []
+        self.dims: set[int] = set()
+
+    def find(self, frame: np.ndarray, name: str, search: tuple[int, int, int, int] | None = None):  # type: ignore[no-untyped-def]
+        self.exact.append(name)
+        self.dims.add(frame.ndim)
+        return super().find(frame, name, search)
+
+    def find_fast(self, frame: np.ndarray, name: str):  # type: ignore[no-untyped-def]
+        self.dims.add(frame.ndim)
+        return super().find_fast(frame, name)
+
+
+def test_classify_searches_the_full_view_anchors_coarse_to_fine() -> None:  # ~100 ms of exact search per frame
+    lib = _Spy(ROOT / "assets" / "templates")
+    g = classify(frame(fixture("dialog", "dev-a-2f7ee819c449")), lib, RULES, FEATS)
+    assert g.screen is Screen.DIALOG
+    assert not {"carat_icon", "close_button", "cancel_button"} & set(lib.exact)
+    assert lib.dims == {2}  # one grey reference frame for every template
+
+
+class _Exact(TemplateLibrary):
+    def find_fast(self, frame: np.ndarray, name: str):  # type: ignore[no-untyped-def]
+        return self.find(frame, name)
+
+
+EXACT = _Exact(ROOT / "assets" / "templates")
+
+
+@pytest.mark.parametrize("img,expected", list(_cases()))
+def test_classify_is_the_same_with_the_exact_search(img: Path, expected: str) -> None:
+    f = frame(cv2.imread(str(img)))
+    fast, exact = classify(f, LIB, RULES, FEATS), classify(f, EXACT, RULES, FEATS)
+    assert fast.screen == exact.screen
+    assert fast.confidence == pytest.approx(exact.confidence, abs=0.02)

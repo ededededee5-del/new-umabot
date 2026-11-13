@@ -5,7 +5,20 @@ Each template is a PNG in assets/templates/ plus an entry in templates.toml (ass
     box = [x, y, w, h]        # where it was cut from (reference pixels)
     threshold = 0.85          # minimum TM_CCOEFF_NORMED score
     search = [x, y, w, h]     # only this part of the frame is searched
+    coarse = {factor = 2, accept = 0.4}  # optional: `find_fast` searches it coarse-to-fine (below)
 Frames of any size are scaled to the reference frame first.
+
+Coarse-to-fine (`find_fast`, used by the screen classifier): the dialog anchors searched over the whole game view
+(carat_icon, close_button, cancel_button) cost ~35 ms each with `find`. For a template with a `coarse` entry, the
+search region and the template are shrunk by `factor` (the mean of each factor x factor block), the shrunk template is
+matched over the shrunk region, and every coarse position scoring at least `accept` is checked at full resolution over
+the fine positions it stands for (factor px either way, which covers every fine position). The best fine score then
+decides against the usual threshold, so a hit is the exact search's hit: same box, same score. What could differ is a
+true match whose coarse score falls below `accept`; `accept` is set so that every position scoring >= 0.55 at full
+resolution on every dev frame and fixture scores above it coarse (tests/perception/test_templates.py compares
+`find_fast` with `find` on all of them, and on synthetic pastes at the edges of the search area). When the positions to
+check would cover more than FALLBACK_SHARE of the region, `find_fast` runs the exact search instead.
+`find` and `find_all` stay exact: the carat guard and the readers use them.
 """
 
 from __future__ import annotations
@@ -22,6 +35,8 @@ from umabot.core.geometry import REF_H, REF_W
 
 # Two matches overlapping more than this (intersection over union) count as the same hit.
 DUPLICATE_IOU = 0.3
+# find_fast: when the fine positions left to check exceed this share of the region's, the exact search is cheaper.
+FALLBACK_SHARE = 0.25
 
 
 def to_reference(img: np.ndarray, ref_w: int = REF_W, ref_h: int = REF_H) -> np.ndarray:
@@ -47,12 +62,26 @@ def _gray(img: np.ndarray) -> np.ndarray:
     return img if img.ndim == 2 else cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
 
+def reference_gray(img: np.ndarray) -> np.ndarray:
+    """The frame as `find` sees it: scaled to the reference frame, in grey. Passing this instead of the frame gives
+    the same matches (the conversion is per pixel) and saves converting it again for every template."""
+    return _gray(to_reference(img))
+
+
+def shrink(img: np.ndarray, factor: int) -> np.ndarray:
+    """The mean of each factor x factor block (the image cut to a multiple of `factor` first)."""
+    h, w = img.shape[:2]
+    h, w = h - h % factor, w - w % factor
+    return cv2.resize(img[:h, :w], (w // factor, h // factor), interpolation=cv2.INTER_AREA)
+
+
 class TemplateLibrary:
     def __init__(self, directory: Path) -> None:
         self.dir = Path(directory)
         meta_path = self.dir / "templates.toml"
         self.meta: dict[str, Any] = tomllib.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
         self._images: dict[str, np.ndarray] = {}
+        self._coarse: dict[str, np.ndarray] = {}
 
     def names(self) -> list[str]:
         return sorted(self.meta)
@@ -87,6 +116,47 @@ class TemplateLibrary:
             return None
         h, w = self._image(name).shape
         return Match(name, float(best), (sx + x, sy + y, w, h))
+
+    def find_fast(self, frame: np.ndarray, name: str) -> Match | None:
+        """`find` in the template's own search box; coarse-to-fine for a template with a `coarse` entry (module
+        docstring), which gives the same match."""
+        spec = self.meta[name].get("coarse")
+        if spec is None:
+            return self.find(frame, name)
+        tpl = self._image(name)
+        h, w = tpl.shape
+        f = int(spec["factor"])
+        sx, sy, sw, sh = self.meta[name]["search"]
+        region = _gray(to_reference(frame)[sy : sy + sh, sx : sx + sw])
+        fh, fw = region.shape[0] - h + 1, region.shape[1] - w + 1  # fine positions
+        if name not in self._coarse:
+            self._coarse[name] = shrink(tpl, f)
+        small, ctpl = shrink(region, f), self._coarse[name]
+        if fh <= 0 or fw <= 0 or small.shape[0] < ctpl.shape[0] or small.shape[1] < ctpl.shape[1]:
+            return self.find(frame, name)
+        hot = (cv2.matchTemplate(small, ctpl, cv2.TM_CCOEFF_NORMED) >= float(spec["accept"])).astype(np.uint8)
+        if not hot.any():
+            return None
+        n, _, stats, _ = cv2.connectedComponentsWithStats(hot, connectivity=8)
+        # Fine positions each group of coarse positions stands for: factor px either way (end exclusive).
+        boxes = [
+            (max(0, f * (x - 1)), max(0, f * (y - 1)), min(fw, f * (x + cw) + 1), min(fh, f * (y + ch) + 1))
+            for x, y, cw, ch in (stats[i, :4] for i in range(1, n))
+        ]
+        if sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in boxes) > FALLBACK_SHARE * fw * fh:
+            return self.find(frame, name)
+        best: tuple[float, int, int] | None = None
+        for x0, y0, x1, y1 in boxes:
+            scores = cv2.matchTemplate(region[y0 : y1 - 1 + h, x0 : x1 - 1 + w], tpl, cv2.TM_CCOEFF_NORMED)
+            _, s, _, (x, y) = cv2.minMaxLoc(scores)
+            hit = (float(s), -(y0 + y), -(x0 + x))  # ties go to the first in raster order, as minMaxLoc's do
+            if best is None or hit > best:
+                best = hit
+        assert best is not None
+        score, ny, nx = best
+        if score < self.meta[name]["threshold"]:
+            return None
+        return Match(name, score, (sx - nx, sy - ny, w, h))
 
     def find_all(self, frame: np.ndarray, name: str, max_hits: int = 10) -> list[Match]:
         scores, sx, sy = self._scores(frame, name)

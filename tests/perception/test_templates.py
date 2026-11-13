@@ -173,3 +173,120 @@ def test_template_never_found_elsewhere(name: str) -> None:
         for p in paths:
             m = lib.find(cv2.imread(str(p)), name)
             assert m is None, f"{name} matched {folder}/{p.name} at {m.score:.3f}"
+
+
+# --- find_fast: the full-view dialog anchors searched coarse-to-fine (equivalence with the exact search) -------------
+
+FULL_VIEW = ("carat_icon", "close_button", "cancel_button")
+GAME_VIEW = [150, 0, 810, 1080]
+DATASETS = ROOT / "datasets"
+
+
+def same_hit(fast: Match | None, exact: Match | None) -> bool:
+    """What find_fast promises: both None, or the same box within 1 px and the same score within 0.01."""
+    if fast is None or exact is None:
+        return fast is None and exact is None
+    near = abs(fast.box[0] - exact.box[0]) <= 1 and abs(fast.box[1] - exact.box[1]) <= 1
+    return near and fast.box[2:] == exact.box[2:] and abs(fast.score - exact.score) <= 0.01
+
+
+def test_the_full_view_anchors_are_the_coarse_to_fine_ones() -> None:
+    lib = TemplateLibrary(LIB)
+    assert {n for n in lib.names() if "coarse" in lib.meta[n]} == set(FULL_VIEW)
+    assert all(lib.meta[n]["search"] == GAME_VIEW for n in FULL_VIEW)
+
+
+def test_find_fast_is_find_for_other_templates() -> None:
+    lib = TemplateLibrary(LIB)
+    img = cv2.imread(str(sorted((FIXTURES / "career_turn").glob("*.png"))[0]))
+    for name in ("rest_button", "hdr_career", "menu_button", "next_button"):
+        assert lib.find_fast(img, name) == lib.find(img, name)
+
+
+ALL_FIXTURES = sorted((ROOT / "tests" / "fixtures").rglob("*.png"))
+
+
+@pytest.mark.parametrize("name", FULL_VIEW)
+def test_find_fast_matches_find_on_every_fixture(name: str) -> None:
+    lib = TemplateLibrary(LIB)
+    found = 0
+    for p in ALL_FIXTURES:
+        img = cv2.imread(str(p))
+        exact = lib.find(img, name)
+        found += exact is not None
+        fast = lib.find_fast(img, name)
+        assert same_hit(fast, exact), f"{p.name}: fast {fast}, exact {exact}"
+    assert found > 0
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", FULL_VIEW)
+def test_find_fast_matches_find_on_every_dev_frame(name: str) -> None:
+    if not (DATASETS / "sessions.json").exists():
+        pytest.skip("no datasets/")
+    from umabot.perception.dataset import Dataset
+
+    ds = Dataset(DATASETS)
+    lib = TemplateLibrary(LIB)
+    recs = ds.frames(split="dev")
+    assert recs
+    for rec in recs:
+        img = ds.image(rec.id)
+        exact, fast = lib.find(img, name), lib.find_fast(img, name)
+        assert same_hit(fast, exact), f"{rec.id}: fast {fast}, exact {exact}"
+
+
+def _anchor(name: str) -> np.ndarray:
+    img = cv2.imread(str(LIB / f"{name}.png"))
+    assert img is not None
+    return img
+
+
+def _edge_positions(lo: int, span: int, size: int) -> list[int]:
+    """Every phase (mod 4) at both ends of the search span, and the middle."""
+    hi = lo + span - size
+    return sorted({*range(lo, lo + 4), (lo + hi) // 2, *range(hi - 3, hi + 1)})
+
+
+@pytest.mark.parametrize("name", FULL_VIEW)
+def test_find_fast_finds_a_paste_at_the_edges_of_the_search_area(name: str) -> None:
+    lib = TemplateLibrary(LIB)
+    tpl = _anchor(name)
+    h, w = tpl.shape[:2]
+    sx, sy, sw, sh = lib.meta[name]["search"]
+    bg = cv2.imread(str(FIXTURES / "career_turn" / "fs-20261112-195119-792.png"))
+    for x in _edge_positions(sx, sw, w):
+        for y in _edge_positions(sy, sh, h):
+            img = bg.copy()
+            img[y : y + h, x : x + w] = tpl
+            exact = lib.find(img, name)
+            assert exact is not None and exact.box[:2] == (x, y)
+            assert same_hit(lib.find_fast(img, name), exact), (x, y)
+
+
+@pytest.mark.parametrize("name", FULL_VIEW)
+def test_find_fast_agrees_on_pastes_half_outside_the_search_area(name: str) -> None:
+    lib = TemplateLibrary(LIB)
+    tpl = _anchor(name)
+    h, w = tpl.shape[:2]
+    sx, sy, sw, sh = lib.meta[name]["search"]
+    bg = cv2.imread(str(FIXTURES / "career_turn" / "fs-20261112-195119-792.png"))
+    for x, y in [(sx - w // 2, sy + 300), (sx + sw - w // 2, sy + 300), (sx + 200, sy + sh - h // 2)]:
+        img = bg.copy()
+        x0, y0 = max(0, x), max(0, y)
+        img[y0 : y + h, x0 : x + w] = tpl[y0 - y : min(h, 1080 - y), x0 - x : min(w, 1920 - x)]
+        assert same_hit(lib.find_fast(img, name), lib.find(img, name)), (x, y)
+
+
+@pytest.mark.parametrize("name", FULL_VIEW)
+def test_find_fast_finds_a_dimmed_faded_anchor(name: str) -> None:  # a dialog over a dimmed screen, half drawn
+    lib = TemplateLibrary(LIB)
+    tpl = _anchor(name).astype(np.float32)
+    h, w = tpl.shape[:2]
+    bg = cv2.imread(str(sorted((FIXTURES / "event_dialogue").glob("*.png"))[0]))
+    for alpha, dim in [(1.0, 0.4), (0.85, 0.6), (0.7, 1.0)]:
+        img = (bg.astype(np.float32) * dim).astype(np.uint8)
+        x, y = 401, 517
+        img[y : y + h, x : x + w] = (alpha * tpl * dim + (1 - alpha) * img[y : y + h, x : x + w]).astype(np.uint8)
+        exact = lib.find(img, name)
+        assert same_hit(lib.find_fast(img, name), exact), (alpha, dim, exact)

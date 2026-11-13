@@ -2,11 +2,15 @@
 box = [288, 118, 72, 72]
 threshold = 0.85
 search = [150, 0, 810, 1080]
+coarse = {factor = 3, accept = 0.45}  # dev+fixtures: coarse >= 0.52 wherever the exact score is >= 0.45;
+# >= 0.94 at both true matches (the 2 carat_dialog fixtures). Equivalence: tests/perception/test_templates.py
 
 [close_button]
 box = [436, 968, 234, 58]
 threshold = 0.85
 search = [150, 0, 810, 1080]
+coarse = {factor = 4, accept = 0.45}  # dev+fixtures: coarse >= 0.49 wherever the exact score is >= 0.55,
+# >= 0.79 at the 10 true matches
 
 [continue_career_title]
 box = [466, 258, 174, 32]
@@ -72,6 +76,8 @@ search = [468, 805, 170, 86]
 box = [370, 688, 100, 30]
 threshold = 0.85
 search = [150, 0, 810, 1080]
+coarse = {factor = 4, accept = 0.5}  # dev+fixtures: coarse >= 0.53 wherever the exact score is >= 0.55,
+# >= 0.82 at the 57 true matches
 
 [hdr_race_list]  # from dev-a frame 864c3dbbe5eb
 box = [152, 4, 95, 24]

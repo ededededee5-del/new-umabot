@@ -4,6 +4,10 @@ Rules live in `config/screens.yaml`. Confidence of a match = the weakest needed 
 scaled to 0..1. If a later rule for another, unrelated screen matches the same frame too, confidence is halved: the
 frame looks like two screens, so callers that need certainty treat it as unsure. (A later rule for the same screen is
 just a second way to recognise it.)
+
+Templates are matched with `TemplateLibrary.find_fast` on one grey reference frame: the dialog anchors searched over
+the whole game view go coarse-to-fine (the same matches as `find`, tested on every dev frame and fixture); the carat
+guard itself still runs the exact `find` before every click.
 """
 
 from __future__ import annotations
@@ -16,7 +20,7 @@ import numpy as np
 import yaml
 
 from umabot.device.port import Frame
-from umabot.perception.match.templates import TemplateLibrary, to_reference
+from umabot.perception.match.templates import TemplateLibrary, reference_gray, to_reference
 
 
 class Screen(StrEnum):
@@ -108,6 +112,7 @@ def classify(
     """`features` maps a FEATURES name to its threshold (from screens.yaml); defaults to 0.65 each."""
     feats = features if features is not None else dict.fromkeys(FEATURES, 0.65)
     scores: dict[str, float | None] = {}
+    gray = reference_gray(frame.image)  # every template is matched in grey: convert once, not per template
 
     def threshold(name: str) -> float:
         return feats[name] if name in FEATURES else float(lib.meta[name]["threshold"])
@@ -118,7 +123,7 @@ def classify(
                 s = FEATURES[name](frame.image)
                 scores[name] = s if s >= feats.get(name, 0.65) else None
             else:
-                m = lib.find(frame.image, name)
+                m = lib.find_fast(gray, name)  # coarse-to-fine for the full-view dialog anchors, same matches
                 scores[name] = None if m is None else m.score
         return scores[name]
 
