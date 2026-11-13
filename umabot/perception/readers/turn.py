@@ -3,11 +3,13 @@
 Boxes are reference pixels (1920x1080), measured on full-screen frames (tests/fixtures/screens/career_turn and dev-a).
 
 Numbers on the white panels (stats, caps, skill points, performance points) are read by digit glyphs (ocr/glyphs.py,
-"solid" fonts turn_* in assets/glyphs; ~1 ms each). OCR reads the five text boxes (date, goal, turns left, concert
-countdown, mood) and any number the glyphs were unsure of (a char not cut yet, such as an 8 in a cap; a glyph cut by
-its box), in one batch. A number read by glyphs is not read again by OCR: OCR costs ~30 ms a box on this laptop
-(ADR 0007), and OCR on these boxes had no wrong and no unsure read on the 96 dev turn frames, so it stays the
-fallback rather than a second vote.
+"solid" fonts turn_* in assets/glyphs; ~1 ms each). So are three of the text boxes (golden round 2, for latency):
+the turns left (`turn_goal`, lavender digits on white), the mood word (`turn_mood`, one light glyph per word, the
+bouncing icon left out) and the concert line ("16 turn(s)": `concert_digit` per digit and `concert_word` for "turn(s)";
+"after this turn" is one `concert_word` glyph). OCR reads the date, the goal and whatever the glyphs refused (a char
+or a mood not cut yet, a glyph cut by its box, a line of another shape), in one batch. A value read by glyphs is not
+read again by OCR: OCR costs ~30 ms a line on this laptop (ADR 0007), and OCR on these boxes had no wrong and no
+unsure read on the 143 dev turn frames, so it stays the fallback rather than a second vote.
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ from __future__ import annotations
 import contextlib
 import difflib
 import re
+from dataclasses import dataclass
 
 import cv2
 import numpy as np
@@ -22,7 +25,15 @@ import numpy as np
 from umabot.core.state import PERF, STATS, Mood, TurnState, Year
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary, to_reference
-from umabot.perception.ocr.glyphs import read_solid_number, shipped_font
+from umabot.perception.ocr.glyphs import (
+    Font,
+    char_at,
+    ink_parts,
+    light_region,
+    read_solid_number,
+    shipped_font,
+    union_box,
+)
 from umabot.perception.ocr.rapid import Ocr, number_from, parse_number
 from umabot.perception.readers.base import Unsure
 
@@ -41,7 +52,18 @@ TURN_BOXES: dict[str, Box] = {
     # Right-aligned; three digits (golden-c: 100-188) start at x 203. The panel is white from x 188-189 (dev).
     **{p: (191, y, 62, 28) for p, y in _PERF_Y.items()},
 }
-TEXT_BOXES = ("date", "goal", "goal_left", "concert_in", "mood")  # always OCR
+TEXT_BOXES = ("date", "goal", "goal_left", "concert_in", "mood")  # OCR boxes (the last three: when glyphs refuse)
+OCR_ALWAYS = ("date", "goal")
+# Glyph boxes for three text fields (dev, 143 turn frames). Turns left: the panel is white from x 263; one digit sits at
+# x 279-308, two at 269-325 ("turn(s) left" starts right of 326). Mood: the word sits at x 731-789, y 129-143; the
+# icon left of it bounces (right edge 724-730, top above y 122 on 13 frames), so it stays out. Concert: the countdown
+# line, white on lavender.
+GOAL_DIGITS: Box = (266, 56, 60, 46)
+MOOD_WORD: Box = (730, 126, 62, 21)
+CONCERT_LINE: Box = (272, 124, 100, 30)
+CONCERT_WORD_GAP = 4  # px between the blobs of one word; dev: digits and words 5+ apart, letters <= 3
+AFTER_THIS_TURN = "after this turn"
+TURNS = "turn(s)"
 NUMBER_FONTS: dict[str, str] = {  # box -> glyph font
     **dict.fromkeys(STATS, "turn_stat"),
     **{f"{s}_cap": "turn_cap" for s in STATS},
@@ -89,6 +111,83 @@ def parse_mood(text: str) -> Mood | None:
     return best if difflib.SequenceMatcher(None, word, best.name).ratio() >= 0.7 else None
 
 
+@dataclass(frozen=True)
+class TextFonts:
+    goal: Font  # turn_goal: the turns-left digits
+    mood: Font  # turn_mood: one light glyph per mood word
+    concert_digit: Font  # light digits of the concert countdown
+    concert_word: Font  # light whole glyphs: "turn(s)", "after this turn"
+
+
+def text_fonts() -> TextFonts:
+    return TextFonts(
+        goal=shipped_font("turn_goal"),
+        mood=shipped_font("turn_mood"),
+        concert_digit=shipped_font("concert_digit"),
+        concert_word=shipped_font("concert_word"),
+    )
+
+
+def goal_glyphs(img: np.ndarray, fonts: TextFonts) -> int:
+    """Turns left until the goal, by glyphs (Unsure unless every digit reads clearly)."""
+    r = read_solid_number(img, fonts.goal, GOAL_DIGITS, "goal_left")
+    value = parse_number(r.text, 0, 72)
+    if value is None or (len(r.text) > 1 and r.text[0] == "0"):
+        raise Unsure("goal_left", f"glyphs read {r.text!r}")
+    return value
+
+
+def mood_glyphs(img: np.ndarray, fonts: TextFonts) -> Mood:
+    """The mood from its word (one glyph of `turn_mood`); Unsure for a word not cut yet."""
+    lt, box = light_region(img, MOOD_WORD, "mood")
+    try:
+        parts = ink_parts(lt, box, fonts.mood.ink)
+    except ValueError as e:
+        raise Unsure("mood", str(e)) from e
+    if not parts:
+        raise Unsure("mood", "no word")
+    word, _ = char_at(lt, fonts.mood, union_box(parts), "mood", "mood word")
+    return Mood[word.char]
+
+
+def concert_words(img: np.ndarray, ink: int) -> tuple[np.ndarray, list[list[Box]]]:
+    """`light_text` of the concert line (CONCERT_LINE plus a margin) and its blobs grouped into words, left to right,
+    in that image's pixels. Unsure when a glyph is cut by the box."""
+    lt, box = light_region(img, CONCERT_LINE, "concert_in")
+    try:
+        parts = ink_parts(lt, box, ink)
+    except ValueError as e:
+        raise Unsure("concert_in", str(e)) from e
+    words: list[list[Box]] = []
+    for p in parts:
+        if words and p[0] - max(q[0] + q[2] for q in words[-1]) <= CONCERT_WORD_GAP:
+            words[-1].append(p)
+        else:
+            words.append([p])
+    return lt, words
+
+
+def concert_glyphs(img: np.ndarray, fonts: TextFonts) -> int:
+    """Turns until the concert from the countdown line: "<n> turn(s)" (each digit a glyph, then the word) or
+    "after this turn" (0, one glyph). Unsure for a line of any other shape or a glyph that doesn't read clearly."""
+    lt, words = concert_words(img, fonts.concert_word.ink)
+    shape = [len(w) for w in words]
+    if shape == [5, 4, 4]:
+        line, _ = char_at(lt, fonts.concert_word, union_box([p for w in words for p in w]), "concert_in", "line")
+        if line.char != AFTER_THIS_TURN:
+            raise Unsure("concert_in", f"line read {line.char!r}")
+        return 0
+    if not (2 <= len(shape) <= 3 and shape[-1] == 7 and all(n == 1 for n in shape[:-1])):
+        raise Unsure("concert_in", f"line blobs grouped {shape}, not '<n> turn(s)'")
+    word, _ = char_at(lt, fonts.concert_word, union_box(words[-1]), "concert_in", "word")
+    if word.char != TURNS:
+        raise Unsure("concert_in", f"word read {word.char!r}")
+    digits = "".join(char_at(lt, fonts.concert_digit, w[0], "concert_in", "digit")[0].char for w in words[:-1])
+    if len(digits) > 1 and digits[0] == "0":
+        raise Unsure("concert_in", f"leading zero in {digits}")
+    return int(digits)
+
+
 def energy_percent(img: np.ndarray) -> int:
     bar = to_reference(img)[ENERGY_ROWS[0] : ENERGY_ROWS[1], ENERGY_COLS[0] : ENERGY_COLS[1]]
     sat = cv2.cvtColor(bar, cv2.COLOR_BGR2HSV)[:, :, 1].mean(axis=0)
@@ -111,15 +210,27 @@ def turn_from(year: Year, date_turn: int | None, concert_in: int | None, concert
 
 
 def read_turn(
-    frame: Frame, ocr: Ocr, lib: TemplateLibrary, concert_turns: tuple[int, ...] = (24, 36, 48, 60, 72)
+    frame: Frame,
+    ocr: Ocr,
+    lib: TemplateLibrary,
+    concert_turns: tuple[int, ...] = (24, 36, 48, 60, 72),
+    fonts: TextFonts | None = None,
 ) -> TurnState:
     img = to_reference(frame.image)
+    fonts = fonts or text_fonts()
     glyphs: dict[str, str] = {}
     for key, font in NUMBER_FONTS.items():
         with contextlib.suppress(Unsure):  # refused: OCR reads it
             glyphs[key] = read_solid_number(img, shipped_font(font), TURN_BOXES[key], key).text
-    # The text boxes and the numbers the glyphs refused, in one OCR batch; then everything parsed in the old order.
-    ocr_keys = [*TEXT_BOXES, *(k for k in NUMBER_FONTS if k not in glyphs)]
+    texts: dict[str, int | Mood] = {}
+    for key, read in (("goal_left", goal_glyphs), ("mood", mood_glyphs), ("concert_in", concert_glyphs)):
+        with contextlib.suppress(Unsure):  # refused: OCR reads it
+            texts[key] = read(img, fonts)
+    # The date, the goal and what the glyphs refused, in one OCR batch; then everything parsed in the old order.
+    ocr_keys = [
+        *(k for k in TEXT_BOXES if k in OCR_ALWAYS or k not in texts),
+        *(k for k in NUMBER_FONTS if k not in glyphs),
+    ]
     reads = dict(zip(ocr_keys, ocr.read_texts_scored(img, [TURN_BOXES[k] for k in ocr_keys]), strict=True))
 
     def num(key: str, lo: int, hi: int, field: str | None = None) -> int:
@@ -132,12 +243,18 @@ def read_turn(
 
     date_text = reads["date"][0]
     year, date_turn = parse_date(date_text)
-    concert_text, concert_score = reads["concert_in"]
-    concert_in = parse_concert(concert_text) if concert_score >= 0.9 else None
-    if concert_in is None:
-        raise Unsure("concert_in", f"{concert_text!r} ({concert_score:.2f})")
-    goal_left = None if "GOAL" in reads["goal_left"][0].upper() else num("goal_left", 0, 72)
-    mood = parse_mood(reads["mood"][0])
+    if "concert_in" in texts:
+        concert_in: int | None = int(texts["concert_in"])
+    else:
+        concert_text, concert_score = reads["concert_in"]
+        concert_in = parse_concert(concert_text) if concert_score >= 0.9 else None
+        if concert_in is None:
+            raise Unsure("concert_in", f"{concert_text!r} ({concert_score:.2f})")
+    if "goal_left" in texts:
+        goal_left: int | None = int(texts["goal_left"])
+    else:
+        goal_left = None if "GOAL" in reads["goal_left"][0].upper() else num("goal_left", 0, 72)
+    mood = Mood(texts["mood"]) if "mood" in texts else parse_mood(reads["mood"][0])
     if mood is None:
         raise Unsure("mood")
     if lib.find(img, "infirmary_off") is None and lib.find(img, "infirmary_off_summer") is None:

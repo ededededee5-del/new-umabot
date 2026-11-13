@@ -275,14 +275,22 @@ def test_every_font_is_shipped() -> None:
     assert FONTS == [
         "banner_level",
         "banner_word",
+        "concert_digit",
+        "concert_word",
         "failure",
         "gain",
         "gain_small",
         "turn_cap",
+        "turn_goal",
+        "turn_mood",
         "turn_perf",
         "turn_sp",
         "turn_stat",
     ]
+
+
+def test_turn_goal_has_a_residual_check() -> None:  # lavender digits on flat white: a '1' blended over a '4' read 4
+    assert shipped_font("turn_goal").residual < 255
 
 
 @pytest.mark.parametrize("name", FONTS)
@@ -436,7 +444,7 @@ def test_light_text_on_a_light_background_is_unsure() -> None:  # no colour to r
         light_text(np.full((30, 60, 3), 235, np.uint8), "failure")
 
 
-LIGHT = ("failure", "banner_word", "banner_level")
+LIGHT = ("failure", "banner_word", "banner_level", "turn_mood", "concert_digit", "concert_word")
 
 
 @pytest.mark.parametrize("name", LIGHT)

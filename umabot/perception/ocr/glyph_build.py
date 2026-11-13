@@ -383,10 +383,11 @@ def build_solid_font(
     light: bool = False,
     whole: bool = False,
     max_variants: int = MAX_VARIANTS,
+    flat: bool | None = None,
 ) -> tuple[Font, dict[str, object]]:
     """A solid font from field-box samples (crop = the box plus SOLID_MARGIN on every side, text = its label; for a
-    light font, `light_text` of that). `whole`: each sample is one glyph, its char the whole label. Report as
-    `build_font`'s."""
+    light font, `light_text` of that). `whole`: each sample is one glyph, its char the whole label. `flat`: the glyphs
+    sit on a flat background, so the font gets a residual check (default: light fonts do). Report as `build_font`'s."""
 
     def chars(text: str) -> list[str]:
         return [text] if whole else list(text)
@@ -476,12 +477,13 @@ def build_solid_font(
             residuals.append(residual_ink(samples[i].crop, mine))
             leads.append(mine.score - rival.score)
     lo, hi = ACCEPT_RANGE
+    checked = light if flat is None else flat
     font = replace(
         font,
         accept={c: round(min(hi, max(lo, min(v) - ACCEPT_BELOW_MIN)), 3) for c, v in true.items()},
         margin=round(min(MARGIN_MAX, min(leads) - MARGIN_BELOW_MIN), 3),
         max_diff=round(max(DIFF_FLOOR, max(diffs) * DIFF_ABOVE_MAX), 1),
-        residual=round(min(255.0, max(residuals) + RESIDUAL_ABOVE_MAX), 1) if light else 255.0,
+        residual=round(min(255.0, max(residuals) + RESIDUAL_ABOVE_MAX), 1) if checked else 255.0,
     )
     misreads = []
     for smp in samples:  # read as the reader will (the crops are already light_text for a light font)

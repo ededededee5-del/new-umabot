@@ -443,9 +443,20 @@ class SolidRead:
 
 def part_scores(img: np.ndarray, font: Font, part: tuple[int, int, int, int]) -> list[SlotScore]:
     """Every char's best score on one ink blob (variants placed by their offset from the blob's top-left), best
-    first."""
+    first. When the font's packed box sticks out of the image there (whole words of very different widths, such as
+    "turn(s)" and "after this turn"), each variant is scored on its own (`best_at`), so those that fit still count."""
+    bank, ox, oy, s = font.char_bank, part[0], part[1], font.slack
+    fits = (
+        ox + bank.x0 - s >= 0
+        and oy + bank.y0 - s >= 0
+        and ox + bank.x0 + bank.w + s <= img.shape[1]
+        and oy + bank.y0 + bank.h + s <= img.shape[0]
+    )
+    scores = (
+        bank_scores(img, bank, ox, oy, s) if fits else [best_at(img, g, ox + g.dx, oy + g.dy, s) for g in bank.glyphs]
+    )
     best: dict[str, SlotScore] = {}
-    for sc in bank_scores(img, font.char_bank, part[0], part[1], font.slack):
+    for sc in scores:
         if sc.char not in best or sc.score > best[sc.char].score:
             best[sc.char] = sc
     return sorted(best.values(), key=lambda s: -s.score)

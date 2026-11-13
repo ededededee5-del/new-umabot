@@ -1,5 +1,7 @@
+import contextlib
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import cv2
 import numpy as np
@@ -135,16 +137,112 @@ class ScriptedTurnOcr(Ocr):
         return [(self.answers.get(n, ""), 0.99 if n in self.answers else 0.0) for n in names]
 
 
-def test_turn_numbers_come_from_glyphs() -> None:  # OCR only reads the five text boxes
+def test_turn_numbers_come_from_glyphs() -> None:  # OCR only reads the date and the goal
     o = ScriptedTurnOcr(TEXT_ANSWERS)
     s = read_turn(frame(cv2.imread(str(FS_TURN))), o, LIB)
-    assert o.batches == [list(TEXT_ANSWERS)]
+    assert o.batches == [["date", "goal"]]
     assert s.stats == {"speed": 233, "stamina": 74, "power": 126, "guts": 132, "wit": 173}
     assert s.caps == {"speed": 1624, "stamina": 1300, "power": 1304, "guts": 1504, "wit": 1309}
     assert s.skill_pts == 191 and s.performance == {"da": 10, "pa": 19, "vo": 23, "vi": 10, "co": 19}
 
 
 TURN_C = ROOT / "tests" / "fixtures" / "readers" / "turn"
+WRONG_TEXTS = {"goal_left": "9", "concert_in": "9 turn(s)", "mood": "BAD"}  # what OCR must not be asked for
+
+
+@pytest.mark.parametrize(
+    "path,goal_left,concert_in,mood",
+    [
+        (FS_TURN, 4, 16, Mood.GOOD),
+        (TURN_C / "golden-c-8710f9b38d05.png", 2, 6, Mood.GREAT),
+        (TURN_C / "golden-c-6a7eb0a45e8e.png", 2, 0, Mood.GREAT),  # "after this turn"
+        (TURN_C / "golden-b-7711fcbd06e4.png", 13, 1, Mood.GREAT),  # two digits from the panel's left edge
+        (TURN_C / "golden-b-6a1713417569.png", 11, 11, Mood.GREAT),  # summer camp
+    ],
+)
+def test_text_boxes_come_from_glyphs(path: Path, goal_left: int, concert_in: int, mood: Mood) -> None:
+    from umabot.perception.readers.turn import concert_glyphs, goal_glyphs, mood_glyphs, text_fonts
+
+    img, fonts = cv2.imread(str(path)), text_fonts()
+    assert (goal_glyphs(img, fonts), concert_glyphs(img, fonts), mood_glyphs(img, fonts)) == (
+        goal_left,
+        concert_in,
+        mood,
+    )
+    if path == FS_TURN:
+        o = ScriptedTurnOcr({**TEXT_ANSWERS, **WRONG_TEXTS})
+        s = read_turn(frame(img), o, LIB)
+        assert (s.goal_turns_left, s.concert_in, s.mood) == (goal_left, concert_in, mood)
+        assert o.batches == [["date", "goal"]]
+
+
+def test_a_mood_the_glyphs_refuse_is_read_by_ocr() -> None:  # e.g. NORMAL, BAD, AWFUL: dev has shown none yet
+    img = cv2.imread(str(FS_TURN)).copy()
+    img[127:146, 745:790] = img[127:146, 744:745]  # the word smeared over with the button colour beside it
+    o = ScriptedTurnOcr(TEXT_ANSWERS)
+    assert read_turn(frame(img), o, LIB).mood is Mood.GOOD
+    assert o.batches == [["date", "goal", "mood"]]
+
+
+@pytest.mark.parametrize("value", ["4", "16"])
+def test_a_concert_line_of_another_shape_is_unsure(value: str) -> None:  # the word gone: not "<n> turn(s)"
+    from umabot.perception.readers.turn import concert_glyphs, text_fonts
+
+    img = cv2.imread(str(FS_TURN)).copy()
+    img[128:152, 300:370] = img[128:152, 371:372]
+    with pytest.raises(Unsure, match="concert_in"):
+        concert_glyphs(img, text_fonts())
+
+
+def _paste(img: np.ndarray, g: Any, x: int, y: int, alpha: float) -> None:  # a glyph variant blended in at (x, y)
+    h, w = g.mask.shape
+    region = img[y : y + h, x : x + w]
+    on = g.mask[: region.shape[0], : region.shape[1]].astype(bool)
+    region[on] = (alpha * g.image[: region.shape[0], : region.shape[1]][on] + (1 - alpha) * region[on]).astype(np.uint8)
+
+
+SWAPS = [(dx, dy, alpha) for dx in (-1, 0, 1) for dy in (-1, 0, 1) for alpha in (0.5, 0.75, 1.0)]
+
+
+def test_a_swapped_turns_left_digit_never_reads_as_the_original() -> None:
+    """Review Focus 3 for the new digit fonts: every other digit, every variant, pasted over the turns-left "4"
+    (shifted up to 1 px, half or fully opaque) gives Unsure or another number, never 4."""
+    from umabot.perception.ocr.glyphs import ink_parts, read_solid_number
+    from umabot.perception.readers.turn import GOAL_DIGITS, text_fonts
+
+    font, base = text_fonts().goal, cv2.imread(str(FS_TURN))
+    x, y, _, _ = ink_parts(base, GOAL_DIGITS, font.ink)[0]
+    for new in "012356789":
+        for g in font.glyphs[new]:
+            for dx, dy, alpha in SWAPS:
+                img = base.copy()
+                _paste(img, g, x + g.dx + dx, y + g.dy + dy, alpha)
+                with contextlib.suppress(Unsure):
+                    assert read_solid_number(img, font, GOAL_DIGITS, "goal_left").text != "4", (new, dx, dy, alpha)
+
+
+def test_a_swapped_concert_digit_never_reads_as_the_original() -> None:
+    """The same for the concert countdown: any other digit pasted over the 6 of "16 turn(s)" never reads 16."""
+    from dataclasses import replace
+
+    from umabot.perception.ocr.glyphs import char_at, ink_parts
+    from umabot.perception.readers.turn import concert_words, text_fonts
+
+    fonts = text_fonts()
+    lt, words = concert_words(cv2.imread(str(FS_TURN)), fonts.concert_word.ink)
+    font = replace(fonts.concert_digit, light=False)  # pasted on the light_text image the reader matches on
+    x, y, w, h = words[1][0]
+    for new in "012345789":
+        for g in font.glyphs[new]:
+            for dx, dy, alpha in SWAPS:
+                img = lt.copy()
+                _paste(img, g, x + g.dx + dx, y + g.dy + dy, alpha)
+                with contextlib.suppress(Unsure, ValueError):
+                    parts = ink_parts(img, (x - 4, y - 4, w + 8, h + 8), font.ink)
+                    got = [char_at(img, font, p, "concert_in", "digit")[0].char for p in parts]
+                    assert got != ["6"], (new, dx, dy, alpha)
+
+
 FOUR_DIGITS = {  # golden-c (now dev): speed passed 1,000; round 2 read these stats by OCR (slow)
     "golden-c-6a7eb0a45e8e.png": (
         {"date": "Senior Year Late Dec", "goal_left": "2", "concert_in": "after this turn", "mood": "GREAT"},
@@ -176,7 +274,7 @@ def test_a_number_the_glyphs_refuse_is_read_by_ocr() -> None:  # e.g. a cap with
     img[730:742, 330:342] = img[730:742, 329:330]  # smudge the middle 3 of "233"
     o = ScriptedTurnOcr({**TEXT_ANSWERS, "speed": "238"})
     s = read_turn(frame(img), o, LIB)
-    assert o.batches == [[*TEXT_ANSWERS, "speed"]] and s.stats["speed"] == 238
+    assert o.batches == [["date", "goal", "speed"]] and s.stats["speed"] == 238
 
 
 def test_a_number_neither_can_read_is_unsure() -> None:
