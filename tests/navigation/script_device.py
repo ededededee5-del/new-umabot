@@ -8,6 +8,10 @@ some seconds (loading), `after_frames` after it has shown some frames (a panel s
 Every input is recorded: `clicks`, `keys`, `labels` (every label in order) and `input_times` (label -> clock time of
 its latest input).
 
+Lifecycle hooks (plan M3 Task 10): `close_game()` takes the game away (every frame and input raises
+`GameUnavailable`) until `open_game(state)`; `ScriptLifecycle` is a `GameLifecycle` over that, with the `reconnect`
+the recovery ladder calls after a relaunch (the new game shows `boot`).
+
 `ScriptLib` is the real template library plus made-up templates placed on chosen states, for buttons that have no
 template yet (Task 6 cuts them).
 """
@@ -21,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from umabot.core.geometry import NormPoint, Rect, Viewport
-from umabot.device.port import Frame, Key
+from umabot.device.port import Frame, GameUnavailable, Key
 from umabot.perception.match.templates import Match, TemplateLibrary
 
 VP = Viewport(client=Rect(left=0, top=0, width=1920, height=1080), game=Rect(left=0, top=0, width=1920, height=1080))
@@ -74,6 +78,7 @@ class ScriptDevice:
         self.input_times: dict[str, float] = {}
         self.last_click_t: float | None = None
         self.state = start
+        self.closed = False  # the game is gone: frames and inputs raise GameUnavailable
         self._entered = self.clock.now()
         self._lead_until = self._entered + start_lead_in_s
         self._i = 0
@@ -82,6 +87,8 @@ class ScriptDevice:
         self._ids = {id(img): name for name, imgs in self.states.items() for img in imgs}
 
     def frame(self) -> Frame:
+        if self.closed:
+            raise GameUnavailable("the scripted game is closed")
         now = self.clock.now()
         if self.state in self.after:
             secs, nxt = self.after[self.state]
@@ -111,7 +118,18 @@ class ScriptDevice:
         """The game moves to `state` on its own (a test's way to change the screen)."""
         self._go(state, self.clock.now())
 
+    def close_game(self) -> None:
+        """The game is gone (closed or crashed): frames and inputs raise GameUnavailable until `open_game`."""
+        self.closed = True
+
+    def open_game(self, state: str) -> None:
+        """A new game window shows `state`."""
+        self.closed = False
+        self._go(state, self.clock.now())
+
     def _input(self, label: str, key: bool) -> None:
+        if self.closed:
+            raise GameUnavailable("the scripted game is closed")
         now = self.clock.now()
         self.labels.append(label)
         self.input_times[label] = now
@@ -139,6 +157,48 @@ class ScriptDevice:
     def state_of(self, img: np.ndarray) -> str | None:
         """The state an image belongs to; None for lead-in frames."""
         return self._ids.get(id(img))
+
+
+class ScriptLifecycle:
+    """A `GameLifecycle` over a ScriptDevice: `close()` takes the game away; after `launch()` the window is there at
+    once (unless `launch_ok` is False: then `wait_window` waits out its timeout and says no) and `reconnect()` shows
+    the relaunched game at `boot`. Every close is recorded with its clock time."""
+
+    def __init__(self, dev: ScriptDevice, boot: str = "title", launch_ok: bool = True) -> None:
+        self.dev = dev
+        self.boot = boot
+        self.launch_ok = launch_ok
+        self.launches = 0
+        self.close_times: list[float] = []
+        self._launched = False
+
+    @property
+    def closes(self) -> int:
+        return len(self.close_times)
+
+    def running(self) -> bool:
+        return not self.dev.closed or self._launched
+
+    def close(self) -> bool:
+        self.close_times.append(self.dev.clock.now())
+        self.dev.close_game()
+        self._launched = False
+        return True
+
+    def launch(self) -> None:
+        self.launches += 1
+        self._launched = self.launch_ok
+
+    def wait_window(self, timeout_s: float) -> bool:
+        if not self._launched:
+            self.dev.clock.sleep(timeout_s)
+        return self._launched
+
+    def reconnect(self) -> None:
+        if not self._launched:
+            raise GameUnavailable("no relaunched game to connect to")
+        self._launched = False
+        self.dev.open_game(self.boot)
 
 
 class ScriptLib(TemplateLibrary):

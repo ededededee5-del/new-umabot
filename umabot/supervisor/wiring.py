@@ -1,0 +1,135 @@
+"""Wiring the bot to the real game (plan M3 Task 10): the readers, the screen graph, the dialog registry, the
+navigator, the recovery ladder, the run DB, the heartbeat and the notifiers around a session's device.
+
+One clock for everything that waits (`time.monotonic`: the Actor, the navigator, recovery and the bot), wall time for
+the run DB and the heartbeat file. The navigator's tick is the bot's `on_tick` (stop key, heartbeat, recovery's
+warning clock, the live fault); recovery beats the heartbeat itself while it waits ("recovering").
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from umabot.core.config import ROOT, UmabotConfig
+from umabot.device.port import Frame, GameUnavailable
+from umabot.navigation.dialogs import DialogRegistry, DialogSpec
+from umabot.navigation.graph import ScreenGraph
+from umabot.navigation.navigator import Navigator, Perception
+from umabot.perception.classify.screens import ScreenGuess, classify, load_feature_thresholds, load_rules
+from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.ocr.rapid import Ocr
+from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.training import read_selected
+from umabot.perception.readers.turn import read_turn
+from umabot.supervisor.bot import Beats, Bot, LiveFault, Policy
+from umabot.supervisor.heartbeat import Heartbeat
+from umabot.supervisor.notify import build_notifiers
+from umabot.supervisor.recovery import Recovery
+from umabot.telemetry.log import RunContext
+from umabot.telemetry.rundb import RunDb
+
+if TYPE_CHECKING:
+    from umabot.cli.main import Session
+
+SCREENS_YAML = ROOT / "config" / "screens.yaml"
+GRAPH_YAML = ROOT / "config" / "graph.yaml"
+DIALOGS_YAML = ROOT / "config" / "dialogs.yaml"
+
+
+def real_perception(cfg: UmabotConfig, lib: TemplateLibrary, registry: DialogRegistry, ocr: Ocr) -> Perception:
+    """The M2 readers behind the navigator's `Perception`. `selected` and `turn` raise `Unsure`, never guess: a turn
+    screen read that fails its own checks (a stat over its cap, a turn outside 1..78) is Unsure too."""
+    rules = load_rules(SCREENS_YAML)
+    features = load_feature_thresholds(SCREENS_YAML)
+
+    def classify_fn(frame: Frame) -> ScreenGuess:
+        return classify(frame, lib, rules, features)
+
+    def identify(frame: Frame, guess: ScreenGuess) -> DialogSpec | None:
+        return registry.identify(frame, guess, ocr, lib)
+
+    def selected(frame: Frame) -> str:
+        return read_selected(frame, ocr)[0]
+
+    def turn(frame: Frame) -> int:
+        try:
+            return read_turn(frame, ocr, lib).turn
+        except ValueError as e:  # pydantic's ValidationError: the read values are impossible together
+            raise Unsure("turn", f"the turn screen read failed its checks: {e}") from e
+
+    return Perception(classify=classify_fn, identify=identify, selected=selected, turn=turn)
+
+
+def _no_reconnect() -> None:
+    raise GameUnavailable("this session can't reconnect to a relaunched game")
+
+
+def build_bot(
+    cfg: UmabotConfig,
+    session: Session,
+    policy: Policy,
+    run: RunContext,
+    resume: bool,
+    fault: LiveFault | None,
+    *,
+    heartbeat: Beats | None = None,
+    db_path: Path | None = None,
+    log: Callable[[str], None] = print,
+    note: str = "",
+) -> Bot:
+    """The bot for one command run. A live fault is not injected again on `--resume`: the watchdog restarts a bot with
+    its original options plus `--resume`, and the fault that made it restart must not fire a second time. The caller
+    closes `bot.db` when the run ends."""
+    if session.lifecycle is None:
+        raise ValueError("a bot session needs the game lifecycle")
+    lib = session.actor.lib
+    ocr = session.actor.ocr if isinstance(session.actor.ocr, Ocr) else Ocr()
+    registry = DialogRegistry.load(DIALOGS_YAML, lib.names(), log=log)
+    graph = ScreenGraph.load(GRAPH_YAML, lib.names())
+    perception = real_perception(cfg, lib, registry, ocr)
+    db = RunDb(db_path if db_path is not None else _run_db(cfg))
+    hb: Beats = heartbeat if heartbeat is not None else Heartbeat(run.dir / "heartbeat.json", paused=session.paused)
+    notifier = build_notifiers(cfg.notify, run.dir, log=log)
+    nav = Navigator(session.device, session.actor, lib, perception, graph, registry, cfg.nav, run.dir, log=log)
+    recovery = Recovery(
+        nav,
+        session.lifecycle,
+        session.reconnect if session.reconnect is not None else _no_reconnect,
+        notifier,
+        db,
+        run.run_id,
+        run.dir,
+        cfg.recovery,
+        launch_timeout_s=cfg.game.launch_timeout_s,
+        log=log,
+    )
+    if fault is not None and resume:
+        log(f"bot: --fault {fault.kind} is not injected on --resume (it must not repeat after a watchdog restart)")
+        fault = None
+    bot = Bot(
+        nav,
+        recovery,
+        perception,
+        db,
+        hb,
+        notifier,
+        policy,
+        session.lifecycle,
+        run.run_id,
+        run.dir,
+        log=log,
+        fault=fault,
+        stopped=session.stopped,
+        paused=session.paused,
+        note=note,
+    )
+    nav.on_tick = bot.on_tick
+    recovery.beat = bot.recovery_beat  # the stop key works through a backoff too
+    return bot
+
+
+def _run_db(cfg: UmabotConfig) -> Path:
+    p = cfg.paths.run_db
+    return p if p.is_absolute() else ROOT / p

@@ -10,23 +10,27 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING, Annotated, NoReturn
 
 import cv2
 import typer
 
 import umabot
 from umabot.core.config import ROOT, ConfigError, UmabotConfig, load_config
-from umabot.core.geometry import ref_to_norm
+from umabot.core.geometry import NormPoint, ref_to_norm
 from umabot.device.calibrate import CalibrationError
-from umabot.device.port import Device, GameUnavailable, StopRequested
+from umabot.device.port import Device, Frame, GameLifecycle, GameUnavailable, Key, StopRequested
 from umabot.navigation.actor import Actor
+from umabot.navigation.graph import LABEL_ONLY, REGISTRY_SCREENS
+from umabot.perception.classify.screens import Screen
 from umabot.perception.dataset import Dataset
-from umabot.supervisor.heartbeat import rss_mb
-from umabot.telemetry.log import new_run
+from umabot.supervisor import wiring
+from umabot.supervisor.bot import GoPolicy, HoldPolicy, LiveFault, Policy, TourPolicy
+from umabot.supervisor.heartbeat import Heartbeat, rss_mb
+from umabot.telemetry.log import RunContext, new_run
 
 if TYPE_CHECKING:
-    from umabot.device.port import Frame
+    from umabot.device.steam.device import SteamDevice
     from umabot.perception.bench import BenchReader
     from umabot.perception.classify.screens import ScreenGuess
     from umabot.supervisor.watchdog import Child
@@ -34,10 +38,24 @@ if TYPE_CHECKING:
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Umabot: Umamusume Career bot (Steam).")
 
 ConfigOpt = Annotated[Path, typer.Option("--config", help="Path to umabot.yaml")]
+LiveOpt = Annotated[bool, typer.Option("--live", help="Really click (needs safety.dry_run: false)")]
+ResumeOpt = Annotated[bool, typer.Option("--resume", help="Continue the career in the run DB (watchdog restarts)")]
+HeartbeatOpt = Annotated[Path | None, typer.Option("--heartbeat", help="Heartbeat file (the watchdog sets it)")]
+FaultOpt = Annotated[
+    str | None,
+    typer.Option(
+        "--fault",
+        help="Live test fault KIND@S[/R]: closed@40 closes the game at 40 s (needs --live), "
+        "closed@1800/1800 every 30 min, hang@30 stops the main loop at 30 s. Not injected with --resume.",
+    ),
+]
 DEFAULT_CONFIG = ROOT / "config" / "umabot.yaml"
-RUNS_DIR_OVERRIDE: Path | None = None  # tests point run folders somewhere temporary
+RUNS_DIR_OVERRIDE: Path | None = None  # tests point run folders (and the run DB) somewhere temporary
 DATASETS_DIR_OVERRIDE: Path | None = None  # and the frame dataset
 LIVE_REFUSED = "Live clicks are off (safety.dry_run is true in config/umabot.yaml)."
+CLOSED_NEEDS_LIVE = "--fault closed needs --live (it closes the real game)."
+NO_GAME = "Umamusume window not found. Start the game first (with --live the bot starts it through Steam)."
+NAVIGABLE = tuple(s for s in Screen if s not in LABEL_ONLY and s not in REGISTRY_SCREENS)
 
 
 class GameNotFound(Exception):
@@ -50,10 +68,59 @@ class Session:
     actor: Actor
     close: Callable[[], None]
     stopped: Callable[[], bool] = lambda: False  # the stop key was pressed
+    paused: Callable[[], bool] = lambda: False  # the pause key holds the bot (the heartbeat reports it)
+    lifecycle: GameLifecycle | None = None  # closing and starting the game (the bot commands' recovery)
+    reconnect: Callable[[], None] | None = None  # opens capture and input again on a relaunched game
+
+
+class _GuardedDevice:
+    """A SteamDevice whose capture errors on a window that is going or coming (a destroyed handle, a frame that can't
+    be calibrated yet) are `GameUnavailable`, so recovery retries instead of the bot crashing."""
+
+    def __init__(self, dev: SteamDevice, errors: tuple[type[BaseException], ...]) -> None:
+        self.dev = dev
+        self.errors = errors
+
+    @property
+    def last_click_t(self) -> float | None:
+        return self.dev.last_click_t
+
+    @last_click_t.setter
+    def last_click_t(self, t: float | None) -> None:
+        self.dev.last_click_t = t
+
+    def frame(self) -> Frame:
+        try:
+            return self.dev.frame()
+        except GameUnavailable:
+            raise
+        except self.errors as e:
+            raise GameUnavailable(f"no usable frame: {e}") from e
+
+    def click(self, p: NormPoint, label: str) -> None:
+        self.dev.click(p, label)
+
+    def key(self, key: Key, label: str) -> None:
+        self.dev.key(key, label)
+
+    def is_foreground(self) -> bool:
+        return self.dev.is_foreground()
+
+
+def game_lifecycle(cfg: UmabotConfig, live: bool) -> GameLifecycle:
+    """Closing and starting the game through Steam; a dry run (`live` False) only logs it (tests replace this)."""
+    from umabot.device.steam.lifecycle import SteamLifecycle
+
+    return SteamLifecycle(cfg.game, live=live, log=typer.echo)
 
 
 def open_session(cfg: UmabotConfig, live: bool) -> Session:
-    """Wire the real Steam device. `live` is only honoured when the config allows it (checked by the caller too)."""
+    """Wire the real Steam device behind a `DeviceHandle`: a relaunched game is a new window, so `reconnect` opens
+    capture and input again. The pause/stop key listener stays outside the handle (a reconnect never resets the keys).
+    `live` is only honoured when the config allows it (checked by the caller too); the lifecycle is live only then."""
+    import win32gui
+
+    from umabot.device.handle import DeviceHandle
     from umabot.device.steam.capture import Capturer, FrameSource, PrintWindowSource, WgcSource
     from umabot.device.steam.device import ScreenMouse, SteamDevice
     from umabot.device.steam.hotkeys import Controls
@@ -62,24 +129,44 @@ def open_session(cfg: UmabotConfig, live: bool) -> Session:
     from umabot.perception.match.templates import TemplateLibrary
     from umabot.perception.ocr.rapid import Ocr
 
-    window = GameWindow.find(cfg.game)
-    if window is None:
-        raise GameNotFound("Umamusume window not found. Start the game first.")
-    fallback = PrintWindowSource(window)
-    wgc = WgcSource(window) if cfg.capture.backend == "wgc" else None
-    primary: FrameSource = wgc if wgc is not None else fallback
-    capturer = Capturer(window, primary, fallback, cfg.capture, log=typer.echo)
+    if GameWindow.find(cfg.game) is None:
+        raise GameNotFound(NO_GAME)
+    live_ok = live and not cfg.safety.dry_run
+    # A window that is going or coming: a destroyed handle (pywintypes.error), a frame that can't be calibrated yet.
+    errors: tuple[type[BaseException], ...] = (CalibrationError, OSError, win32gui.error)
+    setup_errors: tuple[type[BaseException], ...] = (*errors, RuntimeError)  # + WGC refusing a window
     controls = Controls(cfg.safety.pause_key, cfg.safety.stop_key, log=typer.echo)
+
+    def open_device() -> tuple[Device, Callable[[], None]]:
+        window = GameWindow.find(cfg.game)
+        if window is None:
+            raise GameUnavailable("no game window yet")
+        try:
+            fallback = PrintWindowSource(window)
+            wgc = WgcSource(window) if cfg.capture.backend == "wgc" else None
+        except setup_errors as e:
+            raise GameUnavailable(f"can't capture the game window yet: {e}") from e
+        primary: FrameSource = wgc if wgc is not None else fallback
+        capturer = Capturer(window, primary, fallback, cfg.capture, log=typer.echo)
+        mouse: ScreenMouse
+        if live_ok:
+            mouse = SendInputMouse(window, cfg.safety, cfg.input, controls, log=typer.echo)
+        else:
+            mouse = DryRunMouse(log=lambda s: typer.echo(f"{s} (dry run)"))
+        device = SteamDevice(window, capturer, mouse, cfg.input, ref_width=cfg.game.ref_width)
+        if wgc is not None:
+            time.sleep(0.3)  # let the first WGC frame arrive
+        return _GuardedDevice(device, errors), (wgc.close if wgc is not None else lambda: None)
+
     controls.start_listener()
-    mouse: ScreenMouse
-    if live and not cfg.safety.dry_run:
-        mouse = SendInputMouse(window, cfg.safety, cfg.input, controls, log=typer.echo)
-    else:
-        mouse = DryRunMouse(log=lambda s: typer.echo(f"{s} (dry run)"))
-    device = SteamDevice(window, capturer, mouse, cfg.input, ref_width=cfg.game.ref_width)
+    try:
+        handle = DeviceHandle(open_device)
+    except BaseException:
+        controls.stop_listener()
+        raise
     templates = cfg.paths.templates_dir if cfg.paths.templates_dir.is_absolute() else ROOT / cfg.paths.templates_dir
     actor = Actor(
-        device,
+        handle,
         TemplateLibrary(templates),
         Ocr(),
         log=typer.echo,
@@ -89,12 +176,17 @@ def open_session(cfg: UmabotConfig, live: bool) -> Session:
 
     def close() -> None:
         controls.stop_listener()
-        if wgc is not None:
-            wgc.close()
+        handle.close()
 
-    if wgc is not None:
-        time.sleep(0.3)  # let the first WGC frame arrive
-    return Session(device=device, actor=actor, close=close, stopped=lambda: controls.stopped)
+    return Session(
+        device=handle,
+        actor=actor,
+        close=close,
+        stopped=lambda: controls.stopped,
+        paused=lambda: controls.paused,
+        lifecycle=game_lifecycle(cfg, live_ok),
+        reconnect=handle.reconnect,
+    )
 
 
 def _load(path: Path) -> UmabotConfig:
@@ -114,9 +206,126 @@ def _runs_dir(cfg: UmabotConfig) -> Path:
 def _session(cfg: UmabotConfig, live: bool) -> Session:
     try:
         return open_session(cfg, live)
-    except GameNotFound as e:
+    except (GameNotFound, GameUnavailable) as e:
         typer.echo(str(e))
         raise typer.Exit(1) from e
+
+
+def _run_db(cfg: UmabotConfig) -> Path:
+    """The run DB; inside the overridden runs folder when tests set one (never the real runs/umabot.sqlite)."""
+    if RUNS_DIR_OVERRIDE is not None:
+        return RUNS_DIR_OVERRIDE / cfg.paths.run_db.name
+    p = cfg.paths.run_db
+    return p if p.is_absolute() else ROOT / p
+
+
+def _run_log(run: RunContext, name: str = "log.jsonl", echo_prefix: str = "") -> Callable[[str], None]:
+    """One JSON line per message in the run folder (`ts`, `run_id`, `msg`), echoed to the console."""
+    path = run.dir / name
+
+    def log(msg: str) -> None:
+        line = json.dumps({"ts": datetime.now().isoformat(timespec="milliseconds"), "run_id": run.run_id, "msg": msg})
+        try:
+            with path.open("a", encoding="utf-8") as f:
+                f.write(line + "\n")
+        except OSError as e:
+            typer.echo(f"(log write failed: {e})")
+        typer.echo(echo_prefix + msg)
+
+    return log
+
+
+def _fault(text: str | None, live: bool) -> LiveFault | None:
+    """The --fault option, or the refusal message as `ValueError`."""
+    if text is None:
+        return None
+    try:
+        fault = LiveFault.parse(text)
+    except ValueError as e:
+        raise ValueError(f"--fault: {e}") from e
+    if fault.kind == "closed" and not live:
+        raise ValueError(CLOSED_NEEDS_LIVE)
+    return fault
+
+
+def _ensure_game(cfg: UmabotConfig, live_ok: bool, heartbeat: Heartbeat, log: Callable[[str], None]) -> None:
+    """No game window: a live run starts the game through Steam and waits up to launch_timeout_s for its window,
+    beating the heartbeat (a watchdog restart after a game crash must not die on a missing window); a dry run stops."""
+    lc = game_lifecycle(cfg, live_ok)
+    if lc.running():
+        return
+    if not live_ok:
+        typer.echo(NO_GAME)
+        raise typer.Exit(1)
+    log(f"no game window: starting the game through Steam (waiting up to {cfg.game.launch_timeout_s:g} s)")
+    lc.launch()
+    deadline = time.monotonic() + cfg.game.launch_timeout_s
+    while True:
+        t = time.monotonic()
+        step = min(cfg.recovery.beat_every_s, max(0.0, deadline - t))
+        if lc.wait_window(step):
+            log("the game window is there")
+            return
+        rest = step - (time.monotonic() - t)
+        if rest > 0:  # it said no before its timeout: don't spin
+            time.sleep(rest)
+        heartbeat.beat("launching", None)
+        if time.monotonic() >= deadline:
+            typer.echo(f"no game window within {cfg.game.launch_timeout_s:g} s of starting the game")
+            raise typer.Exit(1)
+
+
+def _bot_command(
+    make_policy: Callable[[Callable[[str], None]], Policy],
+    *,
+    cfg: UmabotConfig,
+    live: bool,
+    resume: bool,
+    heartbeat: Path | None,
+    fault: LiveFault | None,
+    note: str,
+) -> NoReturn:
+    """Run one bot command and exit with its `ExitCode` (call 6: the watchdog restarts none of OK, PAUSED, OWNER,
+    STOPPED). Refusals happen before this (exit 1, nothing opened). Everything is logged to `<run>/log.jsonl`."""
+    run = new_run(_runs_dir(cfg))
+    log = _run_log(run)
+    live_ok = live and not cfg.safety.dry_run
+    log(f"umabot {note}: run {run.run_id} ({'LIVE' if live_ok else 'dry run'}{', resuming' if resume else ''})")
+    hb = Heartbeat(heartbeat if heartbeat is not None else run.dir / "heartbeat.json", log=log)
+    hb.start(cfg.watchdog.beat_s)
+    try:
+        _ensure_game(cfg, live_ok, hb, log)
+        session = _session(cfg, live)
+        hb.paused = session.paused
+        try:
+            policy = make_policy(log)
+            bot = wiring.build_bot(
+                cfg, session, policy, run, resume, fault, heartbeat=hb, db_path=_run_db(cfg), log=log, note=note
+            )
+            try:
+                code = bot.run(resume)
+            finally:
+                bot.db.close()
+        finally:
+            session.close()
+    finally:
+        hb.stop()
+    raise typer.Exit(int(code))
+
+
+def _refuse(msg: str) -> NoReturn:
+    typer.echo(msg)
+    raise typer.Exit(1)
+
+
+def _bot_options(config: Path, live: bool, fault: str | None) -> tuple[UmabotConfig, LiveFault | None]:
+    cfg = _load(config)
+    if live and cfg.safety.dry_run:
+        _refuse(LIVE_REFUSED)
+    try:
+        return cfg, _fault(fault, live)
+    except ValueError as e:
+        _refuse(str(e))
 
 
 def spawn_bot(argv: list[str]) -> Child:
@@ -189,22 +398,22 @@ def watch(
     config: ConfigOpt = DEFAULT_CONFIG,
 ) -> None:
     """Run a bot command under the watchdog: `umabot watch -- tour --live`. Restarts it (with --resume) when it
-    crashes, hangs or uses too much RAM; never after a pause, an owner stop or the stop key."""
+    crashes, hangs or uses too much RAM; never after a pause, an owner stop or the stop key. The bot gets this
+    command's --config unless it names its own. A command the bot would refuse at once (--live while dry_run is on,
+    a bad --fault) is refused here, before any bot starts: a restart can't fix it."""
     from umabot.supervisor.notify import build_notifiers
     from umabot.supervisor.watchdog import Watchdog
 
     cfg = _load(config)
+    refused = _preflight(args, config)
+    if refused is not None:
+        _refuse(refused)
     run = new_run(_runs_dir(cfg))
     heartbeat = run.dir / "heartbeat.json"
-    log_path = run.dir / "watchdog.jsonl"
-
-    def log(msg: str) -> None:
-        line = json.dumps({"ts": datetime.now().isoformat(timespec="milliseconds"), "run_id": run.run_id, "msg": msg})
-        with log_path.open("a", encoding="utf-8") as f:
-            f.write(line + "\n")
-        typer.echo(f"watchdog: {msg}")
-
+    log = _run_log(run, "watchdog.jsonl", echo_prefix="watchdog: ")
     base = [sys.executable, "-m", "umabot.cli", *args, "--heartbeat", str(heartbeat)]
+    if not _has_option(args, "--config"):
+        base += ["--config", str(config)]  # the bot reads the config the watchdog read
 
     def spawn(resume: bool) -> Child:
         return spawn_bot([*base, "--resume"] if resume and "--resume" not in args else base)
@@ -213,6 +422,36 @@ def watch(
     notifier = build_notifiers(cfg.notify, run.dir, log=log)
     code = Watchdog(spawn, heartbeat, cfg.watchdog, notifier, log=log).run()
     raise typer.Exit(int(code))
+
+
+def _has_option(args: list[str], name: str) -> bool:
+    return any(a == name or a.startswith(name + "=") for a in args)
+
+
+def _option_value(args: list[str], name: str) -> str | None:
+    for i, a in enumerate(args):
+        if a == name and i + 1 < len(args):
+            return args[i + 1]
+        if a.startswith(name + "="):
+            return a.split("=", 1)[1]
+    return None
+
+
+def _preflight(args: list[str], config: Path) -> str | None:
+    """The refusal a watched bot command would hit at once, or None."""
+    own = _option_value(args, "--config")
+    try:
+        cfg = load_config(Path(own) if own is not None else config)
+    except ConfigError as e:
+        return str(e)
+    live = _has_option(args, "--live")
+    if live and cfg.safety.dry_run:
+        return LIVE_REFUSED
+    try:
+        _fault(_option_value(args, "--fault"), live)
+    except ValueError as e:
+        return str(e)
+    return None
 
 
 @app.command()
@@ -224,6 +463,60 @@ def notify(text: str, config: ConfigOpt = DEFAULT_CONFIG) -> None:
     run = new_run(_runs_dir(cfg))
     build_notifiers(cfg.notify, run.dir, log=typer.echo).notify("Umabot", text, "info")
     typer.echo(f"sent; logged in {run.dir / 'notifications.jsonl'}")
+
+
+@app.command("run")
+def run_cmd(
+    live: LiveOpt = False,
+    resume: ResumeOpt = False,
+    heartbeat: HeartbeatOpt = None,
+    fault: FaultOpt = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Play: in M3, go to the Career turn screen and hold there, recording the turn. Exit codes: 0 done, 3 paused (the
+    owner is notified; continue with --resume), 4 the owner moved the mouse, 5 the stop key, 1 refused or crashed."""
+    cfg, lf = _bot_options(config, live, fault)
+    _bot_command(lambda log: HoldPolicy(), cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=lf, note="run")
+
+
+@app.command()
+def nav(
+    screen: Annotated[str, typer.Argument(help="Where to go, e.g. career_turn, training_preview, skill_list")],
+    live: LiveOpt = False,
+    resume: ResumeOpt = False,
+    heartbeat: HeartbeatOpt = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Go to one screen by the screen graph (never a commit), then stop. Exit codes as for `run`."""
+    target = next((s for s in NAVIGABLE if s.value == screen), None)
+    if target is None:
+        _refuse(f"can't go to {screen!r}; screens: {', '.join(s.value for s in NAVIGABLE)}")
+    cfg, _ = _bot_options(config, live, None)
+    go = GoPolicy(target)
+    _bot_command(lambda log: go, cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=None, note="nav")
+
+
+@app.command()
+def tour(
+    live: LiveOpt = False,
+    rounds: Annotated[int, typer.Option(min=0, help="Rounds of the tour; 0 = until stopped")] = 1,
+    resume: ResumeOpt = False,
+    heartbeat: HeartbeatOpt = None,
+    fault: FaultOpt = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Exercise navigation without spending a turn: training, skills, races and lessons and back, then open Rest and
+    Recreation (their "Do not show again" box is read and unticked) and cancel them. Exit codes as for `run`."""
+    cfg, lf = _bot_options(config, live, fault)
+    _bot_command(
+        lambda log: TourPolicy(rounds=rounds, log=log),
+        cfg=cfg,
+        live=live,
+        resume=resume,
+        heartbeat=heartbeat,
+        fault=lf,
+        note="tour",
+    )
 
 
 @app.command()
