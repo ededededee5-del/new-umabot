@@ -248,12 +248,13 @@ def _fault(text: str | None, live: bool) -> LiveFault | None:
     return fault
 
 
-def _ensure_game(cfg: UmabotConfig, live_ok: bool, heartbeat: Heartbeat, log: Callable[[str], None]) -> None:
+def _ensure_game(cfg: UmabotConfig, live_ok: bool, heartbeat: Heartbeat, log: Callable[[str], None]) -> bool:
     """No game window: a live run starts the game through Steam and waits up to launch_timeout_s for its window,
-    beating the heartbeat (a watchdog restart after a game crash must not die on a missing window); a dry run stops."""
+    beating the heartbeat (a watchdog restart after a game crash must not die on a missing window); a dry run stops.
+    True when this call launched the game."""
     lc = game_lifecycle(cfg, live_ok)
     if lc.running():
-        return
+        return False
     if not live_ok:
         typer.echo(NO_GAME)
         raise typer.Exit(1)
@@ -265,7 +266,7 @@ def _ensure_game(cfg: UmabotConfig, live_ok: bool, heartbeat: Heartbeat, log: Ca
         step = min(cfg.recovery.beat_every_s, max(0.0, deadline - t))
         if lc.wait_window(step):
             log("the game window is there")
-            return
+            return True
         rest = step - (time.monotonic() - t)
         if rest > 0:  # it said no before its timeout: don't spin
             time.sleep(rest)
@@ -273,6 +274,27 @@ def _ensure_game(cfg: UmabotConfig, live_ok: bool, heartbeat: Heartbeat, log: Ca
         if time.monotonic() >= deadline:
             typer.echo(f"no game window within {cfg.game.launch_timeout_s:g} s of starting the game")
             raise typer.Exit(1)
+
+
+def _wait_until_drawing(session: Session, cfg: UmabotConfig, heartbeat: Heartbeat, log: Callable[[str], None]) -> None:
+    """A game this command just launched draws blank frames while it boots (live 2026-11-13: the first blank frame
+    sent recovery to RESTART, closing the game it had just started). Wait for a usable frame up to
+    recovery.boot_timeout_s, beating the heartbeat, as the restart rung's boot does; after that the bot starts anyway,
+    so a game stuck blank still gets recovery's restart. The stop key ends the wait."""
+    deadline = time.monotonic() + cfg.recovery.boot_timeout_s
+    last = "no frame tried"
+    while not session.stopped():
+        try:
+            session.device.frame()
+            log("the game is drawing")
+            return
+        except GameUnavailable as e:
+            last = str(e)
+        heartbeat.beat("launching", None)
+        if time.monotonic() >= deadline:
+            log(f"no usable frame {cfg.recovery.boot_timeout_s:g} s after the launch ({last}); starting the bot anyway")
+            return
+        time.sleep(cfg.nav.poll_s)
 
 
 def _bot_command(
@@ -294,9 +316,11 @@ def _bot_command(
     hb = Heartbeat(heartbeat if heartbeat is not None else run.dir / "heartbeat.json", log=log)
     hb.start(cfg.watchdog.beat_s)
     try:
-        _ensure_game(cfg, live_ok, hb, log)
+        launched = _ensure_game(cfg, live_ok, hb, log)
         session = _session(cfg, live)
         hb.paused = session.paused
+        if launched:
+            _wait_until_drawing(session, cfg, hb, log)
         try:
             policy = make_policy(log)
             bot = wiring.build_bot(
