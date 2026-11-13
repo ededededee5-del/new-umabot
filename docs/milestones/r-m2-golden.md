@@ -287,3 +287,37 @@ opened, printed or benched. Rulings in the M2 ledger; the URA Finale reads in AD
 
 The latency columns are one run each under different machine load (the base ran beside other scans): they don't
 measure this change; the classifier gained two small template searches, and read_bonds got cheaper.
+
+## Round 5 — golden-f (2026-11-13, 11:57–12:36; measured 15:59)
+
+Recorded while Claude played the Kitasan Black career from Senior Year Late January into the URA Finale. It covers:
+- Osaka Hai 1st;
+- Tenno Sho Spring 3rd, with the landscape race view again;
+- Takarazuka Kinen 1st and the 4th Concert;
+- Senior summer camp;
+- Tenno Sho Autumn 1st, Japan Cup 1st and Arima Kinen 1st, which completed all 11 goals;
+- the Grand Concert (ON STAGE!, the landscape concert and its skip confirm);
+- URA Finale Qualifier and Semifinal 1st.
+
+511 frames, labelled by eye before the bench ran: 180 screen corrections; turn 41 (34 checked reads, 7 Finale frames by eye); training 87 (79 checked reads, 8 moving). Fixes between rounds 4 and 5 were made on dev only and never opened golden-f.
+
+`umabot bench-perception --split golden --session golden-f` at the round-4 fix merge (run 20261113-155939, game
+idle, CPU ~1 %; `bench-golden-f-round5.json`):
+
+| Measure | Round 4 | Round 5 | Target |
+|---|---|---|---|
+| Screens | 98.4 % | **98.5 %** (331/336) | ≥ 99.5 % |
+| Turn reader, every field | 100 % | **100 %** (41/41, incl. the URA Finale turns) | ≥ 99 % |
+| Training, every field incl. bonds | 98.8 % (1 wrong bond) | **100 %** (79/79) | ≥ 99 % |
+| Mid-animation training frames read | 0 / 11 | 0 / 8 | 0 |
+| Wrong values, any field | 1 | **0** | 0 |
+| Latency p95 classify / turn / training | 39 / 102 / 88 ms | **24 / 92 / 47 ms** | 50 / 300 / 200 ms |
+
+Every target is met except screens.
+
+- **4 of the 5 screen misses are event frames refused (`unknown`):** 98ce0a, 947c5f, ed8c85 and fd9121. They were labelled `event_dialogue` by the golden-d/e convention, which counts a still text box with its advance arrow, a banner-less training-result line, and splashes waiting for a tap as event_dialogue. Older sessions label the same looks `transition`; the round-4 agent found the conflict and left these unknown rather than call transitions a screen.
+- **1 is the landscape Grand Concert skip confirm (42633c), called `dialog`.** It is labelled unknown because the recorder crops the landscape view. It is a real Cancel/OK dialog.
+
+No refusal or misread here can make the bot act wrongly: it waits on `unknown`, and the dialog is one the registry would cancel. The gap is a labelling convention to settle on dev, then a round 6 on a new golden session.
+
+golden-f is now dev.

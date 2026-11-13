@@ -1,0 +1,322 @@
+{
+  "split": "golden",
+  "session": "golden-f",
+  "frames": 511,
+  "screens": {
+    "n": 336,
+    "correct": 331,
+    "accuracy": 0.9851190476190477,
+    "transition_n": 175,
+    "transition_called": 69,
+    "confusion": [
+      {
+        "label": "event_dialogue",
+        "predicted": "unknown",
+        "count": 4
+      },
+      {
+        "label": "unknown",
+        "predicted": "dialog",
+        "count": 1
+      }
+    ]
+  },
+  "readers": {
+    "turn": {
+      "name": "turn",
+      "screen": "career_turn",
+      "frames": 41,
+      "moving_n": 0,
+      "moving_read": 0,
+      "fields": {
+        "speed": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "stamina": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "power": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "guts": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "wit": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "speed_cap": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "stamina_cap": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "power_cap": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "guts_cap": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "wit_cap": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "sp": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "turn": {
+          "n": 34,
+          "exact": 34,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "concert_in": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "goal_left": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "mood": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "da": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "pa": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "vo": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "vi": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "co": {
+          "n": 41,
+          "exact": 41,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        }
+      }
+    },
+    "training": {
+      "name": "training",
+      "screen": "training_preview",
+      "frames": 87,
+      "moving_n": 8,
+      "moving_read": 0,
+      "fields": {
+        "facility": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "level": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_speed": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_stamina": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_power": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_guts": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_wit": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_sp": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "failure": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "perf": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "bonds": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "hints": {
+          "n": 79,
+          "exact": 79,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        }
+      }
+    }
+  },
+  "latency": {
+    "classify": {
+      "n": 511,
+      "p50_ms": 13.93,
+      "p95_ms": 24.192
+    },
+    "turn": {
+      "n": 41,
+      "p50_ms": 56.434,
+      "p95_ms": 91.902
+    },
+    "training": {
+      "n": 87,
+      "p50_ms": 22.363,
+      "p95_ms": 47.189
+    }
+  },
+  "misses": [
+    {
+      "frame": "98ce0a96bcce",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "947c5fb77e1c",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "ed8c85c22ec8",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "42633ca6585b",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "dialog"
+    },
+    {
+      "frame": "fd912147c482",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    }
+  ]
+}
