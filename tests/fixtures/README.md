@@ -30,3 +30,10 @@ before the header label is drawn, glowing Race Day banner, half-faded TAP, Inspi
 scenes and over the Training header. Two folders hold frames that must classify as UNKNOWN: `unknown` (screens not
 catalogued: the Inspiration "GO!" screen, the Race Recommendations dialog) and `transition` (a "Concert in N turns"
 splash, a Race List header over an undrawn list); any template may match a `transition` frame half-drawn.
+
+`golden-d-*` come from golden round 3 (golden-d, a new Kitasan Black career, retired to dev 2026-11-13), added for
+what it missed: two career-setup pages (`unknown`: Scenario Select with Next, Support Formation with Start Career!;
+they carry the Home tab bar), the white Downloading screen and a small Now Loading over a dimmed screen (`loading`),
+a tutorial event choice with no Effects button (`event_choice`); in `readers/turn`, turns 2 and 4 with "?" in the
+concert box (no countdown, no performance panel yet) and turn 5, the first with the countdown; in
+`readers/training`, the performance "+6" (Composure) the old `gain_small` cut refused.

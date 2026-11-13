@@ -14,7 +14,8 @@ Fonts:
   (every settled frame whose banner splits into "<word> Lvl <n>").
 - turn_goal (solid, lavender digits), turn_mood, concert_digit, concert_word (light): the turn screen's turns left,
   mood word and concert countdown line ("16 turn(s)", "after this turn"), from every labelled career_turn frame whose
-  box splits as the reader expects.
+  box splits as the reader expects. concert_mark (solid, one glyph): the "?" in the concert box before the scenario
+  starts, from every career_turn frame labelled concert_in None.
 
 Dev frames only: golden frames are refused (glyph_build.dev_image). `--sessions` cuts from some dev sessions only,
 to measure the glyphs on a session they were not cut from.
@@ -58,8 +59,10 @@ from umabot.perception.readers.training import (  # noqa: E402
 )
 from umabot.perception.readers.turn import (  # noqa: E402
     AFTER_THIS_TURN,
+    CONCERT_MARK,
     GOAL_DIGITS,
     MOOD_WORD,
+    NOT_YET,
     TURN_BOXES,
     TURNS,
     concert_words,
@@ -86,6 +89,7 @@ LIGHT_FONTS: dict[str, tuple[int, bool, int]] = {
     "concert_word": (1, True, 160),
 }
 GOAL_INK = 40  # the turns-left digits are lavender on white (255 minus the darkest channel ~105; the panel 0-13)
+MARK_INK = 160  # the concert box's "?": its dark outline 160-205; the greyed box 120-160 (its gradient, bottom left)
 LIGHT_VARIANTS = 8  # the failure "N%" sits at many sub-pixel places (5 bubbles, centred text, the settle bounce)
 TURN_FONTS: dict[str, tuple[tuple[str, ...], str, int]] = {  # font: (label fields, text prefix, most chars)
     "turn_stat": (STATS, "", 4),
@@ -155,7 +159,13 @@ def turn_samples(ds: Dataset, sessions: set[str] | None) -> dict[str, list[Sampl
 
 def turn_text_samples(ds: Dataset, sessions: set[str] | None) -> dict[str, list[Sample]]:
     """Samples of the turn screen's turns left, mood word and concert line (the boxes the reader reads)."""
-    out: dict[str, list[Sample]] = {"turn_goal": [], "turn_mood": [], "concert_digit": [], "concert_word": []}
+    out: dict[str, list[Sample]] = {
+        "turn_goal": [],
+        "turn_mood": [],
+        "concert_digit": [],
+        "concert_word": [],
+        "concert_mark": [],
+    }
     m = SOLID_MARGIN
     for rec in ds.frames(split="dev", screen="career_turn"):
         if (sessions is not None and rec.session not in sessions) or "mood" not in rec.fields:
@@ -177,6 +187,10 @@ def turn_text_samples(ds: Dataset, sessions: set[str] | None) -> dict[str, list[
         if parts:
             out["turn_mood"].append(Sample(rec.id, lt, mood, f"{mood}@{union_box(parts)}"))
         concert = rec.fields.get("concert_in")
+        if "concert_in" in rec.fields and concert is None:  # labelled: the box shows "?" (no countdown yet)
+            x, y, w, h = CONCERT_MARK
+            crop = img[y - m : y + h + m, x - m : x + w + m].copy()
+            out["concert_mark"].append(Sample(rec.id, crop, NOT_YET, NOT_YET))
         try:
             lt, words = concert_words(img, LIGHT_FONTS["concert_word"][2])
         except Unsure:
@@ -247,7 +261,7 @@ def main(argv: list[str]) -> int:
     lib = TemplateLibrary(ROOT / "assets" / "templates")
     only = set(args.sessions) if args.sessions else None
     sessions = ", ".join(s for s, split in sorted(ds.sessions().items()) if split == "dev" and (not only or s in only))
-    text_fonts = {"turn_goal", "turn_mood", "concert_digit", "concert_word"}
+    text_fonts = {"turn_goal", "turn_mood", "concert_digit", "concert_word", "concert_mark"}
     wanted = set(args.fonts or ["gain", "gain_small", *TURN_FONTS, *LIGHT_FONTS, *text_fonts])
     jobs: dict[str, list[Sample]] = {}
     if wanted & {"gain", "gain_small"}:
@@ -265,6 +279,8 @@ def main(argv: list[str]) -> int:
             continue
         if name in TURN_FONTS:
             font, report = build_solid_font(name, ss, SOLID_INK, TURN_FONTS[name][2])
+        elif name == "concert_mark":
+            font, report = build_solid_font(name, ss, MARK_INK, 1, flat=True)  # one dark glyph on the greyed box
         elif name == "turn_goal":
             font, report = build_solid_font(name, ss, GOAL_INK, 2, flat=True)  # lavender on flat white
         elif name in LIGHT_FONTS:

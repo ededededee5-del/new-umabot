@@ -10,6 +10,14 @@ bouncing icon left out) and the concert line ("16 turn(s)": `concert_digit` per 
 or a mood not cut yet, a glyph cut by its box, a line of another shape), in one batch. A value read by glyphs is not
 read again by OCR: OCR costs ~30 ms a line on this laptop (ADR 0007), and OCR on these boxes had no wrong and no
 unsure read on the 143 dev turn frames, so it stays the fallback rather than a second vote.
+
+Before the Grand Concert starts (golden round 3: turns 1-4; the scenario starts on turn 4 and the countdown shows from
+turn 5) the concert box shows a "?" and there is no performance panel: `concert_not_yet` reads that "?" (one glyph of
+`concert_mark`, dark on the greyed box, with the residual and pixel-difference checks: a countdown cross-fading in
+or a fading box is Unsure). The reading then has no countdown and no performance (None, None), and the turn comes
+from the Make Debut goal, due on turn MAKE_DEBUT_TURN: turn = 12 - turns left (ruling in the M2 ledger). Whenever the
+date shows no month (Pre-Debut) and the goal names Make Debut, that goal is one more source the others must agree
+with.
 """
 
 from __future__ import annotations
@@ -62,6 +70,13 @@ GOAL_DIGITS: Box = (266, 56, 60, 46)
 MOOD_WORD: Box = (730, 126, 62, 21)
 CONCERT_LINE: Box = (272, 124, 100, 30)
 CONCERT_WORD_GAP = 4  # px between the blobs of one word; dev: digits and words 5+ apart, letters <= 3
+# The "?" the concert box shows before the scenario starts: one dark-outlined glyph at x 312-325, y 122-143 on all six
+# dev frames (golden-d turns 2-4); the box's gradient (bottom left) and border stay outside this box.
+CONCERT_MARK: Box = (296, 118, 44, 30)
+NOT_YET = "?"
+MAKE_DEBUT_TURN = 12  # Junior Year Late Jun; "Run in Junior Make Debut" counts down to it (ruling in the M2 ledger)
+_MAKE_DEBUT = re.compile(r"make\s*debut", re.IGNORECASE)
+GOAL_MIN_SCORE = 0.9  # the goal line names Make Debut only when OCR reads it at least this clearly
 AFTER_THIS_TURN = "after this turn"
 TURNS = "turn(s)"
 NUMBER_FONTS: dict[str, str] = {  # box -> glyph font
@@ -117,6 +132,7 @@ class TextFonts:
     mood: Font  # turn_mood: one light glyph per mood word
     concert_digit: Font  # light digits of the concert countdown
     concert_word: Font  # light whole glyphs: "turn(s)", "after this turn"
+    concert_mark: Font  # the "?" before the scenario starts (dark on the greyed box)
 
 
 def text_fonts() -> TextFonts:
@@ -125,6 +141,7 @@ def text_fonts() -> TextFonts:
         mood=shipped_font("turn_mood"),
         concert_digit=shipped_font("concert_digit"),
         concert_word=shipped_font("concert_word"),
+        concert_mark=shipped_font("concert_mark"),
     )
 
 
@@ -188,25 +205,44 @@ def concert_glyphs(img: np.ndarray, fonts: TextFonts) -> int:
     return int(digits)
 
 
+def concert_not_yet(img: np.ndarray, fonts: TextFonts) -> bool:
+    """True when the concert box shows its "?" (the scenario has not started: no countdown, no performance panel).
+    Unsure unless that one glyph reads clearly: anything else in its box, a faded or blended "?", no "?" at all."""
+    r = read_solid_number(img, fonts.concert_mark, CONCERT_MARK, "concert_in")
+    if r.text != NOT_YET:
+        raise Unsure("concert_in", f"mark read {r.text!r}")
+    return True
+
+
 def energy_percent(img: np.ndarray) -> int:
     bar = to_reference(img)[ENERGY_ROWS[0] : ENERGY_ROWS[1], ENERGY_COLS[0] : ENERGY_COLS[1]]
     sat = cv2.cvtColor(bar, cv2.COLOR_BGR2HSV)[:, :, 1].mean(axis=0)
     return round(float((sat > ENERGY_SATURATION).mean()) * 100)
 
 
-def turn_from(year: Year, date_turn: int | None, concert_in: int | None, concert_turns: tuple[int, ...]) -> int:
+def turn_from(
+    year: Year,
+    date_turn: int | None,
+    concert_in: int | None,
+    concert_turns: tuple[int, ...],
+    debut_left: int | None = None,
+) -> int:
+    """The turn from the date, the concert countdown and, when the date shows no month, the Make Debut goal
+    (`debut_left`: turns left until it). Every source there is must agree; none at all is Unsure."""
     from_concert = None
     if concert_in is not None and date_turn is not None:
         upcoming = [c for c in concert_turns if c >= date_turn]
         from_concert = upcoming[0] - concert_in if upcoming else None
     elif concert_in is not None and year == "junior":
         from_concert = concert_turns[0] - concert_in  # Pre-Debut shows no month; the first concert ends turn 24
-    if date_turn is not None and from_concert is not None and date_turn != from_concert:
-        raise Unsure("turn", f"date says {date_turn}, concert countdown says {from_concert}")
-    turn = date_turn if date_turn is not None else from_concert
-    if turn is None:
-        raise Unsure("turn", "no month in the date and no concert countdown")
-    return turn
+    from_goal = MAKE_DEBUT_TURN - debut_left if debut_left is not None and date_turn is None else None
+    said = {"date": date_turn, "concert countdown": from_concert, "Make Debut goal": from_goal}
+    known = {k: v for k, v in said.items() if v is not None}
+    if len(set(known.values())) > 1:
+        raise Unsure("turn", ", ".join(f"{k} says {v}" for k, v in known.items()))
+    if not known:
+        raise Unsure("turn", "no month in the date, no concert countdown and no Make Debut goal")
+    return next(iter(known.values()))
 
 
 def read_turn(
@@ -218,18 +254,23 @@ def read_turn(
 ) -> TurnState:
     img = to_reference(frame.image)
     fonts = fonts or text_fonts()
-    glyphs: dict[str, str] = {}
-    for key, font in NUMBER_FONTS.items():
-        with contextlib.suppress(Unsure):  # refused: OCR reads it
-            glyphs[key] = read_solid_number(img, shipped_font(font), TURN_BOXES[key], key).text
     texts: dict[str, int | Mood] = {}
     for key, read in (("goal_left", goal_glyphs), ("mood", mood_glyphs), ("concert_in", concert_glyphs)):
         with contextlib.suppress(Unsure):  # refused: OCR reads it
             texts[key] = read(img, fonts)
+    not_yet = False  # the concert box shows "?": no countdown and no performance panel yet
+    if "concert_in" not in texts:
+        with contextlib.suppress(Unsure):  # refused: OCR reads the box, as before
+            not_yet = concert_not_yet(img, fonts)
+    numbers = [k for k in NUMBER_FONTS if not (not_yet and k in PERF)]
+    glyphs: dict[str, str] = {}
+    for key in numbers:
+        with contextlib.suppress(Unsure):  # refused: OCR reads it
+            glyphs[key] = read_solid_number(img, shipped_font(NUMBER_FONTS[key]), TURN_BOXES[key], key).text
     # The date, the goal and what the glyphs refused, in one OCR batch; then everything parsed in the old order.
     ocr_keys = [
-        *(k for k in TEXT_BOXES if k in OCR_ALWAYS or k not in texts),
-        *(k for k in NUMBER_FONTS if k not in glyphs),
+        *(k for k in TEXT_BOXES if k in OCR_ALWAYS or (k not in texts and not (not_yet and k == "concert_in"))),
+        *(k for k in numbers if k not in glyphs),
     ]
     reads = dict(zip(ocr_keys, ocr.read_texts_scored(img, [TURN_BOXES[k] for k in ocr_keys]), strict=True))
 
@@ -243,8 +284,10 @@ def read_turn(
 
     date_text = reads["date"][0]
     year, date_turn = parse_date(date_text)
-    if "concert_in" in texts:
-        concert_in: int | None = int(texts["concert_in"])
+    if not_yet:
+        concert_in: int | None = None
+    elif "concert_in" in texts:
+        concert_in = int(texts["concert_in"])
     else:
         concert_text, concert_score = reads["concert_in"]
         concert_in = parse_concert(concert_text) if concert_score >= 0.9 else None
@@ -264,11 +307,13 @@ def read_turn(
     for s in STATS:
         if stats[s] > caps[s]:
             raise Unsure(s, f"{stats[s]} above its cap {caps[s]}")
+    goal_text, goal_score = reads["goal"]
+    debut = date_turn is None and goal_score >= GOAL_MIN_SCORE and _MAKE_DEBUT.search(goal_text) is not None
     return TurnState(
         year=year,
-        turn=turn_from(year, date_turn, concert_in, concert_turns),
+        turn=turn_from(year, date_turn, concert_in, concert_turns, goal_left if debut else None),
         date_text=date_text,
-        goal_text=reads["goal"][0],
+        goal_text=goal_text,
         goal_turns_left=goal_left,
         energy=energy_percent(img),
         mood=mood,
@@ -277,5 +322,5 @@ def read_turn(
         skill_pts=num("sp", 0, 9999, "skill_pts"),
         infirmary_active=False,
         concert_in=concert_in,
-        performance={p: num(p, 0, 400) for p in PERF},
+        performance=None if not_yet else {p: num(p, 0, 400) for p in PERF},
     )

@@ -471,11 +471,11 @@ def build_solid_font(
         for i, _, part in occ:
             ranked = part_scores(samples[i].crop, font, part)
             mine = next(r for r in ranked if r.char == ch)
-            rival = next(r for r in ranked if r.char != ch)
+            rival = next((r for r in ranked if r.char != ch), None)  # a one-char font has none (char_at: -1)
             true[ch].append(mine.score)
             diffs.append(pixel_diff(samples[i].crop, mine))
             residuals.append(residual_ink(samples[i].crop, mine))
-            leads.append(mine.score - rival.score)
+            leads.append(mine.score - (rival.score if rival is not None else -1.0))
     lo, hi = ACCEPT_RANGE
     checked = light if flat is None else flat
     font = replace(
@@ -577,7 +577,7 @@ def write_font(font: Font, directory: Path, report: dict[str, object], note: str
     known = (PREFIX, PLUS, *DIGITS, "/", "%")
     for ch in (*known, *sorted(c for c in font.glyphs if c not in known)):
         for i, g in enumerate(font.glyphs.get(ch, ())):
-            stem = {PREFIX: "chevron", PLUS: "plus", "/": "slash", "%": "percent"}.get(ch, ch)
+            stem = {PREFIX: "chevron", PLUS: "plus", "/": "slash", "%": "percent", "?": "question"}.get(ch, ch)
             fname = f"{re.sub(r'[^A-Za-z0-9]+', '_', stem).strip('_')}_{i}.png"  # "turn(s)" -> turn_s_0.png
             rgba = np.dstack([g.image, g.mask * 255]).astype(np.uint8)
             cv2.imwrite(str(directory / fname), rgba)

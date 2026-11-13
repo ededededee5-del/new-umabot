@@ -1,4 +1,4 @@
-# Cut by tools/cut_glyphs.py from 392 labelled samples on dev sessions dev-a, dev-d, golden-b, golden-c. Each glyph lists the frames its variant was cut from.
+# Cut by tools/cut_glyphs.py from 479 labelled samples on dev sessions dev-a, dev-d, golden-b, golden-c, golden-d. Each glyph lists the frames its variant was cut from.
 name = "gain_small"
 kind = "plus"
 
@@ -10,7 +10,7 @@ plus_slack = 3
 max_digits = 3
 
 [thresholds]
-# from 392 dev samples: lowest true score per char {'+': 0.961, '0': 0.95, '1': 0.963, '2': 0.956, '3': 0.953, '4': 0.964, '5': 0.953, '6': 0.958, '7': 0.978, '8': 0.954, '9': 0.963},
+# from 479 dev samples: lowest true score per char {'+': 0.961, '0': 0.951, '1': 0.963, '2': 0.956, '3': 0.953, '4': 0.961, '5': 0.952, '6': 0.952, '7': 0.978, '8': 0.954, '9': 0.963},
 # smallest lead of a true digit over the runner-up 0.134,
 # highest best score in an empty slot 0.38,
 # largest pixel difference of a true glyph 10.8
@@ -31,7 +31,7 @@ char = "0"
 file = "0_0.png"
 dx = -2
 dy = -3
-sources = ["2bd1364e28d2", "290aec76e567", "dd5ef856e7c0", "2eb9fdffd068", "b76b7f018b70", "ceafccf84f07"]
+sources = ["57a6f2cb8479", "34b25afdf676", "2850e8a3269f", "1d8407a1e3f0", "05570b88bded"]
 
 [[glyph]]
 char = "1"
@@ -52,7 +52,7 @@ char = "1"
 file = "1_2.png"
 dx = 0
 dy = -3
-sources = ["3b1756fe7ea5", "3b27050e86ab", "ea611656cec7", "157fff376f9c", "324eac6bfef6"]
+sources = ["3b1756fe7ea5", "3b27050e86ab", "ea611656cec7", "157fff376f9c", "324eac6bfef6", "69d6b6a80310"]
 
 [[glyph]]
 char = "2"
@@ -87,7 +87,7 @@ char = "3"
 file = "3_0.png"
 dx = -3
 dy = -3
-sources = ["ab7e3c19c283", "9151fffcb52e", "4457dc9dedf8", "ac3795bd4842", "31fb7bc4cf03", "c161f4f61400", "986d0ca4a9a4", "9fd31926ab23", "e6eabd015521"]
+sources = ["ab7e3c19c283", "9151fffcb52e", "4457dc9dedf8", "ac3795bd4842", "31fb7bc4cf03", "c161f4f61400", "986d0ca4a9a4", "9fd31926ab23", "e6eabd015521", "986416185301", "2e9e6cfb54a9", "0a35e3d3991d", "412a83da59af", "b4197247501a", "f18c0cfc3930"]
 
 [[glyph]]
 char = "3"
@@ -108,21 +108,35 @@ char = "5"
 file = "5_0.png"
 dx = -2
 dy = -3
-sources = ["749573e1b07d", "8bd6bac5d6c1", "0cf235d3bdac", "f7e194701483", "d109f3c29dc7", "9beb69015a07", "bdd603c69ec9", "72f34e660b5b", "8946399c8453", "55d53a8795e8", "232669215d89", "c3eeb04ea713"]
+sources = ["749573e1b07d", "8bd6bac5d6c1", "0cf235d3bdac", "f7e194701483", "d109f3c29dc7", "9beb69015a07", "bdd603c69ec9", "72f34e660b5b", "8946399c8453", "55d53a8795e8", "232669215d89", "c3eeb04ea713", "f57a471f85aa", "4caf391ebeb8"]
 
 [[glyph]]
 char = "5"
 file = "5_1.png"
 dx = -2
 dy = -3
-sources = ["fcbecdd4d1aa", "eb3bcacb8cfb", "ee02baa39faa", "a5d5147972ed", "72f93be0e264", "a315b0a255b6", "76ce632ef742", "8111c2766064", "7be829bd8e33", "e4979e6d2578"]
+sources = ["fcbecdd4d1aa", "eb3bcacb8cfb", "ee02baa39faa", "a5d5147972ed", "72f93be0e264", "a315b0a255b6", "76ce632ef742", "8111c2766064", "7be829bd8e33", "e4979e6d2578", "24b11d58584c", "6f68e4c8b7f1", "893bacfa3a67"]
 
 [[glyph]]
 char = "6"
 file = "6_0.png"
 dx = -2
 dy = -3
-sources = ["c870fc129389"]
+sources = ["5ebe3fc74f45", "c14c872d4314"]
+
+[[glyph]]
+char = "6"
+file = "6_1.png"
+dx = -2
+dy = -3
+sources = ["08816e825c0b"]
+
+[[glyph]]
+char = "6"
+file = "6_2.png"
+dx = -2
+dy = -3
+sources = ["c870fc129389", "cd41e8470966", "fb5ef4047f86"]
 
 [[glyph]]
 char = "7"
@@ -150,7 +164,7 @@ char = "7"
 file = "7_3.png"
 dx = -1
 dy = -3
-sources = ["21170864db92", "7cc240ba9346", "54f988bf90b2"]
+sources = ["21170864db92", "7cc240ba9346", "54f988bf90b2", "a56499e48a2b"]
 
 [[glyph]]
 char = "8"
@@ -185,11 +199,11 @@ char = "9"
 file = "9_0.png"
 dx = -2
 dy = -3
-sources = ["0eacf30b341f"]
+sources = ["0eacf30b341f", "1820c0ae8252", "cd59f71a06e9"]
 
 [[glyph]]
 char = "9"
 file = "9_1.png"
 dx = -2
 dy = -3
-sources = ["27e59418cce0", "4ecfe1587fc2"]
+sources = ["27e59418cce0", "4ecfe1587fc2", "44203103b4f0", "4c058f329dfa", "151b7ebdd13a"]

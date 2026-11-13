@@ -269,6 +269,94 @@ def test_four_digit_stats_need_no_ocr(name: str) -> None:
     assert s.caps == {"speed": 1638, "stamina": 1300, "power": 1308, "guts": 1506, "wit": 1311}
 
 
+# --- golden round 3: before the Grand Concert starts (turn 5) the concert box shows "?" and there is no performance
+# panel. The turn then comes from the Make Debut goal, due on turn 12 (golden-d 79e2c5: turn 5, concert 19, goal 7).
+
+EARLY = {  # golden-d (now dev), labels set by eye: turn 2 and turn 4
+    "golden-d-2b7b6f6d7d8d.png": (2, 10, {"speed": 212, "stamina": 163, "power": 92, "guts": 131, "wit": 109}, 125),
+    "golden-d-059f11cbb8e2.png": (4, 8, {"speed": 217, "stamina": 173, "power": 92, "guts": 137, "wit": 119}, 139),
+}
+PRE_DEBUT = {"date": "Junior Year Pre-Debut", "goal": "Run in Junior Make Debut", "mood": "NORMAL"}
+CT = (24, 36, 48, 60, 72)
+
+
+@pytest.mark.parametrize("name", sorted(EARLY))
+def test_before_the_concert_starts_there_is_no_countdown_and_no_performance(name: str) -> None:
+    turn, goal_left, stats, sp = EARLY[name]
+    o = ScriptedTurnOcr(PRE_DEBUT)
+    s = read_turn(frame(cv2.imread(str(TURN_C / name))), o, LIB)
+    assert (s.turn, s.concert_in, s.performance) == (turn, None, None)
+    assert (s.goal_turns_left, s.mood) == (goal_left, Mood.NORMAL)
+    assert s.stats == stats and s.skill_pts == sp
+    assert s.caps == {"speed": 1620, "stamina": 1320, "power": 1300, "guts": 1504, "wit": 1309}
+    assert not [n for b in o.batches for n in b if n in ("concert_in", "da", "pa", "vo", "vi", "co")]
+
+
+def test_the_concert_mark_is_read_by_a_glyph() -> None:
+    from umabot.perception.readers.turn import concert_not_yet, text_fonts
+
+    fonts = text_fonts()
+    assert concert_not_yet(cv2.imread(str(TURN_C / "golden-d-2b7b6f6d7d8d.png")), fonts)
+    for countdown in (FS_TURN, TURN_C / "golden-d-79e2c5a1b3f0.png", TURN_C / "golden-c-6a7eb0a45e8e.png"):
+        with pytest.raises(Unsure, match="concert_in"):
+            concert_not_yet(cv2.imread(str(countdown)), fonts)
+
+
+def test_turn_from_the_make_debut_goal() -> None:
+    assert turn_from("junior", None, None, CT, debut_left=10) == 2
+    assert turn_from("junior", None, 19, CT, debut_left=7) == 5  # golden-d 79e2c5: both sources agree
+    assert turn_from("junior", None, 16, CT, debut_left=4) == 8  # FS_TURN
+    with pytest.raises(Unsure, match="turn"):
+        turn_from("junior", None, 16, CT, debut_left=5)
+    with pytest.raises(Unsure, match="turn"):
+        turn_from("junior", None, None, CT)
+
+
+def test_without_the_make_debut_goal_an_early_turn_is_unsure() -> None:  # nothing else says which turn it is
+    img = cv2.imread(str(TURN_C / "golden-d-2b7b6f6d7d8d.png"))
+    with pytest.raises(Unsure, match="turn"):
+        read_turn(frame(img), ScriptedTurnOcr({**PRE_DEBUT, "goal": "Win the Grand Concert"}), LIB)
+
+
+Q_BOX = (262, 112, 124, 48)  # the concert box, "?" or countdown
+
+
+@pytest.mark.parametrize("alpha", [0.15, 0.25, 0.5, 0.75])
+def test_a_countdown_blended_over_the_mark_is_never_read_as_no_countdown(alpha: float) -> None:
+    """A "?" that can't be told from a cross-fade with the countdown box is Unsure, never 'no countdown'."""
+    from umabot.perception.readers.turn import concert_not_yet, text_fonts
+
+    img = cv2.imread(str(TURN_C / "golden-d-2b7b6f6d7d8d.png")).astype(np.float32)
+    other = cv2.imread(str(TURN_C / "golden-d-79e2c5a1b3f0.png")).astype(np.float32)
+    x, y, w, h = Q_BOX
+    img[y : y + h, x : x + w] = (1 - alpha) * img[y : y + h, x : x + w] + alpha * other[y : y + h, x : x + w]
+    mixed = img.astype(np.uint8)
+    with pytest.raises(Unsure, match="concert_in"):
+        concert_not_yet(mixed, text_fonts())
+    with pytest.raises(Unsure):
+        read_turn(frame(mixed), ScriptedTurnOcr(PRE_DEBUT), LIB)
+
+
+@pytest.mark.parametrize("towards", [0, 255])
+def test_a_fading_mark_is_unsure(towards: int) -> None:  # the box drawn half way in (or out) over black or white
+    from umabot.perception.readers.turn import concert_not_yet, text_fonts
+
+    img = cv2.imread(str(TURN_C / "golden-d-2b7b6f6d7d8d.png")).astype(np.float32)
+    x, y, w, h = Q_BOX
+    img[y : y + h, x : x + w] = 0.5 * img[y : y + h, x : x + w] + 0.5 * towards
+    with pytest.raises(Unsure, match="concert_in"):
+        concert_not_yet(img.astype(np.uint8), text_fonts())
+
+
+def test_a_digit_pasted_beside_the_mark_is_unsure() -> None:  # stray ink in the mark's box: not the plain "?"
+    from umabot.perception.readers.turn import concert_not_yet, text_fonts
+
+    img = cv2.imread(str(TURN_C / "golden-d-2b7b6f6d7d8d.png"))
+    img[124:142, 330:338] = (120, 60, 90)  # a dark purple stroke right of the "?"
+    with pytest.raises(Unsure, match="concert_in"):
+        concert_not_yet(img, text_fonts())
+
+
 def test_a_number_the_glyphs_refuse_is_read_by_ocr() -> None:  # e.g. a cap with an 8: no '8' cut for caps yet
     img = cv2.imread(str(FS_TURN)).copy()
     img[730:742, 330:342] = img[730:742, 329:330]  # smudge the middle 3 of "233"
