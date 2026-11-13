@@ -33,3 +33,17 @@ game:
 paths:
   runs_dir: runs                    # one folder per run: log.jsonl and saved frames
   templates_dir: assets/templates
+
+notify:
+  windows: true           # Windows toast when the bot pauses, restarts or needs you
+  discord_webhook: ""     # empty = off. Paste a Discord webhook URL (https://discord.com/api/webhooks/...) to get the same messages there; don't commit it
+  repeat_after_s: 600.0   # seconds: the same message is sent at most once in this time
+
+watchdog:                 # `umabot watch -- <command>` runs the bot under a watchdog process
+  hang_s: 90.0            # seconds without main-loop progress (and not paused with F8) -> kill and restart with --resume
+  startup_grace_s: 60.0   # seconds after a (re)start before the hang check applies
+  check_s: 5.0            # seconds between checks
+  beat_s: 5.0             # seconds between the bot's alive/paused/RAM reports
+  max_rss_mb: 1500.0      # MB of RAM: more -> kill and restart
+  max_restarts: 3         # restarts allowed per window_s; one more failure -> pause and notify
+  window_s: 3600.0        # seconds

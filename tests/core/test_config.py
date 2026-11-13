@@ -47,6 +47,21 @@ def test_game_lifecycle_defaults() -> None:
     assert (g.steam_app_id, g.launch_timeout_s, g.close_timeout_s) == (3224770, 180.0, 10.0)
 
 
+def test_watchdog_and_notify_defaults() -> None:
+    cfg = UmabotConfig()
+    w, n = cfg.watchdog, cfg.notify
+    assert (w.hang_s, w.startup_grace_s, w.check_s, w.beat_s) == (90.0, 60.0, 5.0, 5.0)
+    assert (w.max_rss_mb, w.max_restarts, w.window_s) == (1500.0, 3, 3600.0)
+    assert (n.windows, n.discord_webhook, n.repeat_after_s) == (True, "", 600.0)
+
+
+def test_watchdog_hang_must_outlast_the_beat(tmp_path: Path) -> None:
+    p = tmp_path / "c.yaml"
+    p.write_text("watchdog:\n  hang_s: 5\n  beat_s: 5\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="hang_s"):
+        load_config(p)
+
+
 def test_shipped_config_matches_defaults() -> None:
     assert load_config(ROOT / "config" / "umabot.yaml") == UmabotConfig()
 

@@ -72,6 +72,37 @@ class GameConfig(_Section):
     close_timeout_s: float = Field(10.0, gt=0)  # wait per close stage (WM_CLOSE, then taskkill), seconds
 
 
+DISCORD_WEBHOOK_PREFIXES = ("https://discord.com/api/webhooks/", "https://discordapp.com/api/webhooks/")
+
+
+class NotifyConfig(_Section):
+    windows: bool = True  # Windows toast notifications
+    discord_webhook: str = ""  # empty = off; only a Discord webhook URL the owner pasted (design §7 call 2)
+    repeat_after_s: float = Field(600.0, gt=0)  # the same message at most once per this many seconds
+
+    @model_validator(mode="after")
+    def _webhook_url(self) -> NotifyConfig:
+        if self.discord_webhook and not self.discord_webhook.startswith(DISCORD_WEBHOOK_PREFIXES):
+            raise ValueError(f"discord_webhook must be empty or start with {' or '.join(DISCORD_WEBHOOK_PREFIXES)}")
+        return self
+
+
+class WatchdogConfig(_Section):
+    hang_s: float = Field(90.0, gt=0)  # no main-loop progress this long (s) = hung: kill and restart
+    startup_grace_s: float = Field(60.0, ge=0)  # no hang check this long after (re)starting the bot, seconds
+    check_s: float = Field(5.0, gt=0)  # how often the watchdog looks, seconds
+    beat_s: float = Field(5.0, gt=0)  # how often the bot's background thread reports alive/paused/RAM, seconds
+    max_rss_mb: float = Field(1500.0, gt=0)  # RAM ceiling, MB (prompt §2): over it = kill and restart
+    max_restarts: int = Field(3, ge=0)  # restarts allowed within window_s; one more failure = pause + notify
+    window_s: float = Field(3600.0, gt=0)  # seconds
+
+    @model_validator(mode="after")
+    def _hang_outlasts_beat(self) -> WatchdogConfig:
+        if self.hang_s <= self.beat_s:
+            raise ValueError("hang_s must be longer than beat_s, or a paused bot would look hung")
+        return self
+
+
 class PathsConfig(_Section):
     runs_dir: Path = Path("runs")  # logs and saved frames, one folder per run
     templates_dir: Path = Path("assets/templates")
@@ -83,6 +114,8 @@ class UmabotConfig(_Section):
     capture: CaptureConfig = CaptureConfig()
     game: GameConfig = GameConfig()
     paths: PathsConfig = PathsConfig()
+    notify: NotifyConfig = NotifyConfig()
+    watchdog: WatchdogConfig = WatchdogConfig()
 
 
 def load_config(path: Path = DEFAULT_PATH) -> UmabotConfig:
