@@ -107,7 +107,8 @@ function renderSide() {
     });
     nav.appendChild(b);
   }
-  $("#sideFooter").textContent = screen === "run" ? "F8 pause · F9 stop · mouse to a corner = emergency stop" : `Umabot ${state ? state.version : ""}`;
+  const k = keys();
+  $("#sideFooter").textContent = screen === "run" ? `${k.pause} pause · ${k.stop} stop · mouse to a corner = emergency stop` : `Umabot ${state ? state.version : ""}`;
 }
 
 function renderSettingsPage() {
@@ -201,7 +202,7 @@ function renderSettings() {
   $("#soundStop").checked = s.sound_on_stop;
   $("#keepSide").checked = s.keep_over_side_panel;
   $("#iconLabel").textContent = s.icon ? "Your image" : "Default icon";
-  const iconSrc = state.icon_url + (s.icon ? `?v=${s.icon.length}${state.settings.accent}` : "");
+  const iconSrc = state.icon_url;  // carries ?v=<file time> for a custom icon
   if ($("#iconPreview").getAttribute("src") !== iconSrc) $("#iconPreview").src = iconSrc;
   $("#dryRunState").textContent = state.safety.dry_run_setting ? "Dry run only" : "Live allowed";
   $("#dryRunState").className = `value ${state.safety.dry_run_setting ? "ok" : "warn"}`;
@@ -223,7 +224,10 @@ function segmented(sel, options, current, onPick) {
 function renderNotice() {
   const live = state.safety.live_session;
   $("#notice").classList.toggle("live", live);
-  $("#noticeText").textContent = live ? "LIVE. The bot is using your mouse. F8 pauses, F9 stops." : "Dry run is on. The bot watches and decides but never clicks.";
+  const k = keys();
+  $("#noticeText").textContent = live ? `LIVE. The bot is using your mouse. ${k.pause} pauses, ${k.stop} stops.` : "Dry run is on. The bot watches and decides but never clicks.";
+  $("#keyPause").textContent = k.pause;
+  $("#keyStop").textContent = k.stop;
   $("#noticeBtn").textContent = live ? "Switch to dry run" : "Go live…";
 }
 
@@ -273,7 +277,8 @@ function confirmDialog(text) {
 
 async function goLive() {
   if (!state.running) { toast("Start a run first."); return; }
-  if (!(await confirmDialog("Go live? The bot will use your mouse to play. F8 pauses, F9 stops, mouse to a corner is an emergency stop."))) return;
+  const k = keys();
+  if (!(await confirmDialog(`Go live? The bot will use your mouse to play. ${k.pause} pauses, ${k.stop} stops, mouse to a corner is an emergency stop.`))) return;
   const r = await api.go_live();
   toast(r.ok ? "Live." : r.message);
   await refresh();
@@ -285,7 +290,13 @@ function wire() {
   $("#btnMin").addEventListener("click", () => api.window_minimize && api.window_minimize());
   $("#btnMax").addEventListener("click", () => api.window_toggle_maximize && api.window_toggle_maximize());
   $("#btnClose").addEventListener("click", () => api.window_close && api.window_close());
-  const start = async () => { await api.start_run(); show("run"); await refresh(); };
+  let starting = false;
+  const start = async () => {
+    if (starting) return;
+    starting = true;
+    $("#btnStart").disabled = $("#btnRunStart").disabled = true;
+    try { await api.start_run(); show("run"); } finally { starting = false; await refresh(); }
+  };
   $("#btnStart").addEventListener("click", () => (state.running ? show("run") : start()));
   $("#btnRunStart").addEventListener("click", start);
   $("#btnRunStop").addEventListener("click", async () => { await api.stop_run(); });
@@ -320,6 +331,8 @@ function wire() {
   $("#confirmLive").addEventListener("cancel", () => { pending && pending(false); pending = null; });
 }
 
+function keys() { return (state && state.keys) || { pause: "F8", stop: "F9" }; }
+
 async function boot() {
   api = window.pywebview && window.pywebview.api ? window.pywebview.api : mockApi();
   wire();
@@ -330,5 +343,9 @@ async function boot() {
 }
 
 let booted = false;
-window.addEventListener("pywebviewready", () => { if (!booted) { booted = true; boot(); } });
-window.addEventListener("load", () => setTimeout(() => { if (!booted) { booted = true; boot(); } }, 1500));
+window.addEventListener("pywebviewready", () => {
+  if (!booted) { booted = true; boot(); return; }
+  if (window.pywebview && window.pywebview.api && api !== window.pywebview.api) { api = window.pywebview.api; refresh(); }  // booted on the preview stub; switch to the real bot
+});
+// Plain-browser preview only: the desktop app always has window.pywebview, even before its API is ready.
+window.addEventListener("load", () => setTimeout(() => { if (!booted && !window.pywebview) { booted = true; boot(); } }, 1500));

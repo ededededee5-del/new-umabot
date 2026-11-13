@@ -40,3 +40,31 @@ def test_update_saves(tmp_path):
     store.update({"glass": False, "background_file": "abc.png"})
     raw = json.loads((tmp_path / "s.json").read_text(encoding="utf-8"))
     assert raw["glass"] is False and raw["background_file"] == "abc.png"
+
+
+def test_concurrent_updates_keep_both_changes(tmp_path):
+    import threading
+
+    store = SettingsStore(tmp_path / "app.json")
+    errors = []
+
+    def dims():
+        try:
+            for i in range(40):
+                store.update({"dim": i})
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+
+    def hide():
+        try:
+            for _ in range(40):
+                store.update({"hide_names": True})
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+
+    ts = [threading.Thread(target=dims), threading.Thread(target=hide)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert errors == []
+    s = store.load()
+    assert s.dim == 39 and s.hide_names is True

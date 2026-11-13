@@ -33,6 +33,8 @@ class FakeBridge:
         self.started = 0
 
     def start(self):
+        if self.running:
+            return False
         self.started += 1
         self.running = True
         return True
@@ -162,3 +164,40 @@ def test_changelog_parsed(api):
 
 def test_parse_changelog_empty():
     assert parse_changelog("") == []
+
+
+def test_start_run_reports_whether_it_started(api):
+    a = api()
+    assert a.start_run()["started"] is True
+    assert a.start_run()["started"] is False
+
+
+def test_save_settings_ignores_internal_keys(api):
+    a = api()
+    out = a.save_settings({"icon": "C:/evil.ico", "background_file": "C:/x.png", "window": {"x": 1, "y": 1, "w": 900, "h": 700},
+                           "active_profile": "other", "theme": "Navy"})
+    assert out["theme"] == "Navy"
+    assert out["icon"] is None and out["background_file"] is None and out["window"] is None
+    assert out["active_profile"] == "maruzensky-mile"
+
+
+def test_state_reports_hotkeys_from_settings(api, tmp_path):
+    a = api()
+    (tmp_path / "settings.toml").write_text('dry_run = true\npause_key = "F6"\nstop_key = "F10"\n', encoding="utf-8")
+    assert a.get_state()["keys"] == {"pause": "F6", "stop": "F10"}
+
+
+def test_state_hotkeys_default_when_settings_bad(api, tmp_path):
+    a = api()
+    (tmp_path / "settings.toml").write_text("dry_run = true\nnot_a_setting = 1\n", encoding="utf-8")
+    assert a.get_state()["keys"] == {"pause": "F8", "stop": "F9"}
+
+
+def test_custom_icon_url_changes_with_the_file(api, tmp_path):
+    a = api(dialog_path=None)
+    src = tmp_path / "me.png"
+    Image.new("RGB", (40, 30), (200, 0, 0)).save(src)
+    a._dialogs.path = str(src)
+    assert a.choose_icon()["ok"]
+    url = a.get_state()["icon_url"]
+    assert url.startswith("user/icon.png?v=")

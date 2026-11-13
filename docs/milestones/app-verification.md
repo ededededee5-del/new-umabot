@@ -24,3 +24,29 @@ Found during the build:
 - The app opened behind the full-screen game the first time; it is reachable from the taskbar or with Alt+Tab.
 
 Test appearance settings were reset to the defaults afterwards and the generated test files removed.
+
+## Final review (2026-11-12)
+
+A fresh reviewer read the whole branch. No critical issues: every run starts dry, live needs Go live and
+`dry_run = false`, and the carat guard is untouched. Fixed, each with a test:
+
+- Two quick Start clicks launched two runners (only one stoppable from the UI): `BotBridge.start`/`go_live` now hold a
+  lock, the runner gets its own mouse, the page disables Start while starting, and the window moves over the side
+  panel only when a run really started.
+- The app ignored `pause_key`/`stop_key` from `settings.toml`: the app's controls and every hotkey label now use them.
+- Side-panel placement used physical pixels where pywebview wants logical ones (wrong at 125 % scaling).
+- A window closed while minimised (−32000) or on an unplugged monitor reopened off-screen: geometry is checked on save
+  and pulled onto the screen on load. Found while re-checking: the window also shrank a little every launch
+  (pywebview reports a smaller size than it was created with); the difference is now added back when saving.
+- Switching to dry run while a click waited for the game's focus could still let that click through: the live mouse
+  re-checks the switch right before the OS click.
+- The page could start on the browser-preview stub if pywebview was slow; it now waits for pywebview and switches to
+  the real API if it ever booted on the stub.
+- `save_settings` from the page only accepts appearance keys (not files, window or profile); settings writes are
+  locked; unreadable or oversized images and copy errors come back as messages, not exceptions; a new custom icon
+  refreshes its preview.
+
+Left as minor, not fixed: hide names doesn't rewrite lines already in the console; clicks and F8 pauses don't show in
+the console (the live mouse logs with `print`); Start doesn't focus the game (design §8.2); the 2 s refresh resets a
+slider being dragged; `set_dry_run` writes in place (fails safe: a cut-off file reads as dry run). When milestone 2
+adds clicks, they go through `Actor`, never the runner's mouse directly.

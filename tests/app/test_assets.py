@@ -82,3 +82,16 @@ def test_default_icon_exists_after_call():
 def test_import_icon_writes_preview_png(tmp_path, data_dir):
     import_icon(_png(tmp_path / "icon.png", (300, 300)))
     assert (data_dir / "web_user" / "icon.png").exists()
+
+
+def test_decompression_bomb_icon_is_an_asset_error(tmp_path, monkeypatch):
+    from PIL import Image as PILImage
+
+    from umabot.app import assets
+
+    monkeypatch.setenv("UMABOT_DATA_DIR", str(tmp_path / "data"))
+    src = tmp_path / "big.png"
+    PILImage.new("RGB", (64, 64)).save(src)
+    monkeypatch.setattr(PILImage, "MAX_IMAGE_PIXELS", 100)
+    with pytest.raises(assets.AssetError):
+        assets.import_icon(src)

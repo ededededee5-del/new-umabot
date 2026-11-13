@@ -13,6 +13,9 @@ from umabot.app.settings_store import SettingsStore
 from umabot.app.settings_toml import read_dry_run, set_dry_run
 
 ROOT = Path(__file__).resolve().parents[2]
+# Keys the page may change. Files, the window and the profile are set by Python only.
+JS_SETTABLE = {"theme", "accent", "background", "dim", "blur", "glass", "density", "hide_names", "sound_on_stop",
+               "keep_over_side_panel"}
 _HEADING = re.compile(r"^##\s+(\S+)\s+[—-]\s+(\S+)\s*$")
 
 
@@ -98,10 +101,12 @@ class AppApi:
         except OSError:
             changelog = []
         preview = assets.user_web_dir() / "icon.png"
+        icon_url = f"user/icon.png?v={preview.stat().st_mtime_ns}" if s.icon and preview.exists() else "icon.ico"
         return {
             "settings": s.to_dict(),
             "background_url": assets.background_url(s.background_file),
-            "icon_url": "user/icon.png" if s.icon and preview.exists() else "icon.ico",
+            "icon_url": icon_url,
+            "keys": self._keys(),
             "profile": profile,
             "game": self._game(),
             "safety": self._safety(),
@@ -109,6 +114,15 @@ class AppApi:
             "version": self._version,
             "changelog": changelog,
         }
+
+    def _keys(self) -> dict:
+        from umabot.config import Settings, load_settings
+
+        try:
+            st = load_settings(self._settings_toml)
+        except (OSError, ValueError, TypeError):
+            st = Settings()
+        return {"pause": st.pause_key, "stop": st.stop_key}
 
     def _safety(self) -> dict:
         return {"dry_run_setting": read_dry_run(self._settings_toml), "live_session": bool(self._bridge.live_session)}
@@ -121,8 +135,8 @@ class AppApi:
         return [{"kind": e.kind, "text": e.text, "t": e.t} for e in events]
 
     def start_run(self) -> dict:
-        self._bridge.start()
-        return {"running": bool(self._bridge.running)}
+        started = bool(self._bridge.start())
+        return {"started": started, "running": bool(self._bridge.running)}
 
     def stop_run(self) -> dict:
         self._bridge.stop()
@@ -144,7 +158,8 @@ class AppApi:
 
     # --- settings and files ------------------------------------------------
     def save_settings(self, changes: dict) -> dict:
-        return self._store.update(dict(changes or {})).to_dict()
+        allowed = {k: v for k, v in dict(changes or {}).items() if k in JS_SETTABLE}
+        return self._store.update(allowed).to_dict()
 
     def choose_background(self, kind: str) -> dict:
         patterns = ("Pictures (*.png;*.jpg;*.jpeg;*.webp)",) if kind == "picture" else \

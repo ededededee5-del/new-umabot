@@ -58,12 +58,15 @@ def import_background(src: Path, kind: str) -> Path:
     if kind not in ("picture", "gif"):
         raise AssetError(f"Unknown background kind: {kind}")
     ext = _check_file(src, PICTURE_EXT if kind == "picture" else ANIMATED_EXT, MAX_BACKGROUND_BYTES)
-    digest = hashlib.sha1(Path(src).read_bytes()).hexdigest()[:12]
-    out_dir = user_web_dir() / "backgrounds"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"{digest}{ext}"
-    if not out.exists():
-        shutil.copyfile(src, out)
+    try:
+        digest = hashlib.sha1(Path(src).read_bytes()).hexdigest()[:12]
+        out_dir = user_web_dir() / "backgrounds"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out = out_dir / f"{digest}{ext}"
+        if not out.exists():
+            shutil.copyfile(src, out)
+    except OSError as e:
+        raise AssetError(f"Couldn't copy {Path(src).name}: {e.strerror or e}") from e
     return out
 
 
@@ -80,7 +83,7 @@ def import_icon(src: Path) -> Path:
     try:
         with Image.open(src) as im:
             square = _square(im)
-    except OSError as e:
+    except (OSError, Image.DecompressionBombError) as e:
         raise AssetError(f"{Path(src).name} is not a readable image") from e
     out_dir = data_dir() / "icons"
     out_dir.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,4 @@
-from umabot.app.window import side_panel_rect
+from umabot.app.window import sane_geometry, side_panel_rect
 from umabot.platform.geometry import Rect
 
 
@@ -14,3 +14,29 @@ def test_side_panel_rect_windowed():
 def test_side_panel_never_covers_the_game_view():
     r = side_panel_rect(Rect(0, 0, 1920, 1080))
     assert r.left >= 960  # the bot clicks at reference x 150-960
+
+
+def test_side_panel_rect_in_logical_pixels_on_a_scaled_display():
+    # 125 % scaling: pywebview multiplies move/resize by 1.25, so hand it logical pixels
+    assert side_panel_rect(Rect(0, 0, 1920, 1080), scale=1.25) == Rect(800, 0, 736, 864)
+
+
+SCREEN = Rect(0, 0, 1920, 1080)
+
+
+def test_geometry_of_a_minimised_window_is_rejected():
+    assert sane_geometry({"x": -32000, "y": -32000, "w": 160, "h": 28}, SCREEN) is None
+
+
+def test_geometry_pulled_back_onto_the_screen():
+    assert sane_geometry({"x": 3000, "y": 50, "w": 1200, "h": 760}, SCREEN) == {"x": 720, "y": 50, "w": 1200, "h": 760}
+
+
+def test_geometry_kept_when_fine():
+    g = {"x": 78, "y": 78, "w": 1168, "h": 682}
+    assert sane_geometry(g, SCREEN) == g
+
+
+def test_geometry_grows_to_min_size_and_fits_screen():
+    assert sane_geometry({"x": 0, "y": 0, "w": 100, "h": 100}, SCREEN) == {"x": 0, "y": 0, "w": 880, "h": 600}
+    assert sane_geometry({"x": 0, "y": 0, "w": 5000, "h": 3000}, SCREEN) == {"x": 0, "y": 0, "w": 1920, "h": 1080}

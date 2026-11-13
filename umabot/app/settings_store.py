@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 
@@ -75,6 +76,7 @@ class AppSettings:
 class SettingsStore:
     def __init__(self, path: Path):
         self.path = Path(path)
+        self._lock = threading.RLock()  # the UI and the window events update from different threads
 
     def load(self) -> AppSettings:
         try:
@@ -84,13 +86,15 @@ class SettingsStore:
             return AppSettings()
 
     def save(self, s: AppSettings) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(s.to_dict(), indent=2), encoding="utf-8")
-        os.replace(tmp, self.path)
+        with self._lock:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_suffix(f".{threading.get_ident()}.tmp")
+            tmp.write_text(json.dumps(s.to_dict(), indent=2), encoding="utf-8")
+            os.replace(tmp, self.path)
 
     def update(self, changes: dict) -> AppSettings:
-        merged = {**self.load().to_dict(), **changes}
-        s = AppSettings.from_dict(merged)
-        self.save(s)
-        return s
+        with self._lock:
+            merged = {**self.load().to_dict(), **changes}
+            s = AppSettings.from_dict(merged)
+            self.save(s)
+            return s

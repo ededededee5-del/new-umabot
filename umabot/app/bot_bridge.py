@@ -36,6 +36,7 @@ class BotBridge:
         self._thread: threading.Thread | None = None
         self._controls: Controls | None = None
         self._mouse: SwitchableMouse | None = None
+        self._lock = threading.Lock()  # pywebview calls each JS function on its own thread
         self.live_session = False
 
     @property
@@ -56,14 +57,19 @@ class BotBridge:
             self._emit("log", line)
 
     def start(self) -> bool:
-        if self.running:
-            return False
+        with self._lock:
+            if self.running:
+                return False
+            return self._start_locked()
+
+    def _start_locked(self) -> bool:
         self.live_session = False  # every run starts dry
         controls = self.make_controls()
         live_mouse = None if read_dry_run(self.settings_toml) else self.make_live_mouse(controls)
-        self._mouse = SwitchableMouse(live_mouse, DryRunMouse())
+        mouse = SwitchableMouse(live_mouse, DryRunMouse())
+        self._mouse = mouse
         self._controls = controls
-        runner = self.make_runner(self._log, controls, self._mouse)
+        runner = self.make_runner(self._log, controls, mouse)
         if hasattr(controls, "start_listener"):
             controls.start_listener()
 
@@ -88,6 +94,10 @@ class BotBridge:
             self._controls.stopped = True
 
     def go_live(self) -> tuple[bool, str]:
+        with self._lock:
+            return self._go_live_locked()
+
+    def _go_live_locked(self) -> tuple[bool, str]:
         if not self.running or self._mouse is None:
             return False, "Start a run first."
         if read_dry_run(self.settings_toml):
