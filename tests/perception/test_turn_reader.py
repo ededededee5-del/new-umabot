@@ -110,6 +110,55 @@ def test_turn_read_is_one_ocr_batch() -> None:
     assert o.batches == 1 and s.stats["speed"] == 233
 
 
+TEXT_ANSWERS = {  # what OCR reads in the text boxes of FS_TURN
+    "date": "Junior Year Pre-Debut",
+    "goal": "Run in Junior Make Debut",
+    "goal_left": "4",
+    "concert_in": "16 turn(s)",
+    "mood": "GOOD",
+}
+
+
+class ScriptedTurnOcr(Ocr):
+    """No engine: each box reads as scripted (by box name); records the boxes of each batch."""
+
+    def __init__(self, answers: dict[str, str]) -> None:
+        super().__init__()
+        self.answers = answers
+        self.batches: list[list[str]] = []
+
+    def read_texts_scored(self, img: np.ndarray, boxes: Sequence[Box]) -> list[tuple[str, float]]:
+        from umabot.perception.readers.turn import TURN_BOXES
+
+        names = [next(k for k, b in TURN_BOXES.items() if b == box) for box in boxes]
+        self.batches.append(names)
+        return [(self.answers.get(n, ""), 0.99 if n in self.answers else 0.0) for n in names]
+
+
+def test_turn_numbers_come_from_glyphs() -> None:  # OCR only reads the five text boxes
+    o = ScriptedTurnOcr(TEXT_ANSWERS)
+    s = read_turn(frame(cv2.imread(str(FS_TURN))), o, LIB)
+    assert o.batches == [list(TEXT_ANSWERS)]
+    assert s.stats == {"speed": 233, "stamina": 74, "power": 126, "guts": 132, "wit": 173}
+    assert s.caps == {"speed": 1624, "stamina": 1300, "power": 1304, "guts": 1504, "wit": 1309}
+    assert s.skill_pts == 191 and s.performance == {"da": 10, "pa": 19, "vo": 23, "vi": 10, "co": 19}
+
+
+def test_a_number_the_glyphs_refuse_is_read_by_ocr() -> None:  # e.g. a cap with an 8: no '8' cut for caps yet
+    img = cv2.imread(str(FS_TURN)).copy()
+    img[730:742, 330:342] = img[730:742, 329:330]  # smudge the middle 3 of "233"
+    o = ScriptedTurnOcr({**TEXT_ANSWERS, "speed": "238"})
+    s = read_turn(frame(img), o, LIB)
+    assert o.batches == [[*TEXT_ANSWERS, "speed"]] and s.stats["speed"] == 238
+
+
+def test_a_number_neither_can_read_is_unsure() -> None:
+    img = cv2.imread(str(FS_TURN)).copy()
+    img[722:748, 305:363] = 255
+    with pytest.raises(Unsure, match="speed"):
+        read_turn(frame(img), ScriptedTurnOcr(TEXT_ANSWERS), LIB)
+
+
 @pytest.mark.slow
 def test_painted_stat_is_unsure(ocr: Ocr) -> None:
     img = cv2.imread(str(FS_TURN)).copy()

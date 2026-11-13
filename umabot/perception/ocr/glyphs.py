@@ -1,0 +1,396 @@
+"""Digit-glyph matcher (ADR 0007): reads numbers drawn in one fixed game font by masked template matching.
+
+Two kinds of font:
+
+- "plus": the orange outlined "+N" of the training screen (`read_plus_number`), described below.
+- "solid": dark digits on a white panel (the turn screen's stats, caps "/1624", skill points, performance points;
+  `read_solid_number`). The glyphs are found as ink blobs inside a known box (ink: 255 minus the darkest channel above
+  `ink`); each blob is scored against every char like a slot below. A tall blob touching the box edge is a glyph cut
+  by the box: Unsure. Thin edge blobs (a panel border, the rank icon's edge) are ignored.
+
+A "plus" font (assets/glyphs/<font>/) is a '+' and the digits 0-9, each with one or more variants cut from dev frames by
+`glyph_build` (sub-pixel placement differs between screen columns, so one glyph can render in a few ways). Each
+variant is the glyph's pixels plus a mask: its fill, outline and white rim. Background never counts, so a glyph scores
+the same over grass, sky or a uniform.
+
+Layout: the digits sit on a fixed pitch after the '+' (the game uses tabular figures). A read finds the '+' near
+where the caller expects it, then fills slots left to right. In each slot every digit is scored (best variant, best
+position within `slack` pixels of where that glyph sits in a slot); the best digit is taken only when
+
+- its score is at least its own `accept` threshold,
+- it leads the runner-up digit by at least `margin`, and
+- its pixels are close to the variant's: mean absolute difference under the mask at most `max_diff` (the score is a
+  normalised correlation, blind to a glyph faded, dimmed or tinted as a whole).
+
+The '+' must pass `accept` and `max_diff` too. A slot whose best score is below `absent` is empty and ends the
+number. Anything else (a weak best, a close runner-up, a score between `absent` and `accept`, a faded glyph, no digit
+at all, too many digits, a leading zero) raises Unsure. Thresholds come from the dev frames the glyphs were cut from
+(font.toml in each font's folder records them and the scores they came from).
+"""
+
+from __future__ import annotations
+
+import functools
+import tomllib
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+from umabot.perception.readers.base import Unsure
+
+DIGITS = "0123456789"
+PLUS = "+"
+GLYPHS_DIR = Path(__file__).resolve().parents[3] / "assets" / "glyphs"  # the shipped fonts
+
+
+@dataclass(frozen=True)
+class Glyph:
+    char: str
+    image: np.ndarray  # BGR uint8
+    mask: np.ndarray  # uint8, 1 where the pixel belongs to the glyph
+    dx: int  # top-left relative to the slot origin ('+': relative to the expected '+' position)
+    dy: int
+    sources: tuple[str, ...]  # dev frame ids the variant was cut from
+
+    @functools.cached_property
+    def _kernels(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, float, int]:
+        """For the masked score: the template centred per channel on the mask and zero off it (h, w, 3), the mask
+        as 3 channels and as 1 (float32), the centred template's norm, and the mask's pixel count."""
+        on = self.mask.astype(bool)
+        img = self.image.astype(np.float32)
+        centred = np.where(on[..., None], img - img[on].mean(axis=0), 0.0).astype(np.float32)
+        m1 = on.astype(np.float32)
+        return centred, np.dstack([m1, m1, m1]), m1, float(np.sqrt((centred * centred).sum())), int(on.sum())
+
+
+@dataclass(frozen=True)
+class _Bank:
+    """Several glyph variants zero-padded into one box (relative to a slot origin), so a slot scores all of them with
+    one gather and two matrix products instead of a few correlations per variant."""
+
+    glyphs: tuple[Glyph, ...]
+    x0: int  # the box, relative to the slot origin
+    y0: int
+    h: int
+    w: int
+    tm: np.ndarray  # (3U, 4V): per variant, its pixels centred per channel on its mask (zero elsewhere), then three
+    # columns that are 1 on one channel of its mask (channel-first flattening of the box)
+    mpix: np.ndarray  # (3U, V) 1 on the variant's mask, every channel
+    n: np.ndarray  # (V,) mask pixels
+    t_norm: np.ndarray  # (V,)
+
+
+def _bank(glyphs: tuple[Glyph, ...]) -> _Bank:
+    x0 = min(g.dx for g in glyphs)
+    y0 = min(g.dy for g in glyphs)
+    w = max(g.dx + g.mask.shape[1] for g in glyphs) - x0
+    h = max(g.dy + g.mask.shape[0] for g in glyphs) - y0
+    v, u = len(glyphs), h * w
+    t = np.zeros((v, 3, h, w), np.float32)
+    m = np.zeros((v, 3, 3, h, w), np.float32)
+    for i, g in enumerate(glyphs):
+        centred, _, m1, _, _ = g._kernels
+        gh, gw = g.mask.shape
+        ys, xs = g.dy - y0, g.dx - x0
+        t[i, :, ys : ys + gh, xs : xs + gw] = centred.transpose(2, 0, 1)
+        for c in range(3):
+            m[i, c, c, ys : ys + gh, xs : xs + gw] = m1
+    tf = t.reshape(v, 3 * u)
+    return _Bank(
+        glyphs=glyphs,
+        x0=x0,
+        y0=y0,
+        h=h,
+        w=w,
+        tm=np.ascontiguousarray(np.vstack([tf, m.reshape(3 * v, 3 * u)]).T),
+        mpix=np.ascontiguousarray(m.sum(axis=1).reshape(v, 3 * u).T),
+        n=np.array([g.mask.sum() for g in glyphs], np.float32),
+        t_norm=np.sqrt((tf * tf).sum(axis=1)),
+    )
+
+
+def bank_scores(img: np.ndarray, bank: _Bank, ox: int, oy: int, slack: int) -> list[SlotScore]:
+    """`best_at` for every variant in `bank` at slot origin (ox, oy), from one gather of the slot's pixels."""
+    x, y = ox + bank.x0 - slack, oy + bank.y0 - slack
+    side = 2 * slack + 1
+    if x < 0 or y < 0 or x + bank.w + side - 1 > img.shape[1] or y + bank.h + side - 1 > img.shape[0]:
+        return [SlotScore(g, -1.0, ox + g.dx, oy + g.dy) for g in bank.glyphs]
+    region = img[y : y + bank.h + side - 1, x : x + bank.w + side - 1].transpose(2, 0, 1).astype(np.float32)
+    windows = np.lib.stride_tricks.sliding_window_view(region, (bank.h, bank.w), axis=(1, 2))  # (3, sy, sx, h, w)
+    p = windows.transpose(1, 2, 0, 3, 4).reshape(side * side, -1)  # (K, 3U)
+    v = len(bank.glyphs)
+    both = p @ bank.tm  # the variants are centred, so the patches needn't be
+    num, s1 = both[:, :v], both[:, v:].reshape(len(p), v, 3)
+    s2 = (p * p) @ bank.mpix
+    den = np.sqrt(np.maximum(s2 - (s1 * s1).sum(axis=2) / bank.n, 0.0)) * bank.t_norm
+    r = np.where(den > 1e-3, num / np.maximum(den, 1e-3), -1.0)  # a flat patch has no correlation
+    k = r.argmax(axis=0)
+    return [
+        SlotScore(g, float(r[k[i], i]), ox + g.dx + int(k[i]) % side - slack, oy + g.dy + int(k[i]) // side - slack)
+        for i, g in enumerate(bank.glyphs)
+    ]
+
+
+@dataclass(frozen=True)
+class Font:
+    name: str
+    glyphs: Mapping[str, tuple[Glyph, ...]]  # char -> variants
+    pitch: int  # px from one digit slot to the next
+    first: int  # px from the '+' position to the first slot
+    slack: int  # px searched around each expected position (x and y)
+    plus_slack: int  # px searched around the expected '+' position
+    accept: Mapping[str, float]  # minimum score per char
+    margin: float  # minimum lead of the best digit over the runner-up in a slot
+    absent: float  # a slot whose best digit scores below this is empty
+    max_diff: float  # largest mean absolute pixel difference (0-255) under the mask of an accepted glyph
+    max_digits: int
+    kind: str = "plus"  # "plus" or "solid" (module docstring)
+    ink: int = 0  # solid: a pixel is ink when 255 minus its darkest channel is above this
+
+    @functools.cached_property
+    def digit_bank(self) -> _Bank:
+        return _bank(tuple(g for c in DIGITS for g in self.glyphs.get(c, ())))
+
+    @functools.cached_property
+    def char_bank(self) -> _Bank:
+        return _bank(tuple(g for v in self.glyphs.values() for g in v))
+
+
+@dataclass(frozen=True)
+class SlotScore:
+    glyph: Glyph  # the variant that scored best
+    score: float
+    x: int  # where it matched (reference px, top-left)
+    y: int
+
+    @property
+    def char(self) -> str:
+        return self.glyph.char
+
+    @property
+    def right(self) -> int:
+        return self.x + int(self.glyph.mask.shape[1])
+
+
+@dataclass(frozen=True)
+class GlyphRead:
+    value: int
+    text: str  # "+12"
+    score: float  # lowest accepted glyph score
+    margin: float  # smallest lead of a digit over its runner-up
+    plus: tuple[int, int]  # where the '+' matched (reference px, top-left of its variant)
+    right: int  # x just past the last digit's box
+
+
+def load_font(directory: Path) -> Font:
+    """A font from `<directory>/font.toml` and its glyph PNGs (BGRA: alpha is the mask)."""
+    meta = tomllib.loads((directory / "font.toml").read_text(encoding="utf-8"))
+    glyphs: dict[str, list[Glyph]] = {}
+    for g in meta["glyph"]:
+        rgba = cv2.imread(str(directory / g["file"]), cv2.IMREAD_UNCHANGED)
+        if rgba is None or rgba.ndim != 3 or rgba.shape[2] != 4:
+            raise FileNotFoundError(directory / g["file"])
+        glyphs.setdefault(g["char"], []).append(
+            Glyph(
+                char=g["char"],
+                image=np.ascontiguousarray(rgba[..., :3]),
+                mask=(rgba[..., 3] > 127).astype(np.uint8),
+                dx=int(g["dx"]),
+                dy=int(g["dy"]),
+                sources=tuple(g["sources"]),
+            )
+        )
+    lay = meta["layout"]
+    th = meta["thresholds"]
+    return Font(
+        name=meta["name"],
+        glyphs={c: tuple(v) for c, v in glyphs.items()},
+        pitch=int(lay.get("pitch", 0)),
+        first=int(lay.get("first", 0)),
+        slack=int(lay["slack"]),
+        plus_slack=int(lay.get("plus_slack", 0)),
+        accept={c: float(v) for c, v in th["accept"].items()},
+        margin=float(th["margin"]),
+        absent=float(th.get("absent", 0.0)),
+        max_diff=float(th["max_diff"]),
+        max_digits=int(lay["max_digits"]),
+        kind=str(meta.get("kind", "plus")),
+        ink=int(lay.get("ink", 0)),
+    )
+
+
+@functools.cache
+def shipped_font(name: str) -> Font:
+    """A font from assets/glyphs, loaded once."""
+    return load_font(GLYPHS_DIR / name)
+
+
+def best_at(img: np.ndarray, glyph: Glyph, x: int, y: int, slack: int) -> SlotScore:
+    """Best masked score of `glyph` with its top-left within `slack` px of (x, y). -1 when it doesn't fit.
+
+    The score is OpenCV's TM_CCOEFF_NORMED with a mask (per-channel means over the mask, summed over channels; equal
+    to the masked cv2.matchTemplate within 1e-5): 1 for the same pixels, blind to the background around the glyph.
+    It is built from unmasked TM_CCORR sums (the template is centred and zero off the mask, so the patch needn't be;
+    the patch's spread comes from its masked sums and sum of squares), since the masked matchTemplate path costs
+    ~0.7 ms a call on this laptop. `bank_scores` does the same for many variants at once.
+    """
+    h, w = glyph.mask.shape
+    x0, y0 = x - slack, y - slack
+    if x0 < 0 or y0 < 0 or x0 + w + 2 * slack > img.shape[1] or y0 + h + 2 * slack > img.shape[0]:
+        return SlotScore(glyph, -1.0, x, y)
+    centred, m3, m1, t_norm, n = glyph._kernels
+    region = img[y0 : y0 + h + 2 * slack, x0 : x0 + w + 2 * slack].astype(np.float32)
+    num = cv2.matchTemplate(region, centred, cv2.TM_CCORR)
+    sq: np.ndarray = cv2.matchTemplate(region * region, m3, cv2.TM_CCORR).astype(np.float64)
+    for c in range(3):
+        s1 = cv2.matchTemplate(np.ascontiguousarray(region[..., c]), m1, cv2.TM_CCORR)
+        sq = sq - s1 * s1 / n
+    den = np.sqrt(np.maximum(sq, 0.0)) * t_norm
+    r = np.where(den > 1e-3, num / np.maximum(den, 1e-3), -1.0)  # a flat patch has no correlation
+    _, best, _, (bx, by) = cv2.minMaxLoc(r)
+    return SlotScore(glyph, float(best), x0 + bx, y0 + by)
+
+
+def _best_variant(img: np.ndarray, variants: tuple[Glyph, ...], ox: int, oy: int, slack: int) -> SlotScore:
+    return max((best_at(img, g, ox + g.dx, oy + g.dy, slack) for g in variants), key=lambda s: s.score)
+
+
+def slot_scores(img: np.ndarray, font: Font, plus: tuple[int, int], slot: int) -> list[SlotScore]:
+    """Every digit's best score in digit slot `slot` (0-based) after a '+' at `plus`, best first."""
+    ox, oy = plus[0] + font.first + font.pitch * slot, plus[1]
+    best: dict[str, SlotScore] = {}
+    for sc in bank_scores(img, font.digit_bank, ox, oy, font.slack):
+        if sc.char not in best or sc.score > best[sc.char].score:
+            best[sc.char] = sc
+    return sorted(best.values(), key=lambda s: -s.score)
+
+
+def find_plus(img: np.ndarray, font: Font, near: tuple[int, int]) -> SlotScore:
+    return _best_variant(img, font.glyphs[PLUS], near[0], near[1], font.plus_slack)
+
+
+def pixel_diff(img: np.ndarray, at: SlotScore) -> float:
+    """Mean absolute difference (0-255, over the mask and the three channels) between a match and its variant."""
+    g = at.glyph
+    h, w = g.mask.shape
+    region = img[at.y : at.y + h, at.x : at.x + w].astype(np.int16)
+    if region.shape[:2] != (h, w):
+        return 255.0
+    on = g.mask.astype(bool)
+    return float(np.abs(region[on] - g.image[on].astype(np.int16)).mean())
+
+
+def read_plus_number(img: np.ndarray, font: Font, near: tuple[int, int], field: str) -> GlyphRead:
+    """The "+N" whose '+' is near `near` (reference px, where the '+' variants' dx/dy are measured from).
+
+    `img` is the reference frame (BGR). Raises Unsure(field) unless every glyph matches clearly (module docstring).
+    """
+    p = find_plus(img, font, near)
+    if p.score < font.accept[PLUS]:
+        raise Unsure(field, f"'+' scores {p.score:.2f} < {font.accept[PLUS]:.2f}")
+    if (d := pixel_diff(img, p)) > font.max_diff:
+        raise Unsure(field, f"'+' pixels differ by {d:.0f} > {font.max_diff:.0f} (faded or tinted)")
+    plus = (p.x - p.glyph.dx, p.y - p.glyph.dy)
+    text, low, lead, right = "", p.score, 1.0, p.right
+    for slot in range(font.max_digits + 1):
+        ranked = slot_scores(img, font, plus, slot)
+        best, second = ranked[0], ranked[1]
+        if best.score < font.absent:
+            break
+        where = f"digit {slot + 1} after '+{text}'"
+        if slot == font.max_digits:
+            raise Unsure(field, f"more than {font.max_digits} digits after '+' ({text}{best.char}?)")
+        if best.score < font.accept[best.char] or best.score - second.score < font.margin:
+            raise Unsure(field, f"{where}: {best.char} {best.score:.2f} vs {second.char} {second.score:.2f}")
+        if (d := pixel_diff(img, best)) > font.max_diff:
+            raise Unsure(field, f"{where}: {best.char} pixels differ by {d:.0f} > {font.max_diff:.0f}")
+        text += best.char
+        low, lead, right = min(low, best.score), min(lead, best.score - second.score), best.right
+    if not text:
+        raise Unsure(field, f"'+' but no digit after it (best {ranked[0].char} {ranked[0].score:.2f})")
+    if len(text) > 1 and text[0] == "0":
+        raise Unsure(field, f"leading zero in +{text}")
+    return GlyphRead(int(text), f"+{text}", low, lead, plus, right)
+
+
+# --- solid fonts --------------------------------------------------------------------------------------------------
+
+MIN_INK_AREA = 6  # ink blobs smaller than this are specks
+BLOB_FIT = 2  # px a blob's width and height may differ from its char's ink: a wider blob is more than one glyph
+EDGE_MAX_H = 9  # a blob touching the box edge may be this tall at most (a border or icon edge); taller is a cut glyph
+
+
+def ink_parts(img: np.ndarray, box: tuple[int, int, int, int], ink: int) -> list[tuple[int, int, int, int]]:
+    """Glyph blobs inside `box` (reference px), left to right, as (x, y, w, h) in reference px.
+
+    Raises ValueError when a tall blob touches the box edge (a glyph cut by the box)."""
+    bx, by, bw, bh = box
+    region = img[by : by + bh, bx : bx + bw]
+    mask = ((255 - region.min(axis=2).astype(np.int16)) > ink).astype(np.uint8)
+    n, _, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    parts = []
+    for i in range(1, n):
+        x, y, w, h, area = (int(v) for v in stats[i])
+        if area < MIN_INK_AREA:
+            continue
+        if x == 0 or y == 0 or x + w == bw or y + h == bh:
+            if h > EDGE_MAX_H:
+                raise ValueError(f"a {w}x{h} blob touches the box edge at {bx + x},{by + y}")
+            continue
+        parts.append((bx + x, by + y, w, h))
+    return sorted(parts)
+
+
+@dataclass(frozen=True)
+class SolidRead:
+    text: str  # "233", "/1624"
+    score: float  # lowest accepted glyph score
+    margin: float  # smallest lead of a glyph over its runner-up
+
+
+def part_scores(img: np.ndarray, font: Font, part: tuple[int, int, int, int]) -> list[SlotScore]:
+    """Every char's best score on one ink blob (variants placed by their offset from the blob's top-left), best
+    first."""
+    best: dict[str, SlotScore] = {}
+    for sc in bank_scores(img, font.char_bank, part[0], part[1], font.slack):
+        if sc.char not in best or sc.score > best[sc.char].score:
+            best[sc.char] = sc
+    return sorted(best.values(), key=lambda s: -s.score)
+
+
+def read_solid_number(img: np.ndarray, font: Font, box: tuple[int, int, int, int], field: str) -> SolidRead:
+    """The chars in `box` (reference px) of a solid font. Raises Unsure(field) unless every blob is one char that
+    matches clearly (same rules as a "plus" slot: accept, margin, max_diff)."""
+    try:
+        parts = ink_parts(img, box, font.ink)
+    except ValueError as e:
+        raise Unsure(field, str(e)) from e
+    if not parts:
+        raise Unsure(field, "no glyph in the box")
+    if len(parts) > font.max_digits:
+        raise Unsure(field, f"{len(parts)} blobs, at most {font.max_digits} chars")
+    text, low, lead = "", 1.0, 1.0
+    for part in parts:
+        ranked = part_scores(img, font, part)
+        best, second = ranked[0], ranked[1]
+        where = f"char {len(text) + 1} after {text!r}"
+        if best.score < font.accept[best.char] or best.score - second.score < font.margin:
+            raise Unsure(field, f"{where}: {best.char} {best.score:.2f} vs {second.char} {second.score:.2f}")
+        if (d := pixel_diff(img, best)) > font.max_diff:
+            raise Unsure(field, f"{where}: {best.char} pixels differ by {d:.0f} > {font.max_diff:.0f}")
+        iw, ih = ink_size(best.glyph, font.ink)
+        if abs(part[2] - iw) > BLOB_FIT or abs(part[3] - ih) > BLOB_FIT:
+            raise Unsure(field, f"{where}: a {part[2]}x{part[3]} blob is not one {best.char} ({iw}x{ih})")
+        text += best.char
+        low, lead = min(low, best.score), min(lead, best.score - second.score)
+    return SolidRead(text, low, lead)
+
+
+def ink_size(glyph: Glyph, ink: int) -> tuple[int, int]:
+    """Width and height of a solid glyph variant's own ink (what its blob measures on screen)."""
+    on = glyph.mask.astype(bool) & ((255 - glyph.image.min(axis=2).astype(np.int16)) > ink)
+    ys, xs = np.nonzero(on)
+    return int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)

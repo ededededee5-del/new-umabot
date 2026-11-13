@@ -1,0 +1,139 @@
+"""Cut the digit glyph fonts from labelled dev frames into assets/glyphs/<font>/.
+
+Usage: .venv/Scripts/python tools/cut_glyphs.py [--fonts NAME ...] [--sessions S ...] [--datasets DIR] [--out DIR]
+
+Fonts:
+- gain, gain_small ("plus" fonts): the orange outlined "+N" of the training screen, above the stat panel (six
+  columns) and beside the Grand Concert performance rows (smaller). Samples: every settled training_preview frame
+  with gain labels; the '+' is found with the gain_plus template like the reader does.
+- turn_stat, turn_cap, turn_sp, turn_perf ("solid" fonts): the turn screen's stats, caps ("/1624"), skill points
+  and performance points. Samples: every career_turn frame with field labels, cut at the reader's boxes.
+
+Dev frames only: golden frames are refused (glyph_build.dev_image). `--sessions` cuts from some dev sessions only,
+to measure the glyphs on a session they were not cut from.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from umabot.core.state import PERF, STATS  # noqa: E402
+from umabot.perception.dataset import Dataset  # noqa: E402
+from umabot.perception.match.templates import TemplateLibrary  # noqa: E402
+from umabot.perception.ocr.glyph_build import (  # noqa: E402
+    SOLID_MARGIN,
+    Sample,
+    build_font,
+    build_solid_font,
+    crop_at,
+    dev_image,
+    write_font,
+)
+from umabot.perception.readers.training import GAIN_SEARCH_Y, GAIN_X, PERF_SEARCH_X, PERF_Y  # noqa: E402
+from umabot.perception.readers.turn import TURN_BOXES  # noqa: E402
+
+MAX_DIGITS = 3  # gains are 1..100
+SOLID_INK = 90  # turn-screen digits: ink when 255 minus the darkest channel is above this (dev: one blob per char)
+TURN_FONTS: dict[str, tuple[tuple[str, ...], str, int]] = {  # font: (label fields, text prefix, most chars)
+    "turn_stat": (STATS, "", 4),
+    "turn_cap": (tuple(f"{s}_cap" for s in STATS), "/", 5),
+    "turn_sp": (("sp",), "", 4),
+    "turn_perf": (PERF, "", 3),
+}
+
+
+def gain_samples(ds: Dataset, lib: TemplateLibrary, sessions: set[str] | None) -> dict[str, list[Sample]]:
+    out: dict[str, list[Sample]] = {"gain": [], "gain_small": []}
+    for rec in ds.frames(split="dev", screen="training_preview"):
+        if sessions is not None and rec.session not in sessions:
+            continue
+        if not rec.fields.get("settled") or "g_speed" not in rec.fields:
+            continue
+        img = dev_image(ds, rec.id)
+        sy, sh = GAIN_SEARCH_Y
+        for k, x in GAIN_X.items():
+            v = rec.fields.get(f"g_{k}")
+            hit = lib.find(img, "gain_plus", search=(x - 4, sy, 68, sh))
+            if not v or hit is None:
+                continue
+            crop = crop_at(img, hit.box[:2])
+            if crop is not None:
+                out["gain"].append(Sample(rec.id, crop, f"+{v}", f"{k}@{hit.box[0]},{hit.box[1]}:+{v}"))
+        perf = dict(p.split("+") for p in str(rec.fields.get("perf") or "").split(",") if p)
+        px, pw = PERF_SEARCH_X
+        for p, y in PERF_Y.items():
+            hit = lib.find(img, "gain_plus", search=(px, y - 8, pw, 44))
+            if p not in perf or hit is None:
+                continue
+            crop = crop_at(img, hit.box[:2])
+            if crop is not None:
+                group = f"{p}@{hit.box[0]},{hit.box[1]}:+{perf[p]}"
+                out["gain_small"].append(Sample(rec.id, crop, f"+{perf[p]}", group))
+    return out
+
+
+def turn_samples(ds: Dataset, sessions: set[str] | None) -> dict[str, list[Sample]]:
+    out: dict[str, list[Sample]] = {name: [] for name in TURN_FONTS}
+    for rec in ds.frames(split="dev", screen="career_turn"):
+        if (sessions is not None and rec.session not in sessions) or "speed" not in rec.fields:
+            continue
+        img = dev_image(ds, rec.id)
+        for name, (fields, prefix, _) in TURN_FONTS.items():
+            for f in fields:
+                v = rec.fields.get(f)
+                if v is None:
+                    continue
+                x, y, w, h = TURN_BOXES[f]
+                m = SOLID_MARGIN
+                text = f"{prefix}{v}"
+                crop = img[y - m : y + h + m, x - m : x + w + m].copy()
+                out[name].append(Sample(rec.id, crop, text, f"{f}:{text}"))
+    return out
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--datasets", type=Path, default=ROOT / "datasets")
+    ap.add_argument("--out", type=Path, default=ROOT / "assets" / "glyphs")
+    ap.add_argument("--sessions", nargs="*", help="only these dev sessions (e.g. to test on a held-out one)")
+    ap.add_argument("--fonts", nargs="*", help="only these fonts")
+    args = ap.parse_args(argv)
+    ds = Dataset(args.datasets)
+    lib = TemplateLibrary(ROOT / "assets" / "templates")
+    only = set(args.sessions) if args.sessions else None
+    sessions = ", ".join(s for s, split in sorted(ds.sessions().items()) if split == "dev" and (not only or s in only))
+    wanted = set(args.fonts or ["gain", "gain_small", *TURN_FONTS])
+    jobs: dict[str, list[Sample]] = {}
+    if wanted & {"gain", "gain_small"}:
+        jobs |= gain_samples(ds, lib, only)
+    if wanted & set(TURN_FONTS):
+        jobs |= turn_samples(ds, only)
+    for name, ss in jobs.items():
+        if name not in wanted:
+            continue
+        if name in TURN_FONTS:
+            font, report = build_solid_font(name, ss, SOLID_INK, TURN_FONTS[name][2])
+        else:
+            font, report = build_font(name, ss, MAX_DIGITS)
+        note = (
+            f"Cut by tools/cut_glyphs.py from {len(ss)} labelled samples on dev sessions {sessions}. "
+            "Each glyph lists the frames its variant was cut from."
+        )
+        write_font(font, args.out / name, report, note)
+        variants = {c: len(v) for c, v in sorted(font.glyphs.items())}
+        print(f"{name}: {len(ss)} samples, variants {variants}")
+        print(f"  accept {dict(sorted(font.accept.items()))}, margin {font.margin}, max_diff {font.max_diff}")
+        print(f"  true min {report['true_min']}, lead min {report['lead_min']}, empty max {report['empty_max']}")
+        print(f"  missing {report['missing']}, skipped groups {report['skipped']}")
+        for m in report["misreads"]:  # type: ignore[attr-defined]
+            print(f"  misread {m}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

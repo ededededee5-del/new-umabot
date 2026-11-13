@@ -2,8 +2,16 @@
 
 Boxes are reference pixels (1920x1080), measured on dev-a frames and tests/fixtures/screens/training_preview.
 
-- Gains: a '+' (template gain_plus) in a column means that stat rises; no '+' means 0. The number after it is read
-  by OCR from a box anchored on the '+'; reads that aren't clean, or that disagree, make the field Unsure.
+- Gains: a '+' (template gain_plus) in a column means that stat rises; no '+' means 0. The "+N" is read by the
+  digit-glyph matcher (ocr/glyphs.py, fonts in assets/glyphs: `gain` above the stat panel, `gain_small` beside the
+  Grand Concert rows) and cross-checked by OCR (ADR 0007). The OCR reads one line: every glyph-read "+N", cropped to
+  its glyphs, side by side ("+16 +8 +8 +19"; one model run instead of one per gain). Then, per gain:
+  glyphs and a clean line agree -> the value; they disagree -> Unsure; the line not clean (score < GAIN_MIN_SCORE,
+  or not one "+N" per gain) -> the glyph value (the glyph matcher has its own thresholds and margins; RapidOCR
+  stumbling on these outlined digits over busy art is the failure golden round 1 found); glyphs unsure -> Unsure,
+  whatever OCR says. A stat gain is centred in its column: a "+N" off the column's centre (a lost digit) is Unsure.
+- OCR: the banner, the failure percent and the gains line go to RapidOCR in one batch. Frames that will be refused
+  before the gains matter (panel still sliding in, no settled failure bubble) only read the banner.
 - Bond bars: a 5-segment gauge under each support card portrait, with four dark dividers between the segments
   (that is what tells a bar from grass or sky behind it). Colour comes from the fill's hue and must agree with how
   full the bar is: blue below 60 %, green 60-79 %, orange 80 % and up, max when full (fact C3, r-m2-data.md).
@@ -15,6 +23,7 @@ from __future__ import annotations
 
 import difflib
 import re
+from dataclasses import dataclass
 
 import cv2
 import numpy as np
@@ -23,7 +32,8 @@ from umabot.core.geometry import NormPoint, ref_to_norm
 from umabot.core.state import STATS, Bond, FacilityRead
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary, to_reference
-from umabot.perception.ocr.rapid import Ocr
+from umabot.perception.ocr.glyphs import Font, GlyphRead, read_plus_number, shipped_font
+from umabot.perception.ocr.rapid import Ocr, number_from
 from umabot.perception.readers.base import Unsure
 
 Box = tuple[int, int, int, int]
@@ -41,15 +51,30 @@ PERF_SEARCH_X = (240, 100)
 # fades while sliding to another facility; only a settled one (opaque, full size, centred on the button) is read.
 BUBBLE_SEARCH_Y = (730, 110)
 BUBBLE_HALF_W = 110
+BUBBLE_X0 = min(FACILITY_CX.values()) - BUBBLE_HALF_W  # the strip searched over all five buttons
+BUBBLE_X1 = max(FACILITY_CX.values()) + BUBBLE_HALF_W
 # Blue up to ~20 % failure, orange above (golden-b: 21 % blue, 24-33 % orange); same shape and place either way.
 BUBBLE_HUES = ((95, 115), (8, 22))
 BUBBLE_MIN_S, BUBBLE_MIN_V = 150, 200
 BUBBLE_AREA, BUBBLE_W, BUBBLE_CENTRE = (5600, 6300), (156, 164), 6  # dev-a settled: area 5918-5950, width 160
 PERCENT_IN_BUBBLE: Box = (35, 24, 90, 28)  # offset/size of "N%" from the bubble's top-left
-GAIN_WIDTHS = (70, 60, 80)  # OCR box widths tried from the '+': the first clean read at >= GAIN_SURE wins outright
-GAIN_SURE = 0.95
-GAIN_MIN_SCORE = 0.9
-_GAIN = re.compile(r"^\+(\d{1,3})$")
+GAIN_MIN_SCORE = 0.9  # an OCR read of a gain (or the banner) below this score is not clean
+# A stat gain "+N" is centred in its column: centre ('+' to last digit) = column left + GAIN_CENTRE_DX. Dev: 45-48
+# for one and two digits in all six columns; a lost last digit moves it ~10 px.
+GAIN_CENTRE_DX, GAIN_CENTRE_TOL = 46, 3
+GAIN_OCR_PAD = 4  # each gain's crop in the OCR line spans its glyphs plus this on each side
+GAIN_LINE_GAP = 16  # white px between two gains in the OCR line (dev: the line agreed with the glyphs on 212/212)
+
+
+@dataclass(frozen=True)
+class GainFonts:
+    stat: Font  # the gains above the stat panel
+    perf: Font  # the smaller Grand Concert performance gains
+
+
+def gain_fonts() -> GainFonts:
+    return GainFonts(stat=shipped_font("gain"), perf=shipped_font("gain_small"))
+
 
 # The stat panel slides up into place after a facility is picked; while it moves, the gains sit below their rows.
 # Settled, the orange label strip ("Speed  Stamina ...") and the teal "Skill Pts" label fill these boxes
@@ -89,7 +114,10 @@ def bond_colour(hue: int, fill: int) -> Bond:
 
 def read_selected(frame: Frame, ocr: Ocr) -> tuple[str, int]:
     """(facility, level) from the banner, e.g. ("wit", 2) for "Wit Lvl 2"."""
-    text, score = ocr.read_scored(frame.image, BANNER_BOX)
+    return _selected(*ocr.read_scored(frame.image, BANNER_BOX))
+
+
+def _selected(text: str, score: float) -> tuple[str, int]:
     m = re.match(r"^\s*([A-Za-z]+)\s*Lv\w*\s*([1-5])\s*$", text or "")
     if score < GAIN_MIN_SCORE or not m:
         raise Unsure("selected", f"banner {text!r} ({score:.2f})")
@@ -111,15 +139,23 @@ def _panel_settled(img: np.ndarray) -> bool:
     return float(orange.mean()) >= LABEL_MIN_ORANGE and float(teal.mean()) >= LABEL_MIN_TEAL
 
 
-def _percent_box(img: np.ndarray, facility: str) -> Box:
-    """Where "N%" is, inside the settled failure bubble over `facility`'s button; Unsure if no settled bubble."""
-    cx = FACILITY_CX[facility]
+def _bubble_masks(img: np.ndarray) -> list[np.ndarray]:
+    """Per bubble hue, the bubble-coloured pixels of the strip over all five buttons (x from BUBBLE_X0)."""
     y0, h = BUBBLE_SEARCH_Y
-    hsv = cv2.cvtColor(img[y0 : y0 + h, cx - BUBBLE_HALF_W : cx + BUBBLE_HALF_W], cv2.COLOR_BGR2HSV)
+    hsv = cv2.cvtColor(img[y0 : y0 + h, BUBBLE_X0:BUBBLE_X1], cv2.COLOR_BGR2HSV)
+    sat = (hsv[..., 1] > BUBBLE_MIN_S) & (hsv[..., 2] > BUBBLE_MIN_V)
+    return [((hsv[..., 0] >= lo) & (hsv[..., 0] <= hi) & sat).astype(np.uint8) for lo, hi in BUBBLE_HUES]
+
+
+def _percent_box(img: np.ndarray, facility: str, masks: list[np.ndarray] | None = None) -> Box:
+    """Where "N%" is, inside the settled failure bubble over `facility`'s button; Unsure if no settled bubble.
+    `masks`: `_bubble_masks(img)`, when the caller looks over several buttons."""
+    cx = FACILITY_CX[facility]
+    y0, _ = BUBBLE_SEARCH_Y
     seen = ""
-    for lo, hi in BUBBLE_HUES:
-        mask = (hsv[..., 0] >= lo) & (hsv[..., 0] <= hi) & (hsv[..., 1] > BUBBLE_MIN_S) & (hsv[..., 2] > BUBBLE_MIN_V)
-        n, _, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8))
+    for full in masks if masks is not None else _bubble_masks(img):
+        mask = full[:, cx - BUBBLE_HALF_W - BUBBLE_X0 : cx + BUBBLE_HALF_W - BUBBLE_X0]
+        n, _, stats, _ = cv2.connectedComponentsWithStats(mask)
         if n < 2:
             continue
         i = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
@@ -138,23 +174,61 @@ def _percent_box(img: np.ndarray, facility: str) -> Box:
     raise Unsure("failure", f"bubble over {facility} not settled{seen}")
 
 
-def _gain(img: np.ndarray, ocr: Ocr, lib: TemplateLibrary, search: Box, field: str) -> int:
+def _glyph_gain(
+    img: np.ndarray, lib: TemplateLibrary, font: Font, search: Box, field: str, centre: int | None = None
+) -> GlyphRead | Unsure | None:
+    """The "+N" in `search` by digit glyphs; None when there is no '+' (gain 0). An Unsure (returned, raised only if
+    the field is needed) when the glyphs aren't sure, or when `centre` is given and the number isn't centred there."""
     plus = lib.find(img, "gain_plus", search=search)
     if plus is None:
-        return 0
-    px, py, _, _ = plus.box
-    clean: list[int] = []
-    for w in GAIN_WIDTHS:
-        text, score = ocr.read_scored(img, (px - 2, py - 6, w, 32))
-        m = _GAIN.match(text.replace(" ", ""))
-        if not m or score < GAIN_MIN_SCORE:
-            continue
-        if score >= GAIN_SURE and not clean:
-            return _gain_range(int(m.group(1)), field)
-        clean.append(int(m.group(1)))
-    if not clean or len(set(clean)) > 1:
-        raise Unsure(field, f"'+' at {px},{py} but no agreeing clean read ({clean})")
-    return _gain_range(clean[0], field)
+        return None
+    try:
+        r = read_plus_number(img, font, (plus.box[0], plus.box[1]), field)
+        mid = (r.plus[0] + r.right) / 2
+        if centre is not None and abs(mid - centre) > GAIN_CENTRE_TOL:
+            raise Unsure(field, f"{r.text} centred at {mid:.0f}, not at the column's {centre}")
+        _gain_range(r.value, field)
+    except Unsure as e:
+        return e
+    return r
+
+
+def _cut(img: np.ndarray, box: Box) -> np.ndarray:
+    x, y, w, h = box
+    return img[y : y + h, x : x + w]
+
+
+def _ocr_box(r: GlyphRead) -> Box:
+    """The OCR cross-check box: the glyphs' span, padded."""
+    x, y = r.plus
+    return x - GAIN_OCR_PAD, y - 6, r.right - x + 2 * GAIN_OCR_PAD, 32
+
+
+def _gains_line(img: np.ndarray, reads: list[GlyphRead]) -> np.ndarray:
+    """The OCR cross-check line: each glyph-read gain's crop, in order, white between them."""
+    parts: list[np.ndarray] = []
+    for r in reads:
+        x, y, w, h = _ocr_box(r)
+        if parts:
+            parts.append(np.full((h, GAIN_LINE_GAP, 3), 255, np.uint8))
+        parts.append(img[y : y + h, x : x + w])
+    return np.hstack(parts)
+
+
+def _line_values(text: str, score: float, n: int) -> list[int] | None:
+    """The n gains OCR read in the line, or None when the line isn't clean (low score, not n "+N" in a row)."""
+    t = text.replace(" ", "")
+    if score < GAIN_MIN_SCORE or not re.fullmatch(r"(\+\d{1,3})+", t):
+        return None
+    values = [int(v) for v in re.findall(r"\+(\d{1,3})", t)]
+    return values if len(values) == n else None
+
+
+def _cross_check(r: GlyphRead, ocr_value: int | None, field: str) -> int:
+    """The glyph value unless a clean OCR read says another number (module docstring)."""
+    if ocr_value is not None and ocr_value != r.value:
+        raise Unsure(field, f"glyphs read {r.text}, OCR read +{ocr_value}")
+    return r.value
 
 
 def _gain_range(v: int, field: str) -> int:
@@ -225,21 +299,59 @@ def hinted_facilities(frame: Frame, lib: TemplateLibrary) -> frozenset[str]:
     return frozenset(out)
 
 
-def read_facility(frame: Frame, ocr: Ocr, lib: TemplateLibrary, expect: str | None = None) -> FacilityRead:
+def read_facility(
+    frame: Frame, ocr: Ocr, lib: TemplateLibrary, expect: str | None = None, fonts: GainFonts | None = None
+) -> FacilityRead:
     """Everything shown for the selected facility. `expect`: the facility the caller just selected."""
     img = to_reference(frame.image)
-    facility, level = read_selected(frame, ocr)
+    fonts = fonts or gain_fonts()
+    settled = _panel_settled(img)
+    bubbles: dict[str, Box | Unsure] = {}
+    masks = _bubble_masks(img)
+    for f in FACILITIES:
+        try:
+            bubbles[f] = _percent_box(img, f, masks)
+        except Unsure as e:
+            bubbles[f] = e
+    # Glyph reads first (no OCR), only when the gains can matter; then one OCR batch for everything.
+    sy, sh = GAIN_SEARCH_Y
+    px, pw = PERF_SEARCH_X
+    reads: dict[str, GlyphRead | Unsure | None] = {}
+    if settled and any(not isinstance(b, Unsure) for b in bubbles.values()):
+        for k, x in GAIN_X.items():
+            reads[k] = _glyph_gain(img, lib, fonts.stat, (x - 4, sy, 68, sh), k, x + GAIN_CENTRE_DX)
+        for p, y in PERF_Y.items():
+            reads[f"perf_{p}"] = _glyph_gain(img, lib, fonts.perf, (px, y - 8, pw, 44), f"perf_{p}")
+    lines: dict[str, np.ndarray] = {"banner": _cut(img, BANNER_BOX)}
+    glyph_reads = {k: r for k, r in reads.items() if isinstance(r, GlyphRead)}
+    if reads:
+        lines |= {f"failure_{f}": _cut(img, b) for f, b in bubbles.items() if not isinstance(b, Unsure)}
+    if glyph_reads:
+        lines["gains"] = _gains_line(img, list(glyph_reads.values()))
+    ocr_reads = dict(zip(lines, ocr.read_lines_scored(list(lines.values())), strict=True))
+    line = _line_values(*ocr_reads["gains"], len(glyph_reads)) if glyph_reads else None
+    ocr_gains = dict(zip(glyph_reads, line, strict=True)) if line is not None else {}
+
+    facility, level = _selected(*ocr_reads["banner"])
     if expect is not None and facility != expect:
         raise Unsure("selected", f"banner says {facility}, expected {expect}")
-    if not _panel_settled(img):
+    if not settled:
         raise Unsure("gains", "the stat panel is not in place (still sliding in)")
-    failure = ocr.read_number(img, _percent_box(img, facility), 0, 99, "failure")
-    sy, sh = GAIN_SEARCH_Y
-    gains = {k: _gain(img, ocr, lib, (x - 4, sy, 68, sh), k) for k, x in GAIN_X.items()}
+    bubble = bubbles[facility]
+    if isinstance(bubble, Unsure):
+        raise bubble
+    failure = number_from(*ocr_reads[f"failure_{facility}"], 0, 99, "failure")
+
+    def value(key: str) -> int:
+        r = reads[key]
+        if isinstance(r, Unsure):
+            raise r
+        return 0 if r is None else _cross_check(r, ocr_gains.get(key), key)
+
+    gains = {k: value(k) for k in GAIN_X}
     if not any(gains.values()):
         raise Unsure("gains", "no gain shown at all (every training raises something)")
-    px, pw = PERF_SEARCH_X
-    perf = {p: _gain(img, ocr, lib, (px, y - 8, pw, 44), f"perf_{p}") for p, y in PERF_Y.items()}
+    perf = {p: value(f"perf_{p}") for p in PERF_Y}
     bonds, fills = read_bonds(frame)
     hints = _hints(img, lib)
     if (hints > 0) != (facility in hinted_facilities(frame, lib)):

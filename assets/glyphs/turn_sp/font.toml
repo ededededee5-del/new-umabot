@@ -1,0 +1,88 @@
+# Cut by tools/cut_glyphs.py from 96 labelled samples on dev sessions dev-a, golden-b. Each glyph lists the frames its variant was cut from.
+name = "turn_sp"
+kind = "solid"
+
+[layout]
+ink = 90  # a pixel is ink when 255 minus its darkest channel is above this
+slack = 1  # px searched around each blob's top-left
+max_digits = 4  # chars, '/' included
+
+[thresholds]
+# from 96 dev samples: lowest true score per char {'0': 1.0, '1': 1.0, '2': 1.0, '3': 1.0, '4': 1.0, '5': 1.0, '6': 1.0, '7': 1.0, '8': 1.0, '9': 1.0},
+# smallest lead of a true digit over the runner-up 0.278,
+# highest best score in an empty slot -,
+# largest pixel difference of a true glyph 0.4
+margin = 0.12
+absent = 0.0
+max_diff = 12.0
+accept = { "0" = 0.9, "1" = 0.9, "2" = 0.9, "3" = 0.9, "4" = 0.9, "5" = 0.9, "6" = 0.9, "7" = 0.9, "8" = 0.9, "9" = 0.9 }
+
+[[glyph]]
+char = "0"
+file = "0_0.png"
+dx = -1
+dy = -1
+sources = ["3a03382fb73c"]
+
+[[glyph]]
+char = "1"
+file = "1_0.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272"]
+
+[[glyph]]
+char = "2"
+file = "2_0.png"
+dx = -1
+dy = -1
+sources = ["3a03382fb73c"]
+
+[[glyph]]
+char = "3"
+file = "3_0.png"
+dx = -1
+dy = -1
+sources = ["d58cbfae5008", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be"]
+
+[[glyph]]
+char = "4"
+file = "4_0.png"
+dx = -1
+dy = -1
+sources = ["4548c21066d7", "e384a5ce4aba", "f615a250e6b9"]
+
+[[glyph]]
+char = "5"
+file = "5_0.png"
+dx = -1
+dy = -1
+sources = ["4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f"]
+
+[[glyph]]
+char = "6"
+file = "6_0.png"
+dx = -1
+dy = -1
+sources = ["67e9b3c7acb5"]
+
+[[glyph]]
+char = "7"
+file = "7_0.png"
+dx = -1
+dy = -1
+sources = ["5775d184d181", "8ddba70f2da5", "27c3cd290754"]
+
+[[glyph]]
+char = "8"
+file = "8_0.png"
+dx = -1
+dy = -1
+sources = ["6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "3c73bbeeb7af"]
+
+[[glyph]]
+char = "9"
+file = "9_0.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272"]

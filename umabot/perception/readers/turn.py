@@ -1,10 +1,18 @@
 """Read the Career turn screen into a TurnState (raises Unsure; never guesses).
 
 Boxes are reference pixels (1920x1080), measured on full-screen frames (tests/fixtures/screens/career_turn and dev-a).
+
+Numbers on the white panels (stats, caps, skill points, performance points) are read by digit glyphs (ocr/glyphs.py,
+"solid" fonts turn_* in assets/glyphs; ~1 ms each). OCR reads the five text boxes (date, goal, turns left, concert
+countdown, mood) and any number the glyphs were unsure of (a char not cut yet, such as an 8 in a cap; a glyph cut by
+its box), in one batch. A number read by glyphs is not read again by OCR: OCR costs ~30 ms a box on this laptop
+(ADR 0007), and OCR on these boxes had no wrong and no unsure read on the 96 dev turn frames, so it stays the
+fallback rather than a second vote.
 """
 
 from __future__ import annotations
 
+import contextlib
 import difflib
 import re
 
@@ -14,7 +22,8 @@ import numpy as np
 from umabot.core.state import PERF, STATS, Mood, TurnState, Year
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary, to_reference
-from umabot.perception.ocr.rapid import Ocr, number_from
+from umabot.perception.ocr.glyphs import read_solid_number, shipped_font
+from umabot.perception.ocr.rapid import Ocr, number_from, parse_number
 from umabot.perception.readers.base import Unsure
 
 Box = tuple[int, int, int, int]
@@ -30,6 +39,13 @@ TURN_BOXES: dict[str, Box] = {
     **{s: (x, 722, 58, 26) for s, x in _STAT_X.items()},
     **{f"{s}_cap": (x, 746, 58, 18) for s, x in _STAT_X.items()},
     **{p: (205, y, 48, 28) for p, y in _PERF_Y.items()},
+}
+TEXT_BOXES = ("date", "goal", "goal_left", "concert_in", "mood")  # always OCR
+NUMBER_FONTS: dict[str, str] = {  # box -> glyph font
+    **dict.fromkeys(STATS, "turn_stat"),
+    **{f"{s}_cap": "turn_cap" for s in STATS},
+    "sp": "turn_sp",
+    **dict.fromkeys(PERF, "turn_perf"),
 }
 ENERGY_ROWS = (130, 144)  # y range across the middle of the energy bar
 ENERGY_COLS = (446, 678)  # x range of the bar's inside
@@ -97,10 +113,20 @@ def read_turn(
     frame: Frame, ocr: Ocr, lib: TemplateLibrary, concert_turns: tuple[int, ...] = (24, 36, 48, 60, 72)
 ) -> TurnState:
     img = to_reference(frame.image)
-    # Every box in one OCR batch (one recognition call per padded width), then parsed in the old order.
-    reads = dict(zip(TURN_BOXES, ocr.read_texts_scored(img, list(TURN_BOXES.values())), strict=True))
+    glyphs: dict[str, str] = {}
+    for key, font in NUMBER_FONTS.items():
+        with contextlib.suppress(Unsure):  # refused: OCR reads it
+            glyphs[key] = read_solid_number(img, shipped_font(font), TURN_BOXES[key], key).text
+    # The text boxes and the numbers the glyphs refused, in one OCR batch; then everything parsed in the old order.
+    ocr_keys = [*TEXT_BOXES, *(k for k in NUMBER_FONTS if k not in glyphs)]
+    reads = dict(zip(ocr_keys, ocr.read_texts_scored(img, [TURN_BOXES[k] for k in ocr_keys]), strict=True))
 
     def num(key: str, lo: int, hi: int, field: str | None = None) -> int:
+        if key in glyphs:
+            value = parse_number(glyphs[key], lo, hi)
+            if value is None:
+                raise Unsure(field or key, f"glyphs read {glyphs[key]!r}, not a number in {lo}..{hi}")
+            return value
         return number_from(*reads[key], lo, hi, field or key).value
 
     date_text = reads["date"][0]

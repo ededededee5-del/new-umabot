@@ -116,16 +116,21 @@ class Ocr:
         return _text_score(getattr(result, "txts", None) or (), getattr(result, "scores", None) or ())
 
     def read_texts_scored(self, img: np.ndarray, boxes: Sequence[Box]) -> list[tuple[str, float]]:
-        """`read_scored` for every box, in order, with one recognition call over all the crops."""
-        out: list[tuple[str, float]] = [("", 0.0)] * len(boxes)
-        crops = [(i, _crop(img, b)) for i, b in enumerate(boxes)]
-        crops = [(i, c) for i, c in crops if c.size]
-        if not crops:
+        """`read_scored` for every box, in order, with one recognition call per padded width."""
+        ref = to_reference(img)
+        return self.read_lines_scored([ref[y : y + h, x : x + w] for x, y, w, h in boxes])
+
+    def read_lines_scored(self, crops: Sequence[np.ndarray]) -> list[tuple[str, float]]:
+        """`read_scored` of each crop (one line of reference-frame pixels, e.g. a box's crop or several crops put side
+        by side), in order, with one recognition call per padded width."""
+        out: list[tuple[str, float]] = [("", 0.0)] * len(crops)
+        live = [(i, c) for i, c in enumerate(crops) if c.size]
+        if not live:
             return out
         eng = self._eng()
         # What RapidOCR.__call__ does for an ndarray with use_det/use_cls off: preprocess_img, then recognition.
         groups: dict[int, list[tuple[int, np.ndarray]]] = {}
-        for i, c in crops:
+        for i, c in live:
             line = eng.preprocess_img(_line_image(c))[0]
             groups.setdefault(_padded_width(line), []).append((i, line))
         for group in groups.values():

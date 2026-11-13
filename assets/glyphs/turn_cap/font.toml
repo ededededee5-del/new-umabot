@@ -1,0 +1,116 @@
+# Cut by tools/cut_glyphs.py from 480 labelled samples on dev sessions dev-a, golden-b. Each glyph lists the frames its variant was cut from.
+name = "turn_cap"
+kind = "solid"
+
+[layout]
+ink = 90  # a pixel is ink when 255 minus its darkest channel is above this
+slack = 1  # px searched around each blob's top-left
+max_digits = 5  # chars, '/' included
+
+[thresholds]
+# from 480 dev samples: lowest true score per char {'/': 0.975, '0': 0.974, '1': 0.982, '2': 1.0, '3': 0.986, '4': 0.986, '5': 1.0, '6': 1.0, '7': 1.0, '9': 1.0},
+# smallest lead of a true digit over the runner-up 0.256,
+# highest best score in an empty slot -,
+# largest pixel difference of a true glyph 13.3
+margin = 0.12
+absent = 0.0
+max_diff = 26.7
+accept = { "/" = 0.9, "0" = 0.9, "1" = 0.9, "2" = 0.9, "3" = 0.9, "4" = 0.9, "5" = 0.9, "6" = 0.9, "7" = 0.9, "9" = 0.9 }
+
+[[glyph]]
+char = "0"
+file = "0_0.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "304c7052c3ba", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "d58cbfae5008", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221"]
+
+[[glyph]]
+char = "0"
+file = "0_1.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "304c7052c3ba", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "d58cbfae5008", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221", "5775d184d181", "8ddba70f2da5", "27c3cd290754", "3c73bbeeb7af", "7711fcbd06e4", "f1769bdd4566", "d50af9bda6e9", "ecbe01b828a2", "6a1713417569", "f289dff394b3", "edc597b3e451", "42829c84dcfd", "5fb874f61221", "8e401de7a618", "31c15fac63c8", "f3659aee2cb7", "fa88ef05096a", "89dc5c7d62a3", "710eb206d818", "2e6f179e4230", "a912c1cc9961", "02b9cde5325d", "11cdde304e0a", "f9aff9b24e9a", "9a9ca3efd06e", "267adf4b138a", "07cf1b3f8b60", "e98756dfebbd", "754a529e1556", "eb4b3b4e1fb6", "7042d9c72229", "bca707fe9658", "e0402bb8db2b", "0e32a541e895"]
+
+[[glyph]]
+char = "1"
+file = "1_0.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "304c7052c3ba", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "d58cbfae5008", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221"]
+
+[[glyph]]
+char = "1"
+file = "1_1.png"
+dx = -1
+dy = -1
+sources = ["5775d184d181", "8ddba70f2da5", "27c3cd290754", "3c73bbeeb7af", "7711fcbd06e4", "f1769bdd4566", "d50af9bda6e9", "ecbe01b828a2", "6a1713417569", "f289dff394b3", "edc597b3e451", "42829c84dcfd", "5fb874f61221", "8e401de7a618", "31c15fac63c8", "f3659aee2cb7", "fa88ef05096a", "89dc5c7d62a3", "710eb206d818", "2e6f179e4230", "a912c1cc9961", "02b9cde5325d", "11cdde304e0a", "f9aff9b24e9a", "9a9ca3efd06e", "267adf4b138a", "07cf1b3f8b60", "e98756dfebbd", "754a529e1556", "eb4b3b4e1fb6", "7042d9c72229", "bca707fe9658", "e0402bb8db2b", "0e32a541e895"]
+
+[[glyph]]
+char = "2"
+file = "2_0.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "304c7052c3ba", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "d58cbfae5008", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221"]
+
+[[glyph]]
+char = "3"
+file = "3_0.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "304c7052c3ba", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "d58cbfae5008", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221"]
+
+[[glyph]]
+char = "3"
+file = "3_1.png"
+dx = -1
+dy = -1
+sources = ["5775d184d181", "8ddba70f2da5", "27c3cd290754", "3c73bbeeb7af", "7711fcbd06e4", "f1769bdd4566", "d50af9bda6e9", "ecbe01b828a2", "6a1713417569", "f289dff394b3", "edc597b3e451", "42829c84dcfd", "5fb874f61221", "8e401de7a618", "31c15fac63c8", "f3659aee2cb7", "fa88ef05096a", "89dc5c7d62a3", "710eb206d818", "2e6f179e4230", "a912c1cc9961", "02b9cde5325d", "11cdde304e0a", "f9aff9b24e9a", "9a9ca3efd06e", "267adf4b138a", "07cf1b3f8b60", "e98756dfebbd", "754a529e1556", "eb4b3b4e1fb6", "7042d9c72229", "bca707fe9658", "e0402bb8db2b", "0e32a541e895"]
+
+[[glyph]]
+char = "4"
+file = "4_0.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "304c7052c3ba", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "d58cbfae5008", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221"]
+
+[[glyph]]
+char = "5"
+file = "5_0.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "304c7052c3ba", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "d58cbfae5008", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221"]
+
+[[glyph]]
+char = "5"
+file = "5_1.png"
+dx = -1
+dy = -1
+sources = ["5775d184d181", "8ddba70f2da5", "27c3cd290754", "3c73bbeeb7af", "7711fcbd06e4", "f1769bdd4566", "d50af9bda6e9", "ecbe01b828a2", "6a1713417569", "f289dff394b3", "edc597b3e451", "42829c84dcfd", "5fb874f61221", "8e401de7a618", "31c15fac63c8", "f3659aee2cb7", "fa88ef05096a", "89dc5c7d62a3", "710eb206d818", "2e6f179e4230", "a912c1cc9961", "02b9cde5325d", "11cdde304e0a", "f9aff9b24e9a", "9a9ca3efd06e", "267adf4b138a", "07cf1b3f8b60", "e98756dfebbd", "754a529e1556", "eb4b3b4e1fb6", "7042d9c72229", "bca707fe9658", "e0402bb8db2b", "0e32a541e895"]
+
+[[glyph]]
+char = "6"
+file = "6_0.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "304c7052c3ba", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "d58cbfae5008", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221"]
+
+[[glyph]]
+char = "7"
+file = "7_0.png"
+dx = -1
+dy = -1
+sources = ["5775d184d181", "8ddba70f2da5", "27c3cd290754", "3c73bbeeb7af", "7711fcbd06e4", "f1769bdd4566", "d50af9bda6e9", "ecbe01b828a2", "6a1713417569", "f289dff394b3", "edc597b3e451", "42829c84dcfd", "5fb874f61221", "8e401de7a618", "31c15fac63c8", "f3659aee2cb7", "fa88ef05096a", "89dc5c7d62a3", "710eb206d818", "2e6f179e4230", "a912c1cc9961", "02b9cde5325d", "11cdde304e0a", "f9aff9b24e9a", "9a9ca3efd06e", "267adf4b138a", "07cf1b3f8b60", "e98756dfebbd", "754a529e1556", "eb4b3b4e1fb6", "7042d9c72229", "bca707fe9658", "e0402bb8db2b", "0e32a541e895"]
+
+[[glyph]]
+char = "9"
+file = "9_0.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "304c7052c3ba", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "d58cbfae5008", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221"]
+
+[[glyph]]
+char = "/"
+file = "slash_0.png"
+dx = -1
+dy = -1
+sources = ["000140198c43", "1a78d5edd9ad", "146564eb3938", "d586a8691272", "67e9b3c7acb5", "3a03382fb73c", "304c7052c3ba", "773b29df54d3", "5728ab946417", "02d9f3deea69", "4e141edc0023", "1d61e26474cb", "bad583c5141a", "f22b01277f8f", "c8d96249393a", "e51f018db41d", "57ac4449336a", "15b373bcb801", "350417e63c64", "efd5f8e56186", "f43d55381377", "27e160c37e93", "75cb7793c24c", "046ec7d30122", "02d78a5a9047", "c1e5b6895335", "945920df808f", "46788ebd1202", "fb5f5cde7b67", "2124a0265f0c", "bb3c4fb19dc8", "53121930396a", "6ed5d9e73dcf", "42ee5def08cc", "a7e3dba7692e", "2706c20f9096", "e818e9f18d1e", "5acb61631bf6", "6ed0863cd118", "b48f4d5fc304", "6181c0f1b755", "924f6ce1d3ce", "d58cbfae5008", "0067f9778fc3", "7b4b83b13a71", "ede6f0b9780c", "1b95602a6f4b", "a310530416be", "4548c21066d7", "e384a5ce4aba", "f615a250e6b9", "33002a1aa2f1", "f8781ec7bbc9", "dc977c4b1113", "8067eb7211d9", "02d719b23112", "ca41bb438d8a", "f0451d77a320", "7915edd6719d", "261fe670ce2a", "2b541e9fb4c8", "5e6ad1a5d221"]

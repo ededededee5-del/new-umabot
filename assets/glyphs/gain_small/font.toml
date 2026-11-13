@@ -1,0 +1,167 @@
+# Cut by tools/cut_glyphs.py from 231 labelled samples on dev sessions dev-a, golden-b. Each glyph lists the frames its variant was cut from.
+name = "gain_small"
+kind = "plus"
+
+[layout]
+first = 18  # px from the '+' hit to the first digit slot
+pitch = 20  # px between digit slots (tabular figures)
+slack = 1  # px searched around each expected glyph position
+plus_slack = 3
+max_digits = 3
+
+[thresholds]
+# from 231 dev samples: lowest true score per char {'+': 0.961, '0': 0.95, '1': 0.964, '2': 0.95, '3': 0.95, '4': 0.964, '5': 0.952, '6': 1.0, '7': 0.977, '8': 0.954, '9': 0.997},
+# smallest lead of a true digit over the runner-up 0.135,
+# highest best score in an empty slot 0.337,
+# largest pixel difference of a true glyph 11.0
+margin = 0.105
+absent = 0.387
+max_diff = 22.0
+accept = { "+" = 0.9, "0" = 0.9, "1" = 0.9, "2" = 0.9, "3" = 0.9, "4" = 0.9, "5" = 0.9, "6" = 0.9, "7" = 0.9, "8" = 0.9, "9" = 0.9 }
+
+[[glyph]]
+char = "+"
+file = "plus_0.png"
+dx = -5
+dy = 1
+sources = ["a8706ede08b0"]
+
+[[glyph]]
+char = "0"
+file = "0_0.png"
+dx = -2
+dy = -4
+sources = ["86883421713a", "716574bf2094", "bb3952d05dfe", "63717bf9560e", "377bcabe9e8c", "57d96e373d2c"]
+
+[[glyph]]
+char = "1"
+file = "1_0.png"
+dx = 0
+dy = -3
+sources = ["a8706ede08b0"]
+
+[[glyph]]
+char = "1"
+file = "1_1.png"
+dx = 0
+dy = -3
+sources = ["469fceda82e5", "987d63ceec7c", "f2acde370c22", "3d3fd8bc0f56", "d5c60eb5465b", "b2c97363d367"]
+
+[[glyph]]
+char = "1"
+file = "1_2.png"
+dx = 0
+dy = -3
+sources = ["3b1756fe7ea5", "3b27050e86ab", "ea611656cec7", "157fff376f9c"]
+
+[[glyph]]
+char = "2"
+file = "2_0.png"
+dx = -1
+dy = -3
+sources = ["8d3c42022722", "6be2dce55d30", "48b4f73aa427", "202c2f5fd967", "84be6d10506a"]
+
+[[glyph]]
+char = "2"
+file = "2_1.png"
+dx = -1
+dy = -3
+sources = ["b551511731da"]
+
+[[glyph]]
+char = "2"
+file = "2_2.png"
+dx = -2
+dy = -3
+sources = ["487cdc2c95e8", "d82ccd4ccb40"]
+
+[[glyph]]
+char = "3"
+file = "3_0.png"
+dx = -3
+dy = -3
+sources = ["34a9ea277ddc", "559de9dae0e5", "98f8beb69fdd", "e16b3ac5fa2b"]
+
+[[glyph]]
+char = "4"
+file = "4_0.png"
+dx = -2
+dy = -3
+sources = ["a8706ede08b0"]
+
+[[glyph]]
+char = "5"
+file = "5_0.png"
+dx = -2
+dy = -3
+sources = ["749573e1b07d", "8bd6bac5d6c1", "0cf235d3bdac", "f7e194701483", "d109f3c29dc7", "9beb69015a07", "bdd603c69ec9", "72f34e660b5b", "8946399c8453"]
+
+[[glyph]]
+char = "5"
+file = "5_1.png"
+dx = -2
+dy = -3
+sources = ["fcbecdd4d1aa", "eb3bcacb8cfb", "ee02baa39faa", "a5d5147972ed", "72f93be0e264"]
+
+[[glyph]]
+char = "6"
+file = "6_0.png"
+dx = -2
+dy = -4
+sources = ["55cb85d49607", "bfff3396123f", "6020e52b82ab", "30b3953cfad6", "46fb0bba5ac6", "56ee51c52618", "48bfb9dde365", "e8bd51c365f9", "6e5ef105076d", "25ce406badee", "df371ddb43f2"]
+
+[[glyph]]
+char = "7"
+file = "7_0.png"
+dx = -1
+dy = -3
+sources = ["d82d1789bc3a", "7b766b439a8d", "436981107028", "d0fe3a54a718", "4ebf32cfae75", "0bb5c219c524"]
+
+[[glyph]]
+char = "7"
+file = "7_1.png"
+dx = -1
+dy = -3
+sources = ["21cd08bf8417"]
+
+[[glyph]]
+char = "7"
+file = "7_2.png"
+dx = -1
+dy = -3
+sources = ["09c9262a57aa", "9492ec1fd7a3", "900119b1fc8f"]
+
+[[glyph]]
+char = "7"
+file = "7_3.png"
+dx = -1
+dy = -3
+sources = ["21170864db92", "7cc240ba9346", "54f988bf90b2"]
+
+[[glyph]]
+char = "8"
+file = "8_0.png"
+dx = -3
+dy = -3
+sources = ["bfca9222ed9c"]
+
+[[glyph]]
+char = "8"
+file = "8_1.png"
+dx = -2
+dy = -3
+sources = ["9e925456239f"]
+
+[[glyph]]
+char = "9"
+file = "9_0.png"
+dx = -2
+dy = -4
+sources = ["187acec33f89", "e1cb0fb1f0fe", "38d32d56794e", "dc927c5c6d02", "853e5037a643"]
+
+[[glyph]]
+char = "9"
+file = "9_1.png"
+dx = -2
+dy = -3
+sources = ["27e59418cce0"]

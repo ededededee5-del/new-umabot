@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -9,7 +10,7 @@ from umabot.core.geometry import Rect, Viewport
 from umabot.core.state import STATS
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary
-from umabot.perception.ocr.rapid import Ocr
+from umabot.perception.ocr.rapid import Box, Ocr
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.training import (
     FACILITY_PTS,
@@ -366,3 +367,104 @@ def test_full_orange_gauge_is_orange_not_max() -> None:  # a maxed bond shows a 
 def test_hint_badge_over_a_gauge_is_not_fill() -> None:  # the next card's red '!' overlaps this gauge's right end
     bonds, fills = read_bonds(frame(load_r("85b586c1a586")))
     assert bonds == ("blue", "blue") and fills[0] < 50
+
+
+# --- numbers: digit glyphs cross-checked by one OCR batch (ADR 0007) ------------------------------------------------
+
+REFUSED_IN_ROUND_1 = {  # golden-b frames whose "+N" RapidOCR couldn't read cleanly; labels set by eye
+    "c559afe7dce2": {"gains": gains(speed=2, power=2, guts=8, sp=4), "failure": 20, "perf": {"vi": 13}},
+    "4bb52550a90f": {"gains": gains(speed=22, power=7, sp=7), "failure": 0, "perf": {"vi": 22}},
+    "1091252c87f5": {"gains": gains(speed=24, power=7, sp=7), "failure": 0, "perf": {"da": 18, "vo": 18}},
+    "bfd3f389c8dd": {"gains": gains(speed=20, power=7, sp=6), "failure": 0, "perf": {"vi": 24}},
+    "52704ab50d39": {"gains": gains(speed=4, power=4, guts=9, sp=5), "failure": 0, "perf": {"vi": 13}},
+}
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("fid", sorted(REFUSED_IN_ROUND_1))
+def test_reads_the_gains_ocr_refused(ocr: Ocr, fid: str) -> None:
+    r = read_facility(frame(load_r(fid)), ocr, LIB)
+    want = REFUSED_IN_ROUND_1[fid]
+    assert (r.gains, r.failure, r.performance_gain) == (want["gains"], want["failure"], want["perf"])
+
+
+class ScriptedOcr(Ocr):
+    """No engine: the banner, the failure percent and the gains line read as given. Records each batch's lines."""
+
+    def __init__(self, banner: str, failure: str, gains: tuple[str, float]) -> None:
+        super().__init__()
+        self.banner, self.failure, self.gains = banner, failure, gains
+        self.batches: list[list[str]] = []
+
+    def read_lines_scored(self, crops: Sequence[np.ndarray]) -> list[tuple[str, float]]:
+        from umabot.perception.readers.training import BANNER_BOX, PERCENT_IN_BUBBLE
+
+        kinds = []
+        for c in crops:
+            h, w = c.shape[:2]
+            kinds.append(
+                "banner" if (w, h) == BANNER_BOX[2:] else "failure" if (w, h) == PERCENT_IN_BUBBLE[2:] else "gains"
+            )
+        self.batches.append(kinds)
+        answers = {"banner": (self.banner, 0.99), "failure": (self.failure, 0.99), "gains": self.gains}
+        return [answers[k] for k in kinds]
+
+    def read_scored(self, img: np.ndarray, box: Box | None) -> tuple[str, float]:
+        raise AssertionError("single-box OCR call in the training reader")
+
+
+def test_gains_come_from_glyphs_when_ocr_cannot_read_them() -> None:
+    o = ScriptedOcr("Speed Lvl 1", "0%", ("", 0.0))
+    r = read_facility(frame(load("dev-a-187ace.png")), o, LIB)
+    assert r.gains == gains(speed=16, power=8, sp=8) and r.performance_gain == {"da": 19}
+    assert o.batches == [["banner", "failure", "gains"]]  # one OCR batch; every gain in one line
+
+
+def test_ocr_agreeing_with_the_glyphs_reads() -> None:
+    o = ScriptedOcr("Speed Lvl 1", "0%", ("+16 +8 +8 +19", 0.99))
+    assert read_facility(frame(load("dev-a-187ace.png")), o, LIB).gains == gains(speed=16, power=8, sp=8)
+
+
+def test_ocr_that_disagrees_with_the_glyphs_is_unsure() -> None:  # glyphs +16, a clean OCR line says +18
+    with pytest.raises(Unsure, match="speed"):
+        read_facility(frame(load("dev-a-187ace.png")), ScriptedOcr("Speed Lvl 1", "0%", ("+18 +8 +8 +19", 0.99)), LIB)
+
+
+def test_unclean_ocr_disagreement_leaves_the_glyph_read() -> None:  # below the score floor, or a gain short
+    for line in (("+18 +8 +8 +19", 0.6), ("+18 +8 +19", 0.99)):
+        r = read_facility(frame(load("dev-a-187ace.png")), ScriptedOcr("Speed Lvl 1", "0%", line), LIB)
+        assert r.gains["speed"] == 16
+
+
+def test_lost_second_digit_is_unsure() -> None:  # "+16" with the 6 gone reads "+1" off the column's centre
+    img = load("dev-a-187ace.png").copy()
+    img[668:700, 330:356] = img[668:700, 329:330]
+    with pytest.raises(Unsure, match="speed"):
+        read_facility(frame(img), ScriptedOcr("Speed Lvl 1", "0%", ("", 0.0)), LIB)
+
+
+def test_moving_panel_costs_only_the_banner_read() -> None:
+    img = load(FS).copy()
+    img[662:800, 250:860] = load(FS)[640:778, 250:860]  # gains row and panel 22 px low (still sliding in)
+    o = ScriptedOcr("Speed Lvl 1", "0%", ("", 0.0))
+    with pytest.raises(Unsure, match="gains"):
+        read_facility(frame(img), o, LIB)
+    assert o.batches == [["banner"]]
+
+
+@pytest.mark.slow
+def test_training_read_is_one_ocr_batch(ocr: Ocr) -> None:
+    calls: list[int] = []
+
+    class Counting(Ocr):
+        def read_lines_scored(self, crops: Sequence[np.ndarray]) -> list[tuple[str, float]]:
+            calls.append(len(crops))
+            return super().read_lines_scored(crops)
+
+        def read_scored(self, img: np.ndarray, box: Box | None) -> tuple[str, float]:
+            raise AssertionError("single-box OCR call in the training reader")
+
+    o = Counting()
+    o._engine = ocr._eng()
+    r = read_facility(frame(load("dev-a-187ace.png")), o, LIB)
+    assert r.gains["speed"] == 16 and calls == [3]  # banner, failure, the gains line
