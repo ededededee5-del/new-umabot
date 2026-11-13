@@ -100,3 +100,7 @@ def test_game_not_found_is_a_clear_error(monkeypatch: pytest.MonkeyPatch, tmp_pa
     monkeypatch.setattr(cli, "open_session", no_game)
     result = CliRunner().invoke(app, ["calibrate", "--config", cfg_file(tmp_path, True)])
     assert result.exit_code == 1 and "Start the game first" in result.output
+
+
+def test_rss_reading_is_real() -> None:
+    assert 10 < cli._rss_mb() < 4096  # this Python process uses tens of MB

@@ -118,8 +118,10 @@ def _rss_mb() -> float:
 
     pmc = _PMC()
     pmc.cb = ctypes.sizeof(pmc)
-    handle = ctypes.windll.kernel32.GetCurrentProcess()
-    ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(pmc), pmc.cb)
+    k32, psapi = ctypes.windll.kernel32, ctypes.windll.psapi
+    k32.GetCurrentProcess.restype = ctypes.c_void_p  # a 64-bit pseudo-handle; the default int would truncate it
+    psapi.GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(_PMC), ctypes.c_ulong]
+    psapi.GetProcessMemoryInfo(k32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb)
     return float(pmc.WorkingSetSize) / (1024 * 1024)
 
 
