@@ -20,6 +20,7 @@ from umabot.core.geometry import ref_to_norm
 from umabot.device.calibrate import CalibrationError
 from umabot.device.port import Device, GameUnavailable, StopRequested
 from umabot.navigation.actor import Actor
+from umabot.perception.dataset import Dataset
 from umabot.telemetry.log import new_run
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Umabot: Umamusume Career bot (Steam).")
@@ -267,3 +268,92 @@ def record(
     finally:
         s.close()
     typer.echo(f"saved {n} frame{'s' if n != 1 else ''} to session {session} ({split})")
+
+
+label_app = typer.Typer(no_args_is_help=True, help="Check and correct dataset labels.")
+app.add_typer(label_app, name="label")
+
+
+def _dataset() -> Dataset:
+    return Dataset(DATASETS_DIR_OVERRIDE or ROOT / "datasets")
+
+
+def _parse_value(v: str) -> int | str | None:
+    if v.lower() == "none":
+        return None
+    return int(v) if v.lstrip("-").isdigit() else v
+
+
+@label_app.command("sheet")
+def label_sheet(
+    session: str,
+    screen: Annotated[str | None, typer.Option(help="Only frames predicted or labelled as this screen")] = None,
+    field: Annotated[str | None, typer.Option(help="Make crop sheets of this field instead")] = None,
+    box: Annotated[tuple[int, int, int, int] | None, typer.Option(help="Field box X Y W H (reference px)")] = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Write contact sheets (60 thumbnails each) or crop sheets (100 crops each) to a new run folder."""
+    from umabot.perception.labelling import contact_sheet, crop_sheet
+
+    cfg = _load(config)
+    ds = _dataset()
+    recs = [r for r in ds.frames(session=session) if screen is None or (r.screen or r.screen_pred) == screen]
+    if not recs:
+        typer.echo("no frames match")
+        raise typer.Exit(1)
+    if field is not None and box is None:
+        typer.echo("--field needs --box X Y W H")
+        raise typer.Exit(1)
+    run = new_run(_runs_dir(cfg))
+    per = 100 if field else 60
+    for i in range(0, len(recs), per):
+        chunk = recs[i : i + per]
+        img = crop_sheet(ds, chunk, field, box) if field and box else contact_sheet(ds, chunk)
+        path = run.dir / f"sheet-{i // per + 1:02d}.png"
+        cv2.imwrite(str(path), img)
+        typer.echo(f"wrote {path}")
+
+
+@label_app.command("set")
+def label_set(
+    fid: str,
+    values: Annotated[list[str] | None, typer.Argument(help="FIELD=VALUE pairs")] = None,
+    screen: Annotated[str | None, typer.Option()] = None,
+) -> None:
+    """Set the verified label of one frame."""
+    fields = {}
+    for pair in values or []:
+        k, _, v = pair.partition("=")
+        if not k or not _:
+            typer.echo(f"not FIELD=VALUE: {pair}")
+            raise typer.Exit(1)
+        fields[k] = _parse_value(v)
+    rec = _dataset().label(fid, screen=screen, fields=fields or None)
+    typer.echo(f"{rec.id}: screen={rec.screen} fields={rec.fields}")
+
+
+@label_app.command("accept")
+def label_accept(
+    session: str,
+    screen: Annotated[str, typer.Option(help="Accept frames predicted as this screen")],
+    except_: Annotated[list[str] | None, typer.Option("--except", help="Frame ids to leave unverified")] = None,
+) -> None:
+    """Mark the predictions of a checked sheet as verified labels (screen and predicted fields)."""
+    ds = _dataset()
+    skip = set(except_ or [])
+    n = 0
+    for r in ds.frames(session=session):
+        if r.screen_pred == screen and r.id not in skip and not r.verified:
+            ds.label(r.id, screen=screen, fields=dict(r.pred))
+            n += 1
+    typer.echo(f"accepted {n} frame{'s' if n != 1 else ''} as {screen}")
+
+
+@label_app.command("export-ls")
+def label_export_ls(session: str, out: Path) -> None:
+    """Export a session as Label Studio tasks (JSON)."""
+    from umabot.perception.labelling import export_label_studio
+
+    ds = _dataset()
+    n = export_label_studio(ds, ds.frames(session=session), out)
+    typer.echo(f"exported {n} tasks to {out}")
