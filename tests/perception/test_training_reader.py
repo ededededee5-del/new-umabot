@@ -136,7 +136,7 @@ MID_SLIDE = "dev-a-19694c.png"
 
 @pytest.mark.parametrize("name", sorted(CASES))
 def test_reads_bonds(name: str) -> None:
-    bonds, fills = read_bonds(frame(load(name)))
+    bonds, fills = read_bonds(frame(load(name)), LIB)
     assert bonds == CASES[name]["bonds"] and len(fills) == len(bonds)
 
 
@@ -361,11 +361,11 @@ def test_orange_failure_bubble_reads(ocr: Ocr) -> None:  # failure >= ~21 % turn
 
 
 def test_full_orange_gauge_is_orange_not_max() -> None:  # a maxed bond shows a gold MAX plate, not a full gauge
-    assert read_bonds(frame(load_r("2bd1364e28d2")))[0] == ("blue", "orange", "green")
+    assert read_bonds(frame(load_r("2bd1364e28d2")), LIB)[0] == ("blue", "orange", "green")
 
 
 def test_hint_badge_over_a_gauge_is_not_fill() -> None:  # the next card's red '!' overlaps this gauge's right end
-    bonds, fills = read_bonds(frame(load_r("85b586c1a586")))
+    bonds, fills = read_bonds(frame(load_r("85b586c1a586")), LIB)
     assert bonds == ("blue", "blue") and fills[0] < 50
 
 
@@ -468,3 +468,12 @@ def test_training_read_is_one_ocr_batch(ocr: Ocr) -> None:
     o._engine = ocr._eng()
     r = read_facility(frame(load("dev-a-187ace.png")), o, LIB)
     assert r.gains["speed"] == 16 and calls == [3]  # banner, failure, the gains line
+
+
+@pytest.mark.parametrize(
+    "stem,bonds",
+    [("7266da8e2fc6", ("max", "orange")), ("ff83e5b58d6c", ("blue", "max", "orange", "blue"))],
+)
+def test_maxed_bond_shows_a_max_plate(stem: str, bonds: tuple[str, ...]) -> None:  # fact C3 (golden-b)
+    got, fills = read_bonds(frame(load_r(stem)), LIB)
+    assert got == bonds and fills[bonds.index("max")] == 100

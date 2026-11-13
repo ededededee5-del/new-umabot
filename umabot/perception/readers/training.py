@@ -261,13 +261,20 @@ def _bar(hsv: np.ndarray, top: int) -> int | None:
     return min(100, round((last + 1) / (x1 - x0) * 100))
 
 
-def read_bonds(frame: Frame) -> tuple[tuple[Bond, ...], tuple[int, ...]]:
-    """Colour and fill percent of each support card's bond bar, top to bottom (portraits without a bar skipped)."""
-    hsv = cv2.cvtColor(to_reference(frame.image), cv2.COLOR_BGR2HSV)
+def read_bonds(frame: Frame, lib: TemplateLibrary) -> tuple[tuple[Bond, ...], tuple[int, ...]]:
+    """Colour and fill percent of each support card's bond, top to bottom (portraits without a bond skipped). A maxed
+    bond has a gold MAX plate (template bond_max) where the gauge would be: "max", 100 %."""
+    img = to_reference(frame.image)
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    sx, sy, sw, sh = lib.meta["bond_max"]["search"]
     bonds: list[Bond] = []
     fills: list[int] = []
     for k in range(CARD_SLOTS):
         base = BAR_TOP0 + SLOT_PITCH * k
+        if lib.find(img, "bond_max", search=(sx, sy + SLOT_PITCH * k, sw, sh)) is not None:
+            bonds.append("max")
+            fills.append(100)
+            continue
         for top in sorted(range(base - BAR_SLACK, base + BAR_SLACK + 1), key=lambda t: abs(t - base)):
             fill = _bar(hsv, top)
             if fill is None:
@@ -352,7 +359,7 @@ def read_facility(
     if not any(gains.values()):
         raise Unsure("gains", "no gain shown at all (every training raises something)")
     perf = {p: value(f"perf_{p}") for p in PERF_Y}
-    bonds, fills = read_bonds(frame)
+    bonds, fills = read_bonds(frame, lib)
     hints = _hints(img, lib)
     if (hints > 0) != (facility in hinted_facilities(frame, lib)):
         raise Unsure("hints", f"{hints} card hint(s) but the {facility} button badge says otherwise")
