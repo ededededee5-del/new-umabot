@@ -1,0 +1,30 @@
+# Umabot settings (restart). Every value here is the default; delete a line to keep the default.
+
+safety:
+  dry_run: true           # true = never click. Live clicks need dry_run: false AND the --live flag.
+  pause_key: F8           # toggles pause
+  stop_key: F9            # stops the bot
+  failsafe_corner_px: 5   # pixels: mouse in a screen corner stops the bot
+  owner_move_px: 8        # pixels: cursor moved this far since the bot's last click means you are using the mouse -> pause
+  daily_cap_hours: 10.0   # hours of play per day; soak tests switch it off only when you start one
+
+input:
+  jitter_px: 4            # reference pixels of random offset per click
+  min_delay_s: 0.25       # seconds to wait after a click (lower bound)
+  max_delay_s: 0.6        # seconds to wait after a click (upper bound)
+  focus_settle_s: 0.2     # seconds to wait after bringing the game to the front
+
+capture:
+  backend: wgc            # wgc (Windows Graphics Capture) or printwindow
+  stale_after_ms: 1500    # milliseconds: an older frame is never handed out as new
+  min_fps: 10.0           # frames per second the capture must reach (M1 target)
+
+game:
+  window_title: Umamusume
+  exe_name: UmamusumePrettyDerby.exe
+  ref_width: 1920         # pixels: the reference frame fixtures are captured at
+  ref_height: 1080
+
+paths:
+  runs_dir: runs                    # one folder per run: log.jsonl and saved frames
+  templates_dir: assets/templates

@@ -69,8 +69,12 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.mypy]
 strict = true
+plugins = ["pydantic.mypy"]
 python_version = "3.12"
-files = ["tools/check.py"]  # Task 2 adds the new packages
+files = [
+    "umabot/core", "umabot/device", "umabot/perception", "umabot/navigation", "umabot/policy", "umabot/sim",
+    "umabot/meta", "umabot/data", "umabot/supervisor", "umabot/telemetry", "umabot/cli", "tools/check.py",
+]
 
 [[tool.mypy.overrides]]
 module = ["windows_capture.*", "rapidocr.*", "win32api.*", "win32con.*", "win32gui.*", "win32ui.*", "cv2.*", "mss.*"]
