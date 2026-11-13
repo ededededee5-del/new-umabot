@@ -144,6 +144,33 @@ def test_turn_numbers_come_from_glyphs() -> None:  # OCR only reads the five tex
     assert s.skill_pts == 191 and s.performance == {"da": 10, "pa": 19, "vo": 23, "vi": 10, "co": 19}
 
 
+TURN_C = ROOT / "tests" / "fixtures" / "readers" / "turn"
+FOUR_DIGITS = {  # golden-c (now dev): speed passed 1,000; round 2 read these stats by OCR (slow)
+    "golden-c-6a7eb0a45e8e.png": (
+        {"date": "Senior Year Late Dec", "goal_left": "2", "concert_in": "after this turn", "mood": "GREAT"},
+        {"speed": 1164, "stamina": 332, "power": 512, "guts": 353, "wit": 493},
+        611,
+    ),
+    "golden-c-8710f9b38d05.png": (
+        {"date": "Senior Year Late Sep", "goal_left": "2", "concert_in": "6 turn(s)", "mood": "GREAT"},
+        {"speed": 1023, "stamina": 319, "power": 452, "guts": 340, "wit": 470},
+        465,
+    ),
+}
+
+
+@pytest.mark.parametrize("name", sorted(FOUR_DIGITS))
+def test_four_digit_stats_need_no_ocr(name: str) -> None:
+    from umabot.perception.readers.turn import NUMBER_FONTS
+
+    texts, stats, sp = FOUR_DIGITS[name]
+    o = ScriptedTurnOcr({"goal": "Win the Grand Concert", **texts})
+    s = read_turn(frame(cv2.imread(str(TURN_C / name))), o, LIB)
+    assert not [n for b in o.batches for n in b if n in NUMBER_FONTS]  # no number went to OCR
+    assert s.stats == stats and s.skill_pts == sp
+    assert s.caps == {"speed": 1638, "stamina": 1300, "power": 1308, "guts": 1506, "wit": 1311}
+
+
 def test_a_number_the_glyphs_refuse_is_read_by_ocr() -> None:  # e.g. a cap with an 8: no '8' cut for caps yet
     img = cv2.imread(str(FS_TURN)).copy()
     img[730:742, 330:342] = img[730:742, 329:330]  # smudge the middle 3 of "233"

@@ -38,7 +38,8 @@ TURN_BOXES: dict[str, Box] = {
     "sp": (760, 724, 70, 36),
     **{s: (x, 722, 58, 26) for s, x in _STAT_X.items()},
     **{f"{s}_cap": (x, 746, 58, 18) for s, x in _STAT_X.items()},
-    **{p: (205, y, 48, 28) for p, y in _PERF_Y.items()},
+    # Right-aligned; three digits (golden-c: 100-188) start at x 203. The panel is white from x 188-189 (dev).
+    **{p: (191, y, 62, 28) for p, y in _PERF_Y.items()},
 }
 TEXT_BOXES = ("date", "goal", "goal_left", "concert_in", "mood")  # always OCR
 NUMBER_FONTS: dict[str, str] = {  # box -> glyph font

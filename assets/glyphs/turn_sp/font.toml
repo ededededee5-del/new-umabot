@@ -1,4 +1,4 @@
-# Cut by tools/cut_glyphs.py from 96 labelled samples on dev sessions dev-a, golden-b. Each glyph lists the frames its variant was cut from.
+# Cut by tools/cut_glyphs.py from 143 labelled samples on dev sessions dev-a, dev-d, golden-b, golden-c. Each glyph lists the frames its variant was cut from.
 name = "turn_sp"
 kind = "solid"
 
@@ -8,7 +8,7 @@ slack = 1  # px searched around each blob's top-left
 max_digits = 4  # chars, '/' included
 
 [thresholds]
-# from 96 dev samples: lowest true score per char {'0': 1.0, '1': 1.0, '2': 1.0, '3': 1.0, '4': 1.0, '5': 1.0, '6': 1.0, '7': 1.0, '8': 1.0, '9': 1.0},
+# from 143 dev samples: lowest true score per char {'0': 1.0, '1': 1.0, '2': 1.0, '3': 1.0, '4': 1.0, '5': 1.0, '6': 1.0, '7': 1.0, '8': 1.0, '9': 1.0},
 # smallest lead of a true digit over the runner-up 0.278,
 # highest best score in an empty slot -,
 # largest pixel difference of a true glyph 0.4
@@ -50,7 +50,7 @@ char = "4"
 file = "4_0.png"
 dx = -1
 dy = -1
-sources = ["4548c21066d7", "e384a5ce4aba", "f615a250e6b9"]
+sources = ["461332d77c9b", "2697338e6742"]
 
 [[glyph]]
 char = "5"
