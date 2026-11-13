@@ -428,7 +428,7 @@ def char_at(
         raise Unsure(field, f"{where}: {best.char} {best.score:.2f} vs {rival}")
     if (d := pixel_diff(img, best)) > font.max_diff:
         raise Unsure(field, f"{where}: {best.char} pixels differ by {d:.0f} > {font.max_diff:.0f}")
-    if (r := residual_ink(img, best)) > font.residual:
+    if font.residual < 255 and (r := residual_ink(img, best)) > font.residual:
         raise Unsure(field, f"{where}: stray ink {r:.0f} > {font.residual:.0f} beside the {best.char}")
     iw, ih = ink_size(best.glyph, font.ink)
     if abs(part[2] - iw) > BLOB_FIT or abs(part[3] - ih) > BLOB_FIT:
