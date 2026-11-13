@@ -375,7 +375,20 @@ Observed numbers come from the sources. The "S+ floor" column is derived: the ne
 
 ## 4. Restart and abandon signals (owner decisions)
 
-The sources' presenters restart weak runs freely. **The bot never abandons a Career on its own.** For milestone 4 the proposed default, pending the owner's policy, is: log the signal with the frame and keep playing. Every UG run in §3.1 is far above S+, and two of them (LL, JR) recovered from early shortfalls. The owner may later choose "pause and ask" for some signals.
+The sources' presenters restart weak runs freely.
+
+**Owner's policy (2026-11-13): "keep playing; if it's a really bad start, then restart."** Every signal in the table below is logged with its frame, and the bot keeps playing. A restart is reserved for a *really bad start*. The thresholds are Claude's reading of that policy, as owner-overridable config defaults:
+
+- **GC-RESTART-01:**
+  - **When:** only at the 1st concert (turn 24) or earlier. After turn 24 the bot always plays the career out: the TP is already spent, and two runs (LL, JR) recovered from early shortfalls.
+  - **What counts as really bad:** at least two of these three at turn 24:
+    - (a) 0–1 of the three Junior friendship songs owned;
+    - (b) no consistent rainbow by the end of Junior, i.e. no card at orange or max bond;
+    - (c) Speed and Wit facilities both still Lv1.
+  - A single signal is not enough.
+- **GC-RESTART-02:** a restart goes through the career menu's give-up path, with the same carat check as every confirm. Giving up costs no carats; the next career's TP is allowed. The give-up step is a commit edge that only this policy may open. Path-finding never uses it.
+- **GC-RESTART-03:** after 2 restarts in a row for the same trainee, the bot keeps playing the third career whatever its start, and notifies the owner. This stops a TP-burning loop.
+- **Checking the thresholds:** the restart count and each restart's signals go in the run DB, so the thresholds can be checked against real outcomes.
 
 | Signal | Check (reads) | Sources | Counter-evidence |
 |---|---|---|---|
