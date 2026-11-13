@@ -1,0 +1,198 @@
+import sqlite3
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from umabot.core.config import UmabotConfig
+from umabot.core.state import Mood, TurnState
+from umabot.perception.readers.base import Unsure
+from umabot.telemetry.rundb import EventRecord, RunDb, TurnRecord, reconcile
+
+STATS = {"speed": 300, "stamina": 250, "power": 200, "guts": 150, "wit": 180}
+CAPS = dict.fromkeys(STATS, 1200)
+
+
+class Clock:
+    def __init__(self, t: float = 1000.0) -> None:
+        self.t = t
+
+    def now(self) -> float:
+        self.t += 1.0
+        return self.t
+
+
+def state(turn: int) -> TurnState:
+    return TurnState(
+        year="classic",
+        turn=turn,
+        date_text="Classic Year Early Jun",
+        goal_text="Win the Japanese Derby",
+        energy=70,
+        mood=Mood.GOOD,
+        stats=STATS,
+        caps=CAPS,
+        skill_pts=120,
+        infirmary_active=False,
+    )
+
+
+def rec(turn: int, phase: str, action: str | None = None) -> TurnRecord:
+    return TurnRecord(career_id="c1", turn=turn, phase=phase, action=action, state_json=None, screen="", t=1.0)  # type: ignore[arg-type]
+
+
+def test_reconcile_without_a_record_is_fresh() -> None:
+    assert reconcile(None, 12) == "fresh"
+
+
+def test_reconcile_same_turn_continues() -> None:
+    assert reconcile(rec(turn=30, phase="seen"), 30) == "continue"
+    assert reconcile(rec(turn=30, phase="done", action="rest"), 30) == "continue"
+
+
+def test_reconcile_same_turn_after_intent_redecides() -> None:
+    assert reconcile(rec(turn=30, phase="intended", action="rest"), 30) == "redecide"
+
+
+def test_reconcile_next_turn() -> None:
+    assert reconcile(rec(turn=30, phase="intended", action="rest"), 31) == "next_turn"
+
+
+def test_reconcile_mismatch_is_unsure() -> None:  # Review Focus 5
+    last = rec(turn=30, phase="seen")
+    for screen in (12, 29, 32):
+        with pytest.raises(Unsure, match=f"screen {screen}, stored 30") as err:
+            reconcile(last, screen)
+        assert err.value.field == "turn"
+
+
+def test_open_career_ids_are_12_hex(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "umabot.sqlite")
+    a, b = db.open_career("first"), db.open_career()
+    assert a != b and all(len(x) == 12 and int(x, 16) >= 0 for x in (a, b))
+    db.close()
+
+
+def test_records_survive_reopen(tmp_path: Path) -> None:
+    path = tmp_path / "runs" / "umabot.sqlite"
+    db = RunDb(path, clock=Clock().now)
+    career = db.open_career("Maruzensky")
+    seen = db.seen(career, 30, state(30), "career_turn")
+    db.intend(career, 30, "rest")
+    db.close()
+    db = RunDb(path)
+    assert db.current_career() == career
+    last = db.last(career)
+    assert last is not None and (last.turn, last.phase, last.action) == (30, "intended", "rest")
+    assert seen.state_json is not None and TurnState.model_validate_json(seen.state_json) == state(30)
+    assert seen.screen == "career_turn" and seen.phase == "seen" and seen.action is None
+    db.close()
+
+
+def test_last_is_highest_turn_latest_row(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "u.sqlite", clock=lambda: 5.0)  # same time on every row: order of writing decides
+    career = db.open_career()
+    db.seen(career, 7, None, "career_turn")
+    db.intend(career, 7, "train speed")
+    db.done(career, 7, "train speed")
+    db.seen(career, 8, None, "career_turn")
+    db.intend(career, 8, "rest")
+    db.seen(career, 6, None, "career_turn")  # an out-of-order row never wins over a higher turn
+    last = db.last(career)
+    assert last is not None and (last.turn, last.phase, last.action) == (8, "intended", "rest")
+    assert db.last(db.open_career()) is None
+    db.close()
+
+
+def test_turns_are_per_career(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "u.sqlite")
+    a, b = db.open_career(), db.open_career()
+    db.seen(a, 40, None, "career_turn")
+    db.seen(b, 3, None, "career_turn")
+    assert db.last(a).turn == 40 and db.last(b).turn == 3  # type: ignore[union-attr]
+    db.close()
+
+
+def test_current_career_ignores_ended(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "u.sqlite", clock=Clock().now)
+    assert db.current_career() is None
+    a = db.open_career()
+    b = db.open_career()
+    assert db.current_career() == b
+    db.end_career(b)
+    assert db.current_career() == a
+    db.end_career(a)
+    assert db.current_career() is None
+    with pytest.raises(KeyError):
+        db.end_career("000000000000")
+    db.close()
+
+
+def test_turn_outside_1_to_78_is_refused(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "u.sqlite")
+    career = db.open_career()
+    for bad in (0, 79):
+        with pytest.raises(ValidationError):
+            db.seen(career, bad, None, "career_turn")
+    assert db.last(career) is None
+    db.close()
+
+
+def test_state_must_match_the_turn(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "u.sqlite")
+    career = db.open_career()
+    with pytest.raises(ValueError, match="turn"):
+        db.seen(career, 31, state(30), "career_turn")
+    db.close()
+
+
+def test_turn_rows_need_a_known_career(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "u.sqlite")
+    with pytest.raises(sqlite3.IntegrityError):
+        db.seen("ffffffffffff", 3, None, "career_turn")
+    db.close()
+
+
+def test_events_round_trip_and_filter_since(tmp_path: Path) -> None:
+    clk = Clock()
+    db = RunDb(tmp_path / "u.sqlite", clock=clk.now)
+    db.event("r1", "restart", {"reason": "frozen", "n": 1})
+    db.event("r1", "recovery", {"rung": "back", "ok": True})
+    db.event("r2", "restart", {"reason": "closed"})
+    every = db.events()
+    assert [(e.run_id, e.kind) for e in every] == [("r1", "restart"), ("r1", "recovery"), ("r2", "restart")]
+    assert every[0] == EventRecord(run_id="r1", t=1001.0, kind="restart", data={"reason": "frozen", "n": 1})
+    assert [e.data["reason"] for e in db.events("restart")] == ["frozen", "closed"]
+    assert [e.kind for e in db.events(since_t=1002.0)] == ["recovery", "restart"]
+    assert [e.run_id for e in db.events("restart", since_t=1002.0)] == ["r2"]
+    db.close()
+
+
+def test_events_survive_reopen(tmp_path: Path) -> None:  # the restart budget outlives a bot restart
+    path = tmp_path / "u.sqlite"
+    db = RunDb(path)
+    db.event("r1", "restart", {})
+    db.close()
+    db = RunDb(path)
+    assert [e.kind for e in db.events("restart")] == ["restart"]
+    db.close()
+
+
+def test_second_connection_reads_while_open(tmp_path: Path) -> None:  # WAL: the app reads while the bot writes
+    path = tmp_path / "u.sqlite"
+    db = RunDb(path)
+    career = db.open_career()
+    db.seen(career, 5, None, "career_turn")
+    other = sqlite3.connect(path)
+    try:
+        assert other.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+        assert other.execute("SELECT turn, phase FROM turns").fetchall() == [(5, "seen")]
+        db.intend(career, 5, "rest")
+        assert other.execute("SELECT count(*) FROM turns").fetchone()[0] == 2
+    finally:
+        other.close()
+        db.close()
+
+
+def test_run_db_path_default() -> None:
+    assert UmabotConfig().paths.run_db == Path("runs/umabot.sqlite")

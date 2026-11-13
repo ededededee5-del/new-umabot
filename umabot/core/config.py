@@ -106,6 +106,7 @@ class WatchdogConfig(_Section):
 class PathsConfig(_Section):
     runs_dir: Path = Path("runs")  # logs and saved frames, one folder per run
     templates_dir: Path = Path("assets/templates")
+    run_db: Path = Path("runs/umabot.sqlite")  # careers, per-turn records and events, shared by every run
 
 
 class UmabotConfig(_Section):

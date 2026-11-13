@@ -33,6 +33,7 @@ game:
 paths:
   runs_dir: runs                    # one folder per run: log.jsonl and saved frames
   templates_dir: assets/templates
+  run_db: runs/umabot.sqlite        # careers, per-turn records (resume mid-career) and events (restart budget)
 
 notify:
   windows: true           # Windows toast when the bot pauses, restarts or needs you
