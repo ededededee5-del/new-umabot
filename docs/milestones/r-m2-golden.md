@@ -109,3 +109,39 @@ interleaved twice with only the game running:
 | Facility read p50 / p95 | 89 / 209, 92 / 230 ms | 35 / 72, 35 / 67 ms | p95 ≤ 200 |
 
 On dev only: the golden numbers come from round 3 (golden-d).
+
+## Round 3 — golden-d (2026-11-13, 08:14–09:05; measured 10:46)
+
+Recorded while Claude played a new Kitasan Black career (Our Grand Concert) from career setup through Classic Year
+Late February: Make Debut 1st, Chukyo Junior Stakes 1st, Sapporo Junior Stakes (G3) 1st, the fans goal, the 1st
+Concert (success). 505 frames, all labelled by eye before the bench ran, from a clean worktree at d70d310 (screens:
+132 corrections in `datasets/golden-d/screen_corrections.txt`; turn: 67 checked reads, 6 by eye, 1 to transition;
+training: 103 checked reads, 4 by eye, 9 moving, in `training_review.txt`). The labelling rulings are in the M2 ledger:
+a bobbing failure bubble is settled; Grand Concert guest cards have no bond bar; early turns show "?" in the concert
+box. Fixes between rounds were made on dev only (dev-a, golden-b, golden-c, dev-d); golden-d was not opened by them.
+
+`umabot bench-perception --split golden` at 91cfaca (run 20261113-104633, game running, CPU ~77 % at the start;
+`bench-golden-d-round3.json`):
+
+| Measure | Round 2 | Round 3 | Target |
+|---|---|---|---|
+| Screens | 97.6 % | **96.7 %** (376/389) | ≥ 99.5 % |
+| Turn reader, every field | 100 % (48/48) | **91.8 %** (67/73, 6 refused) | ≥ 99 % |
+| Training: every field | 94.4 % | **99.1 %** (106/107, 1 refused) | ≥ 99 % |
+| Mid-animation training frames read | 0 / 7 | 0 / 9 | 0 |
+| Wrong values, any field | 0 | **0** | 0 |
+| Latency p95 classify / turn / training | 93 / 964 / 403 ms | **42 / 330 / 76 ms** | 50 / 300 / 200 ms |
+
+Met: training, no wrong value, no mid-animation read, classify and training latency. Missed (all refusals or
+`unknown`-labelled frames, never a wrong number):
+1. Screens (13): the career-setup pages (scenario, trainee, legacy and deck select; 9 frames) carry the Home header and
+   tab bar, so they are called `home` (6) or, with their big Next button, `result` (3); the "Downloading" white screen
+   and a small "Now Loading" over a dimmed screen are `unknown` instead of `loading` (2); an early-career event choice
+   and a support-card event line are `unknown` (2). 34 of 116 transition frames are called a screen (not a target).
+2. Turn reader (6 frames): before turn 5 the concert box shows "?" and there is no performance panel; the reader
+   refuses the whole frame instead of reporting no countdown (turn follows from the Make Debut goal there).
+3. Training (1 frame): the performance digit in "+6" scored 6 0.87 vs 3 0.75, below the font's margin.
+4. Turn latency: p95 330 ms (p50 114 ms); the date and goal lines still go through OCR on every read.
+
+golden-d is now dev; fixes go on dev; round 4 needs a new golden session (the Kitasan career continues from Classic
+Year Late February).

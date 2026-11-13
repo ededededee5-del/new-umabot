@@ -1,0 +1,1107 @@
+{
+  "split": "golden",
+  "session": null,
+  "frames": 505,
+  "screens": {
+    "n": 389,
+    "correct": 376,
+    "accuracy": 0.9665809768637532,
+    "transition_n": 116,
+    "transition_called": 34,
+    "confusion": [
+      {
+        "label": "unknown",
+        "predicted": "home",
+        "count": 6
+      },
+      {
+        "label": "unknown",
+        "predicted": "result",
+        "count": 3
+      },
+      {
+        "label": "loading",
+        "predicted": "unknown",
+        "count": 2
+      },
+      {
+        "label": "event_choice",
+        "predicted": "unknown",
+        "count": 1
+      },
+      {
+        "label": "event_dialogue",
+        "predicted": "unknown",
+        "count": 1
+      }
+    ]
+  },
+  "readers": {
+    "turn": {
+      "name": "turn",
+      "screen": "career_turn",
+      "frames": 73,
+      "moving_n": 0,
+      "moving_read": 0,
+      "fields": {
+        "speed": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "stamina": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "power": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "guts": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "wit": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "speed_cap": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "stamina_cap": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "power_cap": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "guts_cap": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "wit_cap": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "sp": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "turn": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "concert_in": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "goal_left": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "mood": {
+          "n": 73,
+          "exact": 67,
+          "unsure": 6,
+          "wrong": 0,
+          "rate": 0.9178082191780822
+        },
+        "da": {
+          "n": 67,
+          "exact": 67,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "pa": {
+          "n": 67,
+          "exact": 67,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "vo": {
+          "n": 67,
+          "exact": 67,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "vi": {
+          "n": 67,
+          "exact": 67,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "co": {
+          "n": 67,
+          "exact": 67,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        }
+      }
+    },
+    "training": {
+      "name": "training",
+      "screen": "training_preview",
+      "frames": 116,
+      "moving_n": 9,
+      "moving_read": 0,
+      "fields": {
+        "facility": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        },
+        "level": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        },
+        "g_speed": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        },
+        "g_stamina": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        },
+        "g_power": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        },
+        "g_guts": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        },
+        "g_wit": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        },
+        "g_sp": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        },
+        "failure": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        },
+        "perf": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        },
+        "bonds": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        },
+        "hints": {
+          "n": 107,
+          "exact": 106,
+          "unsure": 1,
+          "wrong": 0,
+          "rate": 0.9906542056074766
+        }
+      }
+    }
+  },
+  "latency": {
+    "classify": {
+      "n": 505,
+      "p50_ms": 27.332,
+      "p95_ms": 41.651
+    },
+    "training": {
+      "n": 116,
+      "p50_ms": 33.139,
+      "p95_ms": 76.092
+    },
+    "turn": {
+      "n": 73,
+      "p50_ms": 113.713,
+      "p95_ms": 330.184
+    }
+  },
+  "misses": [
+    {
+      "frame": "2bef5bd1b534",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "result"
+    },
+    {
+      "frame": "2ca73a7ec2bd",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "home"
+    },
+    {
+      "frame": "284267f8b75d",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "home"
+    },
+    {
+      "frame": "b215e473222d",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "result"
+    },
+    {
+      "frame": "99ca087b1906",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "result"
+    },
+    {
+      "frame": "19cfa3adc5bc",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "home"
+    },
+    {
+      "frame": "c33f5adf331f",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "home"
+    },
+    {
+      "frame": "6f3b6e95c01b",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "home"
+    },
+    {
+      "frame": "d2430ed0cc10",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "home"
+    },
+    {
+      "frame": "90e68ad41582",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "loading",
+      "got": "unknown"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "speed",
+      "expected": 212,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 163,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "power",
+      "expected": 92,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "guts",
+      "expected": 131,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "wit",
+      "expected": 109,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1620,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1320,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1300,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1504,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1309,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "sp",
+      "expected": 125,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "turn",
+      "expected": 2,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": null,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 10,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "2b7b6f6d7d8d",
+      "kind": "field",
+      "what": "mood",
+      "expected": "NORMAL",
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "speed",
+      "expected": 212,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 163,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "power",
+      "expected": 92,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "guts",
+      "expected": 131,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "wit",
+      "expected": 109,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1620,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1320,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1300,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1504,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1309,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "sp",
+      "expected": 125,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "turn",
+      "expected": 2,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": null,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 10,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "7f06e89b383a",
+      "kind": "field",
+      "what": "mood",
+      "expected": "NORMAL",
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "speed",
+      "expected": 212,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 163,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "power",
+      "expected": 92,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "guts",
+      "expected": 131,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "wit",
+      "expected": 109,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1620,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1320,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1300,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1504,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1309,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "sp",
+      "expected": 125,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "turn",
+      "expected": 2,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": null,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 10,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "fdbd210f00d7",
+      "kind": "field",
+      "what": "mood",
+      "expected": "NORMAL",
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "speed",
+      "expected": 217,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 163,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "power",
+      "expected": 92,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "guts",
+      "expected": 131,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "wit",
+      "expected": 119,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1620,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1320,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1300,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1504,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1309,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "sp",
+      "expected": 134,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "turn",
+      "expected": 3,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": null,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 9,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "cfc19e2db9e4",
+      "kind": "field",
+      "what": "mood",
+      "expected": "NORMAL",
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "speed",
+      "expected": 217,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 163,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "power",
+      "expected": 92,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "guts",
+      "expected": 131,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "wit",
+      "expected": 119,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1620,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1320,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1300,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1504,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1309,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "sp",
+      "expected": 134,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "turn",
+      "expected": 3,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": null,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 9,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "390c76014364",
+      "kind": "field",
+      "what": "mood",
+      "expected": "NORMAL",
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "speed",
+      "expected": 217,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 173,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "power",
+      "expected": 92,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "guts",
+      "expected": 137,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "wit",
+      "expected": 119,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1620,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1320,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1300,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1504,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1309,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "sp",
+      "expected": 139,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "turn",
+      "expected": 4,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": null,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 8,
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "059f11cbb8e2",
+      "kind": "field",
+      "what": "mood",
+      "expected": "NORMAL",
+      "got": "unsure: concert_in: '?' (0.61)"
+    },
+    {
+      "frame": "4db37ad8bce5",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_choice",
+      "got": "unknown"
+    },
+    {
+      "frame": "01b99f6a7a65",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "facility",
+      "expected": "wit",
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "level",
+      "expected": 1,
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 2,
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 0,
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 6,
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 5,
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "failure",
+      "expected": 0,
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "perf",
+      "expected": "co+6",
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue",
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "08816e825c0b",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: perf_co: digit 1 after '+': 6 0.87 vs 3 0.75"
+    },
+    {
+      "frame": "a09579d92adc",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "loading",
+      "got": "unknown"
+    }
+  ]
+}
