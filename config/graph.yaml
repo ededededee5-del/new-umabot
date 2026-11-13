@@ -160,6 +160,7 @@ edges:
     to: [event_dialogue, event_choice, career_turn, race_day, concert]
     timeout_s: 30
     commit: true
+    confirm: true  # a Train click goes through Actor.confirm (full carat check)
     guard: facility_selected
 
   # --- skills -------------------------------------------------------------------------------------------------------
@@ -258,6 +259,7 @@ edges:
     to: [event_dialogue, career_turn]
     timeout_s: 15
     commit: true
+    confirm: true
 
   # --- concerts (Grand Concert) -------------------------------------------------------------------------------------
   - id: concert_lessons

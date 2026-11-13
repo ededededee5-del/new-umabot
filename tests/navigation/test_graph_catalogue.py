@@ -43,6 +43,8 @@ def test_needs_policy_and_commit_edges() -> None:
     assert GRAPH.needs_policy == frozenset({Screen.EVENT_CHOICE, Screen.CONCERT})
     # The graph's own commits; the rest (rest, race entry, lessons, skills, concerts) commit in the registry's confirm.
     assert {e.id for e in GRAPH.edges if e.commit} == {"train", "choose_top"}
+    # Every commit click goes through Actor.confirm (umabot-dev skill: the full carat check), and nothing else does.
+    assert {e.id for e in GRAPH.edges if e.confirm} == {"train", "choose_top"}
 
 
 def test_every_opened_dialog_is_registered_where_the_edge_lands() -> None:
