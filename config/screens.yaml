@@ -15,8 +15,11 @@ rules:
   - {screen: title, need: [title_criware]}
   - {screen: loading, need: [now_loading]}
   - {screen: loading, need: [now_loading_wide]}  # the loading screen can fill the whole window
+  - {screen: loading, need: [downloading]}  # the white "Downloading NN%" screen
+  - {screen: loading, need: [now_loading_dim]}  # a small "Now Loading" over a dimmed screen, buttons over its ends
   - {screen: event_choice, need: [choices_title], overlaps: [event_dialogue]}
   - {screen: event_choice, need: [hdr_career, effects_button], overlaps: [event_dialogue]}
+  - {screen: event_choice, need: [hdr_career, choice_icon, choice_icon_upper], overlaps: [event_dialogue]}  # no Effects
   - {screen: event_dialogue, need: [hdr_training, dialogue_box], overlaps: [training_preview]}
   - {screen: training_preview, need: [hdr_training, back_button]}  # animations keep the header, not Back
   - {screen: skill_list, need: [hdr_learn, skill_reset]}  # the header comes before the list and its buttons
@@ -27,9 +30,9 @@ rules:
   - {screen: concert, need: [hdr_concert]}
   - {screen: paddock, need: [view_results]}
   - {screen: race_placing, need: [tap_prompt]}
-  - {screen: result, need: [next_button]}
-  - {screen: result, need: [next_chibi]}  # after a race: Next with the trainee's chibi
-  - {screen: result, need: [watch_concert]}  # Grand Concert race result (its Next button bounces)
+  - {screen: result, need: [next_button], forbid: [setup_back]}  # career setup: Back + Next
+  - {screen: result, need: [next_chibi], forbid: [setup_back]}  # after a race: Next with the trainee's chibi
+  - {screen: result, need: [watch_concert], forbid: [setup_back]}  # Grand Concert race result (its Next button bounces)
   - {screen: race_day, need: [hdr_career, race_day], forbid: [concert_in]}
   - {screen: career_turn, need: [hdr_career, rest_button], forbid: [concert_in]}
   - {screen: career_turn, need: [hdr_career, rest_rec_button], forbid: [concert_in]}  # summer camp
@@ -37,5 +40,5 @@ rules:
   - {screen: event_dialogue, need: [trainee_event, dialogue_box]}  # header label not drawn yet
   - {screen: event_dialogue, need: [dialogue_box, event_banner]}  # ... the same for a support-card event
   - {screen: event_dialogue, need: [inspiration_bg, dialogue_box]}  # Inspiration: no header, no banner
-  - {screen: home, need: [scout_tab, home_tab]}  # the tab bar (the team-rank badge shows the sky through it)
-  - {screen: home, need: [home_team_rank]}  # older captures render the tab labels softer (0.88-0.93)
+  - {screen: home, need: [scout_tab, home_tab], forbid: [setup_back]}  # the tab bar (the team-rank badge shows the sky through it)
+  - {screen: home, need: [home_team_rank], forbid: [setup_back]}  # older captures render the tab labels softer (0.88-0.93)

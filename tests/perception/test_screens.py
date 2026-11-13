@@ -224,6 +224,44 @@ def test_skill_list_before_the_list_is_drawn_is_not_skill_list() -> None:  # hea
         assert screen_of(cv2.imread(str(p))) is Screen.SKILL_LIST, p.name
 
 
+# --- golden round 3 (golden-d, now dev) ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "name,without_back",
+    [
+        ("golden-d-2bef5bd1b534", Screen.RESULT),  # Scenario Select: Back + a big green Next
+        ("golden-d-19cfa3adc5bc", Screen.HOME),  # Support Formation: Back + Start Career!, the Home tab bar below
+    ],
+)
+def test_career_setup_pages_are_not_home_or_result(name: str, without_back: Screen) -> None:
+    img = fixture("unknown", name)  # not catalogued yet: the bot must not act on them as Home or a result
+    assert screen_of(img) is Screen.UNKNOWN
+    img[884:938, 172:258] = 255  # their Back button (bottom left) is the only thing holding them back
+    assert screen_of(img) is without_back
+
+
+def test_downloading_screen_is_loading() -> None:  # white screen, "Downloading NN%" bottom left
+    img = fixture("loading", "golden-d-90e68ad41582")
+    assert screen_of(img) is Screen.LOADING
+    img[985:1017, 170:312] = 255
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_small_now_loading_over_a_dimmed_screen_is_loading() -> None:  # the Quick and menu buttons cover its ends
+    img = fixture("loading", "golden-d-a09579d92adc")
+    assert screen_of(img) is Screen.LOADING
+    img[1025:1062, 770:862] = img[1000:1037, 770:862]  # the visible "Loadin" covered with the dimmed scene above it
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_choices_without_effects_are_event_choice() -> None:  # a tutorial event: no Effects button, Log panel
+    img = fixture("event_choice", "golden-d-4db37ad8bce5")
+    assert screen_of(img) is Screen.EVENT_CHOICE
+    img[620:668, 268:318] = 255  # one choice bar left: dev labels that "transition" (13 frames), so not a screen
+    assert screen_of(img) is Screen.UNKNOWN
+
+
 def test_two_rules_for_the_same_screen_do_not_halve_confidence() -> None:
     g = classify(frame(fixture("race_list", "dev-a-864c3dbbe5eb")), LIB, RULES, FEATS)  # header and Predictions
     assert g.screen is Screen.RACE_LIST
