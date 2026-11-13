@@ -543,6 +543,43 @@ def test_failure_the_glyphs_refuse_falls_back_to_ocr() -> None:
         read_facility(frame(img), ScriptedOcr("", WIDE_COLON_READ, ("", 0.0)), LIB)  # and OCR must be clean then
 
 
+def load_c(stem: str) -> np.ndarray:
+    img = cv2.imread(str(READERS / f"golden-c-{stem}.png"))
+    assert img is not None, stem
+    return img
+
+
+# --- golden round 2 misses (golden-c, now dev): a boosted gain behind a chevron, the performance "+30" -------------
+
+BOOSTED = "410abaea0fbd"  # speed "︽+37" in gold (a boosted gain), power +15, sp +13; performance da +21, vo +21
+PERF_THIRTY = "b88ebe3b26d3"  # performance da +30, vi +30; speed +34, power +13, sp +11; failure 9 %
+
+
+def test_boosted_gain_behind_a_chevron_reads() -> None:  # the chevron is part of the number: the group is centred
+    r = read_facility(frame(load_c(BOOSTED)), ScriptedOcr("", "", ("", 0.0)), LIB)
+    assert r.gains == gains(speed=37, power=15, sp=13) and r.performance_gain == {"da": 21, "vo": 21}
+
+
+def test_boosted_gain_that_lost_its_last_digit_is_unsure() -> None:  # "︽+37" with the 7 gone reads "︽+3" off-centre
+    img = load_c(BOOSTED).copy()
+    img[668:704, 346:372] = img[668:704, 345:346]
+    with pytest.raises(Unsure, match="speed"):
+        read_facility(frame(img), ScriptedOcr("", "", ("", 0.0)), LIB)
+
+
+def test_boosted_gain_whose_chevron_is_lost_is_unsure() -> None:  # "+37" alone sits right of the column's centre
+    img = load_c(BOOSTED).copy()
+    img[666:704, 270:296] = img[666:704, 269:270]  # the chevron painted over with the background beside it
+    with pytest.raises(Unsure, match="speed"):
+        read_facility(frame(img), ScriptedOcr("", "", ("", 0.0)), LIB)
+
+
+def test_performance_thirty_reads() -> None:  # round 2: the 3 of "+30" scored 0.90 vs 8 0.77 on the old cut
+    r = read_facility(frame(load_c(PERF_THIRTY)), ScriptedOcr("", "9%", ("", 0.0)), LIB)
+    assert r.performance_gain == {"da": 30, "vi": 30} and r.gains == gains(speed=34, power=13, sp=11)
+    assert r.failure == 9
+
+
 def test_banner_the_glyphs_refuse_falls_back_to_ocr() -> None:
     img = load("dev-a-187ace.png").copy()
     img[176:194, 318:332] = img[176:194, 350:364]  # the level digit wiped (banner colour pasted over it)

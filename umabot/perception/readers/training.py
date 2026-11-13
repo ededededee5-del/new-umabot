@@ -10,6 +10,8 @@ Boxes are reference pixels (1920x1080), measured on dev-a frames and tests/fixtu
   or not one "+N" per gain) -> the glyph value (the glyph matcher has its own thresholds and margins; RapidOCR
   stumbling on these outlined digits over busy art is the failure golden round 1 found); glyphs unsure -> Unsure,
   whatever OCR says. A stat gain is centred in its column: a "+N" off the column's centre (a lost digit) is Unsure.
+  A boosted gain is gold behind a chevron ("︽+37", golden-c): the `gain` font has the chevron and gold variants, the
+  chevron counts as the start of the number for the centre check, and the OCR line holds only the "+N" part.
 - Banner ("Speed Lvl 1") and failure percent: glyphs first (`light` solid fonts in assets/glyphs, ADR 0007: white text
   on a colour, read on glyphs.light_text). The banner's blobs must group as "<word> Lvl <n>"; the word is one glyph of
   `banner_word`, the level one of `banner_level`; the failure "N%" is read by `failure`. OCR reads only what the glyphs
@@ -267,7 +269,7 @@ def _glyph_gain(
         return None
     try:
         r = read_plus_number(img, font, (plus.box[0], plus.box[1]), field)
-        mid = (r.plus[0] + r.right) / 2
+        mid = (r.left + r.right) / 2  # a boosted gain's chevron is part of the centred number
         if centre is not None and abs(mid - centre) > GAIN_CENTRE_TOL:
             raise Unsure(field, f"{r.text} centred at {mid:.0f}, not at the column's {centre}")
         _gain_range(r.value, field)

@@ -30,6 +30,13 @@ The '+' must pass `accept` and `max_diff` too. A slot whose best score is below 
 number. Anything else (a weak best, a close runner-up, a score between `absent` and `accept`, a faded glyph, no digit
 at all, too many digits, a leading zero) raises Unsure. Thresholds come from the dev frames the glyphs were cut from
 (font.toml in each font's folder records them and the scores they came from).
+
+A boosted gain (golden-c) is drawn in gold behind a chevron ("︽+37"). A "plus" font cut from such gains has a
+chevron glyph (char `PREFIX`, placed relative to the '+' like the '+' itself) and gold variants of the '+' and the
+digits it has seen. The chevron is part of the number: it is there when it passes `accept` and `max_diff`, absent when
+it scores below `prefix_absent` (the most a chevron scored where dev shows none, plus a gap), and anything between is
+Unsure. `GlyphRead.left` is where the number starts (the chevron when there is one), so a caller can check that the
+whole number is centred where it should be.
 """
 
 from __future__ import annotations
@@ -47,6 +54,7 @@ from umabot.perception.readers.base import Unsure
 
 DIGITS = "0123456789"
 PLUS = "+"
+PREFIX = "^"  # the chevron drawn before a boosted gain (module docstring)
 GLYPHS_DIR = Path(__file__).resolve().parents[3] / "assets" / "glyphs"  # the shipped fonts
 
 
@@ -157,6 +165,7 @@ class Font:
     residual: float = 255.0  # solid: most ink (255 minus the darkest channel) allowed in an accepted glyph's box off
     # its mask; 255 = no check. Light fonts set it: their glyphs sit on a flat colour, so stray ink beside a glyph
     # (another digit half blended in, a sparkle) refuses it even when the glyph itself still matches
+    prefix_absent: float = 0.0  # plus fonts with a chevron: a chevron scoring below this is not there
 
     @functools.cached_property
     def digit_bank(self) -> _Bank:
@@ -189,8 +198,10 @@ class GlyphRead:
     text: str  # "+12"
     score: float  # lowest accepted glyph score
     margin: float  # smallest lead of a digit over its runner-up
-    plus: tuple[int, int]  # where the '+' matched (reference px, top-left of its variant)
+    plus: tuple[int, int]  # where the '+' sits (reference px: the point its variants' dx/dy are measured from)
     right: int  # x just past the last digit's box
+    left: int  # where the number starts, on the same footing as `plus[0]`: there, or further left by the chevron
+    prefix: bool = False  # a chevron before the '+' (a boosted gain)
 
 
 def load_font(directory: Path) -> Font:
@@ -229,6 +240,7 @@ def load_font(directory: Path) -> Font:
         ink=int(lay.get("ink", 0)),
         light=bool(lay.get("light", False)),
         residual=float(th.get("residual", 255.0)),
+        prefix_absent=float(th.get("prefix_absent", 0.0)),
     )
 
 
@@ -282,6 +294,26 @@ def find_plus(img: np.ndarray, font: Font, near: tuple[int, int]) -> SlotScore:
     return _best_variant(img, font.glyphs[PLUS], near[0], near[1], font.plus_slack)
 
 
+def find_prefix(img: np.ndarray, font: Font, plus: tuple[int, int]) -> SlotScore | None:
+    """The best chevron variant before a '+' at `plus` (where its variants' dx/dy are measured from); None when the
+    font has no chevron."""
+    variants = font.glyphs.get(PREFIX)
+    return None if not variants else _best_variant(img, variants, plus[0], plus[1], font.slack)
+
+
+def _prefix(img: np.ndarray, font: Font, plus: tuple[int, int], field: str) -> SlotScore | None:
+    """The chevron before a '+' at `plus`, or None when there is none; Unsure when it is neither clearly
+    there (accept, max_diff) nor clearly absent (below prefix_absent)."""
+    c = find_prefix(img, font, plus)
+    if c is None or c.score < font.prefix_absent:
+        return None
+    if c.score < font.accept[PREFIX]:
+        raise Unsure(field, f"chevron before '+' scores {c.score:.2f}: not absent (< {font.prefix_absent:.2f})")
+    if (d := pixel_diff(img, c)) > font.max_diff:
+        raise Unsure(field, f"chevron before '+' pixels differ by {d:.0f} > {font.max_diff:.0f} (faded or tinted)")
+    return c
+
+
 def residual_ink(img: np.ndarray, at: SlotScore) -> float:
     """The most ink (255 minus the darkest channel) in a match's box off its variant's mask: 0 on a clean background."""
     g = at.glyph
@@ -316,6 +348,10 @@ def read_plus_number(img: np.ndarray, font: Font, near: tuple[int, int], field: 
         raise Unsure(field, f"'+' pixels differ by {d:.0f} > {font.max_diff:.0f} (faded or tinted)")
     plus = (p.x - p.glyph.dx, p.y - p.glyph.dy)
     text, low, lead, right = "", p.score, 1.0, p.right
+    chevron = _prefix(img, font, plus, field)
+    left = plus[0] if chevron is None else plus[0] - (p.x - chevron.x)
+    if chevron is not None:
+        low = min(low, chevron.score)
     for slot in range(font.max_digits + 1):
         ranked = slot_scores(img, font, plus, slot)
         best, second = ranked[0], ranked[1]
@@ -334,7 +370,7 @@ def read_plus_number(img: np.ndarray, font: Font, near: tuple[int, int], field: 
         raise Unsure(field, f"'+' but no digit after it (best {ranked[0].char} {ranked[0].score:.2f})")
     if len(text) > 1 and text[0] == "0":
         raise Unsure(field, f"leading zero in +{text}")
-    return GlyphRead(int(text), f"+{text}", low, lead, plus, right)
+    return GlyphRead(int(text), f"+{text}", low, lead, plus, right, left, chevron is not None)
 
 
 # --- solid fonts --------------------------------------------------------------------------------------------------

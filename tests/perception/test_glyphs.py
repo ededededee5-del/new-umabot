@@ -16,6 +16,7 @@ from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.glyph_build import dev_image
 from umabot.perception.ocr.glyphs import (
     DIGITS,
+    PREFIX,
     Font,
     char_at,
     ink_parts,
@@ -63,8 +64,9 @@ def perf_plus(img: np.ndarray, row: str) -> tuple[int, int]:
 
 
 @functools.cache
-def _golden(fid: str) -> np.ndarray:
-    img = cv2.imread(str(READERS / f"golden-b-{fid}.png"))
+def _golden(fid: str) -> np.ndarray:  # "c:<id>" is a golden-c frame (now dev), else golden-b
+    session, _, stem = fid.rpartition(":")
+    img = cv2.imread(str(READERS / f"golden-{session or 'b'}-{stem}.png"))
     assert img is not None, fid
     img.flags.writeable = False
     return img
@@ -91,6 +93,11 @@ def test_reads_the_gains_ocr_refused(gain: Font, fid: str, column: str, value: i
     assert (r.value, r.text) == (value, f"+{value}")
 
 
+def test_reads_the_performance_thirty(small: Font) -> None:  # golden round 2: 3 0.90 vs 8 0.77 on the old cut
+    img = golden("c:b88ebe3b26d3")
+    assert {p: read_plus_number(img, small, perf_plus(img, p), p).value for p in ("da", "vi")} == {"da": 30, "vi": 30}
+
+
 def test_reads_every_gain_on_a_frame(gain: Font, small: Font) -> None:
     img = golden("1091252c87f5")  # speed +24, power +7, sp +7; performance da +18, vo +18
     got = {c: read_plus_number(img, gain, plus_in(img, c), c).value for c in ("speed", "power", "sp")}
@@ -101,6 +108,44 @@ def test_reads_every_gain_on_a_frame(gain: Font, small: Font) -> None:
 def test_two_digit_gain_on_a_dev_a_frame(gain: Font) -> None:
     img = cv2.imread(str(SCREENS / "dev-a-187ace.png"))
     assert read_plus_number(img, gain, plus_in(img, "speed"), "speed").value == 16
+
+
+BOOSTED = "c:410abaea0fbd"  # golden-c: a boosted speed gain, "︽+37" in gold
+
+
+def test_a_boosted_gain_reads_with_its_chevron(gain: Font) -> None:
+    img = golden(BOOSTED)
+    r = read_plus_number(img, gain, plus_in(img, "speed"), "speed")
+    assert (r.value, r.prefix) == (37, True)
+    assert r.left < r.plus[0] - 15  # the number starts at the chevron, well left of the '+'
+    assert min(r.score, 1.0) >= 0.95  # gold digits read by gold variants, not barely by the orange ones
+
+
+def test_a_plain_gain_has_no_chevron(gain: Font) -> None:
+    img = golden("4bb52550a90f")  # speed +22
+    r = read_plus_number(img, gain, plus_in(img, "speed"), "speed")
+    assert (r.value, r.prefix, r.left) == (22, False, r.plus[0])
+
+
+def _chevron_box(img: np.ndarray, gain: Font) -> tuple[int, int, int, int]:
+    r = read_plus_number(img, gain, plus_in(img, "speed"), "probe")
+    return r.left, r.plus[1] - 4, r.plus[0] - r.left, 30
+
+
+def test_a_faded_chevron_is_unsure(gain: Font) -> None:  # neither clearly there nor clearly absent
+    img = golden(BOOSTED)
+    x, y, w, h = _chevron_box(img, gain)
+    img[y : y + h, x : x + w] = (0.45 * img[y : y + h, x : x + w] + 0.55 * 255).astype(np.uint8)
+    with pytest.raises(Unsure, match="chevron"):
+        read_plus_number(img, gain, plus_in(img, "speed"), "speed")
+
+
+def test_a_chevron_painted_out_reads_without_it(gain: Font) -> None:  # the reader's centre check then refuses it
+    img = golden(BOOSTED)
+    x, y, w, h = _chevron_box(img, gain)
+    img[y : y + h, x - 6 : x + w - 4] = img[y : y + h, x - 7 : x - 6]
+    r = read_plus_number(img, gain, plus_in(img, "speed"), "speed")
+    assert (r.value, r.prefix) == (37, False)
 
 
 def _box_of_digit(img: np.ndarray, font: Font, near: tuple[int, int], slot: int) -> tuple[int, int, int, int]:
@@ -164,6 +209,7 @@ _SWAP_CASES = [  # (frame, column, value): one- and two-digit gains in several c
     ("c559afe7dce2", "guts", 8),
     ("52704ab50d39", "sp", 5),
     ("4bb52550a90f", "power", 7),
+    (BOOSTED, "speed", 37),  # gold digits behind a chevron
 ]
 
 
@@ -243,7 +289,9 @@ def test_every_font_is_shipped() -> None:
 def test_font_records_its_sources(name: str) -> None:  # every variant names the dev frames it was cut from
     font = load_font(GLYPHS / name)
     if font.kind == "plus":
-        assert set(font.glyphs) == {"+", *DIGITS}
+        assert set(font.glyphs) - {PREFIX} == {"+", *DIGITS}  # a chevron when dev showed boosted gains
+    if PREFIX in font.glyphs:
+        assert font.prefix_absent < font.accept[PREFIX]
     for variants in font.glyphs.values():
         for g in variants:
             assert g.sources and all(len(s) == 12 for s in g.sources)

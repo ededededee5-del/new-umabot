@@ -16,6 +16,12 @@ the median over a group cleans out what differs between frames (the background b
    for the samples not yet covered, up to MAX_VARIANTS.
 5. Thresholds from the dev samples themselves (font.toml records them with the scores they came from).
 
+A boosted gain's sample is labelled "^+37" (the cutter tells it by its gold '+'): its group must split into the
+chevron, the '+' and the digits, and the chevron is cut like the '+' (placed relative to the '+' hit). Its
+`prefix_absent` is the highest chevron score before the gains that have none, plus the `absent` gap; the build fails
+if that reaches the chevron's accept. A plain gain's shapes are split on a crop whose part beyond PLAIN_LEFT is
+filled black, so they split as they did on the narrower crop used before chevrons.
+
 Solid fonts (`build_solid_font`, turn-screen numbers on white panels): the samples are the field boxes; the glyphs
 are the ink blobs inside (`glyphs.ink_parts`), one per char of the label, left to right; a glyph's mask is its ink plus
 a one-pixel ring of the panel around it. Variants and thresholds as above (no empty slots: the blobs say where the
@@ -27,6 +33,7 @@ Golden frames never feed this: `dev_image` refuses them (plan Review Focus 5).
 
 from __future__ import annotations
 
+import re
 import statistics
 from collections import defaultdict
 from collections.abc import Sequence
@@ -40,11 +47,13 @@ from umabot.perception.dataset import Dataset
 from umabot.perception.ocr.glyphs import (
     DIGITS,
     PLUS,
+    PREFIX,
     Font,
     Glyph,
     best_at,
     char_at,
     find_plus,
+    find_prefix,
     ink_parts,
     part_scores,
     pixel_diff,
@@ -56,7 +65,12 @@ from umabot.perception.ocr.glyphs import (
 )
 from umabot.perception.readers.base import Unsure
 
-CROP_LEFT, CROP_TOP, CROP_W, CROP_H = 12, 14, 104, 46  # the '+' hit sits at (CROP_LEFT, CROP_TOP) in a sample crop
+# The '+' hit sits at (CROP_LEFT, CROP_TOP) in a sample crop. A boosted gain's chevron ends ~6 px before the hit and
+# is ~22 px wide with its rim (golden-c), so the crop reaches 36 px left of the hit.
+CROP_LEFT, CROP_TOP, CROP_W, CROP_H = 36, 14, 128, 46
+PLAIN_LEFT = 12  # a gain without a chevron reaches at most this far left of the hit: when its shapes are split, what
+# lies further left (a performance row's icon, the column to the left) is filled with black, so it and whatever
+# touches it join the crop's border (outside, as at the crop edge before chevrons widened it)
 WHITE_MAX_S, WHITE_MIN_V = 70, 200  # the white rim (HSV)
 MIN_PART_AREA, MIN_GLYPH_AREA, MIN_GLYPH_H = 6, 40, 10
 COVER = 0.95  # a variant "covers" a sample it scores at least this on
@@ -109,10 +123,16 @@ def crop_at(img: np.ndarray, plus: tuple[int, int]) -> np.ndarray | None:
     return img[y : y + CROP_H, x : x + CROP_W].copy()
 
 
+def _slot(text: str, k: int) -> int:
+    """The slot of char `k` of a sample's text ("+12", "^+37"): digits 0, 1, ... after the '+'; the '+' and a chevron
+    before it are negative (both placed relative to the '+' hit)."""
+    return k - 1 - text.index(PLUS)
+
+
 @dataclass
 class _Cut:
     char: str
-    slot: int  # -1 for the '+'
+    slot: int  # digits 0, 1, ...; the '+' -1, a chevron -2
     image: np.ndarray
     mask: np.ndarray
     x: int  # top-left in crop coordinates
@@ -176,7 +196,11 @@ def _cuts(samples: Sequence[Sample]) -> tuple[list[_Cut], list[str]]:
             raise ValueError(f"group {group} mixes labels {sorted(texts)}")
         text = texts.pop()
         med = np.median(np.stack([m.crop for m in members]).astype(np.float32), axis=0).astype(np.uint8)
-        split = _parts(med, len(text))
+        shapes = med
+        if not text.startswith(PREFIX):
+            shapes = med.copy()
+            shapes[:, : CROP_LEFT - PLAIN_LEFT] = 0
+        split = _parts(shapes, len(text))
         if split is None:
             skipped.append(f"{group} {text} ({len(members)} samples)")
             continue
@@ -189,7 +213,7 @@ def _cuts(samples: Sequence[Sample]) -> tuple[list[_Cut], list[str]]:
             cuts.append(
                 _Cut(
                     char=ch,
-                    slot=k - 1,
+                    slot=_slot(text, k),
                     image=med[y0:y1, x0:x1].copy(),
                     mask=foot[y0:y1, x0:x1].astype(np.uint8),
                     x=x0,
@@ -231,7 +255,7 @@ def build_font(name: str, samples: Sequence[Sample], max_digits: int) -> tuple[F
     occurrences: dict[str, list[tuple[int, int]]] = defaultdict(list)  # char -> (sample index, slot)
     for i, s in enumerate(samples):
         for k, ch in enumerate(s.text):
-            occurrences[ch].append((i, k - 1))
+            occurrences[ch].append((i, _slot(s.text, k)))
     variants: dict[str, list[Glyph]] = {}
     for ch in chars:
         cands = [c for c in cuts if c.char == ch]
@@ -275,18 +299,26 @@ def _choose(cands: Sequence[_Cut], most: int = MAX_VARIANTS) -> list[_Cut]:
 
 
 def _thresholds(font: Font, samples: Sequence[Sample]) -> tuple[Font, dict[str, object]]:
-    """Accept, margin and absent from the true and empty-slot scores on the dev samples."""
+    """Accept, margin and absent from the true and empty-slot scores on the dev samples; for a font with a chevron,
+    prefix_absent from the chevron's scores before the gains that have none."""
     true: dict[str, list[float]] = defaultdict(list)
     diffs: list[float] = []
     leads: list[float] = []
     empty: list[float] = []
+    no_chevron: list[float] = []
     near = (CROP_LEFT, CROP_TOP)
     for s in samples:
         p = find_plus(s.crop, font, near)
         true[PLUS].append(p.score)
         diffs.append(pixel_diff(s.crop, p))
         plus = (p.x - p.glyph.dx, p.y - p.glyph.dy)
-        digits = s.text[1:]
+        if (c := find_prefix(s.crop, font, plus)) is not None:
+            if s.text.startswith(PREFIX):
+                true[PREFIX].append(c.score)
+                diffs.append(pixel_diff(s.crop, c))
+            else:
+                no_chevron.append(c.score)
+        digits = s.text[s.text.index(PLUS) + 1 :]
         for k in range(len(digits) + 1):
             if k > font.max_digits:
                 break
@@ -304,11 +336,15 @@ def _thresholds(font: Font, samples: Sequence[Sample]) -> tuple[Font, dict[str, 
     margin = round(min(MARGIN_MAX, min(leads) - MARGIN_BELOW_MIN), 3)
     absent = round(max(empty) + ABSENT_ABOVE_MAX, 3)
     max_diff = round(max(DIFF_FLOOR, max(diffs) * DIFF_ABOVE_MAX), 1)
-    font = replace(font, accept=accept, margin=margin, absent=absent, max_diff=max_diff)
+    prefix_absent = round(max(no_chevron) + ABSENT_ABOVE_MAX, 3) if no_chevron else 0.0
+    if PREFIX in font.glyphs and prefix_absent >= accept.get(PREFIX, 0.0):
+        raise ValueError(f"{font.name}: a chevron scores {max(no_chevron):.3f} where dev shows none: can't tell")
+    font = replace(font, accept=accept, margin=margin, absent=absent, max_diff=max_diff, prefix_absent=prefix_absent)
     misreads = []
     for s in samples:
         try:
-            got = read_plus_number(s.crop, font, near, "sample").text
+            r = read_plus_number(s.crop, font, near, "sample")
+            got = (PREFIX if r.prefix else "") + r.text
         except Unsure as e:
             got = f"unsure ({e})"
         if got != s.text:
@@ -320,6 +356,7 @@ def _thresholds(font: Font, samples: Sequence[Sample]) -> tuple[Font, dict[str, 
         "empty_max": round(max(empty), 3),
         "diff_max": round(max(diffs), 1),
         "misreads": misreads,
+        "chevron_absent_max": round(max(no_chevron), 3) if no_chevron else "-",
     }
     return font, report
 
@@ -519,6 +556,14 @@ def write_font(font: Font, directory: Path, report: dict[str, object], note: str
         f"max_diff = {font.max_diff}",
         *(
             [
+                f"prefix_absent = {font.prefix_absent}  # highest chevron score before a gain with none on dev"
+                f" {report['chevron_absent_max']}, plus {ABSENT_ABOVE_MAX}"
+            ]
+            if PREFIX in font.glyphs
+            else []
+        ),
+        *(
+            [
                 f"residual = {font.residual}  # most stray ink beside a true glyph on dev"
                 f" {report['residual_max']}, plus {RESIDUAL_ABOVE_MAX:.0f}"
             ]
@@ -527,10 +572,11 @@ def write_font(font: Font, directory: Path, report: dict[str, object], note: str
         ),
         "accept = { " + ", ".join(f'"{c}" = {v}' for c, v in sorted(font.accept.items())) + " }",
     ]
-    known = (PLUS, *DIGITS, "/", "%")
+    known = (PREFIX, PLUS, *DIGITS, "/", "%")
     for ch in (*known, *sorted(c for c in font.glyphs if c not in known)):
         for i, g in enumerate(font.glyphs.get(ch, ())):
-            fname = f"{ {PLUS: 'plus', '/': 'slash', '%': 'percent'}.get(ch, ch) }_{i}.png"
+            stem = {PREFIX: "chevron", PLUS: "plus", "/": "slash", "%": "percent"}.get(ch, ch)
+            fname = f"{re.sub(r'[^A-Za-z0-9]+', '_', stem).strip('_')}_{i}.png"  # "turn(s)" -> turn_s_0.png
             rgba = np.dstack([g.image, g.mask * 255]).astype(np.uint8)
             cv2.imwrite(str(directory / fname), rgba)
             sources = ", ".join(f'"{s}"' for s in g.sources)

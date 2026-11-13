@@ -26,6 +26,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+
 from umabot.core.state import PERF, STATS  # noqa: E402
 from umabot.perception.dataset import Dataset  # noqa: E402
 from umabot.perception.match.templates import TemplateLibrary  # noqa: E402
@@ -38,7 +41,7 @@ from umabot.perception.ocr.glyph_build import (  # noqa: E402
     dev_image,
     write_font,
 )
-from umabot.perception.ocr.glyphs import light_text, union_box  # noqa: E402
+from umabot.perception.ocr.glyphs import PREFIX, light_text, union_box  # noqa: E402
 from umabot.perception.readers.base import Unsure  # noqa: E402
 from umabot.perception.readers.training import (  # noqa: E402
     GAIN_SEARCH_Y,
@@ -53,6 +56,10 @@ from umabot.perception.readers.training import (  # noqa: E402
 from umabot.perception.readers.turn import TURN_BOXES  # noqa: E402
 
 MAX_DIGITS = 3  # gains are 1..100
+# A boosted gain (golden-c) is gold behind a chevron. Its '+' fill is gold all over: the 25th percentile of the fill's
+# hue (OpenCV 0-179; pixels with S > 100 and V > 150) is 19 on all 4 dev samples; an orange '+' has an orange-red lower
+# half and is at most 11 (1,441 dev samples). Such a sample is labelled "^+N" and its chevron is cut as a glyph.
+BOOSTED_HUE_Q25 = 15
 SOLID_INK = 90  # turn-screen digits: ink when 255 minus the darkest channel is above this (dev: one blob per char)
 # Light fonts: (most chars, whole words, ink). Ink: a pixel of light_text is ink when 255 minus it is above this. The
 # failure digits take half-dark pixels as ink (a digit half blended over another one then makes a blob of the wrong
@@ -72,6 +79,14 @@ TURN_FONTS: dict[str, tuple[tuple[str, ...], str, int]] = {  # font: (label fiel
 }
 
 
+def boosted(img: np.ndarray, box: tuple[int, int, int, int]) -> bool:
+    """Whether the '+' in `box` (the gain_plus hit) is a boosted gain's gold '+' (BOOSTED_HUE_Q25)."""
+    x, y, w, h = box
+    hsv = cv2.cvtColor(img[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
+    fill = (hsv[..., 1] > 100) & (hsv[..., 2] > 150)
+    return bool(fill.any()) and float(np.percentile(hsv[..., 0][fill], 25)) >= BOOSTED_HUE_Q25
+
+
 def gain_samples(ds: Dataset, lib: TemplateLibrary, sessions: set[str] | None) -> dict[str, list[Sample]]:
     out: dict[str, list[Sample]] = {"gain": [], "gain_small": []}
     for rec in ds.frames(split="dev", screen="training_preview"):
@@ -88,7 +103,8 @@ def gain_samples(ds: Dataset, lib: TemplateLibrary, sessions: set[str] | None) -
                 continue
             crop = crop_at(img, hit.box[:2])
             if crop is not None:
-                out["gain"].append(Sample(rec.id, crop, f"+{v}", f"{k}@{hit.box[0]},{hit.box[1]}:+{v}"))
+                text = f"{PREFIX if boosted(img, hit.box) else ''}+{v}"
+                out["gain"].append(Sample(rec.id, crop, text, f"{k}@{hit.box[0]},{hit.box[1]}:{text}"))
         perf = dict(p.split("+") for p in str(rec.fields.get("perf") or "").split(",") if p)
         px, pw = PERF_SEARCH_X
         for p, y in PERF_Y.items():
@@ -97,8 +113,8 @@ def gain_samples(ds: Dataset, lib: TemplateLibrary, sessions: set[str] | None) -
                 continue
             crop = crop_at(img, hit.box[:2])
             if crop is not None:
-                group = f"{p}@{hit.box[0]},{hit.box[1]}:+{perf[p]}"
-                out["gain_small"].append(Sample(rec.id, crop, f"+{perf[p]}", group))
+                text = f"{PREFIX if boosted(img, hit.box) else ''}+{perf[p]}"
+                out["gain_small"].append(Sample(rec.id, crop, text, f"{p}@{hit.box[0]},{hit.box[1]}:{text}"))
     return out
 
 
@@ -205,6 +221,8 @@ def main(argv: list[str]) -> int:
         print(f"  accept {dict(sorted(font.accept.items()))}, margin {font.margin}, max_diff {font.max_diff}")
         print(f"  true min {report['true_min']}, lead min {report['lead_min']}, empty max {report['empty_max']}")
         print(f"  missing {report['missing']}, skipped groups {report['skipped']}")
+        if "chevron_absent_max" in report:
+            print(f"  chevron: prefix_absent {font.prefix_absent} (most where none: {report['chevron_absent_max']})")
         for m in report["misreads"]:  # type: ignore[attr-defined]
             print(f"  misread {m}")
     return 0
