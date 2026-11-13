@@ -308,6 +308,23 @@ def test_font_sources_are_dev_frames(name: str) -> None:
             assert {split.get(s) for s in g.sources} == {"dev"}, (name, g.char)
 
 
+@pytest.mark.parametrize("preset,want", [(None, "1"), ("4", "4")])
+def test_the_bot_runs_blas_single_threaded(preset: str | None, want: str) -> None:
+    """The glyph matcher's numpy products are small; OpenBLAS's thread team made them 10-100x slower while the game
+    and ONNX Runtime held the cores (ADR 0007). Importing umabot (the CLI's first import) sets one thread before numpy
+    loads; an explicit setting wins."""
+    import os
+    import subprocess
+    import sys
+
+    env = {k: v for k, v in os.environ.items() if k != "OPENBLAS_NUM_THREADS"}
+    if preset is not None:
+        env["OPENBLAS_NUM_THREADS"] = preset
+    code = "import umabot, os, sys; assert 'numpy' not in sys.modules; print(os.environ['OPENBLAS_NUM_THREADS'])"
+    out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True, cwd=ROOT)
+    assert out.stdout.strip() == want
+
+
 def test_glyphs_are_never_cut_from_a_golden_frame(tmp_path: Path) -> None:  # Review Focus 5
     ds = Dataset(tmp_path)
     img = np.zeros((1080, 1920, 3), np.uint8)
