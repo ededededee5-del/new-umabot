@@ -79,7 +79,7 @@ def convert(xlsx: Path) -> dict[str, Any]:
                 "card": c["Card"],
                 "character": c["Character"],
                 "stars": c["Stars"],
-                "use": True if use == "Y" else False if use == "N" else None,
+                "use": use != "N",  # owner 2026-11-13: every trainee is fair game unless marked N
                 "style": c["Running style"],
                 "distance": c["Target distance"],
                 "surface": c["Surface"],

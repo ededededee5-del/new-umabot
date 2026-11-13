@@ -65,7 +65,7 @@ description: Umamusume Pretty Derby (Global) game knowledge for UmaBot. Use when
 - **Per-trainee plans:** `data/trainee_guide.xlsx` (the owner edits it) → `data/trainee_plans.json` (`tools/trainee_guide_to_json.py`).
   - All 115 Global trainees for Grand Concert: style, distance, surface, stat targets, training priority, skills to buy and skip, deck, parents, extra races (hidden events, fan thresholds), notes.
   - Its "Grand Concert reference" sheet holds the stat caps, rating formula, rank thresholds, deck templates, the lesson and song plan, and stamina by distance.
-  - "Use? (Y)" marks the trainees the owner wants raised.
+  - "Use? (Y)": the owner said (2026-11-13) all 115 are fair game; only an N excludes a trainee.
 - **Formulas and strategy:** `docs/reference/game-knowledge/`.
   - Training, failure and energy formulas.
   - The exact rating formula: `data/stat_score_table.csv`, `rank_thresholds.csv`, and `skill_rating_global.csv` (rating per SP).
