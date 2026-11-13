@@ -113,7 +113,7 @@ def read_turn(
     mood = parse_mood(reads["mood"][0])
     if mood is None:
         raise Unsure("mood")
-    if lib.find(img, "infirmary_off") is None:
+    if lib.find(img, "infirmary_off") is None and lib.find(img, "infirmary_off_summer") is None:
         raise Unsure("infirmary", "the greyed Infirmary button isn't there (active button not catalogued yet)")
     stats = {s: num(s, 1, 2500) for s in STATS}
     caps = {s: num(f"{s}_cap", 1000, 2500) for s in STATS}

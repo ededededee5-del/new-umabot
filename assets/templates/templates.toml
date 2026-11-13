@@ -162,3 +162,8 @@ search = [226, 158, 150, 50]
 box = [280, 522, 190, 50]
 threshold = 0.85
 search = [255, 495, 240, 105]
+
+[infirmary_off_summer]  # greyed Infirmary button on the summer-camp turn screen (3-button row), golden-b 6a1713 (dev)
+box = [347, 930, 100, 60]
+threshold = 0.85
+search = [310, 900, 180, 120]

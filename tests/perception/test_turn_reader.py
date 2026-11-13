@@ -170,3 +170,12 @@ def test_dev_turn_frames_match_their_labels(ocr: Ocr, rec) -> None:  # type: ign
         "mood": s.mood.name,
     }
     assert {k: got[k] for k in TURN_FIELDS} == {k: rec.fields[k] for k in TURN_FIELDS}
+
+
+@pytest.mark.slow
+def test_reads_summer_camp_turn(ocr: Ocr) -> None:  # 3 buttons in the bottom row: Infirmary sits further right
+    img = cv2.imread(str(ROOT / "tests" / "fixtures" / "readers" / "turn" / "golden-b-6a1713417569.png"))
+    s = read_turn(frame(img), ocr, LIB)
+    assert s.stats == {"speed": 538, "stamina": 178, "power": 285, "guts": 226, "wit": 313}
+    assert (s.skill_pts, s.turn, s.concert_in, s.goal_turns_left, s.mood) == (471, 37, 11, 11, Mood.GREAT)
+    assert s.infirmary_active is False

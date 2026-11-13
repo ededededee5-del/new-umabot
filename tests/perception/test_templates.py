@@ -38,6 +38,7 @@ EXPECTED = {
     "hdr_race_list": {"race_list"},
     "hdr_training": {"training_preview", "event_dialogue"},  # an event during training keeps the Training header
     "infirmary_off": {"career_turn"},
+    "infirmary_off_summer": {"career_turn"},  # summer-camp turn screen only
     "home_team_rank": {"home"},
     "menu_button": {
         "career_turn",
