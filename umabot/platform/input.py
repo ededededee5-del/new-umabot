@@ -117,6 +117,21 @@ class DryRunMouse:
         self.clicks.append((ref_pt, label))
 
 
+class SwitchableMouse:
+    """Routes clicks to the live mouse only while live is on; switching to dry applies before the next click."""
+
+    def __init__(self, live_mouse, dry_mouse: DryRunMouse):
+        self._live_mouse = live_mouse
+        self.dry = dry_mouse
+        self.live = False
+
+    def set_live(self, value: bool) -> None:
+        self.live = bool(value) and self._live_mouse is not None
+
+    def click(self, ref_pt: tuple[int, int], label: str) -> None:
+        (self._live_mouse if self.live else self.dry).click(ref_pt, label)
+
+
 def make_mouse(settings: Settings, live: bool, window, controls: _Controls, sender=None,
                log=print) -> Mouse | DryRunMouse:
     """Real input only when started with --live AND settings.dry_run is false."""
