@@ -14,6 +14,12 @@ Milestone notes and every past decision: `docs/milestones/`.
 - **Never spend carats.** Carats are real money; the owner allows any other spending (TP, alarm clocks, items).
   Every Use/Confirm/OK/Buy/Train/Race click goes through `Actor.confirm()`, which raises `CaratBlocked`
   without clicking when `is_carat_dialog()` is true. Plain taps (advance dialogue, open a menu) use `Actor.tap()`.
+  **Never add another way to click** (a new Actor method, a direct `Mouse.click`, pyautogui): a second click path
+  is a hole in the guard that every future handler can fall through.
+  When a legitimate dialog also shows carats (the Recover TP list always has a Carats row above Toughness 30, and the
+  icon is still detected through the dimmed list behind a confirm), narrow what the guard *looks at*, not the guard:
+  pass `Actor.confirm()` a frame masked to the row or dialog being clicked, so a carat inside that area still blocks.
+  If a confirm dialog turns out to be the wrong one, press **Cancel** (design §8), save the frame and stop.
 - **Only screen capture and OS input.** No memory reading, injection, packet hooks or game-server calls. The game
   runs CrackProof kernel anti-cheat. That's also why `process_exe` uses `QueryFullProcessImageNameW`, never
   `GetModuleFileNameEx`, which reads the target's memory.
@@ -67,6 +73,8 @@ See `references/screen-map.md` for every template and known region.
    crop of the frame and doubling, then `cut-template`. Widen `search` in `templates.toml` for dialogs that move.
 5. **Add a rule** to `RULES` in `umabot/screens/detect.py`. Rules need **positive** anchors; a screen defined only by
    missing templates turns every half-drawn transition frame into that screen (this happened with event dialogue).
+   Keep `CARAT_DIALOG` the first rule; new screens go after the carat, Continue Career and popup rules.
+   Add a test that paints over the new anchor and expects UNKNOWN, so the rule can't pass by absence.
 6. **Run `check_margins.py`**: every template should score ≥ its threshold (0.85) on its own screens and stay well
    below elsewhere (aim for ≤ 0.78). Then run the full suite.
 7. Commit with the fixture, template and rule together.
@@ -86,6 +94,8 @@ See `references/screen-map.md` for every template and known region.
   name alone leaves the window masked). Bring it forward with `GameWindow.find().focus()` if needed.
 - Safe to press: Skip, Quick, Back, Close, Cancel, Save & Exit (saves the Career; resume from Home → CAREER → Resume).
 - **Never press**: Give Up, Delete Data, anything in Purchase Carats, the Carats row "Use" in Recover TP.
+- Capturing a confirm dialog (race entry, item use, skill purchase) means opening it, capturing, then **Cancel**.
+  Confirming spends the turn or the item; only do that when the owner's Career actually needs it.
 - Before making a choice in the owner's Career, pick the option a sensible player would and tell the owner what you chose.
 - Screen-grab captures can include other windows. Our capture uses PrintWindow, so the Claude app on top does not
   leak in, but clicks still need the game in front and uncovered (`Mouse` checks both).
