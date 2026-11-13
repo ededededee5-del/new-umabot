@@ -70,6 +70,7 @@ description: Umamusume Pretty Derby (Global) game knowledge for UmaBot. Use when
   - Training, failure and energy formulas.
   - The exact rating formula: `data/stat_score_table.csv`, `rank_thresholds.csv`, and `skill_rating_global.csv` (rating per SP).
   - Grand Concert and other scenario notes, turn-by-turn strategy, race mechanics, inheritance.
+- **Grand Concert playbook:** `docs/reference/grand-concert-playbook.md`, built from 5 guide videos, 3 UG runs, the guide and the game knowledge. It has rule ids GC-*, confidences, checkpoint targets for S/S+, a conflicts table and the new screen readings M4 needs. Video notes are in `docs/reference/videos/`.
 - **Community guide:** `docs/reference/umamusume-global-reference-document.txt` (Erzzy's Global reference, CC BY-NC). Strategy, required stamina, racing styles, skills, uma-specific tips. Its banner and tier sections are dated.
 - Treat all of these as (verify) evidence under the rules of evidence above. The game's data (master.mdb) and our own logs win. Formulas may be JP-tuned.
 - The simulator source that came with the game-knowledge zip is AGPL/GPL and lives in `C:\Users\edede\uma_ref\D\game-knowledge-2026-11-03\`: ideas only.
