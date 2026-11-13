@@ -89,7 +89,7 @@ BAR_X = (859, 924)  # inside of the gauge, left to right (exclusive end)
 BAR_DIVIDERS = (871, 884, 897, 910)  # each divider is two pixels wide, starting here
 DIVIDER_CONTRAST = 25  # a divider is at least this much darker (HSV value) than the segments beside it
 BAR_INSIDE = 0.9  # share of the gauge's inside that must be slate (empty) or saturated (filled)
-HINT_SLOT_Y0, HINT_SLOT_H = 140, 50
+HINT_SLOT_Y0, HINT_SLOT_H = 120, 70  # a card's '!' sits 128-160 px below its slot top, depending on scroll
 
 # Hue ranges (OpenCV 0-179) of the bar fill, and the fill each colour allows (percent, with a few points of slack
 # for the pixel measurement). A maxed bond has no gauge: a gold "MAX" plate replaces it (fact C3, golden-b), so a
@@ -361,8 +361,10 @@ def read_facility(
     perf = {p: value(f"perf_{p}") for p in PERF_Y}
     bonds, fills = read_bonds(frame, lib)
     hints = _hints(img, lib)
-    if (hints > 0) != (facility in hinted_facilities(frame, lib)):
-        raise Unsure("hints", f"{hints} card hint(s) but the {facility} button badge says otherwise")
+    # The selected button's '!' can sit under the failure bubble (golden-b 85b586, 42c94d), so only a visible badge
+    # with no card hint found is a disagreement (a card '!' was missed).
+    if hints == 0 and facility in hinted_facilities(frame, lib):
+        raise Unsure("hints", f"the {facility} button shows a hint badge but no card hint was found")
     return FacilityRead(
         facility=facility,
         level=level,

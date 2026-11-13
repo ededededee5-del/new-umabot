@@ -477,3 +477,14 @@ def test_training_read_is_one_ocr_batch(ocr: Ocr) -> None:
 def test_maxed_bond_shows_a_max_plate(stem: str, bonds: tuple[str, ...]) -> None:  # fact C3 (golden-b)
     got, fills = read_bonds(frame(load_r(stem)), LIB)
     assert got == bonds and fills[bonds.index("max")] == 100
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("stem", ["85b586c1a586", "42c94d3390af"])
+def test_card_hint_stands_when_the_bubble_hides_the_button_badge(ocr: Ocr, stem: str) -> None:
+    assert read_facility(frame(load_r(stem)), ocr, LIB).hints == 1
+
+
+@pytest.mark.slow
+def test_card_hint_near_the_top_of_the_column_is_found(ocr: Ocr) -> None:  # the column sits higher on this frame
+    assert read_facility(frame(load_r("559de9dae0e5")), ocr, LIB).hints == 1

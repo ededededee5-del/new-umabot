@@ -42,3 +42,14 @@ Every miss except bonds is a refusal (Unsure / unknown), never a wrong value. Th
 5. **Latency.** OCR per field (turn 20 fields, training ~12 crops) and template matching over large search boxes.
 
 golden-b is now dev (`Dataset.retire_golden`). Fixes are made on dev-a + golden-b; round 2 needs a new golden session.
+
+## Labelling convention (fixed before round 2)
+
+A frame is labelled with a screen only when that screen is drawn and still: its header, banner, buttons and text box
+are all in place. A frame caught while the screen draws in or out is `transition`: fades, slides, a header or banner
+not drawn yet, a button fading in, a text box greyed while a choice panel arrives or between two lines, a tap ripple
+over the button just tapped, "Lvl UP!" splashes. A screen that is drawn and still but not catalogued yet (Inspiration
+intro, Inspiration "GO!", Race Recommendations) is `unknown`. The bot never acts on `transition` or `unknown`; it
+waits for the next frame or, after a timeout, recovers (M3). After round 1, 11 golden-b frames (now dev) were brought
+in line with this convention (listed at the end of `datasets/golden-b/screen_corrections.txt`): 10 to `transition`, 1
+to `unknown`. dev-a already followed it.
