@@ -60,3 +60,15 @@ nav:                      # the navigator: moves between screens only by declare
   frozen_diff: 0.5        # grey levels: frames closer than this count as unchanged for the frozen check
   max_edges_per_go: 12    # edges one trip to a screen may take before giving up
   dialog_timeout_s: 10.0  # seconds a dialog may stay unchanged after its input (Escape, Close) before one re-send
+
+recovery:                 # when the bot is stuck: back (Escape) -> home -> restart the game -> back off -> pause and notify
+  back_tries: 2           # Escapes on an unsure screen (at most 2; never on the Career turn or Home screen)
+  home: career_turn       # career_turn or home: where "home" is, and where a restarted game is brought back to
+  max_restarts: 3         # game restarts allowed per restart_window_s, counted in the run DB (a bot restart doesn't reset it)
+  restart_window_s: 3600.0  # seconds
+  backoff_s: [120.0, 240.0, 480.0]  # seconds to wait before each further restart; after the last one -> pause and notify
+  escalate_after_s: 180.0 # seconds into one recovery -> a "still recovering" notification
+  boot_timeout_s: 300.0   # seconds from the restarted game's window to the home screen above
+  beat_every_s: 5.0       # seconds: longest wait without a heartbeat while recovering (the watchdog's hang_s is 90)
+  repeat_window_s: 300.0  # seconds: a recovery this soon after the last one, at the same first rung, starts a rung higher
+  changed_diff: 1.5       # grey levels (0..255, 64x36 thumbnail): a step counts only if the screen changed more than this
