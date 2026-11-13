@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Umabot appearance settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050506}
+a{color:#e4e4e7}a:hover{color:#ffffff}
+@keyframes umaDrift{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+@keyframes umaTwinkle{0%,100%{opacity:.25}50%{opacity:1}}
+</style>
+</helmet>
+<div style="position: relative; width: 100%; max-width: 1200px; height: 840px; margin: 0 auto; box-sizing: border-box; background: {{bg}}; border: 1px solid #222226; border-radius: 12px; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #f4f4f5">
+
+<sc-if value="{{hasBg}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: absolute; inset: -24px; filter: blur({{blurPx}}); overflow: hidden">
+<svg width="100%" height="100%" viewBox="0 0 1200 840" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="1200" height="840" fill="#14123a"></rect>
+<rect width="1200" height="420" fill="#1f1b52"></rect>
+<circle cx="930" cy="190" r="70" fill="#f6e7b4"></circle>
+<path d="M0 520 C200 440 360 470 520 500 C700 535 860 450 1200 480 L1200 840 L0 840 Z" fill="#1c3a3a"></path>
+<path d="M0 610 C240 560 420 600 640 610 C860 620 1000 570 1200 590 L1200 840 L0 840 Z" fill="#245046"></path>
+<path d="M0 700 L1200 660 L1200 840 L0 840 Z" fill="#2e6b4f"></path>
+<path d="M0 700 L1200 660" stroke="#e8e8ea" stroke-width="5"></path>
+<path d="M0 730 L1200 690" stroke="#e8e8ea" stroke-width="3" stroke-dasharray="2 28"></path>
+</svg>
+<sc-if value="{{isGif}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 60px; width: 100%; height: 220px; animation: umaDrift 9s ease-in-out infinite alternate">
+<svg width="100%" height="220" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+<ellipse cx="260" cy="90" rx="150" ry="34" fill="#3a3577"></ellipse>
+<ellipse cx="640" cy="60" rx="190" ry="30" fill="#332f6c"></ellipse>
+<ellipse cx="1010" cy="120" rx="140" ry="28" fill="#3a3577"></ellipse>
+</svg>
+</div>
+<div style="position: absolute; left: 12%; top: 18%; width: 4px; height: 4px; border-radius: 50%; background: #fff; animation: umaTwinkle 2.4s infinite"></div>
+<div style="position: absolute; left: 38%; top: 9%; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: umaTwinkle 3.1s infinite"></div>
+<div style="position: absolute; left: 61%; top: 22%; width: 4px; height: 4px; border-radius: 50%; background: #fff; animation: umaTwinkle 1.9s infinite"></div>
+</sc-if>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{dimColor}}"></div>
+</sc-if>
+
+<div style="position: relative; height: 100%; display: flex; flex-direction: column">
+<header style="height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 20px; border-bottom: 1px solid {{line}}; background: {{bar}}">
+<div style="display: flex; align-items: center; gap: 10px; min-width: 160px">
+<sc-if value="{{customIcon}}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Your chosen app icon" style="width: 24px; height: 24px; border-radius: 6px; background: #2a2a30; border: 1px dashed #8b8b93; box-sizing: border-box"></div>
+</sc-if>
+<sc-if value="{{defaultIcon}}" hint-placeholder-val="{{ true }}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Umabot icon"><path d="M6 20V11a6 6 0 0 1 12 0v9" stroke="#f4f4f5" stroke-width="2.4"></path><path d="M12 9c1-3 3-5 6-6-1 3-3 5-6 6z" fill="{{accent}}" stroke="{{accent}}" stroke-width="1"></path></svg>
+</sc-if>
+<span style="font-weight: 700; font-size: 16px; letter-spacing: -0.01em">Umabot</span>
+</div>
+<nav aria-label="Sections" style="display: flex; align-items: center; gap: 6px">
+<a href="Main.dc.html" aria-label="Home" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></a>
+<a href="Run.dc.html" aria-label="Live run" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg></a>
+<a href="#history" aria-label="History" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><polyline points="3 3 3 9 9 9"></polyline><polyline points="12 7 12 12 15 14"></polyline></svg></a>
+<a href="#roster" aria-label="Roster" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21c0-4 3-6 7-6s7 2 7 6"></path></svg></a>
+<a href="Settings.dc.html" aria-label="Settings" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-bottom: 2px solid {{accent}}; box-sizing: border-box">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f4f4f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="8"></circle></svg></a>
+</nav>
+<div style="display: flex; align-items: center; gap: 4px; min-width: 160px; justify-content: flex-end">
+<button aria-label="Minimise" style="width: 44px; height: 36px; background: none; border: 0; color: #a1a1aa; font-size: 16px">&#8211;</button>
+<button aria-label="Maximise" style="width: 44px; height: 36px; background: none; border: 0; color: #a1a1aa; font-size: 13px">&#9633;</button>
+<button aria-label="Close" style="width: 44px; height: 36px; background: none; border: 0; color: #a1a1aa; font-size: 16px">&#10005;</button>
+</div>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0">
+<aside style="flex: 1 1 220px; max-width: 240px; box-sizing: border-box; padding: 20px 12px; background: {{side}}; border-right: 1px solid {{line}}; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 8px 14px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em">Settings</h1>
+<button aria-label="Collapse sidebar" style="width: 32px; height: 32px; background: none; border: 0; color: #a1a1aa; font-size: 14px">&#8249;</button>
+</div>
+<a href="#appearance" style="display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; background: {{pill}}; color: #f4f4f5; text-decoration: none; font-size: 14px; font-weight: 500">Appearance</a>
+<a href="#bot" style="display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; color: #d4d4d8; text-decoration: none; font-size: 14px">Bot behaviour</a>
+<a href="#safety" style="display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; color: #d4d4d8; text-decoration: none; font-size: 14px">Safety &amp; spending</a>
+<a href="#notify" style="display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; color: #d4d4d8; text-decoration: none; font-size: 14px">Notifications</a>
+<a href="#hotkeys" style="display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; color: #d4d4d8; text-decoration: none; font-size: 14px">Hotkeys</a>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; overflow: auto; padding: 24px 32px; box-sizing: border-box; display: flex; gap: 28px; flex-wrap: wrap; align-content: flex-start">
+<div style="flex: 999 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em">Appearance</h2>
+
+<fieldset style="border: 0; padding: 0; margin: 0">
+<legend style="font-size: 13px; color: #a1a1aa; padding: 0; margin-bottom: 10px">Theme</legend>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 56px; border-radius: 10px; border: {{t.ring}}; background: {{t.swatch}}; color: #f4f4f5; font-family: inherit; font-size: 13px; font-weight: 600; text-align: left; padding: 0 12px">{{t.name}}</button>
+</sc-for>
+</div>
+</fieldset>
+
+<fieldset style="border: 0; padding: 0; margin: 0">
+<legend style="font-size: 13px; color: #a1a1aa; padding: 0; margin-bottom: 10px">Accent colour</legend>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+<sc-for list="{{accents}}" as="a" hint-placeholder-count="6">
+<button onClick="{{a.pick}}" aria-label="{{a.name}}" aria-pressed="{{a.on}}" style="width: 44px; height: 44px; border-radius: 50%; background: {{a.hex}}; border: {{a.ring}}; box-sizing: border-box"></button>
+</sc-for>
+<button style="height: 44px; padding: 0 14px; border-radius: 22px; background: {{pill}}; border: 1px dashed #71717a; color: #e4e4e7; font-family: inherit; font-size: 13px">Custom…</button>
+</div>
+</fieldset>
+
+<fieldset style="border: 0; padding: 16px; margin: 0; border-radius: 12px; background: {{panel}}; border: 1px solid {{line}}; display: flex; flex-direction: column; gap: 14px">
+<legend style="font-size: 13px; color: #a1a1aa; padding: 0 6px">Background</legend>
+<div style="display: inline-flex; align-self: flex-start; padding: 4px; border-radius: 10px; background: {{well}}; gap: 4px">
+<sc-for list="{{bgModes}}" as="m" hint-placeholder-count="3">
+<button onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="height: 36px; padding: 0 16px; border-radius: 7px; border: 0; background: {{m.bg}}; color: {{m.ink}}; font-family: inherit; font-size: 13px; font-weight: 500">{{m.name}}</button>
+</sc-for>
+</div>
+<sc-if value="{{hasBg}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<button style="height: 40px; padding: 0 16px; border-radius: 10px; background: {{accent}}; border: 0; color: #0b0b0c; font-family: inherit; font-size: 13px; font-weight: 700">Choose file…</button>
+<span style="font-size: 12px; color: #a1a1aa">{{fileHint}}</span>
+</div>
+<label style="display: grid; grid-template-columns: 90px 1fr 44px; align-items: center; gap: 12px; font-size: 13px">
+<span>Dim</span>
+<input type="range" min="0" max="85" value="{{dim}}" onChange="{{setDim}}" style="accent-color: {{accent}}">
+<span style="font-family: 'JetBrains Mono', monospace; color: #a1a1aa; text-align: right">{{dim}}%</span>
+</label>
+<label style="display: grid; grid-template-columns: 90px 1fr 44px; align-items: center; gap: 12px; font-size: 13px">
+<span>Blur</span>
+<input type="range" min="0" max="20" value="{{blur}}" onChange="{{setBlur}}" style="accent-color: {{accent}}">
+<span style="font-family: 'JetBrains Mono', monospace; color: #a1a1aa; text-align: right">{{blur}}px</span>
+</label>
+<label style="display: flex; align-items: center; gap: 12px; font-size: 13px; cursor: pointer">
+<span style="flex: 1">Glass panels <span style="color: #a1a1aa">(see the background through the sidebar and cards)</span></span>
+<input type="checkbox" checked="{{glass}}" onChange="{{flipGlass}}" style="width: 18px; height: 18px; accent-color: {{accent}}">
+</label>
+</sc-if>
+</fieldset>
+
+<fieldset style="border: 0; padding: 16px; margin: 0; border-radius: 12px; background: {{panel}}; border: 1px solid {{line}}; display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+<legend style="font-size: 13px; color: #a1a1aa; padding: 0 6px">App icon</legend>
+<sc-if value="{{customIcon}}" hint-placeholder-val="{{ false }}">
+<div role="img" aria-label="Your chosen app icon" style="width: 56px; height: 56px; border-radius: 14px; background: #2a2a30; border: 1px dashed #8b8b93; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a1a1aa; text-align: center">your image</div>
+</sc-if>
+<sc-if value="{{defaultIcon}}" hint-placeholder-val="{{ true }}">
+<div style="width: 56px; height: 56px; border-radius: 14px; background: #16161a; border: 1px solid {{line}}; display: flex; align-items: center; justify-content: center">
+<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Default Umabot icon"><path d="M6 20V11a6 6 0 0 1 12 0v9" stroke="#f4f4f5" stroke-width="2.4"></path><path d="M12 9c1-3 3-5 6-6-1 3-3 5-6 6z" fill="{{accent}}" stroke="{{accent}}" stroke-width="1"></path></svg>
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 180px">
+<span style="font-size: 14px; font-weight: 500">{{iconLabel}}</span>
+<span style="font-size: 12px; color: #a1a1aa">PNG, JPG or ICO. Used for the window, the taskbar and the desktop shortcut.</span>
+</div>
+<button onClick="{{toggleIcon}}" style="height: 40px; padding: 0 16px; border-radius: 10px; background: {{pill}}; border: 1px solid #3f3f46; color: #f4f4f5; font-family: inherit; font-size: 13px; font-weight: 500">{{iconButton}}</button>
+</fieldset>
+</div>
+
+<aside aria-label="Preview" style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; color: #a1a1aa">Preview</span>
+<div style="padding: 20px; border-radius: 12px; background: {{panel}}; border: 1px solid {{line}}; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #a1a1aa">Status</span><span style="color: {{accent}}; font-weight: 600">Running</span></div>
+<div style="font-size: 16px; font-weight: 700">Maruzensky · Grand Concert</div>
+<div style="height: 6px; border-radius: 3px; background: {{well}}"><div style="width: 14%; height: 6px; border-radius: 3px; background: {{accent}}"></div></div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #a1a1aa; font-family: 'JetBrains Mono', monospace"><span>Speed 233</span><span>/1624</span></div>
+<button style="height: 40px; border-radius: 10px; border: 0; background: {{accent}}; color: #0b0b0c; font-family: inherit; font-weight: 700; font-size: 14px">Start Career</button>
+</div>
+<p style="margin: 0; font-size: 12px; color: #a1a1aa; line-height: 1.5">The sample scene stands in for your own picture or GIF. Themes save to a file you can share or swap.</p>
+</aside>
+</main>
+</div>
+
+<footer style="flex-shrink: 0; display: flex; align-items: center; gap: 10px; margin: 0 12px 12px; padding: 8px 10px 8px 14px; background: #e8e8ea; color: #18181b; border-radius: 8px; font-size: 13px">
+<span><strong>Changes apply instantly.</strong> Your theme, background and icon are saved with your settings.</span>
+</footer>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":840}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { accent: '#4ade80', theme: 'Midnight', bgMode: 'Picture', dim: 45, blur: 2, glass: true, customIcon: false };
+}
+renderVals() {
+const s = this.state;
+const themeDefs = [
+{ name: 'Midnight', rgb: '11,11,12' },
+{ name: 'Graphite', rgb: '24,24,28' },
+{ name: 'Navy', rgb: '14,20,40' },
+{ name: 'Forest', rgb: '12,26,20' }
+];
+const cur = themeDefs.find((t) => t.name === s.theme) || themeDefs[0];
+const hasBg = s.bgMode !== 'None';
+const see = hasBg && s.glass;
+const a = (alpha) => 'rgba(' + cur.rgb + ',' + alpha + ')';
+const themes = themeDefs.map((t) => ({ name: t.name, on: t.name === s.theme, swatch: 'rgb(' + t.rgb + ')', ring: t.name === s.theme ? '2px solid ' + s.accent : '1px solid #3f3f46', pick: () => this.setState({ theme: t.name }) }));
+const accentDefs = [['Mint', '#4ade80'], ['Sky', '#60a5fa'], ['Pink', '#f472b6'], ['Amber', '#fbbf24'], ['Violet', '#a78bfa'], ['White', '#e4e4e7']];
+const accents = accentDefs.map(([name, hex]) => ({ name, hex, on: hex === s.accent, ring: hex === s.accent ? '3px solid #f4f4f5' : '3px solid transparent', pick: () => this.setState({ accent: hex }) }));
+const bgModes = ['None', 'Picture', 'GIF'].map((name) => ({ name, on: name === s.bgMode, bg: name === s.bgMode ? 'rgba(255,255,255,0.12)' : 'transparent', ink: name === s.bgMode ? '#f4f4f5' : '#a1a1aa', pick: () => this.setState({ bgMode: name }) }));
+return {
+accent: s.accent, themes, accents, bgModes, hasBg, isGif: s.bgMode === 'GIF',
+bg: 'rgb(' + cur.rgb + ')',
+bar: see ? a(0.35) : 'transparent',
+side: see ? a(0.55) : a(1),
+panel: see ? a(0.6) : 'rgba(255,255,255,0.03)',
+well: 'rgba(255,255,255,0.08)',
+pill: 'rgba(255,255,255,0.1)',
+line: 'rgba(255,255,255,0.09)',
+dim: s.dim, blur: s.blur, blurPx: s.blur + 'px', dimColor: 'rgba(0,0,0,' + (s.dim / 100) + ')', glass: s.glass,
+fileHint: s.bgMode === 'GIF' ? 'GIF, WebP or MP4 loop. Sample animation shown.' : 'PNG, JPG or WebP. Sample scene shown.',
+setDim: (e) => this.setState({ dim: Number(e.target.value) }),
+setBlur: (e) => this.setState({ blur: Number(e.target.value) }),
+flipGlass: () => this.setState({ glass: !s.glass }),
+customIcon: s.customIcon, defaultIcon: !s.customIcon,
+iconLabel: s.customIcon ? 'Your image' : 'Default icon',
+iconButton: s.customIcon ? 'Reset to default' : 'Choose image…',
+toggleIcon: () => this.setState({ customIcon: !s.customIcon })
+};
+}
+}
+</script>
+</body>
+</html>

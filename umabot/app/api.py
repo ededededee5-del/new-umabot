@@ -43,6 +43,15 @@ def _screen_size() -> tuple[int, int]:
     return u.GetSystemMetrics(0), u.GetSystemMetrics(1)
 
 
+def _beep() -> None:
+    try:
+        import winsound
+
+        winsound.MessageBeep(winsound.MB_ICONASTERISK)
+    except Exception:  # noqa: BLE001 - sound is a nicety
+        pass
+
+
 def _find_window():
     from umabot.platform.window import GameWindow
 
@@ -63,6 +72,7 @@ class AppApi:
         self._dialogs = dialogs or PywebviewDialogs()
         self._version = version
         self.on_icon_changed: Callable[[Path], None] | None = None
+        self._beep: Callable[[], None] = _beep
 
     # --- state -------------------------------------------------------------
     def _game(self) -> dict:
@@ -87,8 +97,10 @@ class AppApi:
             changelog = parse_changelog(self._changelog.read_text(encoding="utf-8"))
         except OSError:
             changelog = []
+        bg = Path(s.background_file) if s.background_file else None
         return {
             "settings": s.to_dict(),
+            "background_url": bg.as_uri() if bg and bg.is_absolute() and bg.exists() else None,
             "profile": profile,
             "game": self._game(),
             "safety": self._safety(),
@@ -102,7 +114,10 @@ class AppApi:
 
     # --- run control -------------------------------------------------------
     def poll_events(self) -> list[dict]:
-        return [{"kind": e.kind, "text": e.text, "t": e.t} for e in self._bridge.poll()]
+        events = self._bridge.poll()
+        if any(e.kind == "stopped" for e in events) and self._store.load().sound_on_stop:
+            self._beep()
+        return [{"kind": e.kind, "text": e.text, "t": e.t} for e in events]
 
     def start_run(self) -> dict:
         self._bridge.start()
@@ -140,9 +155,8 @@ class AppApi:
             out = assets.import_background(Path(path), kind)
         except assets.AssetError as e:
             return {"ok": False, "error": str(e)}
-        url = f"/user/backgrounds/{out.name}"
-        self._store.update({"background": kind, "background_file": url})
-        return {"ok": True, "url": url}
+        self._store.update({"background": kind, "background_file": str(out)})
+        return {"ok": True, "url": out.as_uri()}
 
     def choose_icon(self) -> dict:
         path = self._dialogs.open_file("Choose an app icon", ("Images (*.png;*.jpg;*.jpeg;*.ico)",))

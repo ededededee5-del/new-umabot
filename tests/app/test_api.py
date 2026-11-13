@@ -102,9 +102,33 @@ def test_choose_background_sets_settings(api, tmp_path):
     Image.new("RGB", (8, 8)).save(src)
     a = api(dialog_path=str(src))
     r = a.choose_background("picture")
-    assert r["ok"] is True and r["url"].startswith("/user/backgrounds/")
-    s = a.get_state()["settings"]
-    assert s["background"] == "picture" and s["background_file"] == r["url"]
+    assert r["ok"] is True and r["url"].startswith("file:///") and r["url"].endswith(".png")
+    st = a.get_state()
+    assert st["settings"]["background"] == "picture"
+    assert st["background_url"] == r["url"]
+
+
+def test_background_url_none_when_file_missing(api):
+    a = api()
+    a.save_settings({"background": "picture", "background_file": "C:/nope/missing.png"})
+    assert a.get_state()["background_url"] is None
+
+
+class StoppingBridge(FakeBridge):
+    def poll(self):
+        from umabot.app.bot_bridge import Event
+        return [Event("stopped", "stall", 1.0)]
+
+
+def test_beep_on_stop_when_enabled(api):
+    a = api()
+    beeps = []
+    a._bridge = StoppingBridge()
+    a._beep = lambda: beeps.append(1)
+    a.poll_events()
+    a.save_settings({"sound_on_stop": False})
+    a.poll_events()
+    assert beeps == [1]
 
 
 def test_choose_background_bad_file(api, tmp_path):
