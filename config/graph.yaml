@@ -1,0 +1,284 @@
+# The screen graph (plan M3 Task 6; model: umabot/navigation/graph.py, ADR 0008). One edge = one input and the
+# screens it may lead to. Dialogs, popups and carat dialogs belong to the dialog registry (config/dialogs.yaml): an
+# edge may open one (`opens`), none leaves one. `transition` and `unknown` are labels, never an edge's end.
+#
+# Every pair of consecutive screens in the dev recordings (dev-a, golden-b, golden-c, dev-d, golden-d) is explained
+# by an edge here, a dialog's `then`, a cancel, an interrupt or a listed hidden step (umabot/navigation/beats.py);
+# tests/navigation/test_graph_catalogue.py checks it (pytest -m replay). Frame ids below name the recorded evidence.
+#
+# Timeouts (plan call 14): menu taps 15 s (the screens change in 1-3 s; recorded gaps include human delay), taps that
+# start a race, a concert or a turn 30 s, waits 120 s. Template taps hit the template's centre (templates.toml).
+# Commit edges spend a turn or a choice: path-finding never uses them, only a policy's explicit request (call 7).
+
+needs_policy: [event_choice, concert]  # left only by a commit (or by Lessons, whose Back returns to the concert)
+
+edges:
+  # --- boot and resume --------------------------------------------------------------------------------------------
+  - id: tap_title  # the title screen takes a tap anywhere
+    from: title
+    tap: {at: [555, 700]}
+    to: [loading, home]
+    timeout_s: 30
+  # Where loading ends depends on what started it: the game (home, title), a resume (whatever the turn shows), a race
+  # (paddock), a concert, the career's opening events (golden-d 90e68ad41582 -> 7405cbfe0091) or its end (dev-d
+  # addcaef3a399 -> 494168f9d1fc: Complete Career -> the career result).
+  - id: boot_wait
+    from: loading
+    wait: {}
+    to: [home, career_turn, race_day, concert, paddock, concert_live, result, event_dialogue, title]
+    timeout_s: 120
+  - id: open_career  # Home's CAREER button while a career is in progress
+    from: home
+    tap: {template: career_button}
+    to: [continue_career]
+    timeout_s: 15
+  - id: resume_career
+    from: continue_career
+    tap: {template: resume_button}
+    to: [loading, career_turn]
+    timeout_s: 30
+
+  # --- the turn screen ----------------------------------------------------------------------------------------------
+  - id: open_training
+    from: career_turn
+    tap: {template: training_button}
+    to: [training_preview]
+    timeout_s: 15
+  - id: open_skills
+    from: career_turn
+    tap: {template: skills_button}
+    to: [skill_list]
+    timeout_s: 15
+  # Races may first show the Race Recommendations dialog (registry: race_recommendations, Escape), then the list.
+  - id: open_races
+    from: career_turn
+    tap: {template: races_button}
+    to: [race_list]
+    timeout_s: 15
+  - id: open_lessons
+    from: career_turn
+    tap: {template: lessons_button}
+    to: [lessons]
+    timeout_s: 15
+  - id: open_menu
+    from: career_turn
+    tap: {template: menu_button}
+    to: [popup]
+    timeout_s: 15
+    opens: career_menu
+  - id: rest
+    from: career_turn
+    tap: {template: rest_button}
+    to: [dialog]
+    timeout_s: 15
+    opens: rest_confirm
+  - id: rest_recreation  # summer camp: "Rest & Recreation" where Rest is
+    from: career_turn
+    tap: {template: rest_rec_button}
+    to: [dialog]
+    timeout_s: 15
+    opens: rest_recreation_confirm
+  # With partner outings available, Recreation first opens a chooser (not in the recordings: unregistered -> pause).
+  - id: recreation
+    from: career_turn
+    tap: {template: recreation_button}
+    to: [dialog]
+    timeout_s: 15
+    opens: recreation_confirm
+  - id: infirmary  # the template also matches the greyed button: the guard checks it is active
+    from: career_turn
+    tap: {template: infirmary_button}
+    to: [dialog]
+    timeout_s: 15
+    opens: infirmary_confirm
+    guard: infirmary_active
+
+  # --- race day (a goal or scheduled race: the turn screen has Skills, Race! and Lessons) ------------------------------
+  - id: race_day
+    from: race_day
+    tap: {template: race_day_race}
+    to: [race_list]
+    timeout_s: 15
+  - id: race_day_skills
+    from: race_day
+    tap: {template: skills_button}
+    to: [skill_list]
+    timeout_s: 15
+
+  # --- training -----------------------------------------------------------------------------------------------------
+  # The screen opens with the last facility selected: tapping it trains (Review Focus 2). A select taps another one.
+  - id: back_training
+    from: training_preview
+    tap: {template: back_button}
+    to: [career_turn]
+    timeout_s: 15
+  - id: select_speed
+    from: training_preview
+    tap: {facility: speed}
+    to: [training_preview]
+    timeout_s: 10
+    change: true
+    guard: facility_not_selected
+    arg: speed
+  - id: select_stamina
+    from: training_preview
+    tap: {facility: stamina}
+    to: [training_preview]
+    timeout_s: 10
+    change: true
+    guard: facility_not_selected
+    arg: stamina
+  - id: select_power
+    from: training_preview
+    tap: {facility: power}
+    to: [training_preview]
+    timeout_s: 10
+    change: true
+    guard: facility_not_selected
+    arg: power
+  - id: select_guts
+    from: training_preview
+    tap: {facility: guts}
+    to: [training_preview]
+    timeout_s: 10
+    change: true
+    guard: facility_not_selected
+    arg: guts
+  - id: select_wit
+    from: training_preview
+    tap: {facility: wit}
+    to: [training_preview]
+    timeout_s: 10
+    change: true
+    guard: facility_not_selected
+    arg: wit
+  # After the training the next turn shows: an event, the turn screen, a race day or a concert (golden-c
+  # df7d2329b4a7 -> b757d0279c92).
+  - id: train
+    from: training_preview
+    tap: {facility: selected}
+    to: [event_dialogue, event_choice, career_turn, race_day, concert]
+    timeout_s: 30
+    commit: true
+    guard: facility_selected
+
+  # --- skills -------------------------------------------------------------------------------------------------------
+  - id: back_skills  # back to where the list was opened from: the turn screen or a race day
+    from: skill_list
+    tap: {template: back_button}
+    to: [career_turn, race_day]
+    timeout_s: 15
+  - id: open_skill_confirm  # Confirm, once a policy has picked skills (greyed and inert before)
+    from: skill_list
+    tap: {template: skills_confirm}
+    to: [dialog]
+    timeout_s: 15
+    opens: skill_confirm
+
+  # --- lessons (Grand Concert) --------------------------------------------------------------------------------------
+  # Back returns to where Lessons was opened: the turn screen, or the concert screen, which may load first (golden-d
+  # 3467a9f48828 -> a09579d92adc).
+  - id: back_lessons
+    from: lessons
+    tap: {template: back_button}
+    to: [career_turn, concert, loading]
+    timeout_s: 15
+  - id: pick_lesson  # a lesson card opens its confirm; top = the first card (a policy chooses in M4)
+    from: lessons
+    tap: {template: lesson_cost, pick: top}
+    to: [dialog]
+    timeout_s: 15
+    opens: lesson_confirm
+
+  # --- races --------------------------------------------------------------------------------------------------------
+  - id: back_races
+    from: race_list
+    tap: {template: back_button}
+    to: [career_turn, race_day]
+    timeout_s: 15
+  - id: enter_race
+    from: race_list
+    tap: {template: race_list_race}
+    to: [dialog]
+    timeout_s: 15
+    opens: race_entry
+  - id: open_predictions
+    from: race_list
+    tap: {template: predictions}
+    to: [popup]
+    timeout_s: 15
+    opens: race_prediction
+  # A confirmed race entry closes over the list, which stays 1-2 s before the race loads (dev-a dc360b7c3d01 ->
+  # 26bada5514f1) or a pre-race trainee event plays (golden-b b0338b521b7e -> 4d3589c67416, "Before the Japanese
+  # Derby"). The game moves on by itself: a wait, used only after a confirmed entry.
+  - id: race_start_wait
+    from: race_list
+    wait: {}
+    to: [loading, event_dialogue]
+    timeout_s: 30
+  - id: view_results  # the race itself is never watched (that landscape view is not catalogued: unknown)
+    from: paddock
+    tap: {template: view_results}
+    to: [race_placing, result]
+    timeout_s: 30
+  - id: tap_placing
+    from: race_placing
+    tap: {template: tap_prompt}
+    to: [result]
+    timeout_s: 15
+  # Results, goals, fan counts, concert results: Next until something else shows. Two Next buttons: the plain one,
+  # and the after-race one with the trainee's chibi (alone, or beside Watch Concert, which is never pressed).
+  - id: result_next
+    from: result
+    tap: {template: next_button}
+    to: [result, event_dialogue, event_choice, career_turn, race_day, concert]
+    timeout_s: 15
+    change: true
+  - id: result_next_chibi
+    from: result
+    tap: {template: next_chibi}
+    to: [result, event_dialogue, event_choice, career_turn, race_day, concert]
+    timeout_s: 15
+    change: true
+
+  # --- events -------------------------------------------------------------------------------------------------------
+  # (555, 905) is inside the text box on 293 of 296 dev event frames (the rest: a text line under the point, or no
+  # box) and, if the tap falls through to the next screen, lands between buttons on the turn and concert screens and
+  # on Race!/Next/summer Lessons at worst, never on Rest, Recreation or Infirmary. The last page leads on to the next
+  # screen: a pre-race event to the race's loading (golden-b 3f35cd640697 -> 3681f462e22c).
+  - id: advance_event
+    from: event_dialogue
+    tap: {at: [555, 905]}
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, loading]
+    timeout_s: 15
+    change: true
+  - id: choose_top  # the policy's choice (M4); top = the first option
+    from: event_choice
+    tap: {template: choice_row, pick: top}
+    to: [event_dialogue, career_turn]
+    timeout_s: 15
+    commit: true
+
+  # --- concerts (Grand Concert) -------------------------------------------------------------------------------------
+  - id: concert_lessons
+    from: concert
+    tap: {template: concert_lessons}
+    to: [lessons]
+    timeout_s: 15
+  - id: concert_start
+    from: concert
+    tap: {template: concert_button}
+    to: [dialog]
+    timeout_s: 15
+    opens: concert_start
+  - id: grand_concert_start  # the finale's button (golden-c 8303e288a55a); its confirm is the same dialog
+    from: concert
+    tap: {template: grand_concert_button}
+    to: [dialog]
+    timeout_s: 15
+    opens: concert_start
+  - id: concert_ff  # skip to the end: the SUCCESS result
+    from: concert_live
+    tap: {template: concert_ff}
+    to: [result]
+    timeout_s: 30

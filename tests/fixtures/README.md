@@ -38,3 +38,9 @@ frames, full-screen 1920x1080; `fields.dialog` in the dataset holds the same id)
 `f5af51ef2ada` with "Do not show again" ticked (green tick) and `6930fb7db822` unticked (grey tick, OK being pressed),
 fact D1. `carat` and `career_menu` are copies of the windowed `screens/carat_dialog` and `screens/popup` frames.
 `session_error` (golden-c `ba91f04f3c5c`) is the "Returning to Title screen due to inactivity." dialog.
+
+## Button fixtures (`buttons/<screen>/`, M3 Task 6)
+
+Frames of a screen state the classifier fixtures in `screens/` don't show, used only by
+`tests/navigation/test_graph_catalogue.py` to find a graph edge's button on the screen it leaves. `concert/golden-c-8303e288a55a.png`
+is the Grand Concert finale's concert screen ("Grand Concert" instead of "Concert": `grand_concert_button`).
