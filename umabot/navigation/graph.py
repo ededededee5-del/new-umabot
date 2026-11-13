@@ -1,0 +1,274 @@
+"""The screen graph (ADR 0008): nodes are `Screen`s, edges are one input with the screens it may lead to.
+
+Loaded from YAML (`config/graph.yaml`, Task 6):
+
+    needs_policy: [event_choice, concert]   # screens left only by a commit edge: the policy decides
+    edges:
+      - id: open_training
+        from: career_turn
+        tap: {template: training_button}     # or {at: [x, y]} in reference px, or {facility: speed|...|selected}
+        to: [training_preview]               # every screen the input may lead to
+        timeout_s: 10                        # tap/back <= 30 s, wait <= 120 s (plan M3, call 14)
+        # optional: retries (0..2, default 1), commit, confirm, change, opens, guard, arg
+
+`back: {}` is the Escape key; `wait: {}` sends nothing (the game moves on by itself, e.g. loading).
+Commit edges (train, rest, race entry, event choice, ...) spend a turn or a resource: path-finding never uses them,
+only a policy's explicit request does (call 7). Dialogs, popups and carat dialogs belong to the dialog registry, not
+the graph, so no edge leaves them; `transition` and `unknown` are labels, never a place to act on or arrive at.
+Every load is validated; a mistake is a `GraphError` naming the edge or screen.
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from collections.abc import Collection
+from pathlib import Path
+from typing import Any, Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
+
+from umabot.core.geometry import REF_H, REF_W
+from umabot.perception.classify.screens import Screen
+
+GUARDS = frozenset({"facility_selected", "facility_not_selected", "infirmary_active"})
+REGISTRY_SCREENS = frozenset({Screen.DIALOG, Screen.POPUP, Screen.CARAT_DIALOG})
+LABEL_ONLY = frozenset({Screen.TRANSITION, Screen.UNKNOWN})
+MAX_TIMEOUT_S = {"tap": 30.0, "back": 30.0, "wait": 120.0}  # seconds (plan M3, call 14)
+MAX_RETRIES = 2
+_EDGE_KEYS = frozenset(
+    {
+        "id",
+        "from",
+        "tap",
+        "back",
+        "wait",
+        "to",
+        "timeout_s",
+        "retries",
+        "commit",
+        "confirm",
+        "change",
+        "opens",
+        "guard",
+        "arg",
+    }
+)
+
+
+class GraphError(ValueError):
+    """The graph file is wrong; the message names the edge or screen."""
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class Tap(_Frozen):
+    """Tap one target: a template's match, a reference-pixel point, or a training facility's button."""
+
+    template: str | None = None
+    at: tuple[int, int] | None = None  # reference pixels (1920x1080)
+    facility: Literal["speed", "stamina", "power", "guts", "wit", "selected"] | None = None
+    pick: Literal["best", "top"] = "best"  # top = the topmost of the template's matches
+
+    @model_validator(mode="after")
+    def _one_target(self) -> Tap:
+        if sum(x is not None for x in (self.template, self.at, self.facility)) != 1:
+            raise ValueError("a tap needs exactly one target: template, at or facility")
+        if self.at is not None and not (0 <= self.at[0] < REF_W and 0 <= self.at[1] < REF_H):
+            raise ValueError(f"at {self.at} is outside the {REF_W}x{REF_H} reference frame")
+        return self
+
+
+class Back(_Frozen):
+    """The Escape key."""
+
+
+class Wait(_Frozen):
+    """No input: the game moves on by itself."""
+
+
+class Edge(_Frozen):
+    id: str
+    src: Screen
+    action: Tap | Back | Wait
+    dst: tuple[Screen, ...]
+    timeout_s: float  # seconds
+    retries: int = 1  # re-sends while the screen is still the source and unchanged
+    commit: bool = False  # spends something: never used by path-finding
+    confirm: bool = False  # send through Actor.confirm (full carat check)
+    change: bool = False  # dst may be src; arrival = the frame changed
+    opens: str | None = None  # the dialog id this edge opens
+    guard: str | None = None
+    arg: str | None = None
+
+
+def _action(edge_id: str, raw: dict[str, Any]) -> tuple[str, Tap | Back | Wait]:
+    kinds = [k for k in ("tap", "back", "wait") if k in raw]
+    if len(kinds) != 1:
+        raise GraphError(f"edge {edge_id}: needs exactly one action (tap, back or wait), got {kinds or 'none'}")
+    kind = kinds[0]
+    body = raw[kind] if raw[kind] is not None else {}
+    if not isinstance(body, dict):
+        raise GraphError(f"edge {edge_id}: {kind} must be a mapping")
+    try:
+        if kind == "tap":
+            return kind, Tap.model_validate(body)
+        return kind, (Back if kind == "back" else Wait).model_validate(body)
+    except ValidationError as e:
+        raise GraphError(f"edge {edge_id}: bad {kind}: {_first_error(e)}") from e
+
+
+def _first_error(e: ValidationError) -> str:
+    err = e.errors()[0]
+    where = ".".join(str(p) for p in err["loc"])
+    return f"{where}: {err['msg']}" if where else str(err["msg"])
+
+
+def _screen(edge_id: str, name: object) -> Screen:
+    try:
+        return Screen(str(name))
+    except ValueError as e:
+        raise GraphError(f"edge {edge_id}: unknown screen {name!r}") from e
+
+
+def _edge(raw: object, templates: Collection[str] | None) -> Edge:
+    if not isinstance(raw, dict) or "id" not in raw:
+        raise GraphError(f"every edge needs to be a mapping with an id, got {raw!r}")
+    eid = str(raw["id"])
+    unknown = set(raw) - _EDGE_KEYS
+    if unknown:
+        raise GraphError(f"edge {eid}: unknown keys {sorted(unknown)}")
+    kind, action = _action(eid, raw)
+    src = _screen(eid, raw.get("from"))
+    dst_raw = raw.get("to") or []
+    if not isinstance(dst_raw, list) or not dst_raw:
+        raise GraphError(f"edge {eid}: `to` is empty")
+    dst = tuple(_screen(eid, d) for d in dst_raw)
+    if src in LABEL_ONLY or any(d in LABEL_ONLY for d in dst):
+        raise GraphError(f"edge {eid}: {sorted(LABEL_ONLY)} are labels, never an edge's source or destination")
+    if src in REGISTRY_SCREENS:
+        raise GraphError(f"edge {eid}: {src} belongs to the dialog registry, not the graph")
+    if Screen.CARAT_DIALOG in dst:
+        raise GraphError(f"edge {eid}: no edge may lead to a carat dialog")
+    try:
+        edge = Edge(
+            id=eid,
+            src=src,
+            action=action,
+            dst=dst,
+            timeout_s=raw.get("timeout_s", 0),
+            retries=raw.get("retries", 1),
+            commit=raw.get("commit", False),
+            confirm=raw.get("confirm", False),
+            change=raw.get("change", False),
+            opens=raw.get("opens"),
+            guard=raw.get("guard"),
+            arg=raw.get("arg"),
+        )
+    except ValidationError as e:
+        raise GraphError(f"edge {eid}: {_first_error(e)}") from e
+    if not 0 < edge.timeout_s <= MAX_TIMEOUT_S[kind]:
+        raise GraphError(f"edge {eid}: timeout_s {edge.timeout_s} outside (0, {MAX_TIMEOUT_S[kind]:.0f}] for {kind}")
+    if not 0 <= edge.retries <= MAX_RETRIES:
+        raise GraphError(f"edge {eid}: retries {edge.retries} outside 0..{MAX_RETRIES}")
+    if edge.guard is not None and edge.guard not in GUARDS:
+        raise GraphError(f"edge {eid}: unknown guard {edge.guard!r} (known: {sorted(GUARDS)})")
+    if edge.commit and kind != "tap":
+        raise GraphError(f"edge {eid}: a commit edge must be a tap (a {kind} can't commit anything)")
+    if edge.confirm and kind != "tap":
+        raise GraphError(f"edge {eid}: confirm only applies to a tap")
+    template = action.template if isinstance(action, Tap) else None
+    if template is not None and templates is not None and template not in templates:
+        raise GraphError(f"edge {eid}: template {template!r} is not in the template library")
+    return edge
+
+
+class ScreenGraph:
+    def __init__(self, edges: list[Edge], needs_policy: frozenset[Screen]) -> None:
+        self.edges = list(edges)
+        self.needs_policy = needs_policy
+        self._by_id = {e.id: e for e in self.edges}
+
+    @classmethod
+    def load(
+        cls,
+        path: Path,
+        templates: Collection[str] | None = None,
+        screens: Collection[Screen] = tuple(Screen),
+        home: Screen = Screen.CAREER_TURN,
+    ) -> ScreenGraph:
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except (OSError, yaml.YAMLError) as e:
+            raise GraphError(f"{path}: can't read the graph: {e}") from e
+        if not isinstance(data, dict):
+            raise GraphError(f"{path}: expected a mapping with `edges` (and `needs_policy`)")
+        extra = set(data) - {"edges", "needs_policy"}
+        if extra:
+            raise GraphError(f"{path}: unknown keys {sorted(extra)}")
+        needs: set[Screen] = set()
+        for name in data.get("needs_policy") or []:
+            try:
+                needs.add(Screen(str(name)))
+            except ValueError as e:
+                raise GraphError(f"needs_policy: unknown screen {name!r}") from e
+        edges: list[Edge] = []
+        seen: set[str] = set()
+        for raw in data.get("edges") or []:
+            edge = _edge(raw, templates)
+            if edge.id in seen:
+                raise GraphError(f"duplicate edge id {edge.id}")
+            seen.add(edge.id)
+            edges.append(edge)
+        graph = cls(edges, frozenset(needs))
+        graph._check(screens, home)
+        return graph
+
+    def _check(self, screens: Collection[Screen], home: Screen) -> None:
+        acted_on = [s for s in screens if s not in LABEL_ONLY and s not in REGISTRY_SCREENS]
+        for s in acted_on:
+            if not self.edges_from(s):
+                raise GraphError(f"screen {s} has no outgoing edge")
+        if Screen.LOADING in acted_on and not any(isinstance(e.action, Wait) for e in self.edges_from(Screen.LOADING)):
+            raise GraphError(f"screen {Screen.LOADING} needs a wait edge (the game leaves it by itself)")
+        for s in acted_on:
+            if s not in self.needs_policy and self.path(s, home) is None:
+                raise GraphError(f"screen {s} has no way back to {home} without a commit edge")
+
+    def edges_from(self, src: Screen) -> list[Edge]:
+        return [e for e in self.edges if e.src == src]
+
+    def edge(self, edge_id: str) -> Edge:
+        try:
+            return self._by_id[edge_id]
+        except KeyError:
+            raise KeyError(f"no edge {edge_id!r} in the screen graph") from None
+
+    def between(self, src: Screen, dst: Screen) -> list[Edge]:
+        return [e for e in self.edges if e.src == src and dst in e.dst]
+
+    def path(self, src: Screen, dst: Screen) -> list[Edge] | None:
+        """Fewest non-commit edges from src to dst (ties: file order); [] when already there, None when no way."""
+        if src == dst:
+            return []
+        came: dict[Screen, tuple[Screen, Edge]] = {}
+        queue = deque([src])
+        while queue:
+            s = queue.popleft()
+            for e in self.edges_from(s):
+                if e.commit:
+                    continue
+                for d in e.dst:
+                    if d in (s, src) or d in came:  # a change self-loop leads nowhere new
+                        continue
+                    came[d] = (s, e)
+                    if d == dst:
+                        out: list[Edge] = []
+                        while d != src:
+                            d, step = came[d]
+                            out.append(step)
+                        return out[::-1]
+                    queue.append(d)
+        return None
