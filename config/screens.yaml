@@ -26,10 +26,10 @@ rules:
   - {screen: lessons, need: [hdr_lessons]}
   - {screen: race_list, need: [hdr_race_list, back_button]}  # the header changes before the list is drawn
   - {screen: race_list, need: [predictions, back_button]}  # ... and its label can come in after the list
-  - {screen: concert_live, need: [concert_ff]}
+  - {screen: concert_live, need: [concert_ff, concert_title]}  # Login Bonus pages have the same fast-forward button
   - {screen: concert, need: [hdr_concert]}
   - {screen: paddock, need: [view_results]}
-  - {screen: race_placing, need: [tap_prompt]}
+  - {screen: race_placing, need: [tap_prompt, placing_tabs]}  # TAP over the dimmed race result (not the Uma Outing)
   - {screen: result, need: [next_button], forbid: [setup_back]}  # career setup: Back + Next
   - {screen: result, need: [next_chibi], forbid: [setup_back]}  # after a race: Next with the trainee's chibi
   - {screen: result, need: [watch_concert], forbid: [setup_back]}  # Grand Concert race result (its Next button bounces)

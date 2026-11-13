@@ -262,6 +262,38 @@ def test_choices_without_effects_are_event_choice() -> None:  # a tutorial event
     assert screen_of(img) is Screen.UNKNOWN
 
 
+# --- golden round 4 (golden-e, now dev) ---------------------------------------------------------------------------
+# Uncatalogued screens that carry a known screen's only anchor: the Login Bonus pages have the concert's fast-forward
+# button, the Uma Outing bonus has TAP where a race placing has it. Each rule now needs a second, positive anchor.
+
+
+@pytest.mark.parametrize("name", ["golden-e-b7197c41be78", "golden-e-73804fa855b7"])
+def test_login_bonus_pages_are_not_concert_live(name: str) -> None:  # the same fast-forward button, bottom right
+    img = fixture("unknown", name)
+    assert LIB.find(img, "concert_ff") is not None
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_concert_live_needs_its_title() -> None:  # "<n> Concert" on the music-staff band at the top
+    img = fixture("concert_live", "dev-a-7724fe060052")
+    assert screen_of(img) is Screen.CONCERT_LIVE
+    img[30:100, 470:620] = img[30:100, 469:470]  # the "Con" of "Concert" smeared out
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_uma_outing_bonus_is_not_race_placing() -> None:  # TAP where a race placing shows it, over the dimmed Home
+    img = fixture("unknown", "golden-e-d41f8c625850")
+    assert LIB.find(img, "tap_prompt") is not None
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_race_placing_needs_the_race_result_behind_it() -> None:  # the dimmed result's Attribute / Skills tabs
+    img = fixture("race_placing", "dev-a-9c3fd615ec52")
+    assert screen_of(img) is Screen.RACE_PLACING
+    img[105:150, 750:910] = img[105:150, 749:750]
+    assert screen_of(img) is Screen.UNKNOWN
+
+
 def test_two_rules_for_the_same_screen_do_not_halve_confidence() -> None:
     g = classify(frame(fixture("race_list", "dev-a-864c3dbbe5eb")), LIB, RULES, FEATS)  # header and Predictions
     assert g.screen is Screen.RACE_LIST

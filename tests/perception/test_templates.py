@@ -22,7 +22,7 @@ EXPECTED = {
     "carat_icon": {"carat_dialog"},
     "choices_title": {"event_choice"},
     "close_button": {"carat_dialog", "popup"},
-    "concert_ff": {"concert_live"},
+    "concert_ff": {"concert_live", "unknown"},  # unknown: the Login Bonus pages (same fast-forward button)
     "concert_in": {"transition"},  # the "Concert in N turns" splash over a turn or race-day screen
     "continue_career_title": {"continue_career"},
     "effects_button": {"event_choice"},
@@ -66,7 +66,7 @@ EXPECTED = {
     "rest_button": {"career_turn"},
     "rest_rec_button": {"career_turn"},  # summer camp: "Rest & Recreation" replaces Rest
     "skill_reset": {"skill_list"},  # the Reset button under the skill list
-    "tap_prompt": {"race_placing"},
+    "tap_prompt": {"race_placing", "unknown"},  # unknown: the Uma Outing bonus shows TAP in the same place
     "title_criware": {"title"},
     "trainee_event": {"event_choice", "event_dialogue"},
     "view_results": {"paddock"},
@@ -104,6 +104,9 @@ EXPECTED = {
     "now_loading_dim": {"loading"},  # "Loadin(g)", the part of "Now Loading..." no button covers
     "choice_icon": {"event_choice"},  # the icons of the last two choice bars (every dev choice has 2 or 3)
     "choice_icon_upper": {"event_choice"},
+    # Golden round 4 (golden-e, now dev): second anchors so uncatalogued screens with the same button stay unknown.
+    "concert_title": {"concert_live"},  # "Con" of the "<n> Concert" title
+    "placing_tabs": {"race_placing"},  # the race result's Attribute / Skills tabs, dimmed behind a placing
 }
 TRANSITION = "transition"
 
