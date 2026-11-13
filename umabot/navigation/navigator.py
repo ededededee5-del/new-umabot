@@ -1,0 +1,650 @@
+"""The navigator (plan M3 Task 7, ADR 0008): moves between Career screens only by declared, verified inputs.
+
+What it acts on: a frame that is still (the same screen, thumbnails within `still_diff` for `still_s`), captured at
+least the Actor's `settle_s` after the bot's last input, classified as a known screen with confidence at least
+`min_confidence`, and not black; or a dialog the registry identifies on such a frame. Nothing else is ever clicked.
+The only input allowed on an unsure frame is Escape: the recovery ladder's BACK (`back`) and a carat dialog's dismissal.
+
+`run(edge)`: one input labelled with the edge id (MaaFramework's `next`), then wait for a still screen in the edge's
+`to`. The input is re-sent (at most `retries` times) only when the edge's timeout passed with the screen still the
+source and unchanged; a tap that seems lost is never repeated while the screen is changing (a second tap would fall
+through to the next screen's button, Review Focus 1). Facility taps are guarded: the training screen opens with the
+last facility selected and tapping it trains (Review Focus 2).
+
+Interrupts are handled inside every wait, in registry order (MaaFramework's `on_error`, then JumpBack to the wait):
+- carat: Escape (never a click), save the frame, raise `CaratPause`. Also when the Actor refuses a tap because it sees
+  a carat. Nothing is ever tapped while a carat shows.
+- stop (update, data download, session error), or any action `pause`: save the frame, raise `PauseRequested`.
+- error (connection, network, date change, maintenance): save the frame, `NavError("error_dialog")`; recovery restarts.
+- commit (rest, race entry, lesson, ...) the bot didn't open in this run: Escape. Commit dialogs are confirmed only by
+  `confirm`, on a policy's request, after the "Do not show again" box is unticked (fact D1).
+- info: its action (tap its button, Escape, or wait).
+- a dialog or popup nobody identifies: save the frame, `NavError("unregistered_dialog")`.
+A dialog that is still there, unchanged, after its input gets `dialog_timeout_s`, then one re-send, then `no_effect`.
+
+`go(target)` follows `ScreenGraph.path`, which never uses commit edges (call 7), re-planning when it lands elsewhere.
+`confirm(obs)` only for a commit dialog this run opened: "Do not show again" is unticked (`ensure_unticked`, at most
+two taps) and read again on the frame the button is tapped on; still ticked or unreadable → cancel and pause (the
+owner's settings must not change). The button is sent once, never re-sent. Any other dialog is cancelled and refused.
+`back(label)`: Escape only; never while a confident career_turn or Home frame shows; at most twice until a known screen
+shows again.
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from functools import partial
+from pathlib import Path
+from typing import Literal, NoReturn
+
+import numpy as np
+
+from umabot.core.config import NavConfig
+from umabot.core.geometry import NormPoint, ref_to_norm
+from umabot.device.port import Device, Frame, GameUnavailable, StopRequested
+from umabot.navigation.actor import Actor
+from umabot.navigation.carat_guard import CaratBlocked
+from umabot.navigation.dialogs import DialogRegistry, DialogSpec, checkbox_ticked, ensure_unticked
+from umabot.navigation.graph import LABEL_ONLY, REGISTRY_SCREENS, Back, Edge, ScreenGraph, Tap, Wait
+from umabot.navigation.watch import Frozen, Stillness, diff, is_black, thumb
+from umabot.perception.classify.screens import Screen, ScreenGuess
+from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.training import FACILITY_PTS
+from umabot.telemetry.anomaly import save_anomaly
+
+NavErrorKind = Literal[
+    "unknown",
+    "timeout",
+    "no_effect",
+    "frozen",
+    "black",
+    "no_path",
+    "no_target",
+    "guard",
+    "checkbox",
+    "unregistered_dialog",
+    "error_dialog",
+]
+
+NO_BACK = frozenset({Screen.CAREER_TURN, Screen.HOME})  # Escape there may open the quit prompt (call 2)
+MAX_BLIND_BACKS = 2  # Escapes on unsure screens before a known screen shows again (the BACK rung's "twice")
+MAX_DIALOG_INPUTS = 3  # inputs to one dialog within one wait (it keeps coming back): then no_effect
+MAX_RECHECKS = 3  # times the screen may move between the observation and the input before giving up
+GREYED_INFIRMARY = ("infirmary_off", "infirmary_off_summer")  # templates of the greyed (inactive) Infirmary button
+
+
+@dataclass(frozen=True)
+class Perception:
+    """What the navigator reads from a frame. `selected` and `turn` raise `Unsure`; they never guess."""
+
+    classify: Callable[[Frame], ScreenGuess]
+    identify: Callable[[Frame, ScreenGuess], DialogSpec | None]
+    selected: Callable[[Frame], str]  # the selected training facility (speed, stamina, power, guts, wit)
+    turn: Callable[[Frame], int]
+
+
+@dataclass(frozen=True)
+class Observation:
+    frame: Frame
+    guess: ScreenGuess
+    dialog: DialogSpec | None = None
+
+    @property
+    def screen(self) -> Screen:
+        return self.guess.screen
+
+
+class NavError(Exception):
+    """Navigation failed; `kind` picks the recovery rung (Task 8). `frame` is the saved frame, if any."""
+
+    def __init__(self, kind: NavErrorKind, obs: Observation | None, detail: str = "", frame: Path | None = None):
+        super().__init__(f"{kind}: {detail}" if detail else kind)
+        self.kind: NavErrorKind = kind
+        self.obs = obs
+        self.detail = detail
+        self.frame = frame
+
+
+class CaratPause(StopRequested):
+    """A carat dialog was on screen: it got Escape (never a click), its frame was saved; the bot pauses."""
+
+    def __init__(self, reason: str, frame: Path | None = None) -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.frame = frame
+
+
+class PauseRequested(Exception):
+    """Something the bot must not handle alone (a stop dialog, a checkbox that won't untick): pause and notify."""
+
+    def __init__(self, reason: str, frame: Path | None = None) -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.frame = frame
+
+
+class _TimedOut(Exception):
+    def __init__(self, obs: Observation | None) -> None:
+        super().__init__("timed out")
+        self.obs = obs
+
+
+@dataclass(frozen=True)
+class _Sent:
+    """The last input a wait sent to a dialog: which dialog, the frame's thumbnail then, and when (clock)."""
+
+    dialog: str
+    th: np.ndarray
+    t: float
+
+
+Ours = Callable[[Observation], bool]
+
+
+def _never(o: Observation) -> bool:
+    return False
+
+
+class Navigator:
+    def __init__(
+        self,
+        device: Device,
+        actor: Actor,
+        lib: TemplateLibrary,
+        perception: Perception,
+        graph: ScreenGraph,
+        registry: DialogRegistry,
+        cfg: NavConfig,
+        run_dir: Path,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+        on_tick: Callable[[Observation | None], None] = lambda o: None,
+        log: Callable[[str], None] = print,
+    ) -> None:
+        self.device = device
+        self.actor = actor
+        self.lib = lib
+        self.perception = perception
+        self.graph = graph
+        self.registry = registry
+        self.cfg = cfg
+        self.run_dir = Path(run_dir)
+        self.clock = clock
+        self.sleep = sleep
+        self.on_tick = on_tick
+        self.log = log
+        self.opened: str | None = None  # the dialog this run opened (by an edge's `opens`) and hasn't closed
+        self._blind_backs = 0
+        self._id_cache: tuple[Screen, np.ndarray, DialogSpec | None] | None = None
+        self._thumb_cache: tuple[np.ndarray, np.ndarray] | None = None
+
+    # --- public ------------------------------------------------------------------------------------------------------
+
+    def observe(self, timeout_s: float | None = None) -> Observation:
+        """A still, known screen, or a dialog this run opened; interrupts on the way are handled."""
+        wait_s = self.cfg.stuck_after_s if timeout_s is None else timeout_s
+        try:
+            return self._wait(lambda o: True, wait_s)
+        except _TimedOut as t:
+            raise self._fail("timeout", t.obs, f"no still known screen within {wait_s:g} s") from None
+
+    def run(self, edge_id: str) -> Observation:
+        """Send the edge's one input and return the still screen it arrived at."""
+        edge = self.graph.edge(edge_id)
+        return self._run(edge, self.observe())
+
+    def go(self, target: Screen) -> Observation:
+        """Walk the graph to `target` over non-commit edges, re-planning when a step lands elsewhere."""
+        obs = self.observe()
+        ran = 0
+        while True:
+            if obs.dialog is not None:  # only a dialog this run opened gets here: go() never confirms, it closes
+                obs = self.cancel(obs)
+                continue
+            if obs.screen == target:
+                return obs
+            plan = self.graph.path(obs.screen, target)
+            if not plan:
+                raise self._fail("no_path", obs, f"no way from {obs.screen.value} to {target.value}", save=False)
+            edge = plan[0]
+            if edge.commit:  # path() never returns one; a second lock on call 7
+                raise self._fail("no_path", obs, f"path step {edge.id} is a commit edge", save=False)
+            if ran >= self.cfg.max_edges_per_go:
+                raise self._fail("no_path", obs, f"{target.value} not reached in {ran} edges", save=False)
+            ran += 1
+            try:
+                obs = self._run(edge, obs)
+            except NavError as e:
+                if e.kind == "timeout" and e.obs is not None and self._known_obs(e.obs) and e.obs.dialog is None:
+                    self.log(f"nav: {edge.id} ended on {e.obs.screen.value}; re-planning")
+                    obs = self.observe()
+                    continue
+                raise
+
+    def confirm(self, obs: Observation) -> Observation:
+        """Confirm a commit dialog this run opened: untick "Do not show again", tap its button (Actor.confirm), wait
+        for one of the screens it leads to. Any other dialog is cancelled and refused."""
+        spec = obs.dialog
+        if spec is None or spec.kind != "commit" or spec.id != self.opened or spec.button is None:
+            what = "no dialog" if spec is None else spec.id
+            if spec is not None:
+                self.cancel(obs)
+            raise self._fail(
+                "guard", obs, f"confirm refused: {what} is not a commit dialog this run opened", save=False
+            )
+        cur = self.observe()
+        if cur.dialog is None or cur.dialog.id != spec.id:
+            self.opened = None
+            raise self._fail("guard", cur, f"confirm refused: {spec.id} is no longer on screen", save=False)
+        if spec.checkbox == "untick":
+            try:
+                unticked = ensure_unticked(self.actor, self._settled_frame, self.lib, f"{spec.id}:checkbox")
+            except CaratBlocked:
+                self._carat(None)
+            if not unticked:
+                self._checkbox_pause(cur, f"still ticked or unreadable after 2 taps on {spec.id}")
+        f = self._settled_frame()
+        guess = self.perception.classify(f)
+        if guess.screen is Screen.CARAT_DIALOG:
+            self._carat(Observation(f, guess))
+        now = Observation(f, guess, self.perception.identify(f, guess))
+        if now.dialog is None or now.dialog.id != spec.id:
+            self.opened = None
+            raise self._fail("guard", now, f"confirm refused: {spec.id} is no longer on screen")
+        if spec.checkbox == "untick" and checkbox_ticked(f, self.lib) is not False:
+            # Read again on the frame the button is tapped on: a late tap can tick it again after it read grey.
+            self._checkbox_pause(now, f"ticked again (or unreadable) on {spec.id} just before its button")
+        m = self.lib.find(f.image, spec.button)
+        if m is None:
+            self.cancel(now)
+            raise self._fail("no_target", now, f"{spec.id}: no {spec.button} to confirm with")
+        self._tap(ref_to_norm(*m.center), f"{spec.id}:{spec.button}", confirm=True)
+        then = frozenset(spec.then)
+
+        def arrived(o: Observation) -> bool:
+            gone = o.dialog is None or o.dialog.id != spec.id
+            return gone and (o.screen in then if then else o.dialog is None)
+
+        def ours(o: Observation) -> bool:  # an info popup the confirm leads to (Skills Learned) is an arrival
+            return o.dialog is not None and o.dialog.kind == "info" and o.screen in then
+
+        try:
+            return self._wait(arrived, self.cfg.stuck_after_s, ours=ours)
+        except _TimedOut as t:
+            last = t.obs
+            stuck = last is not None and last.dialog is not None and last.dialog.id == spec.id
+            raise self._fail(
+                "no_effect" if stuck else "timeout", last, f"{spec.id} confirmed, none of {sorted(then)} reached"
+            ) from None
+        finally:
+            self.opened = None
+
+    def _checkbox_pause(self, obs: Observation, what: str) -> NoReturn:
+        """The owner's "Do not show again" setting must not change: cancel the dialog, save the frame, pause."""
+        path = save_anomaly(self.run_dir, self.device.frame(), "checkbox")
+        self.cancel(obs)
+        reason = f"checkbox: 'Do not show again' {what}"
+        self.log(f"nav: {reason}; cancelled, pausing")
+        raise PauseRequested(reason, path)
+
+    def cancel(self, obs: Observation) -> Observation:
+        """Escape the dialog and wait until it is gone. Forgets the dialog this run opened."""
+        spec = obs.dialog
+        self.opened = None
+        if spec is None:
+            return self.observe()
+        th = self._thumb(obs.frame.image)
+        if not self._unchanged(th):  # it moved since: whatever is there now is handled by observe
+            return self.observe()
+        self._key(f"cancel {spec.id}")
+        sent = _Sent(spec.id, th, self.clock())
+        try:
+            return self._wait(lambda o: o.dialog is None or o.dialog.id != spec.id, self.cfg.stuck_after_s, sent=sent)
+        except _TimedOut as t:
+            raise self._fail("timeout", t.obs, f"{spec.id} not gone after Escape") from None
+
+    def back(self, label: str) -> Observation | None:
+        """The recovery ladder's BACK: one Escape, then a known still screen within `unknown_still_s`, or None.
+        Never on a known Career turn or Home screen, and at most MAX_BLIND_BACKS times until a known screen shows."""
+        deadline = self.clock() + self.cfg.still_s
+        while True:  # look for a moment first: a single confident turn or Home frame vetoes the Escape
+            f = self.device.frame()
+            guess = self.perception.classify(f)
+            self.on_tick(Observation(f, guess))
+            if guess.screen is Screen.CARAT_DIALOG:
+                self._carat(Observation(f, guess))
+            if guess.screen in NO_BACK and self._known(guess) and not is_black(f.image, th=self._thumb(f.image)):
+                self.log(f"nav: back '{label}' refused on {guess.screen.value}")
+                return None
+            if self.clock() >= deadline:
+                break
+            self.sleep(self.cfg.poll_s)
+        if self._blind_backs >= MAX_BLIND_BACKS:
+            self.log(f"nav: back '{label}' refused: {MAX_BLIND_BACKS} Escapes already without a known screen")
+            return None
+        self._blind_backs += 1
+        self.opened = None
+        self._key(label)
+        try:
+            return self.observe(self.cfg.unknown_still_s)
+        except NavError as e:
+            if e.kind in ("unknown", "timeout"):
+                return None
+            raise
+
+    # --- the wait ----------------------------------------------------------------------------------------------------
+
+    def _wait(
+        self,
+        arrived: Callable[[Observation], bool],
+        timeout_s: float,
+        ours: Ours = _never,
+        sent: _Sent | None = None,
+    ) -> Observation:
+        """Poll until a still observation satisfies `arrived`, handling interrupts; `_TimedOut` at `timeout_s`.
+        `ours` marks extra dialogs (besides the one this run opened) that are arrivals, not interrupts. `sent` is a
+        dialog input the caller just sent (cancel), so the same dialog isn't hit again too soon."""
+        cfg = self.cfg
+        deadline = self.clock() + timeout_s
+        settle = Stillness(cfg.still_diff, cfg.still_s)
+        stuck = Stillness(cfg.still_diff, cfg.unknown_still_s)
+        frozen = Frozen(cfg.frozen_after_s, cfg.frozen_diff)
+        inputs: dict[str, int] = {} if sent is None else {sent.dialog: 1}
+        last: Observation | None = None
+        while True:
+            f = self.device.frame()
+            if self._before_settle(f):  # captured before the last input could show: never decide on it
+                self.on_tick(last)
+            else:
+                guess = self.perception.classify(f)
+                obs = last = Observation(f, guess)
+                self.on_tick(obs)
+                if guess.screen is Screen.CARAT_DIALOG:
+                    self._carat(obs)
+                th = self._thumb(f.image)
+                black = is_black(f.image, th=th)
+                known = self._known(guess) and not black
+                still = settle.update(f, guess.screen, th)
+                if not still:
+                    self._id_cache = None
+                spec: DialogSpec | None = None
+                if still and not black and (guess.screen in REGISTRY_SCREENS or not known):
+                    spec = self._identify(obs, th)
+                    if spec is not None:
+                        obs = last = Observation(f, guess, spec)
+                        if spec.kind in ("commit", "info") and (spec.id == self.opened or ours(obs)):
+                            if arrived(obs):
+                                return self._arrive(obs)
+                        else:
+                            new = self._interrupt(obs, th, sent, inputs)
+                            if new is not None:
+                                sent = new
+                                settle.reset()
+                                stuck.reset()
+                                frozen.reset()
+                    elif guess.screen in REGISTRY_SCREENS:
+                        raise self._fail("unregistered_dialog", obs, f"a {guess.screen.value} the registry can't name")
+                if known or spec is not None:
+                    stuck.reset()
+                    if still and spec is None and guess.screen not in REGISTRY_SCREENS:
+                        self.opened = None  # a still screen with no dialog on it: whatever this run opened is gone
+                        if arrived(obs):
+                            return self._arrive(obs)
+                elif stuck.update(f, Screen.UNKNOWN, th):
+                    what: NavErrorKind = "black" if black else "unknown"
+                    raise self._fail(what, obs, f"{what} screen, still for {cfg.unknown_still_s:g} s")
+                if frozen.update(f, th):
+                    raise self._fail("frozen", obs, f"pixels unchanged for {cfg.frozen_after_s:g} s")
+            if self.clock() >= deadline:
+                raise _TimedOut(last)
+            self.sleep(cfg.poll_s)
+
+    def _interrupt(self, obs: Observation, th: np.ndarray, sent: _Sent | None, inputs: dict[str, int]) -> _Sent | None:
+        """Handle a dialog met while waiting (module docstring). Returns the input it sent, or None (no input)."""
+        spec = obs.dialog
+        assert spec is not None
+        if spec.kind == "carat":
+            self._carat(obs)
+        if spec.kind == "stop" or spec.action == "pause":
+            raise self._pause(f"dialog {spec.id} ({spec.kind}): the owner has to look", obs)
+        if spec.kind == "error" or spec.action == "restart":
+            raise self._fail("error_dialog", obs, f"dialog {spec.id}: the game needs a restart")
+        if spec.kind != "commit" and spec.action == "wait":
+            return None
+        n = inputs.get(spec.id, 0)
+        if sent is not None and sent.dialog == spec.id and diff(th, sent.th) <= self.cfg.still_diff:
+            # Still there, unchanged, since our input: the game may just be slow. A second input now could land on
+            # whatever is under the dialog once it closes, so wait dialog_timeout_s, then re-send once.
+            if self.clock() - sent.t < self.cfg.dialog_timeout_s:
+                return None
+            if n >= 2:
+                raise self._fail("no_effect", obs, f"dialog {spec.id} still there after {n} inputs")
+        if n >= MAX_DIALOG_INPUTS:
+            raise self._fail("no_effect", obs, f"dialog {spec.id} keeps coming back after {n} inputs")
+        if not self._unchanged(th):
+            return None
+        if spec.kind == "commit" or spec.action == "back":
+            self.log(f"nav: interrupt {spec.id} ({spec.kind}): Escape")
+            self._key(f"cancel {spec.id}" if spec.kind == "commit" else f"{spec.id}:escape")
+        else:
+            button = spec.button
+            m = self.lib.find(obs.frame.image, button) if button is not None else None
+            if button is None or m is None:
+                raise self._fail("no_target", obs, f"dialog {spec.id}: no {button} to tap")
+            self.log(f"nav: interrupt {spec.id} ({spec.kind}): tap {button}")
+            self._tap(ref_to_norm(*m.center), f"{spec.id}:{button}")
+        inputs[spec.id] = n + 1
+        return _Sent(spec.id, th, self.clock())
+
+    # --- edges -------------------------------------------------------------------------------------------------------
+
+    def _run(self, edge: Edge, obs: Observation) -> Observation:
+        def ours(o: Observation) -> bool:  # the dialog this edge opens is its arrival, not an interrupt
+            return o.dialog is not None and o.dialog.id == edge.opens
+
+        sent = 0
+        rechecks = 0
+        while True:
+            if obs.dialog is not None or obs.screen != edge.src:
+                where = obs.dialog.id if obs.dialog is not None else obs.screen.value
+                raise self._fail("no_path", obs, f"edge {edge.id} starts on {edge.src.value}, not {where}", save=False)
+            target = self._target(edge, obs)
+            pre = self._thumb(obs.frame.image)
+            if not self._unchanged(pre):
+                rechecks += 1
+                if rechecks > MAX_RECHECKS:
+                    raise self._fail("timeout", obs, f"edge {edge.id}: the screen kept moving before the input")
+                obs = self.observe()
+                continue
+            self._send(edge, target)
+            sent += 1
+            try:
+                out = self._wait(partial(self._arrived, edge, pre), edge.timeout_s, ours=ours)
+            except _TimedOut as t:
+                last = t.obs
+                same = (
+                    last is not None
+                    and last.dialog is None
+                    and last.screen == edge.src
+                    and diff(self._thumb(last.frame.image), pre) <= self.cfg.still_diff
+                )
+                if same and not isinstance(edge.action, Wait) and sent <= edge.retries:
+                    assert last is not None
+                    self.log(f"nav: {edge.id} had no effect in {edge.timeout_s:g} s; sending it again")
+                    obs = last
+                    continue
+                kind: NavErrorKind = "no_effect" if same and not isinstance(edge.action, Wait) else "timeout"
+                arrived_at = "nothing still" if last is None else (last.dialog.id if last.dialog else last.screen.value)
+                raise self._fail(kind, last, f"edge {edge.id}: {arrived_at} after {edge.timeout_s:g} s") from None
+            if out.dialog is not None and out.dialog.id == edge.opens:
+                self.opened = out.dialog.id
+            return out
+
+    def _arrived(self, edge: Edge, pre: np.ndarray, o: Observation) -> bool:
+        if o.screen not in edge.dst:
+            return False
+        if o.dialog is not None:
+            return o.dialog.id == edge.opens
+        if edge.change or o.screen == edge.src:  # back on the source: only a changed frame shows the input worked
+            return diff(self._thumb(o.frame.image), pre) > self.cfg.still_diff
+        return True
+
+    def _target(self, edge: Edge, obs: Observation) -> NormPoint | None:
+        selected = self._guard(edge, obs)
+        a = edge.action
+        if not isinstance(a, Tap):
+            return None
+        if a.at is not None:
+            return ref_to_norm(*a.at)
+        if a.facility is not None:
+            name: str = a.facility
+            if name == "selected":
+                name = selected if selected is not None else self._read_selected(edge, obs)
+            return FACILITY_PTS[name]
+        assert a.template is not None
+        if a.pick == "top":
+            hits = self.lib.find_all(obs.frame.image, a.template)
+            m = min(hits, key=lambda h: h.box[1]) if hits else None
+        else:
+            m = self.lib.find(obs.frame.image, a.template)
+        if m is None:
+            raise self._fail("no_target", obs, f"edge {edge.id}: {a.template} not found on {obs.screen.value}")
+        return ref_to_norm(*m.center)
+
+    def _guard(self, edge: Edge, obs: Observation) -> str | None:
+        """Raise NavError("guard") unless the edge's guard holds; returns the selected facility when it read it."""
+        g = edge.guard
+        if g is None:
+            return None
+        if g in ("facility_selected", "facility_not_selected"):
+            selected = self._read_selected(edge, obs)
+            if g == "facility_not_selected" and (edge.arg is None or selected == edge.arg):
+                raise self._fail("guard", obs, f"edge {edge.id}: {selected} is already selected; a tap trains", False)
+            if g == "facility_selected" and edge.arg is not None and selected != edge.arg:
+                raise self._fail("guard", obs, f"edge {edge.id}: {selected} selected, not {edge.arg}", save=False)
+            return selected
+        if g == "infirmary_active":
+            names = [n for n in GREYED_INFIRMARY if n in self.lib.meta]
+            if not names or any(self.lib.find(obs.frame.image, n) is not None for n in names):
+                raise self._fail("guard", obs, f"edge {edge.id}: the Infirmary button is not active", save=False)
+            return None
+        raise self._fail("guard", obs, f"edge {edge.id}: unknown guard {g}", save=False)
+
+    def _read_selected(self, edge: Edge, obs: Observation) -> str:
+        try:
+            selected = self.perception.selected(obs.frame)
+        except Unsure as e:
+            raise self._fail("guard", obs, f"edge {edge.id}: selected facility unsure ({e})") from None
+        if selected not in FACILITY_PTS:
+            raise self._fail("guard", obs, f"edge {edge.id}: selected facility {selected!r} unknown")
+        return selected
+
+    def _send(self, edge: Edge, target: NormPoint | None) -> None:
+        a = edge.action
+        if isinstance(a, Back):
+            self.log(f"nav: {edge.id}: Escape")
+            self._key(edge.id)
+        elif isinstance(a, Tap):
+            assert target is not None
+            self.log(f"nav: {edge.id}: tap{' (confirm)' if edge.confirm else ''}{' COMMIT' if edge.commit else ''}")
+            self._tap(target, edge.id, confirm=edge.confirm)
+        else:
+            self.log(f"nav: {edge.id}: wait")
+
+    # --- inputs ------------------------------------------------------------------------------------------------------
+
+    def _tap(self, p: NormPoint, label: str, confirm: bool = False) -> None:
+        self._id_cache = None
+        try:
+            if confirm:
+                self.actor.confirm(p, label)
+            else:
+                self.actor.tap(p, label)
+        except CaratBlocked:
+            self._carat(None)
+
+    def _key(self, label: str) -> None:
+        self._id_cache = None
+        self.actor.back(label)
+
+    def _carat(self, obs: Observation | None) -> NoReturn:
+        """Escape (never a click), save the frame, pause (call 3). Pauses even when the Escape couldn't be sent."""
+        frame: Frame | None = obs.frame if obs is not None else None
+        try:
+            if frame is None:
+                frame = self.device.frame()
+            self.actor.back("cancel carat")
+        except GameUnavailable as e:
+            self.log(f"nav: carat dialog, Escape not sent: {e}")
+        path = save_anomaly(self.run_dir, frame, "carat") if frame is not None else None
+        self.log(f"nav: carat dialog on screen: Escape sent, never tapped; frame {path}; pausing")
+        raise CaratPause("a carat dialog was on screen: dismissed with Escape, never tapped", path)
+
+    # --- helpers -----------------------------------------------------------------------------------------------------
+
+    def _known(self, guess: ScreenGuess) -> bool:
+        return (
+            guess.screen not in LABEL_ONLY
+            and guess.screen is not Screen.CARAT_DIALOG
+            and guess.confidence >= self.cfg.min_confidence
+        )
+
+    def _known_obs(self, obs: Observation) -> bool:
+        return self._known(obs.guess) and not is_black(obs.frame.image, th=self._thumb(obs.frame.image))
+
+    def _thumb(self, img: np.ndarray) -> np.ndarray:
+        """`watch.thumb`, remembered for the last image (a frame's image is never changed after capture; the
+        reference held here keeps its id from being reused)."""
+        c = self._thumb_cache
+        if c is not None and c[0] is img:
+            return c[1]
+        th = thumb(img)
+        self._thumb_cache = (img, th)
+        return th
+
+    def _before_settle(self, f: Frame) -> bool:
+        last = self.device.last_click_t
+        return last is not None and f.t < last + self.actor.settle_s
+
+    def _unchanged(self, th: np.ndarray) -> bool:
+        """The screen still looks like the observation the input was decided on (checked just before the input)."""
+        return diff(self._thumb(self.device.frame().image), th) <= self.cfg.still_diff
+
+    def _identify(self, obs: Observation, th: np.ndarray) -> DialogSpec | None:
+        """`perception.identify`, once per still run of frames (it may read text)."""
+        c = self._id_cache
+        if c is not None and c[0] is obs.screen and diff(c[1], th) <= self.cfg.still_diff:
+            return c[2]
+        spec = self.perception.identify(obs.frame, obs.guess)
+        self._id_cache = (obs.screen, th, spec)
+        return spec
+
+    def _settled_frame(self) -> Frame:
+        """A still frame captured after the last input had time to show (for the checkbox and the confirm)."""
+        still = Stillness(self.cfg.still_diff, self.cfg.still_s)
+        deadline = self.clock() + self.cfg.dialog_timeout_s
+        while True:
+            f = self.device.frame()
+            self.on_tick(None)
+            if not self._before_settle(f) and still.update(f, Screen.DIALOG, self._thumb(f.image)):
+                return f
+            if self.clock() >= deadline:
+                raise self._fail("timeout", None, f"the dialog didn't settle within {self.cfg.dialog_timeout_s:g} s")
+            self.sleep(self.cfg.poll_s)
+
+    def _arrive(self, obs: Observation) -> Observation:
+        self._blind_backs = 0
+        return obs
+
+    def _fail(self, kind: NavErrorKind, obs: Observation | None, detail: str, save: bool = True) -> NavError:
+        path = save_anomaly(self.run_dir, obs.frame, kind) if save and obs is not None else None
+        self.log(f"nav: {kind}: {detail}" + (f" (frame {path})" if path else ""))
+        return NavError(kind, obs, detail, path)
+
+    def _pause(self, reason: str, obs: Observation) -> PauseRequested:
+        path = save_anomaly(self.run_dir, obs.frame, "pause")
+        self.log(f"nav: pause: {reason} (frame {path})")
+        return PauseRequested(reason, path)

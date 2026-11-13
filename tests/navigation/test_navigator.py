@@ -1,0 +1,843 @@
+"""The navigator (plan M3 Task 7): one declared input per edge, verified arrival, interrupts in registry order, and no
+input on a frame it isn't sure of.
+
+Every test runs a `ScriptDevice` (tests/navigation/script_device.py) on a fake clock. States are fixture frames;
+the screen and the dialog of each state come from lookups, not the real classifier, so the tests are fast. The real
+template library and the real dialog registry (config/dialogs.yaml) are used; buttons Task 6 hasn't cut yet are
+placed by `ScriptLib`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+
+from tests.navigation.script_device import FakeClock, ScriptDevice, ScriptLib, changing_frames
+from umabot.core.config import NavConfig
+from umabot.core.geometry import ref_to_norm
+from umabot.device.port import Frame
+from umabot.navigation.actor import Actor
+from umabot.navigation.dialogs import DialogRegistry, DialogSpec, checkbox_ticked
+from umabot.navigation.graph import ScreenGraph
+from umabot.navigation.navigator import (
+    CaratPause,
+    NavError,
+    Navigator,
+    Observation,
+    PauseRequested,
+    Perception,
+)
+from umabot.perception.classify.screens import Screen, ScreenGuess
+from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.training import FACILITY_PTS
+
+ROOT = Path(__file__).resolve().parents[2]
+FIX = ROOT / "tests" / "fixtures"
+TEMPLATES = ROOT / "assets" / "templates"
+REG = DialogRegistry.load(ROOT / "config" / "dialogs.yaml", TemplateLibrary(TEMPLATES).names(), log=lambda s: None)
+CFG = NavConfig()
+
+# graph_small.yaml (Task 2) plus the edges these tests need: a facility select, an event advance (a change edge),
+# the career menu (opens an info popup), the infirmary (guarded) and a skill buy sent through Actor.confirm.
+EXTRA_EDGES = """
+  - id: select_speed
+    from: training_preview
+    tap: {facility: speed}
+    to: [training_preview]
+    timeout_s: 10
+    change: true
+    guard: facility_not_selected
+    arg: speed
+  - id: advance_event
+    from: event_dialogue
+    tap: {at: [555, 880]}
+    to: [event_dialogue, event_choice, career_turn]
+    timeout_s: 10
+    change: true
+  - id: open_menu
+    from: career_turn
+    tap: {template: menu_button}
+    to: [popup]
+    timeout_s: 10
+    opens: career_menu
+  - id: infirmary
+    from: career_turn
+    tap: {at: [350, 960]}
+    to: [dialog]
+    timeout_s: 10
+    opens: infirmary_confirm
+    guard: infirmary_active
+  - id: buy_skill
+    from: skill_list
+    tap: {at: [700, 990]}
+    to: [skill_list]
+    timeout_s: 10
+    change: true
+    commit: true
+    confirm: true
+"""
+GRAPH_SCREENS = (
+    Screen.CAREER_TURN,
+    Screen.TRAINING_PREVIEW,
+    Screen.SKILL_LIST,
+    Screen.LOADING,
+    Screen.EVENT_CHOICE,
+    Screen.EVENT_DIALOGUE,
+)
+
+
+@cache
+def image(rel: str) -> np.ndarray:
+    out = cv2.imread(str(FIX / rel))
+    assert out is not None, rel
+    return out
+
+
+@cache
+def unticked(rel: str) -> np.ndarray:
+    """The frame with its "Do not show again" tick turned grey (same grey level, so the box template still matches)."""
+    img = image(rel).copy()
+    x0, y0, x1, y1 = 437, 565, 479, 609  # the box (fact D1, Task 5 ledger)
+    box = img[y0:y1, x0:x1]
+    hsv = cv2.cvtColor(box, cv2.COLOR_BGR2HSV)
+    green = (hsv[..., 0] >= 35) & (hsv[..., 0] <= 85) & (hsv[..., 1] >= 100)
+    grey = cv2.cvtColor(box, cv2.COLOR_BGR2GRAY)
+    box[green] = np.repeat(grey[green][:, None], 3, axis=1)
+    return img
+
+
+def states() -> dict[str, np.ndarray | Sequence[np.ndarray]]:
+    return {
+        "turn": image("screens/career_turn/fs-20261112-195119-792.png"),
+        "turn2": image("screens/career_turn/golden-b-6a1713417569.png"),  # summer camp: no Rest button
+        "training": image("screens/training_preview/fs-20261112-195143-760.png"),
+        "training2": image("screens/training_preview/dev-a-187ace.png"),
+        "skills": image("screens/skill_list/fs-20261112-195157-368.png"),
+        "rest": image("dialogs/rest_confirm/golden-b-f5af51ef2ada.png"),  # "Do not show again" ticked
+        "rest_off": unticked("dialogs/rest_confirm/golden-b-f5af51ef2ada.png"),
+        "bonus": image("dialogs/bonuses_updated/dev-a-cf7920bbe92e.png"),
+        "menu": image("dialogs/career_menu/20261112-163238-621.png"),
+        "carat": image("screens/carat_dialog/20261112-163559-023.png"),
+        "home": image("screens/home/golden-c-5e5d4b1b3318.png"),
+        "event": image("screens/event_dialogue/dev-a-6155f19652a8.png"),
+        "event2": image("screens/event_dialogue/golden-b-4d3589c67416.png"),
+        "choice": image("screens/event_choice/dev-a-13e50cbd826e.png"),
+        "session": image("dialogs/session_error/golden-c-ba91f04f3c5c.png"),
+        "loading": image("screens/loading/dev-a-46e9ab28d5f6.png"),
+        "odd": image("screens/transition/dev-a-c758cb3c6bb2.png"),
+        "black": np.zeros((1080, 1920, 3), np.uint8),
+        "anim": changing_frames(),
+    }
+
+
+SCREENS = {
+    "turn": Screen.CAREER_TURN,
+    "turn2": Screen.CAREER_TURN,
+    "training": Screen.TRAINING_PREVIEW,
+    "training2": Screen.TRAINING_PREVIEW,
+    "skills": Screen.SKILL_LIST,
+    "rest": Screen.DIALOG,
+    "rest_off": Screen.DIALOG,
+    "bonus": Screen.POPUP,
+    "menu": Screen.POPUP,
+    "carat": Screen.CARAT_DIALOG,
+    "home": Screen.HOME,
+    "event": Screen.EVENT_DIALOGUE,
+    "event2": Screen.EVENT_DIALOGUE,
+    "choice": Screen.EVENT_CHOICE,
+    "loading": Screen.LOADING,
+}
+DIALOGS: dict[str, str | None] = {
+    "rest": "rest_confirm",
+    "rest_off": "rest_confirm",
+    "bonus": "bonuses_updated",
+    "menu": "career_menu",
+    "carat": "carat",
+    "session": "session_error",
+}
+PLACED = {  # buttons with no template yet (Task 6), placed on the states that show them
+    "training_button": {"turn": (552, 840)},
+    "skills_button": {"turn": (555, 960)},
+    "choice_row": {"choice": (555, 600)},
+}
+
+
+class FakeOcr:
+    def __init__(self, text: str = "") -> None:
+        self.text = text
+
+    def read_text(self, img: np.ndarray, box: tuple[int, int, int, int] | None = None, multiline: bool = False) -> str:
+        return self.text
+
+
+@dataclass
+class Rig:
+    nav: Navigator
+    dev: ScriptDevice
+    clock: FakeClock
+    ticks: list[Observation | None] = field(default_factory=list)
+    logs: list[str] = field(default_factory=list)
+
+
+def rig(
+    tmp_path: Path,
+    start: str,
+    moves: Mapping[tuple[str, str], str] | None = None,
+    *,
+    screens: Mapping[str, Screen] | None = None,
+    dialogs: Mapping[str, str | None] | None = None,
+    placed: Mapping[str, Mapping[str, object]] | None = None,
+    selected: Callable[[Frame], str] = lambda f: "power",
+    conf: float = 1.0,
+    ocr_text: str = "",
+    cfg: NavConfig = CFG,
+    graph: ScreenGraph | None = None,
+    extra: Mapping[str, np.ndarray] | None = None,
+    **dev_kw: object,
+) -> Rig:
+    clock = FakeClock()
+    dev = ScriptDevice({**states(), **(extra or {})}, start, moves, clock=clock, **dev_kw)  # type: ignore[arg-type]
+    scr = {**SCREENS, **(screens or {})}
+    dlg = {**DIALOGS, **(dialogs or {})}
+    lib = ScriptLib(TEMPLATES, dev, {**PLACED, **(placed or {})})  # type: ignore[dict-item]
+
+    def classify(f: Frame) -> ScreenGuess:
+        st = dev.state_of(f.image)
+        screen = scr.get(st, Screen.UNKNOWN) if st is not None else Screen.UNKNOWN
+        return ScreenGuess(screen, 0.0 if screen is Screen.UNKNOWN else conf)
+
+    def identify(f: Frame, g: ScreenGuess) -> DialogSpec | None:
+        st = dev.state_of(f.image)
+        did = dlg.get(st) if st is not None else None
+        return REG.get(did) if did else None
+
+    def turn(f: Frame) -> int:
+        raise Unsure("turn", "not read in these tests")
+
+    perception = Perception(classify=classify, identify=identify, selected=selected, turn=turn)
+    actor = Actor(dev, lib, FakeOcr(ocr_text), log=lambda s: None, clock=clock.now, sleep=clock.sleep)
+    out = Rig(nav=None, dev=dev, clock=clock)  # type: ignore[arg-type]
+    out.nav = Navigator(
+        dev,
+        actor,
+        lib,
+        perception,
+        graph if graph is not None else _graph(tmp_path),
+        REG,
+        cfg,
+        tmp_path,
+        clock=clock.now,
+        sleep=clock.sleep,
+        on_tick=out.ticks.append,
+        log=out.logs.append,
+    )
+    return out
+
+
+_GRAPH: dict[str, ScreenGraph] = {}
+
+
+def _graph(tmp_path: Path) -> ScreenGraph:
+    if "g" not in _GRAPH:
+        p = tmp_path / "graph.yaml"
+        p.write_text(Path(__file__).with_name("graph_small.yaml").read_text(encoding="utf-8") + EXTRA_EDGES, "utf-8")
+        _GRAPH["g"] = ScreenGraph.load(p, screens=GRAPH_SCREENS)
+    return _GRAPH["g"]
+
+
+def saved(run_dir: Path, kind: str) -> list[Path]:
+    return sorted((run_dir / "anomalies").glob(f"*-{kind}.png"))
+
+
+def no_input(dev: ScriptDevice) -> bool:
+    return dev.clicks == [] and dev.keys == []
+
+
+# --- the test frames are what the tests say they are -------------------------------------------------------------
+
+
+def test_fixture_frames_show_the_buttons_the_tests_rely_on() -> None:
+    lib = TemplateLibrary(TEMPLATES)
+    s = states()
+    assert lib.find(s["turn"], "rest_button") is not None  # type: ignore[arg-type]
+    assert lib.find(s["turn2"], "rest_button") is None  # type: ignore[arg-type]
+    assert lib.find(s["turn"], "infirmary_off") is not None  # type: ignore[arg-type]
+    assert lib.find(s["training"], "back_button") is not None  # type: ignore[arg-type]
+    assert lib.find(s["bonus"], "close_button") is not None  # type: ignore[arg-type]
+    assert lib.find(s["rest_off"], "ok_button") is not None  # type: ignore[arg-type]
+    vp = ScriptDevice(s, "turn").viewport
+    assert checkbox_ticked(Frame(s["rest"], 0.0, vp), lib) is True  # type: ignore[arg-type]
+    assert checkbox_ticked(Frame(s["rest_off"], 0.0, vp), lib) is False  # type: ignore[arg-type]
+    for name in ("turn", "training", "rest", "bonus", "home", "event", "black"):
+        assert lib.find(s[name], "carat_icon") is None  # type: ignore[arg-type]
+    assert lib.find(s["carat"], "carat_icon") is not None  # type: ignore[arg-type]
+
+
+# --- run: one input per edge, verified arrival --------------------------------------------------------------------
+
+
+def test_run_edge_arrives(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", {("turn", "open_training"): "training"})
+    obs = r.nav.run("open_training")
+    assert obs.screen is Screen.TRAINING_PREVIEW and obs.dialog is None
+    assert r.dev.clicks == [(ref_to_norm(552, 840), "open_training")] and r.dev.keys == []
+
+
+def test_no_second_tap_while_screen_changes(tmp_path: Path) -> None:  # Review Focus 1: 3 s of changing frames
+    r = rig(tmp_path, "turn", {("turn", "open_training"): "training"}, lead_in={"training": 3.0})
+    obs = r.nav.run("open_training")
+    assert r.dev.labels == ["open_training"] and obs.screen is Screen.TRAINING_PREVIEW
+    assert r.clock.now() >= 3.0 + CFG.still_s
+
+
+def test_no_second_tap_while_the_game_lags_on_the_source(tmp_path: Path) -> None:  # Review Focus 1
+    lag = np.array(states()["turn"], copy=True)  # the same picture for 2 s after the tap, then the destination
+    r = rig(
+        tmp_path,
+        "turn",
+        {("turn", "open_training"): "lag"},
+        screens={"lag": Screen.CAREER_TURN},
+        after={"lag": (2.0, "training")},
+        extra={"lag": lag},
+    )
+    obs = r.nav.run("open_training")
+    assert r.dev.labels == ["open_training"] and obs.screen is Screen.TRAINING_PREVIEW
+
+
+def test_input_only_on_still_frame(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", {("turn", "open_training"): "training"}, start_lead_in_s=2.0)
+    r.nav.run("open_training")
+    assert r.dev.input_times["open_training"] >= 2.0 + CFG.still_s
+
+
+def test_resend_once_when_nothing_changed(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", {("turn", "open_training"): "training"}, ignore={"open_training": 1})
+    obs = r.nav.run("open_training")
+    assert r.dev.labels == ["open_training", "open_training"] and obs.screen is Screen.TRAINING_PREVIEW
+    assert r.dev.input_times["open_training"] >= 10.0  # re-sent only after the edge's timeout
+
+
+def test_no_effect_after_retries(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", {("turn", "open_training"): "training"}, ignore={"open_training": 99})
+    with pytest.raises(NavError, match="no_effect") as e:
+        r.nav.run("open_training")
+    assert e.value.kind == "no_effect" and r.dev.labels == ["open_training", "open_training"]
+    assert e.value.obs is not None and e.value.obs.screen is Screen.CAREER_TURN
+
+
+def test_timeout_on_another_screen_is_not_resent(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", {("turn", "open_training"): "skills"})
+    with pytest.raises(NavError, match="timeout") as e:
+        r.nav.run("open_training")
+    assert e.value.obs is not None and e.value.obs.screen is Screen.SKILL_LIST
+    assert r.dev.labels == ["open_training"]
+
+
+def test_wait_edge_arrives_without_input(tmp_path: Path) -> None:
+    r = rig(tmp_path, "loading", after={"loading": (2.0, "turn")})
+    obs = r.nav.run("boot_wait")
+    assert obs.screen is Screen.CAREER_TURN and r.dev.labels == []
+
+
+def test_change_edge_arrives_on_a_new_frame(tmp_path: Path) -> None:
+    r = rig(tmp_path, "event", {("event", "advance_event"): "event2"})
+    obs = r.nav.run("advance_event")
+    assert obs.screen is Screen.EVENT_DIALOGUE and r.dev.labels == ["advance_event"]
+    assert r.dev.clicks == [(ref_to_norm(555, 880), "advance_event")]
+
+
+def test_advance_tap_only_on_a_still_event_dialogue(tmp_path: Path) -> None:
+    # Live, golden-f: an advance tap on the text box landed on a choice row when the choice panel slid in under it.
+    r = rig(tmp_path, "event", {("event", "advance_event"): "event2"}, start_lead_in_s=1.0)
+    r.nav.run("advance_event")
+    assert r.dev.clicks == [(ref_to_norm(555, 880), "advance_event")]
+    assert r.dev.input_times["advance_event"] >= 1.0 + CFG.still_s  # never within still_s of the screen changing
+
+
+def test_no_advance_tap_when_the_choices_slide_in_before_it(tmp_path: Path) -> None:
+    probe = rig(tmp_path, "event")
+    probe.nav.observe()
+    looked = probe.dev.frames_served  # frames the navigator needs before it decides
+    # The choice panel arrives on the very next frame, between the look and the tap.
+    r = rig(tmp_path, "event", {("event", "advance_event"): "event2"}, after_frames={"event": (looked, "choice")})
+    with pytest.raises(NavError, match="no_path"):
+        r.nav.run("advance_event")
+    assert no_input(r.dev)
+
+
+def test_no_advance_tap_on_event_choice(tmp_path: Path) -> None:
+    r = rig(tmp_path, "choice", {("choice", "advance_event"): "turn"})
+    with pytest.raises(NavError, match="no_path"):
+        r.nav.run("advance_event")
+    assert no_input(r.dev)
+
+
+def test_change_edge_needs_a_new_frame(tmp_path: Path) -> None:  # src is in dst: the same frame isn't arrival
+    r = rig(tmp_path, "event", ignore={"advance_event": 99})
+    with pytest.raises(NavError, match="no_effect"):
+        r.nav.run("advance_event")
+    assert r.dev.labels == ["advance_event", "advance_event"]
+
+
+def test_run_from_another_screen_is_refused(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn")
+    with pytest.raises(NavError, match="no_path"):
+        r.nav.run("back_training")
+    assert no_input(r.dev)
+
+
+def test_no_target_when_the_button_is_missing(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn2")  # summer-camp turn: no Rest button
+    with pytest.raises(NavError, match="no_target"):
+        r.nav.run("rest")
+    assert no_input(r.dev)
+
+
+def test_choose_top_taps_the_topmost_row(tmp_path: Path) -> None:
+    r = rig(
+        tmp_path,
+        "choice",
+        {("choice", "choose_top"): "turn"},
+        placed={"choice_row": {"choice": [(555, 600), (555, 480), (555, 720)]}},
+    )
+    r.nav.run("choose_top")  # a commit edge, run because it was asked for explicitly
+    assert r.dev.clicks == [(ref_to_norm(555, 480), "choose_top")]
+
+
+def test_confirm_edge_goes_through_the_full_carat_check(tmp_path: Path) -> None:
+    r = rig(tmp_path, "skills", {("skills", "buy_skill"): "turn"}, ocr_text="Use 20 Carats")
+    with pytest.raises(CaratPause):
+        r.nav.run("buy_skill")  # Actor.confirm reads "carat": refused, no click
+    assert r.dev.clicks == [] and r.dev.keys == [("escape", "cancel carat")]
+
+
+# --- guards (Review Focus 2) -------------------------------------------------------------------------------------
+
+
+def test_select_guard_refuses_selected_facility(tmp_path: Path) -> None:
+    r = rig(tmp_path, "training", selected=lambda f: "speed")
+    with pytest.raises(NavError, match="guard"):
+        r.nav.run("select_speed")
+    assert r.dev.clicks == [] and r.dev.keys == []
+
+
+def test_select_taps_the_facility_when_another_is_selected(tmp_path: Path) -> None:
+    r = rig(tmp_path, "training", {("training", "select_speed"): "training2"}, selected=lambda f: "power")
+    obs = r.nav.run("select_speed")
+    assert r.dev.clicks == [(FACILITY_PTS["speed"], "select_speed")] and obs.screen is Screen.TRAINING_PREVIEW
+
+
+def test_guard_unsure_refuses(tmp_path: Path) -> None:
+    def unsure(f: Frame) -> str:
+        raise Unsure("selected", "banner unreadable")
+
+    for edge in ("select_speed", "train"):
+        r = rig(tmp_path, "training", selected=unsure)
+        with pytest.raises(NavError, match="guard"):
+            r.nav.run(edge)
+        assert no_input(r.dev)
+
+
+def test_train_taps_the_selected_facility(tmp_path: Path) -> None:
+    r = rig(tmp_path, "training", {("training", "train"): "turn2"}, selected=lambda f: "guts")
+    obs = r.nav.run("train")
+    assert r.dev.clicks == [(FACILITY_PTS["guts"], "train")] and obs.screen is Screen.CAREER_TURN
+
+
+def test_infirmary_guard_refuses_a_greyed_button(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn")  # this frame shows the greyed Infirmary button (no condition to cure)
+    with pytest.raises(NavError, match="guard"):
+        r.nav.run("infirmary")
+    assert no_input(r.dev)
+
+
+# --- unsure frames: never an input -------------------------------------------------------------------------------
+
+
+def test_unknown_still_never_clicked(tmp_path: Path) -> None:
+    r = rig(tmp_path, "odd")
+    with pytest.raises(NavError, match="unknown") as e:
+        r.nav.observe()
+    assert e.value.kind == "unknown"
+    assert r.dev.clicks == [] and r.dev.keys == [] and r.clock.now() <= 5.5
+    assert len(saved(tmp_path, "unknown")) == 1
+
+
+def test_run_on_an_unknown_screen_sends_nothing(tmp_path: Path) -> None:
+    r = rig(tmp_path, "odd", placed={"training_button": {"odd": (552, 840)}})
+    with pytest.raises(NavError, match="unknown"):
+        r.nav.run("open_training")
+    assert no_input(r.dev)
+
+
+def test_unknown_changing_frames_wait_for_timeout(tmp_path: Path) -> None:
+    r = rig(tmp_path, "anim")
+    with pytest.raises(NavError, match="timeout"):
+        r.nav.observe()
+    assert CFG.stuck_after_s <= r.clock.now() <= CFG.stuck_after_s + 0.5 and no_input(r.dev)
+
+
+def test_low_confidence_never_acted_on(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", conf=0.2)
+    with pytest.raises(NavError, match="unknown"):
+        r.nav.run("open_training")
+    assert no_input(r.dev)
+
+
+def test_black_frame_not_acted_on(tmp_path: Path) -> None:  # even when the classifier names a screen
+    r = rig(tmp_path, "black", screens={"black": Screen.CAREER_TURN}, placed={"training_button": {"black": (552, 840)}})
+    with pytest.raises(NavError, match="black") as e:
+        r.nav.run("open_training")
+    assert e.value.kind == "black" and no_input(r.dev) and r.clock.now() <= 5.5
+
+
+def test_frozen_while_waiting(tmp_path: Path) -> None:
+    r = rig(tmp_path, "training", selected=lambda f: "speed", ignore={"train": 99})
+    with pytest.raises(NavError, match="frozen"):
+        r.nav.run("train")  # timeout 30 s; the frozen check (20 s) comes first
+    assert r.dev.labels == ["train"] and r.clock.now() < 30.0
+    assert len(saved(tmp_path, "frozen")) == 1
+
+
+def test_on_tick_called_while_waiting(tmp_path: Path) -> None:
+    r = rig(tmp_path, "anim")
+    with pytest.raises(NavError):
+        r.nav.observe(timeout_s=2.0)
+    assert len(r.ticks) >= 2.0 / CFG.poll_s
+
+
+# --- interrupts, in registry order --------------------------------------------------------------------------------
+
+
+def test_carat_dialog_escapes_and_pauses(tmp_path: Path) -> None:
+    r = rig(tmp_path, "carat")
+    with pytest.raises(CaratPause) as e:
+        r.nav.observe()
+    assert r.dev.clicks == [] and r.dev.keys == [("escape", "cancel carat")]
+    assert e.value.frame is not None and e.value.frame.exists() and e.value.frame.name.endswith("-carat.png")
+
+
+def test_carat_after_a_tap_escapes_and_pauses(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", {("turn", "open_training"): "carat"})
+    with pytest.raises(CaratPause):
+        r.nav.run("open_training")
+    assert r.dev.labels == ["open_training", "cancel carat"] and len(r.dev.clicks) == 1
+
+
+def test_carat_icon_under_a_wrong_guess_is_never_tapped(tmp_path: Path) -> None:
+    # The classifier calls the frame a turn screen, but it shows a carat icon: the Actor refuses the tap.
+    r = rig(
+        tmp_path,
+        "carat",
+        screens={"carat": Screen.CAREER_TURN},
+        placed={"training_button": {"carat": (552, 840)}},
+    )
+    with pytest.raises(CaratPause):
+        r.nav.run("open_training")
+    assert r.dev.clicks == [] and r.dev.keys == [("escape", "cancel carat")]
+
+
+def test_carat_handled_at_once_even_while_the_screen_moves(tmp_path: Path) -> None:
+    # A carat guess needs no still frame and no registry match: Escape can't spend, a pause on a false alarm is fine.
+    shimmer = [np.array(states()["carat"], copy=True), cv2.convertScaleAbs(states()["carat"], alpha=0.8)]
+    r = rig(
+        tmp_path,
+        "glow",
+        screens={"glow": Screen.CARAT_DIALOG},
+        dialogs={"glow": None},
+        extra={"glow": shimmer},  # type: ignore[dict-item]
+    )
+    with pytest.raises(CaratPause):
+        r.nav.observe()
+    assert r.dev.keys == [("escape", "cancel carat")] and r.dev.clicks == [] and r.clock.now() < CFG.still_s
+
+
+def test_dialog_the_registry_calls_carat_pauses(tmp_path: Path) -> None:
+    # The classifier says dialog, the registry read "carat" in its text: carat rules, not the dialog's own action.
+    r = rig(tmp_path, "rest", dialogs={"rest": "carat"})
+    with pytest.raises(CaratPause):
+        r.nav.observe()
+    assert r.dev.keys == [("escape", "cancel carat")] and r.dev.clicks == []
+
+
+def test_stop_dialog_pauses(tmp_path: Path) -> None:
+    r = rig(tmp_path, "session")
+    with pytest.raises(PauseRequested, match="session_error") as e:
+        r.nav.observe()
+    assert no_input(r.dev) and e.value.frame is not None and e.value.frame.exists()
+
+
+def test_error_dialog_raises(tmp_path: Path) -> None:
+    r = rig(tmp_path, "session", dialogs={"session": "connection_error"})
+    with pytest.raises(NavError, match="error_dialog"):
+        r.nav.observe()
+    assert no_input(r.dev)
+
+
+def test_unregistered_dialog_raises(tmp_path: Path) -> None:
+    r = rig(tmp_path, "rest", dialogs={"rest": None})
+    with pytest.raises(NavError, match="unregistered_dialog"):
+        r.nav.observe()
+    assert no_input(r.dev) and len(saved(tmp_path, "unregistered_dialog")) == 1
+
+
+def test_commit_dialog_not_opened_by_us_is_cancelled(tmp_path: Path) -> None:  # Review Focus 3
+    r = rig(tmp_path, "rest", {("rest", "cancel rest_confirm"): "turn"})
+    obs = r.nav.observe()
+    assert r.dev.keys == [("escape", "cancel rest_confirm")] and not any(
+        lb.endswith(":ok_button") for lb in r.dev.labels
+    )
+    assert r.dev.clicks == [] and obs.screen is Screen.CAREER_TURN
+
+
+def test_fall_through_commit_dialog_is_cancelled_while_waiting(tmp_path: Path) -> None:
+    # A tap on an event's last line falls through to the next turn screen's Rest button.
+    r = rig(tmp_path, "event", {("event", "advance_event"): "rest", ("rest", "cancel rest_confirm"): "turn"})
+    obs = r.nav.run("advance_event")
+    assert r.dev.labels == ["advance_event", "cancel rest_confirm"] and obs.screen is Screen.CAREER_TURN
+    assert r.dev.keys == [("escape", "cancel rest_confirm")]
+
+
+def test_info_popup_handled_then_jump_back(tmp_path: Path) -> None:
+    r = rig(
+        tmp_path,
+        "turn",
+        {("turn", "open_training"): "bonus", ("bonus", "bonuses_updated:close_button"): "training"},
+    )
+    obs = r.nav.run("open_training")
+    assert r.dev.labels == ["open_training", "bonuses_updated:close_button"]
+    assert obs.screen is Screen.TRAINING_PREVIEW
+    close = TemplateLibrary(TEMPLATES).find(states()["bonus"], "close_button")  # type: ignore[arg-type]
+    assert close is not None and r.dev.clicks[1] == (ref_to_norm(*close.center), "bonuses_updated:close_button")
+
+
+def test_info_back_dialog_is_escaped(tmp_path: Path) -> None:
+    r = rig(tmp_path, "menu", {("menu", "escape"): "turn"})
+    obs = r.nav.observe()
+    assert r.dev.keys == [("escape", "career_menu:escape")] and r.dev.clicks == []
+    assert obs.screen is Screen.CAREER_TURN
+
+
+def test_dialog_still_there_after_its_action_is_no_effect(tmp_path: Path) -> None:
+    r = rig(tmp_path, "bonus", ignore={"bonuses_updated:close_button": 99})
+    with pytest.raises(NavError, match="no_effect"):
+        r.nav.observe()
+    assert r.dev.labels == ["bonuses_updated:close_button"] * 2  # re-sent once, after dialog_timeout_s
+
+
+def test_dialog_input_not_resent_while_it_is_closing(tmp_path: Path) -> None:
+    # The popup stays on screen, unchanged, for 3 s after Close (the game is slow): no second tap.
+    r = rig(
+        tmp_path,
+        "bonus",
+        {("bonus", "bonuses_updated:close_button"): "closing"},
+        screens={"closing": Screen.POPUP},
+        dialogs={"closing": "bonuses_updated"},
+        after={"closing": (3.0, "turn")},
+        extra={"closing": np.array(states()["bonus"], copy=True)},
+    )
+    obs = r.nav.observe()
+    assert r.dev.labels == ["bonuses_updated:close_button"] and obs.screen is Screen.CAREER_TURN
+
+
+# --- dialogs the bot opens: confirm and cancel --------------------------------------------------------------------
+
+
+def test_run_opens_dialog_and_remembers_it(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", {("turn", "rest"): "rest"})
+    obs = r.nav.run("rest")
+    assert obs.dialog is not None and obs.dialog.id == "rest_confirm" and r.nav.opened == "rest_confirm"
+    assert r.dev.keys == [] and r.dev.clicks == [(ref_to_norm(350, 840), "rest")]
+
+
+def test_confirm_unticks_then_confirms(tmp_path: Path) -> None:
+    r = rig(
+        tmp_path,
+        "turn",
+        {
+            ("turn", "rest"): "rest",
+            ("rest", "rest_confirm:checkbox"): "rest_off",
+            ("rest_off", "rest_confirm:ok_button"): "turn2",
+        },
+    )
+    obs = r.nav.confirm(r.nav.run("rest"))
+    assert r.dev.labels == ["rest", "rest_confirm:checkbox", "rest_confirm:ok_button"]
+    assert r.dev.clicks[1][0] == ref_to_norm(459, 587) and r.dev.clicks[2][0] == ref_to_norm(684, 705)
+    assert obs.screen is Screen.CAREER_TURN and r.nav.opened is None and r.dev.keys == []
+
+
+def test_confirm_never_taps_an_unticked_box(tmp_path: Path) -> None:  # a tap would tick it
+    r = rig(tmp_path, "turn", {("turn", "rest"): "rest_off", ("rest_off", "rest_confirm:ok_button"): "turn2"})
+    r.nav.confirm(r.nav.run("rest"))
+    assert r.dev.labels == ["rest", "rest_confirm:ok_button"]
+
+
+def test_confirm_pauses_when_the_box_stays_ticked(tmp_path: Path) -> None:
+    r = rig(
+        tmp_path,
+        "turn",
+        {("turn", "rest"): "rest", ("rest", "cancel rest_confirm"): "turn"},
+        ignore={"rest_confirm:checkbox": 99},
+    )
+    obs = r.nav.run("rest")
+    with pytest.raises(PauseRequested, match=r"checkbox.*after 2 taps"):
+        r.nav.confirm(obs)
+    assert r.dev.labels == ["rest", "rest_confirm:checkbox", "rest_confirm:checkbox", "cancel rest_confirm"]
+    assert not any(lb.endswith(":ok_button") for lb in r.dev.labels) and r.nav.opened is None
+
+
+def test_confirm_rechecks_the_box_just_before_the_button(tmp_path: Path) -> None:
+    # The box read grey after one tap, then turned green again (a late tap landing): no OK on a ticked box.
+    r = rig(
+        tmp_path,
+        "turn",
+        {
+            ("turn", "rest"): "rest",
+            ("rest", "rest_confirm:checkbox"): "rest_off",
+            ("rest", "cancel rest_confirm"): "turn",
+        },
+        after={"rest_off": (1.0, "rest")},
+    )
+    obs = r.nav.run("rest")
+    with pytest.raises(PauseRequested, match="checkbox"):
+        r.nav.confirm(obs)
+    assert r.dev.labels == ["rest", "rest_confirm:checkbox", "cancel rest_confirm"] and r.nav.opened is None
+
+
+def test_confirm_refuses_dialog_it_did_not_open(tmp_path: Path) -> None:
+    r = rig(tmp_path, "rest", {("rest", "cancel rest_confirm"): "turn"})
+    obs = Observation(r.dev.frame(), ScreenGuess(Screen.DIALOG, 1.0), REG.get("rest_confirm"))
+    with pytest.raises(NavError, match="guard: confirm refused: rest_confirm is not a commit dialog this run opened"):
+        r.nav.confirm(obs)  # refused at once, before looking again
+    assert r.dev.keys == [("escape", "cancel rest_confirm")] and r.dev.clicks == []
+
+
+def test_confirm_refuses_another_commit_dialog_than_the_one_opened(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", {("turn", "rest"): "rest", ("rest", "cancel rest_confirm"): "turn"})
+    r.nav.run("rest")
+    obs = Observation(r.dev.frame(), ScreenGuess(Screen.DIALOG, 1.0), REG.get("recreation_confirm"))
+    with pytest.raises(NavError, match="this run opened"):
+        r.nav.confirm(obs)
+    assert not any(lb.endswith(":ok_button") for lb in r.dev.labels) and r.nav.opened is None
+
+
+def test_cancel_escapes_and_forgets_the_dialog(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", {("turn", "rest"): "rest", ("rest", "cancel rest_confirm"): "turn"})
+    obs = r.nav.cancel(r.nav.run("rest"))
+    assert obs.screen is Screen.CAREER_TURN and r.nav.opened is None
+    assert r.dev.keys == [("escape", "cancel rest_confirm")]
+
+
+def test_opened_is_forgotten_once_the_dialog_is_gone(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", {("turn", "rest"): "rest", ("rest", "cancel rest_confirm"): "turn"})
+    r.nav.run("rest")
+    r.dev.force("turn")  # closed by something else (recovery, the owner)
+    r.nav.observe()
+    assert r.nav.opened is None
+    r.dev.force("rest")  # a fall-through tap opens it again: not ours any more
+    assert r.nav.observe().screen is Screen.CAREER_TURN
+    assert r.dev.keys == [("escape", "cancel rest_confirm")]
+
+
+# --- go: path-finding over non-commit edges ------------------------------------------------------------------------
+
+
+def test_go_follows_the_path(tmp_path: Path) -> None:
+    r = rig(tmp_path, "training", {("training", "back_training"): "turn", ("turn", "open_skills"): "skills"})
+    obs = r.nav.go(Screen.SKILL_LIST)
+    assert r.dev.labels == ["back_training", "open_skills"] and obs.screen is Screen.SKILL_LIST
+
+
+def test_go_already_there_sends_nothing(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn")
+    assert r.nav.go(Screen.CAREER_TURN).screen is Screen.CAREER_TURN and no_input(r.dev)
+
+
+def test_go_replans_after_unexpected_screen(tmp_path: Path) -> None:
+    r = rig(
+        tmp_path,
+        "turn",
+        {
+            ("turn", "open_skills"): "training",  # the tap landed elsewhere
+            ("training", "back_training"): "turn2",
+            ("turn2", "open_skills"): "skills",
+        },
+        placed={"skills_button": {"turn": (555, 960), "turn2": (555, 960)}},
+    )
+    obs = r.nav.go(Screen.SKILL_LIST)
+    assert r.dev.labels == ["open_skills", "back_training", "open_skills"] and obs.screen is Screen.SKILL_LIST
+
+
+def test_go_never_takes_commit_edges(tmp_path: Path) -> None:
+    r = rig(tmp_path, "choice")  # left only by choose_top, a commit edge
+    with pytest.raises(NavError, match="no_path"):
+        r.nav.go(Screen.CAREER_TURN)
+    assert no_input(r.dev)
+    r = rig(tmp_path, "training", {("training", "back_training"): "turn"}, selected=lambda f: "speed")
+    r.nav.go(Screen.CAREER_TURN)  # back, never train (which also reaches career_turn)
+    assert r.dev.labels == ["back_training"]
+
+
+def test_go_gives_up_after_max_edges(tmp_path: Path) -> None:
+    cfg = CFG.model_copy(update={"max_edges_per_go": 1})
+    r = rig(tmp_path, "training", {("training", "back_training"): "turn", ("turn", "open_skills"): "skills"}, cfg=cfg)
+    with pytest.raises(NavError, match="no_path"):
+        r.nav.go(Screen.SKILL_LIST)
+    assert r.dev.labels == ["back_training"]
+
+
+def test_go_cancels_our_own_open_dialog_first(tmp_path: Path) -> None:
+    r = rig(
+        tmp_path,
+        "turn",
+        {("turn", "rest"): "rest", ("rest", "cancel rest_confirm"): "turn", ("turn", "open_skills"): "skills"},
+    )
+    r.nav.run("rest")
+    obs = r.nav.go(Screen.SKILL_LIST)
+    assert r.dev.labels == ["rest", "cancel rest_confirm", "open_skills"] and obs.screen is Screen.SKILL_LIST
+
+
+# --- back: the recovery ladder's Escape ---------------------------------------------------------------------------
+
+
+def test_back_presses_escape_then_observes(tmp_path: Path) -> None:
+    r = rig(tmp_path, "odd", {("odd", "escape"): "turn"})
+    obs = r.nav.back("recovery back")
+    assert obs is not None and obs.screen is Screen.CAREER_TURN
+    assert r.dev.keys == [("escape", "recovery back")] and r.dev.clicks == []
+
+
+def test_back_returns_none_when_nothing_known_follows(tmp_path: Path) -> None:
+    r = rig(tmp_path, "odd")
+    assert r.nav.back("b") is None and r.dev.keys == [("escape", "b")] and r.dev.clicks == []
+
+
+def test_back_never_on_career_turn_or_home(tmp_path: Path) -> None:
+    for start in ("turn", "home"):
+        r = rig(tmp_path, start, {(start, "escape"): "odd"})
+        assert r.nav.back("b") is None and no_input(r.dev)
+
+
+def test_back_on_a_carat_dialog_pauses(tmp_path: Path) -> None:
+    r = rig(tmp_path, "carat")
+    with pytest.raises(CaratPause):
+        r.nav.back("recovery back")
+    assert r.dev.keys == [("escape", "cancel carat")] and r.dev.clicks == []
+
+
+def test_back_at_most_twice_without_a_known_screen(tmp_path: Path) -> None:
+    r = rig(tmp_path, "odd")
+    assert [r.nav.back(f"b{i}") for i in range(3)] == [None, None, None]
+    assert [lb for _, lb in r.dev.keys] == ["b0", "b1"] and r.dev.clicks == []
+    r.dev.force("turn")
+    r.nav.observe()  # a known screen again: the count starts over
+    r.dev.force("odd")
+    r.nav.back("b3")
+    assert [lb for _, lb in r.dev.keys] == ["b0", "b1", "b3"]

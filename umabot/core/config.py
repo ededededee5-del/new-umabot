@@ -103,6 +103,30 @@ class WatchdogConfig(_Section):
         return self
 
 
+class NavConfig(_Section):
+    """The navigator (plan M3 Task 7, call 14). Thumbnail differences are mean absolute grey levels (0..255) of
+    64x36 thumbnails."""
+
+    poll_s: float = Field(0.1, gt=0)  # seconds between frames while waiting
+    still_s: float = Field(0.4, gt=0)  # a screen counts as still after this long without change, seconds
+    still_diff: float = Field(1.5, gt=0)  # consecutive thumbnails this close count as no change (0..255)
+    min_confidence: float = Field(0.3, ge=0, le=1)  # a classifier guess below this is unsure: never acted on
+    unknown_still_s: float = Field(5.0, gt=0)  # an unknown or black screen still this long starts recovery, seconds
+    stuck_after_s: float = Field(30.0, gt=0)  # longest wait for a still known screen when nothing else is set, s
+    frozen_after_s: float = Field(20.0, gt=0)  # pixels unchanged this long while waiting = frozen game, seconds
+    frozen_diff: float = Field(0.5, ge=0)  # thumbnails this close count as unchanged for the frozen check (0..255)
+    max_edges_per_go: int = Field(12, ge=1)  # edges one go() may run before giving up
+    dialog_timeout_s: float = Field(10.0, gt=0)  # a dialog unchanged this long after its input gets it once more, s
+
+    @model_validator(mode="after")
+    def _ordered_times(self) -> NavConfig:
+        if not self.poll_s < self.still_s:
+            raise ValueError("poll_s must be shorter than still_s (a still screen needs two frames)")
+        if not self.still_s < self.unknown_still_s <= self.stuck_after_s:
+            raise ValueError("need still_s < unknown_still_s <= stuck_after_s")
+        return self
+
+
 class PathsConfig(_Section):
     runs_dir: Path = Path("runs")  # logs and saved frames, one folder per run
     templates_dir: Path = Path("assets/templates")
@@ -117,6 +141,7 @@ class UmabotConfig(_Section):
     paths: PathsConfig = PathsConfig()
     notify: NotifyConfig = NotifyConfig()
     watchdog: WatchdogConfig = WatchdogConfig()
+    nav: NavConfig = NavConfig()
 
 
 def load_config(path: Path = DEFAULT_PATH) -> UmabotConfig:
