@@ -53,3 +53,32 @@ intro, Inspiration "GO!", Race Recommendations) is `unknown`. The bot never acts
 waits for the next frame or, after a timeout, recovers (M3). After round 1, 11 golden-b frames (now dev) were brought
 in line with this convention (listed at the end of `datasets/golden-b/screen_corrections.txt`): 10 to `transition`, 1
 to `unknown`. dev-a already followed it.
+
+## Round 2 — golden-c (2026-11-13, 06:10–07:00; measured 08:12)
+
+Recorded the same way while Claude played the owner's career from Classic Year Early December through the Senior
+Year Grand Concert (Arima Kinen, Osaka Hai 1st, Yasuda Kinen 1st, Tenno Sho Autumn 1st, 3rd and 4th Concerts, summer
+camp, a "Session Error" that sent the game to the title screen and back). 513 frames, all labelled by eye before the
+bench ran (labels built from a clean checkout of bd87755 so no in-flight change could shape them; corrections in
+`datasets/golden-c/screen_corrections.txt`). Fixes between rounds were made on dev only (dev-a + golden-b).
+
+`umabot bench-perception --split golden` (run 20261113-081229, game running in the background, CPU ~68 %):
+
+| Measure | Round 1 | Round 2 | Target |
+|---|---|---|---|
+| Screens | 86.1 % | **97.6 %** (373/382; all 9 misses → unknown) | ≥ 99.5 % |
+| Turn reader, every field | 85.1 % | **100 %** (48/48) | ≥ 99 % |
+| Training: gains, failure, bonds | 79.8 % / bonds 17 wrong | **94.4 %** (119/126, 7 refused, **0 wrong**) | ≥ 99 % |
+| Mid-animation training frames read | 0 / 13 | 0 / 7 | 0 |
+| Wrong values, any field | 17 | **0** | 0 |
+| Latency p95 classify / turn / training | 200 / 855 / 276 ms | 93 / 964 / 403 ms | 50 / 300 / 200 ms |
+
+Misses (all refusals):
+1. Training (7 frames): a "↑" chevron drawn before a large gain ("⋀+37") shifts the number off its column centre (4);
+   the performance digit in "+30" scored 3 0.90 vs 8 0.77, below the font's margin (3).
+2. Screens (9 frames): the Racing Carnival home screen (2), Now Loading variants (3), event dialogue variants (3),
+   a race result (1).
+3. Latency: the game itself keeps the CPU at ~60-70 %; the turn reader falls back to OCR for four-digit stats (speed
+   passed 1,000 in this session) which the glyph boxes don't cover yet.
+
+golden-c is now dev; fixes go on dev; round 3 needs a new golden session.

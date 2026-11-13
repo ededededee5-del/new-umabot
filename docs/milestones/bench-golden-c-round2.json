@@ -1,0 +1,948 @@
+{
+  "split": "golden",
+  "session": null,
+  "frames": 513,
+  "screens": {
+    "n": 382,
+    "correct": 373,
+    "accuracy": 0.9764397905759162,
+    "transition_n": 131,
+    "transition_called": 24,
+    "confusion": [
+      {
+        "label": "event_dialogue",
+        "predicted": "unknown",
+        "count": 3
+      },
+      {
+        "label": "loading",
+        "predicted": "unknown",
+        "count": 3
+      },
+      {
+        "label": "home",
+        "predicted": "unknown",
+        "count": 2
+      },
+      {
+        "label": "result",
+        "predicted": "unknown",
+        "count": 1
+      }
+    ]
+  },
+  "readers": {
+    "turn": {
+      "name": "turn",
+      "screen": "career_turn",
+      "frames": 48,
+      "moving_n": 0,
+      "moving_read": 0,
+      "fields": {
+        "speed": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "stamina": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "power": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "guts": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "wit": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "speed_cap": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "stamina_cap": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "power_cap": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "guts_cap": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "wit_cap": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "sp": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "turn": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "concert_in": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "goal_left": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "mood": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "da": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "pa": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "vo": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "vi": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "co": {
+          "n": 48,
+          "exact": 48,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        }
+      }
+    },
+    "training": {
+      "name": "training",
+      "screen": "training_preview",
+      "frames": 133,
+      "moving_n": 7,
+      "moving_read": 0,
+      "fields": {
+        "facility": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        },
+        "level": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        },
+        "g_speed": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        },
+        "g_stamina": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        },
+        "g_power": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        },
+        "g_guts": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        },
+        "g_wit": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        },
+        "g_sp": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        },
+        "failure": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        },
+        "perf": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        },
+        "bonds": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        },
+        "hints": {
+          "n": 126,
+          "exact": 119,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.9444444444444444
+        }
+      }
+    }
+  },
+  "latency": {
+    "classify": {
+      "n": 513,
+      "p50_ms": 66.143,
+      "p95_ms": 92.682
+    },
+    "training": {
+      "n": 133,
+      "p50_ms": 193.36,
+      "p95_ms": 402.566
+    },
+    "turn": {
+      "n": 48,
+      "p50_ms": 607.442,
+      "p95_ms": 964.105
+    }
+  },
+  "misses": [
+    {
+      "frame": "5e5d4b1b3318",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "home",
+      "got": "unknown"
+    },
+    {
+      "frame": "92efb5cd5515",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "home",
+      "got": "unknown"
+    },
+    {
+      "frame": "22b1d6d0794a",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "result",
+      "got": "unknown"
+    },
+    {
+      "frame": "2ea49810e686",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 34,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 13,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 11,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "failure",
+      "expected": 9,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+30,vi+30",
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,blue",
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "b88ebe3b26d3",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 34,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 13,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 11,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "failure",
+      "expected": 9,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+30,vi+30",
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,blue",
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "0a3bf53a7d72",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 34,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 13,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 11,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "failure",
+      "expected": 9,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+30,vi+30",
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,blue",
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "6cb8e72ecf50",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: perf_vi: digit 1 after '+': 3 0.90 vs 8 0.77"
+    },
+    {
+      "frame": "5585327fb060",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "e9501cd8f952",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 37,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 15,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 13,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "failure",
+      "expected": 2,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+21,vo+21",
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,max,max",
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "410abaea0fbd",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 37,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 15,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 13,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "failure",
+      "expected": 2,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+21,vo+21",
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,max,max",
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "9600b7e0378e",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 37,
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 15,
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 13,
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "failure",
+      "expected": 2,
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+21,vo+21",
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,max,max",
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "59c7ba1de0bd",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: speed: digit 2 after '+3': 7 0.90 vs 5 0.20"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 37,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 15,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 13,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "failure",
+      "expected": 2,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+21,vo+21",
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,max,max",
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "df7d2329b4a7",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: speed: +37 centred at 334, not at the column's 321"
+    },
+    {
+      "frame": "4e3ef75d2da0",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "loading",
+      "got": "unknown"
+    },
+    {
+      "frame": "5593cb2e04c1",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "loading",
+      "got": "unknown"
+    },
+    {
+      "frame": "0e10d20a7a10",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "loading",
+      "got": "unknown"
+    }
+  ]
+}
