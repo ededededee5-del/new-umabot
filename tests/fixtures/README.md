@@ -51,3 +51,9 @@ they carry the Home tab bar), the white Downloading screen and a small Now Loadi
 a tutorial event choice with no Effects button (`event_choice`); in `readers/turn`, turns 2 and 4 with "?" in the
 concert box (no countdown, no performance panel yet) and turn 5, the first with the countdown; in
 `readers/training`, the performance "+6" (Composure) the old `gain_small` cut refused.
+
+`golden-e-*` come from golden round 4 (golden-e, the Kitasan Black career, retired to dev 2026-11-13): in
+`screens/unknown`, the two Login Bonus pages (they carry the concert's fast-forward button) and the Uma Outing bonus (TAP
+where a race placing shows it); in `readers/training`, d02d8c, where card 2's hint badge bounces up over card 1's bond
+gauge. In `readers/turn`, `dev-d-57e0f4c3b94e`, `dev-d-ecb9de25aad7` and `dev-d-702b10e09db8` are URA Finale turns
+("Finale Underway", FINISHED; Qualifier, Semifinal, Finals) from the owner's Maruzensky career.
