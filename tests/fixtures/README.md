@@ -30,3 +30,11 @@ before the header label is drawn, glowing Race Day banner, half-faded TAP, Inspi
 scenes and over the Training header. Two folders hold frames that must classify as UNKNOWN: `unknown` (screens not
 catalogued: the Inspiration "GO!" screen, the Race Recommendations dialog) and `transition` (a "Concert in N turns"
 splash, a Race List header over an undrawn list); any template may match a `transition` frame half-drawn.
+
+## Dialog fixtures (`dialogs/<dialog id>/`, M3 Task 5)
+
+One frame per verified entry of `config/dialogs.yaml`, named `<session>-<frame id>.png` (PNG copies of labelled dev
+frames, full-screen 1920x1080; `fields.dialog` in the dataset holds the same id). `rest_confirm` has two: golden-b
+`f5af51ef2ada` with "Do not show again" ticked (green tick) and `6930fb7db822` unticked (grey tick, OK being pressed),
+fact D1. `carat` and `career_menu` are copies of the windowed `screens/carat_dialog` and `screens/popup` frames.
+`session_error` (golden-c `ba91f04f3c5c`) is the "Returning to Title screen due to inactivity." dialog.

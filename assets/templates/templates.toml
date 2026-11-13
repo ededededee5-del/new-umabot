@@ -203,3 +203,36 @@ search = [496, 994, 240, 60]  # covers both places: alone (x 521) and beside Wat
 box = [740, 900, 64, 26]
 threshold = 0.85  # dev: skill list 0.966-1.0 (75 frames); the list not drawn yet <= 0.31; other screens <= 0.66
 search = [710, 870, 124, 86]
+
+# --- M3 Task 5: dialog registry (config/dialogs.yaml, umabot/navigation/dialogs.py) ---------------------------------
+# Measured 2026-11-13 on every labelled dev frame (dev-a, golden-b, golden-c, dev-d, golden-d) and every fixture.
+
+[ok_button]  # "OK" on the right-hand button of the Rest confirm, from dev-a frame 2f7ee819c449
+box = [658, 688, 52, 34]
+threshold = 0.85  # dev: OK 1.0 (Rest, Recreation, Infirmary, Rest & Recreation, Auto-Select, Confirm Playback); an OK
+search = [440, 300, 380, 770]  # being pressed (sparkles) 0.56-0.76; every other frame <= 0.62 (wide for a centred OK)
+
+[race_button]  # "Race" on the race-entry dialog's confirm button, with the green either side, from golden-b e2ccb2121ac4
+box = [640, 759, 80, 34]  # (the margin keeps Continue Career's "Resume" at <= 0.76; "Race" alone scored it 0.80)
+threshold = 0.85  # dev: race entry 1.0 (fading in or being pressed 0.29-0.52); the race list's and paddock's own Race
+search = [605, 700, 160, 150]  # buttons (0.95-0.97 for the text) lie outside this search box
+
+[start_button]  # "Start" on the concert confirm's button, from dev-a frame 4904f274ba18
+box = [655, 763, 60, 30]
+threshold = 0.85  # dev: concert confirm 1.0; "Start Career!" (career setup, 0.96-0.97) lies outside this search box
+search = [615, 700, 140, 150]
+
+[learn_button]  # "Learn" on the lesson and skill confirms' button, from dev-a frame c9006a449de8
+box = [652, 983, 66, 28]
+threshold = 0.85  # dev: lesson confirm 0.88-1.0, skill confirm 1.0 (one being pressed 0.54); the Lessons screen's own
+search = [615, 900, 140, 160]  # Learn button sits 16 px lower (0.97): the dialog covers it whenever this is tapped
+
+[go_button]  # the gold "GO!" coin of the Inspiration screen, from golden-b frame 29b058928dd8
+box = [512, 864, 90, 46]
+threshold = 0.85  # dev: the 7 GO! frames 0.98-1.0
+search = [462, 814, 190, 146]
+
+[checkbox]  # the "Do not show again" box (grey tick = unticked), from golden-b frame 6930fb7db822 (fact D1)
+box = [435, 563, 48, 48]
+threshold = 0.85  # dev: Rest/Recreation/Infirmary boxes 0.95-1.0 ticked or not; other real checkboxes (Race
+search = [150, 0, 810, 1080]  # Recommendations, skip scene, Grand Concert cutscene, Auto-Select) 0.90-0.98; no box <= 0.66
