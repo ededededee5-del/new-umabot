@@ -48,3 +48,15 @@ watchdog:                 # `umabot watch -- <command>` runs the bot under a wat
   max_rss_mb: 1500.0      # MB of RAM: more -> kill and restart
   max_restarts: 3         # restarts allowed per window_s; one more failure -> pause and notify
   window_s: 3600.0        # seconds
+
+nav:                      # the navigator: moves between screens only by declared, verified inputs
+  poll_s: 0.1             # seconds between frames while waiting
+  still_s: 0.4            # seconds without change before a screen counts as still (no input before that)
+  still_diff: 1.5         # grey levels (0..255, mean over a 64x36 thumbnail): closer frames count as unchanged
+  min_confidence: 0.3     # 0..1: a screen guess below this is unsure and never acted on
+  unknown_still_s: 5.0    # seconds an unknown (or black) screen may stay still before recovery starts
+  stuck_after_s: 30.0     # seconds: longest wait for a still known screen
+  frozen_after_s: 20.0    # seconds of unchanged pixels while waiting -> the game is frozen (restart)
+  frozen_diff: 0.5        # grey levels: frames closer than this count as unchanged for the frozen check
+  max_edges_per_go: 12    # edges one trip to a screen may take before giving up
+  dialog_timeout_s: 10.0  # seconds a dialog may stay unchanged after its input (Escape, Close) before one re-send

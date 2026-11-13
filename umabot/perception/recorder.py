@@ -5,21 +5,15 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 
-import cv2
 import numpy as np
 
 from umabot.device.port import Device, Frame, GameUnavailable
+from umabot.navigation.watch import thumb
 from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.perception.dataset import Dataset, FrameRecord
 
 # A guess below this confidence (0..1) goes to the review queue.
 QUEUE_BELOW = 0.3
-THUMB = (64, 36)
-
-
-def _thumb(img: np.ndarray) -> np.ndarray:
-    grey = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
-    return cv2.resize(grey, THUMB, interpolation=cv2.INTER_AREA).astype(np.int16)
 
 
 class Recorder:
@@ -54,8 +48,8 @@ class Recorder:
         if now - self._last_saved < self.min_interval_s:
             return None
         f = self.device.frame()
-        thumb = _thumb(f.image)
-        if self._last_thumb is not None and float(np.abs(thumb - self._last_thumb).mean()) <= self.min_change:
+        th = thumb(f.image)
+        if self._last_thumb is not None and float(np.abs(th - self._last_thumb).mean()) <= self.min_change:
             return None
         g = self.classify_fn(f)
         queue = g.screen in (Screen.UNKNOWN, Screen.TRANSITION) or g.confidence < QUEUE_BELOW
@@ -68,7 +62,7 @@ class Recorder:
             confidence=round(g.confidence, 3),
             queue=queue,
         )
-        self._last_thumb = thumb
+        self._last_thumb = th
         self._last_saved = now
         if rec is not None:
             self.log(f"saved {rec.id} {g.screen.value} ({g.confidence:.2f}){' queued' if queue else ''}")

@@ -62,6 +62,29 @@ def test_watchdog_hang_must_outlast_the_beat(tmp_path: Path) -> None:
         load_config(p)
 
 
+def test_nav_defaults() -> None:  # plan M3 Task 7
+    n = UmabotConfig().nav
+    assert (n.poll_s, n.still_s, n.still_diff, n.min_confidence) == (0.1, 0.4, 1.5, 0.3)
+    assert (n.unknown_still_s, n.stuck_after_s, n.frozen_after_s, n.frozen_diff) == (5.0, 30.0, 20.0, 0.5)
+    assert (n.max_edges_per_go, n.dialog_timeout_s) == (12, 10.0)
+
+
+@pytest.mark.parametrize(
+    ("body", "message"),
+    [
+        ("nav:\n  still_s: 6\n", "need still_s < unknown_still_s"),  # still longer than the unknown-still check
+        ("nav:\n  unknown_still_s: 40\n", "need still_s < unknown_still_s"),  # after the default wait ends
+        ("nav:\n  poll_s: 0.5\n", "poll_s must be shorter"),  # a still frame needs at least two polls
+        ("nav:\n  min_confidence: 1.5\n", "less than or equal to 1"),
+    ],
+)
+def test_nav_rejects_inconsistent_values(tmp_path: Path, body: str, message: str) -> None:
+    p = tmp_path / "c.yaml"
+    p.write_text(body, encoding="utf-8")
+    with pytest.raises(ConfigError, match=message):
+        load_config(p)
+
+
 def test_shipped_config_matches_defaults() -> None:
     assert load_config(ROOT / "config" / "umabot.yaml") == UmabotConfig()
 
