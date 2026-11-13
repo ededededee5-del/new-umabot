@@ -18,7 +18,9 @@ Milestone notes and every past decision: `docs/milestones/`.
   is a hole in the guard that every future handler can fall through.
   When a legitimate dialog also shows carats (the Recover TP list always has a Carats row above Toughness 30, and the
   icon is still detected through the dimmed list behind a confirm), narrow what the guard *looks at*, not the guard:
-  pass `Actor.confirm()` a frame masked to the row or dialog being clicked, so a carat inside that area still blocks.
+  pass `Actor.confirm()` a frame masked to the row or dialog being clicked, so a carat inside that area still blocks,
+  and refuse the click if its point is not inside that same area (otherwise the guard checks one row while the click
+  lands on another).
   If a confirm dialog turns out to be the wrong one, press **Cancel** (design §8), save the frame and stop.
 - **Only screen capture and OS input.** No memory reading, injection, packet hooks or game-server calls. The game
   runs CrackProof kernel anti-cheat. That's also why `process_exe` uses `QueryFullProcessImageNameW`, never
@@ -107,3 +109,6 @@ See `references/screen-map.md` for every template and known region.
 - Races are locked before the debut; other event types (trainee/scenario events) have different banners than
   "Support Card Event" and read UNKNOWN until their fixtures are added.
 - Windowed captures are upscaled and blurrier; template scores on them are lower than on full-screen frames.
+- The owner plays borderless full-screen 1920×1080. If the game opens windowed, Alt+Enter and the title-bar maximize
+  do nothing; `win32gui.ShowWindow(hwnd, SW_MAXIMIZE)` makes the game switch itself to full-screen (registry
+  `HKCU\Software\Cygames\Umamusume` → `Screenmanager Fullscreen mode` 1). Full-screen fixtures are named `fs-*.png`.
