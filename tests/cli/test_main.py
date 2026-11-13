@@ -118,3 +118,70 @@ def test_record_saves_frames_to_the_dataset(
     recs = Dataset(tmp_path / "ds").frames(session="dev-x")
     assert len(recs) == 1 and recs[0].screen_pred == "career_turn"
     assert "saved 1 frame" in result.output
+
+
+def _bench_ds(tmp_path: Path, labelled: bool) -> Path:
+    from umabot.perception.dataset import Dataset
+
+    ds = Dataset(tmp_path / "ds")
+    for i, screen in enumerate(("career_turn", "home")):
+        rec = ds.add(np.full((18, 32, 3), i, np.uint8), "gold-x", "golden", t=float(i))
+        assert rec is not None
+        if labelled:
+            ds.label(rec.id, screen=screen, fields={"speed": 1} if screen == "career_turn" else None)
+    return tmp_path / "ds"
+
+
+def _fake_bench_setup(cfg: object) -> tuple[object, list[object]]:
+    from umabot.device.port import Frame
+    from umabot.perception.bench import BenchReader
+    from umabot.perception.classify.screens import Screen, ScreenGuess
+
+    def classify(frame: Frame) -> ScreenGuess:
+        return ScreenGuess(Screen.CAREER_TURN if frame.image[0, 0, 0] == 0 else Screen.HOME, 0.9)
+
+    return classify, [BenchReader("turn", "career_turn", ("speed", "stamina"), lambda f: {"speed": 1})]
+
+
+def _no_bench_setup(cfg: object) -> tuple[object, list[object]]:
+    raise AssertionError("readers must not be loaded when there is nothing to bench")
+
+
+def test_bench_perception_prints_and_writes_the_report(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", _bench_ds(tmp_path, labelled=True))
+    monkeypatch.setattr(cli, "RUNS_DIR_OVERRIDE", tmp_path / "runs")
+    monkeypatch.setattr(cli, "bench_setup", _fake_bench_setup)
+    result = CliRunner().invoke(app, ["bench-perception", "--split", "golden", "--config", cfg_file(tmp_path, True)])
+    assert result.exit_code == 0, result.output
+    assert "screens: 2/2 right" in result.output and "latency" in result.output
+    assert "turn.stamina: no labelled frames" in result.output  # a target failure is printed
+    from umabot.perception.bench import BenchReport
+
+    [path] = (tmp_path / "runs").glob("*/bench.json")
+    report = BenchReport.model_validate_json(path.read_text(encoding="utf-8"))
+    assert report.split == "golden" and report.readers["turn"].fields["speed"].exact == 1
+
+
+def test_bench_perception_with_no_frames_fails_cleanly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", _bench_ds(tmp_path, labelled=True))
+    monkeypatch.setattr(cli, "RUNS_DIR_OVERRIDE", tmp_path / "runs")
+    monkeypatch.setattr(cli, "bench_setup", _no_bench_setup)
+    result = CliRunner().invoke(app, ["bench-perception", "--split", "dev", "--config", cfg_file(tmp_path, True)])
+    assert result.exit_code == 1
+    assert "no frames in split dev" in result.output
+    result = CliRunner().invoke(app, ["bench-perception", "--session", "nope", "--config", cfg_file(tmp_path, True)])
+    assert result.exit_code == 1 and "no frames in split golden, session nope" in result.output
+    assert not (tmp_path / "runs").exists()
+
+
+def test_bench_perception_with_unlabelled_frames_fails_cleanly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", _bench_ds(tmp_path, labelled=False))
+    monkeypatch.setattr(cli, "bench_setup", _no_bench_setup)
+    result = CliRunner().invoke(app, ["bench-perception", "--split", "golden", "--config", cfg_file(tmp_path, True)])
+    assert result.exit_code == 1 and "2 frames in split golden, none labelled yet" in result.output
+
+
+def test_bench_perception_rejects_an_unknown_split(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(cli, "bench_setup", _no_bench_setup)
+    result = CliRunner().invoke(app, ["bench-perception", "--split", "test", "--config", cfg_file(tmp_path, True)])
+    assert result.exit_code == 1 and "split must be dev or golden" in result.output

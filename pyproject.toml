@@ -46,10 +46,11 @@ package = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-m 'not live and not slow' -p no:cacheprovider"
+addopts = "-m 'not live and not slow and not golden' -p no:cacheprovider"
 markers = [
     "live: needs the real game window (run with -m live)",
     "slow: loads the OCR model (run with -m slow)",
+    "golden: the accuracy gate on the held-out golden split (run with -m golden)",
 ]
 
 # First-build modules stay outside the new gates until they are replaced (ADR 0012).

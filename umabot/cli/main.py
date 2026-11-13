@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import cv2
 import typer
@@ -22,6 +22,11 @@ from umabot.device.port import Device, GameUnavailable, StopRequested
 from umabot.navigation.actor import Actor
 from umabot.perception.dataset import Dataset
 from umabot.telemetry.log import new_run
+
+if TYPE_CHECKING:
+    from umabot.device.port import Frame
+    from umabot.perception.bench import BenchReader
+    from umabot.perception.classify.screens import ScreenGuess
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Umabot: Umamusume Career bot (Steam).")
 
@@ -268,6 +273,47 @@ def record(
     finally:
         s.close()
     typer.echo(f"saved {n} frame{'s' if n != 1 else ''} to session {session} ({split})")
+
+
+def bench_setup(cfg: UmabotConfig) -> tuple[Callable[[Frame], ScreenGuess], list[BenchReader]]:
+    """The real screen classifier and the turn and training readers (tests replace this)."""
+    from umabot.perception.bench import real_setup
+
+    templates = cfg.paths.templates_dir if cfg.paths.templates_dir.is_absolute() else ROOT / cfg.paths.templates_dir
+    return real_setup(templates, ROOT / "config" / "screens.yaml")
+
+
+@app.command("bench-perception")
+def bench_perception(
+    split: Annotated[str, typer.Option(help="dev or golden (the targets are for golden)")] = "golden",
+    session: Annotated[str | None, typer.Option(help="Only this recording session")] = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Score screen identification and the readers on a dataset split; print the table and write bench.json."""
+    from umabot.perception.bench import Targets, bench, format_report, misses_targets
+
+    cfg = _load(config)
+    if split not in ("dev", "golden"):
+        typer.echo(f"split must be dev or golden, not {split!r}")
+        raise typer.Exit(1)
+    ds = _dataset()
+    recs = ds.frames(split=split, session=session)
+    where = f"split {split}" + (f", session {session}" if session else "")
+    if not recs:
+        typer.echo(f"no frames in {where}")
+        raise typer.Exit(1)
+    if all(r.screen is None for r in recs):
+        typer.echo(f"{len(recs)} frames in {where}, none labelled yet (umabot label sheet / accept / set)")
+        raise typer.Exit(1)
+    classify_fn, readers = bench_setup(cfg)
+    report = bench(ds, split, classify_fn, readers, session=session)
+    typer.echo(format_report(report, misses_targets(report, Targets())))
+    if split != "golden":
+        typer.echo("(the targets are measured on the golden split; on dev they are only a guide)")
+    run = new_run(_runs_dir(cfg))
+    path = run.dir / "bench.json"
+    path.write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    typer.echo(f"wrote {path}")
 
 
 label_app = typer.Typer(no_args_is_help=True, help="Check and correct dataset labels.")
