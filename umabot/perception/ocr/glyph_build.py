@@ -54,6 +54,7 @@ from umabot.perception.ocr.glyphs import (
     char_at,
     find_plus,
     find_prefix,
+    fits,
     ink_parts,
     part_scores,
     pixel_diff,
@@ -384,10 +385,12 @@ def build_solid_font(
     whole: bool = False,
     max_variants: int = MAX_VARIANTS,
     flat: bool | None = None,
+    fit: bool = False,
 ) -> tuple[Font, dict[str, object]]:
     """A solid font from field-box samples (crop = the box plus SOLID_MARGIN on every side, text = its label; for a
     light font, `light_text` of that). `whole`: each sample is one glyph, its char the whole label. `flat`: the glyphs
-    sit on a flat background, so the font gets a residual check (default: light fonts do). Report as `build_font`'s."""
+    sit on a flat background, so the font gets a residual check (default: light fonts do). `fit`: only chars whose ink
+    fits a blob's size compete for it (`Font.fit`; leads and margin are measured so). Report as `build_font`'s."""
 
     def chars(text: str) -> list[str]:
         return [text] if whole else list(text)
@@ -462,20 +465,24 @@ def build_solid_font(
         max_digits=max_chars,
         kind="solid",
         ink=ink,
+        fit=fit,
     )
     true: dict[str, list[float]] = defaultdict(list)
     diffs: list[float] = []
     leads: list[float] = []
     residuals: list[float] = []
+    every = replace(font, fit=False)  # the true char's score even where its ink would not fit the blob
     for ch, occ in occurrences.items():
         for i, _, part in occ:
-            ranked = part_scores(samples[i].crop, font, part)
+            ranked = part_scores(samples[i].crop, every, part)
+            if fit:  # as char_at reads a `fit` font: only chars whose ink fits the blob compete
+                ranked = [r for r in ranked if r.char == ch or fits(r.glyph, part, ink)]
             mine = next(r for r in ranked if r.char == ch)
-            rival = next(r for r in ranked if r.char != ch)
+            rival = next((r for r in ranked if r.char != ch), None)  # a one-char font has none (char_at: -1)
             true[ch].append(mine.score)
             diffs.append(pixel_diff(samples[i].crop, mine))
             residuals.append(residual_ink(samples[i].crop, mine))
-            leads.append(mine.score - rival.score)
+            leads.append(mine.score - (rival.score if rival is not None else -1.0))
     lo, hi = ACCEPT_RANGE
     checked = light if flat is None else flat
     font = replace(
@@ -532,6 +539,8 @@ def write_font(font: Font, directory: Path, report: dict[str, object], note: str
         ]
         if font.light:
             layout.append("light = true  # white text on a colour: read and cut on glyphs.light_text")
+        if font.fit:
+            layout.append("fit = true  # only chars whose ink fits a blob's size compete for it")
     else:
         layout = [
             f"first = {font.first}  # px from the '+' hit to the first digit slot",
@@ -577,7 +586,7 @@ def write_font(font: Font, directory: Path, report: dict[str, object], note: str
     known = (PREFIX, PLUS, *DIGITS, "/", "%")
     for ch in (*known, *sorted(c for c in font.glyphs if c not in known)):
         for i, g in enumerate(font.glyphs.get(ch, ())):
-            stem = {PREFIX: "chevron", PLUS: "plus", "/": "slash", "%": "percent"}.get(ch, ch)
+            stem = {PREFIX: "chevron", PLUS: "plus", "/": "slash", "%": "percent", "?": "question"}.get(ch, ch)
             fname = f"{re.sub(r'[^A-Za-z0-9]+', '_', stem).strip('_')}_{i}.png"  # "turn(s)" -> turn_s_0.png
             rgba = np.dstack([g.image, g.mask * 255]).astype(np.uint8)
             cv2.imwrite(str(directory / fname), rgba)

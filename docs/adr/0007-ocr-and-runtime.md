@@ -45,6 +45,24 @@
      4 gold dev samples, ≤ 11 on 1,441 orange ones) and labels it "^+N"; its group must split into chevron, '+' and
      digits. Before this, the orange glyphs read the gold digits at 0.90-0.91 (pixel difference 18-21 against a
      max_diff of 23): on the edge of accept, and off centre by the chevron's width.
+     Golden round 3 (2026-11-13, fixed on dev). `concert_mark`: the "?" the concert box shows before the Grand Concert
+     starts (turns 1-4), one dark glyph on the greyed box (raw frame, ink 160, residual check; cut from the 6 dev
+     frames labelled concert_in None). A one-char font has no runner-up: the margin can't help, so the checks that
+     refuse a countdown cross-fading in are the blob count and size, max_diff and the residual (a countdown blended at
+     >= 15 % or the box faded half way: Unsure, tests; at 5-10 % the "?" still reads). `turn_date`: the date line, one
+     whole-word glyph per word ("Classic", "Year", "Late", "Sep"; "Pre-Debut"), read on `glyphs.max_channel` of the
+     line: brown letters with a white rim on a translucent pill, so each pixel's brightest channel keeps the letters
+     dark (~130) and sends the pill and whatever sky shows through it to white; on the raw frame a summer-camp sky
+     made the same word score 0.75 against its own cut. Its samples are grouped by the whole line, not just the word's
+     pixel box: the words before set a word's sub-pixel place ("Oct" after "Classic Year Late" and after "Junior Year
+     Early" share a box but not a rendering; one median of both scored 0.81). `turn_date` is a `fit` font: only the
+     words whose ink fits a blob's size (within 2 px) are scored on it and compete for the margin. Without that,
+     "Jun" scored 0.968 on the first three letters of "Junior" and the margin came out at 0.002; with it, 0.12 (the
+     smallest true lead on dev 0.162), and a word is scored against a few variants instead of all 34 (timing
+     below). Its residual check (82: dev 62 + 20) and max_diff (13.9) refuse a word cross-fading into another at 50 %
+     or more (tests); a word drawn at 50 % over a word still fully drawn can leave the original readable (10 of 432
+     pastes), which is not how the date changes. `gain_small` and `turn_mood` were re-cut from every dev session
+     (golden-d added): the performance "+6" it refused reads, NORMAL is a mood glyph; thresholds unchanged.
   4. **Who decides a number**:
      - Training gains: glyphs. A *confident* glyph read (every glyph ≥ 0.95, every digit ≥ 0.15 ahead of its
        runner-up) is taken as it is; the others are cross-checked by one OCR line holding them side by side. Clean OCR
@@ -74,7 +92,14 @@
        "<digits> turn(s)" with the word matching, or be the one "after this turn" glyph). Dev: 143 / 143 / 142 of 143
        exact, 0 wrong (one mood refused: a stray blob at the box edge). OCR on these boxes had no wrong read on dev
        either, which is why it stays the fallback rather than a vote.
-     - Date, goal text: OCR, strict parse, score ≥ 0.9.
+     - Date (golden round 3, for latency): glyphs, OCR only for what they refuse, as for the turns left. The words
+       must make a date ("<year> Year <Early|Late> <month>" or "Junior Year Pre-Debut") or the line goes to OCR. Dev:
+       216 / 216 labelled turn frames exact, 0 wrong; the 5 dev-d turn frames that say "Finale Underway" (URA finale)
+       refuse and go to OCR.
+     - Goal text: OCR, strict parse, score ≥ 0.9. A turn read is now one recognition run (the goal) unless a glyph
+       refuses.
+     - The concert box's "?" (golden round 3): `concert_mark`; then no countdown, no performance (None, None) and the
+       turn from the Make Debut goal (readers/turn.py, ruling in the M2 ledger).
 - Measurements (this laptop, 2026-11-13):
   - OpenVINO, in throwaway virtualenvs under `%TEMP%` (never the project venv), the same PP-OCRv6 recogniser on 210 real
     RapidOCR inputs (the 21 turn boxes of 10 dev frames), interleaved rounds on a quiet machine. Every backend gave the
@@ -190,14 +215,38 @@
     | Turn, training fields | as above | 143 / 143, 337 / 337 exact; 0 misses | |
 
     Absolute times move with the load (compare the two tables' before columns); the pairs give the change.
+  - Fourth pass (golden round 3 fixes, 2026-11-13 11:00-13:40; dev is now dev-a + golden-b + golden-c + dev-d +
+    golden-d, 2,251 frames; golden-e and golden-f not opened). Round 3 measured the turn read at p95 330 ms on golden-d
+    with the game running: two recognition runs a read (the date, the goal). Now the date is read by glyphs
+    (`turn_date`, above) and a NORMAL mood too (`turn_mood` re-cut), so a turn read is one recognition run (the goal)
+    unless a glyph refuses. The date line by glyphs: 1.75 ms median, 4.0 ms p95 on the turn fixtures; the same font
+    scoring every variant on every word (`fit` off) 4.2 / 15.0 ms, alternating in one process. Measured with the game
+    running and other agents' test runs on the machine (load varied a lot run to run):
+
+    | | Before (d2135ec) | After (this branch) | Target |
+    |---|---|---|---|
+    | Paired in one process, A B B A per frame: turn read p50 / p95 (216 labelled frames) | 206.5 / 280.4 ms (date and NORMAL by OCR) | 162.3 / 215.6 ms | p95 ≤ 300 |
+    | Turn-reader bench, interleaved twice: p50 / p95 | 212.3 / 328.9, 189.6 / 282.9 ms | 205.1 / 285.2, 135.4 / 196.9 ms | |
+    | Full dev bench, interleaved twice (13:10-13:34): turn p50 / p95 | 210.3 / 306.7, 157.7 / 303.1 ms | 128.7 / 192.4, 106.6 / 203.5 ms | p95 ≤ 300 |
+    | same: classify p50 / p95 | 58.6 / 91.9, 48.5 / 94.2 ms | 50.2 / 67.7, 45.6 / 86.4 ms | p95 ≤ 50 |
+    | same: facility read p50 / p95 | 77.4 / 155.6, 59.5 / 127.1 ms | 60.9 / 107.2, 55.7 / 119.8 ms | p95 ≤ 200 |
+    | Turn reader, every field (216 labelled frames) | 210 exact, 6 unsure | 216 exact, 0 wrong | ≥ 99 % |
+    | Recognition runs, turn read | 2 (date, goal), 3 with a NORMAL mood | 1 (the goal) | |
+
+    The classifier gained five templates (round-3 screens) and its numbers moved with the load, not with them; its p95
+    is still over 50 ms on dev under this load (42 ms on golden-d in round 3).
 - Consequences: No new dependency. The glyph fonts refuse what they have not seen (a char or a sub-pixel placement not in
   dev yet), so a new career can raise refusals until `tools/cut_glyphs.py` is re-run on its dev frames; for turn numbers
   the refusal costs an OCR read, for gains an Unsure. The fonts must be re-cut if the game's UI or the reference frame
   changes. Remaining latency (after the third pass): a facility read needs no recognition run unless a gain is not
   confident (21 of the 337 settled dev frames) or the banner or failure glyphs refuse; glyphs, bond bars and hint
-  templates are the rest. A turn read is two recognition runs (the date and the goal, ~90 ms on a quiet machine) plus
-  glyphs; the next step for it is the date by glyphs (words: year, half, month), leaving only the goal text to OCR.
+  templates are the rest. A turn read is one recognition run (the goal) plus glyphs, the date by glyphs since the
+  fourth pass (the date and the goal took ~90 ms together on a quiet machine; not re-measured quiet). A next step
+  would be skipping the goal's OCR when its line has not changed since the last read (same pixels, same text). A date
+  word or mood not cut yet ("Finale Underway" on URA finale turns, BAD, AWFUL) goes to OCR until a dev session shows
+  it.
   Classify is ~20 ms of coarse-to-fine anchors plus ~25 small template searches at 0.3-1 ms each (plus ~3 ms for
   choices_title). The process runs one BLAS thread (umabot/__init__.py) and a non-spinning recogniser (rapid.py).
   Re-cut the fonts after each golden round (the failure font has not been re-cut since golden-b: its digits 5, 7, 9
-  still go to OCR; turn_mood has GOOD and GREAT only).
+  still go to OCR; turn_mood has GOOD, GREAT and NORMAL; gain_small, turn_mood, concert_mark and turn_date were cut
+  with golden-d in dev, the rest were not re-cut in the fourth pass).

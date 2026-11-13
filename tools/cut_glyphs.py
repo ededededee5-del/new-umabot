@@ -14,7 +14,10 @@ Fonts:
   (every settled frame whose banner splits into "<word> Lvl <n>").
 - turn_goal (solid, lavender digits), turn_mood, concert_digit, concert_word (light): the turn screen's turns left,
   mood word and concert countdown line ("16 turn(s)", "after this turn"), from every labelled career_turn frame whose
-  box splits as the reader expects.
+  box splits as the reader expects. concert_mark (solid, one glyph): the "?" in the concert box before the scenario
+  starts, from every career_turn frame labelled concert_in None.
+- turn_date (solid, one glyph per word): the date line ("Classic Year Early Jan", "Junior Year Pre-Debut"), from
+  every career_turn frame with a turn label whose line splits into that turn's words (`date_words_of`).
 
 Dev frames only: golden frames are refused (glyph_build.dev_image). `--sessions` cuts from some dev sessions only,
 to measure the glyphs on a session they were not cut from.
@@ -58,11 +61,19 @@ from umabot.perception.readers.training import (  # noqa: E402
 )
 from umabot.perception.readers.turn import (  # noqa: E402
     AFTER_THIS_TURN,
+    CONCERT_MARK,
     GOAL_DIGITS,
+    HALF_WORDS,
+    MAKE_DEBUT_TURN,
+    MONTH_WORDS,
     MOOD_WORD,
+    NOT_YET,
+    PRE_DEBUT,
     TURN_BOXES,
     TURNS,
+    YEAR_WORDS,
     concert_words,
+    date_words,
 )
 
 MAX_DIGITS = 3  # gains are 1..100
@@ -86,6 +97,9 @@ LIGHT_FONTS: dict[str, tuple[int, bool, int]] = {
     "concert_word": (1, True, 160),
 }
 GOAL_INK = 40  # the turns-left digits are lavender on white (255 minus the darkest channel ~105; the panel 0-13)
+MARK_INK = 160  # the concert box's "?": its dark outline 160-205; the greyed box 120-160 (its gradient, bottom left)
+DATE_INK = 70  # the date line's brown letters on its max_channel (readers/turn.py: dev splits every line into words)
+DATE_VARIANTS = 8  # a word after another one sits at a few sub-pixel places (Year after Junior, Classic, Senior ...)
 LIGHT_VARIANTS = 8  # the failure "N%" sits at many sub-pixel places (5 bubbles, centred text, the settle bounce)
 TURN_FONTS: dict[str, tuple[tuple[str, ...], str, int]] = {  # font: (label fields, text prefix, most chars)
     "turn_stat": (STATS, "", 4),
@@ -155,7 +169,13 @@ def turn_samples(ds: Dataset, sessions: set[str] | None) -> dict[str, list[Sampl
 
 def turn_text_samples(ds: Dataset, sessions: set[str] | None) -> dict[str, list[Sample]]:
     """Samples of the turn screen's turns left, mood word and concert line (the boxes the reader reads)."""
-    out: dict[str, list[Sample]] = {"turn_goal": [], "turn_mood": [], "concert_digit": [], "concert_word": []}
+    out: dict[str, list[Sample]] = {
+        "turn_goal": [],
+        "turn_mood": [],
+        "concert_digit": [],
+        "concert_word": [],
+        "concert_mark": [],
+    }
     m = SOLID_MARGIN
     for rec in ds.frames(split="dev", screen="career_turn"):
         if (sessions is not None and rec.session not in sessions) or "mood" not in rec.fields:
@@ -177,6 +197,10 @@ def turn_text_samples(ds: Dataset, sessions: set[str] | None) -> dict[str, list[
         if parts:
             out["turn_mood"].append(Sample(rec.id, lt, mood, f"{mood}@{union_box(parts)}"))
         concert = rec.fields.get("concert_in")
+        if "concert_in" in rec.fields and concert is None:  # labelled: the box shows "?" (no countdown yet)
+            x, y, w, h = CONCERT_MARK
+            crop = img[y - m : y + h + m, x - m : x + w + m].copy()
+            out["concert_mark"].append(Sample(rec.id, crop, NOT_YET, NOT_YET))
         try:
             lt, words = concert_words(img, LIGHT_FONTS["concert_word"][2])
         except Unsure:
@@ -190,6 +214,37 @@ def turn_text_samples(ds: Dataset, sessions: set[str] | None) -> dict[str, list[
             out["concert_word"].append(Sample(rec.id, lt, TURNS, f"turns@{word}", word))
             for ch, wd in zip(str(concert), words[:-1], strict=True):
                 out["concert_digit"].append(Sample(rec.id, lt, ch, f"{ch}@{wd[0]}", wd[0]))
+    return out
+
+
+def date_words_of(turn: int) -> list[str]:
+    """The date line's words on a turn: turn 1 is Junior Year Early Jan; before the debut the line says Pre-Debut."""
+    year = YEAR_WORDS[(turn - 1) // 24]
+    if turn < MAKE_DEBUT_TURN:
+        return [year, "Year", PRE_DEBUT]
+    i = (turn - 1) % 24
+    return [year, "Year", HALF_WORDS[i % 2], MONTH_WORDS[i // 2]]
+
+
+def date_samples(ds: Dataset, sessions: set[str] | None) -> list[Sample]:
+    """One sample per word of the date line: the line's max_channel (`date_words`), the word's box in it."""
+    out = []
+    for rec in ds.frames(split="dev", screen="career_turn"):
+        turn = rec.fields.get("turn")
+        if (sessions is not None and rec.session not in sessions) or not isinstance(turn, int):
+            continue
+        img = dev_image(ds, rec.id)
+        try:
+            dark, words = date_words(img, DATE_INK)
+        except Unsure:
+            continue
+        want = date_words_of(turn)
+        if len(words) != len(want):
+            continue
+        line = " ".join(want)  # the words before one set its sub-pixel place, not only its pixel box
+        for text, word in zip(want, words, strict=True):
+            part = union_box(word)
+            out.append(Sample(rec.id, dark, text, f"{text}@{part} in {line}", part))
     return out
 
 
@@ -247,8 +302,8 @@ def main(argv: list[str]) -> int:
     lib = TemplateLibrary(ROOT / "assets" / "templates")
     only = set(args.sessions) if args.sessions else None
     sessions = ", ".join(s for s, split in sorted(ds.sessions().items()) if split == "dev" and (not only or s in only))
-    text_fonts = {"turn_goal", "turn_mood", "concert_digit", "concert_word"}
-    wanted = set(args.fonts or ["gain", "gain_small", *TURN_FONTS, *LIGHT_FONTS, *text_fonts])
+    text_fonts = {"turn_goal", "turn_mood", "concert_digit", "concert_word", "concert_mark"}
+    wanted = set(args.fonts or ["gain", "gain_small", *TURN_FONTS, *LIGHT_FONTS, *text_fonts, "turn_date"])
     jobs: dict[str, list[Sample]] = {}
     if wanted & {"gain", "gain_small"}:
         jobs |= gain_samples(ds, lib, only)
@@ -260,11 +315,19 @@ def main(argv: list[str]) -> int:
         jobs |= banner_samples(ds, only)
     if wanted & text_fonts:
         jobs |= turn_text_samples(ds, only)
+    if "turn_date" in wanted:
+        jobs["turn_date"] = date_samples(ds, only)
     for name, ss in jobs.items():
         if name not in wanted:
             continue
         if name in TURN_FONTS:
             font, report = build_solid_font(name, ss, SOLID_INK, TURN_FONTS[name][2])
+        elif name == "turn_date":  # whole words on max_channel (the pill is translucent: no residual check)
+            font, report = build_solid_font(
+                name, ss, DATE_INK, 4, whole=True, max_variants=DATE_VARIANTS, flat=True, fit=True
+            )
+        elif name == "concert_mark":
+            font, report = build_solid_font(name, ss, MARK_INK, 1, flat=True)  # one dark glyph on the greyed box
         elif name == "turn_goal":
             font, report = build_solid_font(name, ss, GOAL_INK, 2, flat=True)  # lavender on flat white
         elif name in LIGHT_FONTS:

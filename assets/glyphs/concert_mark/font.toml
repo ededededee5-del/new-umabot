@@ -1,0 +1,26 @@
+# Cut by tools/cut_glyphs.py from 6 labelled samples on dev sessions dev-a, dev-d, golden-b, golden-c, golden-d. Each glyph lists the frames its variant was cut from.
+name = "concert_mark"
+kind = "solid"
+
+[layout]
+ink = 160  # a pixel is ink when 255 minus its darkest channel is above this
+slack = 1  # px searched around each blob's top-left
+max_digits = 1  # chars, '/' included
+
+[thresholds]
+# from 6 dev samples: lowest true score per char {'?': 1.0},
+# smallest lead of a true digit over the runner-up 2.0,
+# highest best score in an empty slot -,
+# largest pixel difference of a true glyph 0.0
+margin = 0.12
+absent = 0.0
+max_diff = 12.0
+residual = 158.0  # most stray ink beside a true glyph on dev 138.0, plus 20
+accept = { "?" = 0.9 }
+
+[[glyph]]
+char = "?"
+file = "question_0.png"
+dx = -1
+dy = -1
+sources = ["2b7b6f6d7d8d", "7f06e89b383a", "fdbd210f00d7", "cfc19e2db9e4", "390c76014364", "059f11cbb8e2"]

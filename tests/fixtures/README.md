@@ -44,3 +44,10 @@ fact D1. `carat` and `career_menu` are copies of the windowed `screens/carat_dia
 Frames of a screen state the classifier fixtures in `screens/` don't show, used only by
 `tests/navigation/test_graph_catalogue.py` to find a graph edge's button on the screen it leaves. `concert/golden-c-8303e288a55a.png`
 is the Grand Concert finale's concert screen ("Grand Concert" instead of "Concert": `grand_concert_button`).
+
+`golden-d-*` come from golden round 3 (golden-d, a new Kitasan Black career, retired to dev 2026-11-13), added for
+what it missed: two career-setup pages (`unknown`: Scenario Select with Next, Support Formation with Start Career!;
+they carry the Home tab bar), the white Downloading screen and a small Now Loading over a dimmed screen (`loading`),
+a tutorial event choice with no Effects button (`event_choice`); in `readers/turn`, turns 2 and 4 with "?" in the
+concert box (no countdown, no performance panel yet) and turn 5, the first with the countdown; in
+`readers/training`, the performance "+6" (Composure) the old `gain_small` cut refused.

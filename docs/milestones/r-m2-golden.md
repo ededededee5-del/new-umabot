@@ -145,3 +145,59 @@ Met: training, no wrong value, no mid-animation read, classify and training late
 
 golden-d is now dev; fixes go on dev; round 4 needs a new golden session (the Kitasan career continues from Classic
 Year Late February).
+
+## Perception fixes after round 3 (dev only)
+
+Made on dev (dev-a, golden-b, golden-c, dev-d, golden-d; 2,251 frames) in a worktree while golden-e was being recorded;
+golden-e and the reserve golden-f were not opened. Details and evidence in ADR 0007 (fourth pass) and the M2 ledger.
+
+1. Career-setup pages (scenario, trainee, legacy and deck select; 9 golden-d frames): every `home` and `result` rule
+   now forbids their own Back button (`setup_back`, bottom left: 1.0 on those pages, at most 0.39 on any dev home or
+   result frame), so they come out `unknown`. No new `Screen` member.
+2. Loading: the white "Downloading NN%" screen (`downloading`) and a small "Now Loading" over a dimmed screen with the
+   Quick and menu buttons over its ends (`now_loading_dim`, the clear "Loadin" part). Both now `loading`.
+3. Events: a choice without an Effects button (the tutorial event 4db37a) is `event_choice` by the icons of its last
+   two choice bars (every dev choice has both; the 13 dev frames with one bar are labelled `transition`).
+   **Not fixed:** 01b99f (labelled `event_dialogue`: a support event, text box greyed, no choice). Its anchors are
+   those of 14 dev frames labelled `transition` ("text box greyed between two lines"); a rule for it would call all
+   14 `event_dialogue`. By the labelling convention it looks like a transition frame. It stays `unknown`; the label
+   was not changed (ledger).
+4. Turn reader before the Grand Concert starts (turns 1-4: "?" in the concert box, no performance panel; 6 frames):
+   the "?" is a glyph (`concert_mark`); the reading has `concert_in` None and `performance` None, and the turn comes
+   from the Make Debut goal, due on turn 12 (turn = 12 - turns left; all 37 Pre-Debut dev frames of two careers agree,
+   31 of them by the countdown too; ruling in the ledger). A countdown blended over the "?" (15 % or more) or a box
+   faded half way is Unsure.
+5. The performance "+6" (08816e): `gain_small` re-cut from every dev session; a new swap grid over that 6 passes, as
+   do the gain and failure grids.
+6. Latency: the date line by glyphs (`turn_date`, one glyph per word, read on the line's brightest channel) and the
+   mood NORMAL by glyph (`turn_mood` re-cut). A turn read is one recognition run (the goal) unless a glyph refuses.
+7. Transition frames called a screen (not a target): golden-d 34 -> 33 (a setup page in a fade). The rest have their
+   anchors fully drawn mid-animation (12 dialogs fading, 9 training screens, 4 event lines, 2 turn screens, 2 race
+   lists, 1 each of concert, event choice, lessons, result) and were left as they are.
+
+`umabot bench-perception --split dev`, at the base (d2135ec, 11:06) and on this branch (14:13), game running:
+
+| Measure | Base | This branch |
+|---|---|---|
+| Screens (1,646 labelled frames) | 1,633 (99.21 %) | 1,645 (99.94 %; 01b99f) |
+| Transition frames called a screen (605) | 123 | 122 |
+| Turn reader, every field (216 labelled frames) | 210 exact, 6 unsure | 216 exact |
+| Training, every field (444 settled frames) | 443 exact, 1 unsure | 444 exact |
+| Mid-animation training frames read | 0 / 43 | 0 / 43 |
+| Wrong values, any field | 0 | 0 |
+| Latency p50 / p95: classify, turn, training | 57.5 / 94.3, 197.6 / 317.8, 75.2 / 150.9 ms | 41.0 / 82.3, 108.7 / 212.9, 52.4 / 124.1 ms |
+
+Latency, base and branch interleaved twice (full dev bench, 13:10-13:34; the machine's load varied run to run):
+
+| | Base | This branch | Target |
+|---|---|---|---|
+| Turn read p50 / p95 | 210 / 307, 158 / 303 ms | 129 / 192, 107 / 204 ms | p95 ≤ 300 |
+| Facility read p50 / p95 | 77 / 156, 60 / 127 ms | 61 / 107, 56 / 120 ms | p95 ≤ 200 |
+| Classify p50 / p95 | 59 / 92, 49 / 94 ms | 50 / 68, 46 / 86 ms | p95 ≤ 50 |
+
+Paired in one process (each turn frame read A B B A): date and NORMAL by OCR p50 / p95 207 / 280 ms, by glyphs
+162 / 216 ms; the same turn on every frame.
+
+Left: 01b99f (above); the classifier's p95 on dev under this load is over its 50 ms target (it met it on golden-d,
+42 ms); a new career raises refusals until its frames are cut (a date word or a mood not seen yet goes to OCR, as a URA
+finale date line does). Round 4 is measured on golden-e.

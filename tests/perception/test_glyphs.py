@@ -64,7 +64,7 @@ def perf_plus(img: np.ndarray, row: str) -> tuple[int, int]:
 
 
 @functools.cache
-def _golden(fid: str) -> np.ndarray:  # "c:<id>" is a golden-c frame (now dev), else golden-b
+def _golden(fid: str) -> np.ndarray:  # "c:<id>" is a golden-c frame, "d:<id>" golden-d (both now dev), else golden-b
     session, _, stem = fid.rpartition(":")
     img = cv2.imread(str(READERS / f"golden-{session or 'b'}-{stem}.png"))
     assert img is not None, fid
@@ -96,6 +96,12 @@ def test_reads_the_gains_ocr_refused(gain: Font, fid: str, column: str, value: i
 def test_reads_the_performance_thirty(small: Font) -> None:  # golden round 2: 3 0.90 vs 8 0.77 on the old cut
     img = golden("c:b88ebe3b26d3")
     assert {p: read_plus_number(img, small, perf_plus(img, p), p).value for p in ("da", "vi")} == {"da": 30, "vi": 30}
+
+
+def test_reads_the_performance_six(small: Font) -> None:  # golden round 3: 6 0.87 vs 3 0.75 on the old cut
+    img = golden("d:08816e825c0b")  # Wit Lvl 1, Composure +6 (golden-d, now dev)
+    r = read_plus_number(img, small, perf_plus(img, "co"), "co")
+    assert (r.value, r.text) == (6, "+6")
 
 
 def test_reads_every_gain_on_a_frame(gain: Font, small: Font) -> None:
@@ -258,6 +264,27 @@ def test_a_swapped_digit_never_reads_as_the_original(
     _swap(case, slot, new, variant, dx, dy, alpha)
 
 
+def test_a_swapped_performance_six_never_reads_six(small: Font) -> None:
+    """The re-cut performance font (golden round 3) on the "+6" it now reads: every other digit, every variant, pasted
+    over the 6 (shifted up to 1 px, half or fully opaque) gives Unsure or another number, never 6."""
+    base = golden("d:08816e825c0b")
+    near = perf_plus(base, "co")
+    x, y, _, _ = _box_of_digit(base, small, near, 0)
+    for new in "012345789":
+        for g in small.glyphs[new]:
+            h, w = g.mask.shape
+            on = g.mask.astype(bool)
+            for dx, dy, alpha in itertools.product((-1, 0, 1), (-1, 0, 1), (0.5, 0.75, 1.0)):
+                img = base.copy()
+                region = img[y + dy : y + dy + h, x + dx : x + dx + w]
+                region[on] = (alpha * g.image[on] + (1 - alpha) * region[on]).astype(np.uint8)
+                try:
+                    r = read_plus_number(img, small, near, "co")
+                except Unsure:
+                    continue
+                assert r.value != 6, (new, g.sources[0], dx, dy, alpha)
+
+
 @pytest.mark.slow
 def test_every_swap_on_the_grid_never_reads_as_the_original() -> None:  # the property above, exhaustively
     variants = {c: len(v) for c, v in _gain_font().glyphs.items()}
@@ -276,11 +303,13 @@ def test_every_font_is_shipped() -> None:
         "banner_level",
         "banner_word",
         "concert_digit",
+        "concert_mark",
         "concert_word",
         "failure",
         "gain",
         "gain_small",
         "turn_cap",
+        "turn_date",
         "turn_goal",
         "turn_mood",
         "turn_perf",

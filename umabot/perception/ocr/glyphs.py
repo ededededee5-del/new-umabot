@@ -166,6 +166,8 @@ class Font:
     # its mask; 255 = no check. Light fonts set it: their glyphs sit on a flat colour, so stray ink beside a glyph
     # (another digit half blended in, a sparkle) refuses it even when the glyph itself still matches
     prefix_absent: float = 0.0  # plus fonts with a chevron: a chevron scoring below this is not there
+    fit: bool = False  # solid: only chars whose ink fits the blob's size compete (whole words of many lengths: "Jun"
+    # matches the start of "Junior" at 0.97, but a 39 px blob can't be a 25 px word, so it is no runner-up)
 
     @functools.cached_property
     def digit_bank(self) -> _Bank:
@@ -174,6 +176,18 @@ class Font:
     @functools.cached_property
     def char_bank(self) -> _Bank:
         return _bank(tuple(g for v in self.glyphs.values() for g in v))
+
+    @functools.cached_property
+    def _fit_banks(self) -> dict[tuple[int, int], _Bank | None]:
+        return {}
+
+    def fit_bank(self, w: int, h: int) -> _Bank | None:
+        """The variants whose own ink fits a w x h blob (`fits`), packed like `char_bank`; None when none does. A
+        `fit` font scores only these on a blob: a whole-word font then scores a few words, not all of them."""
+        if (w, h) not in self._fit_banks:
+            near = tuple(g for v in self.glyphs.values() for g in v if fits(g, (0, 0, w, h), self.ink))
+            self._fit_banks[(w, h)] = _bank(near) if near else None
+        return self._fit_banks[(w, h)]
 
 
 @dataclass(frozen=True)
@@ -241,6 +255,7 @@ def load_font(directory: Path) -> Font:
         light=bool(lay.get("light", False)),
         residual=float(th.get("residual", 255.0)),
         prefix_absent=float(th.get("prefix_absent", 0.0)),
+        fit=bool(lay.get("fit", False)),
     )
 
 
@@ -402,6 +417,25 @@ def light_text(region: np.ndarray, field: str) -> np.ndarray:
     return np.dstack([out, out, out])
 
 
+def max_channel(region: np.ndarray) -> np.ndarray:
+    """Dark text with a white rim on a light, translucent colour (the turn screen's date line) as grey: each pixel's
+    brightest channel, in three equal channels. A brown letter stays dark (its red channel ~130); its white rim, a
+    lavender pill and a saturated summer sky behind it all go bright (>= 200), so the colour behind drops out."""
+    m = region.max(axis=2)
+    return np.dstack([m, m, m])
+
+
+def dark_region(
+    img: np.ndarray, box: tuple[int, int, int, int], field: str
+) -> tuple[np.ndarray, tuple[int, int, int, int]]:
+    """`max_channel` of `box` plus LIGHT_MARGIN on every side, and the box inside it (as `light_region`)."""
+    x, y, w, h = box
+    m = LIGHT_MARGIN
+    if x < m or y < m or x + w + m > img.shape[1] or y + h + m > img.shape[0]:
+        raise Unsure(field, f"box {box} at the frame edge")
+    return max_channel(img[y - m : y + h + m, x - m : x + w + m]), (m, m, w, h)
+
+
 def light_region(
     img: np.ndarray, box: tuple[int, int, int, int], field: str
 ) -> tuple[np.ndarray, tuple[int, int, int, int]]:
@@ -444,16 +478,20 @@ class SolidRead:
 def part_scores(img: np.ndarray, font: Font, part: tuple[int, int, int, int]) -> list[SlotScore]:
     """Every char's best score on one ink blob (variants placed by their offset from the blob's top-left), best
     first. When the font's packed box sticks out of the image there (whole words of very different widths, such as
-    "turn(s)" and "after this turn"), each variant is scored on its own (`best_at`), so those that fit still count."""
-    bank, ox, oy, s = font.char_bank, part[0], part[1], font.slack
-    fits = (
+    "turn(s)" and "after this turn"), each variant is scored on its own (`best_at`), so those that fit still count.
+    A `fit` font scores only the variants whose ink fits the blob's size (`Font.fit_bank`); none: no scores."""
+    bank = font.fit_bank(part[2], part[3]) if font.fit else font.char_bank
+    if bank is None:
+        return []
+    ox, oy, s = part[0], part[1], font.slack
+    inside = (
         ox + bank.x0 - s >= 0
         and oy + bank.y0 - s >= 0
         and ox + bank.x0 + bank.w + s <= img.shape[1]
         and oy + bank.y0 + bank.h + s <= img.shape[0]
     )
     scores = (
-        bank_scores(img, bank, ox, oy, s) if fits else [best_at(img, g, ox + g.dx, oy + g.dy, s) for g in bank.glyphs]
+        bank_scores(img, bank, ox, oy, s) if inside else [best_at(img, g, ox + g.dx, oy + g.dy, s) for g in bank.glyphs]
     )
     best: dict[str, SlotScore] = {}
     for sc in scores:
@@ -467,7 +505,9 @@ def char_at(
 ) -> tuple[SlotScore, float]:
     """The char of a solid font on one blob (`part`, reference px) and its lead over the runner-up. Raises
     Unsure(field) unless it matches clearly: accept, margin, max_diff, and the blob is the size of that char's ink."""
-    ranked = part_scores(img, font, part)
+    ranked = part_scores(img, font, part)  # a `fit` font: only chars whose ink fits the blob
+    if not ranked:
+        raise Unsure(field, f"{where}: a {part[2]}x{part[3]} blob is the size of no char")
     best = ranked[0]
     second = ranked[1].score if len(ranked) > 1 else -1.0
     rival = f"{ranked[1].char} {second:.2f}" if len(ranked) > 1 else "no other char"
@@ -502,6 +542,12 @@ def read_solid_number(img: np.ndarray, font: Font, box: tuple[int, int, int, int
         text += best.char
         low, lead = min(low, best.score), min(lead, ahead)
     return SolidRead(text, low, lead)
+
+
+def fits(glyph: Glyph, part: tuple[int, int, int, int], ink: int) -> bool:
+    """Whether a blob (`part`) is the size of `glyph`'s own ink, within BLOB_FIT px each way."""
+    iw, ih = ink_size(glyph, ink)
+    return abs(part[2] - iw) <= BLOB_FIT and abs(part[3] - ih) <= BLOB_FIT
 
 
 def ink_size(glyph: Glyph, ink: int) -> tuple[int, int]:

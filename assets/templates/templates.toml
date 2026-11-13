@@ -194,6 +194,33 @@ box = [1488, 990, 240, 46]
 threshold = 0.85  # dev: those 3 frames 1.0; everything else <= 0.36
 search = [1468, 972, 280, 82]
 
+# --- golden round 3 fixes (golden-d, now dev): one block --------------------------------------------------------
+[setup_back]  # the Back button of the career-setup pages (scenario, trainee, legacy, deck select), golden-d 2bef5bd1b534
+box = [180, 890, 72, 40]  # (its inside: the label on the opaque white button). Those pages carry the Home tab bar
+threshold = 0.85  # and a big Next, so home/result forbid this. dev: those 9 pages 1.0; home <= 0.36, result <= 0.39
+search = [150, 860, 132, 100]
+
+[downloading]  # "Downloading" on the white download screen, golden-d 90e68ad41582
+box = [174, 987, 135, 28]
+threshold = 0.85  # dev: loading frames 1.0 (14); every other labelled frame <= 0.56
+search = [150, 960, 200, 80]
+
+[now_loading_dim]  # "Loadin(g)" of "Now Loading...", golden-d a09579d92adc: there it is half transparent over a dimmed
+box = [774, 1029, 84, 30]  # screen, the Quick button over "Now" and the menu button over "g..."; this part is clear
+threshold = 0.85  # dev: that frame 1.0, the usual loading screen 0.95-0.96; other labelled frames <= 0.61
+search = [744, 1000, 144, 90]
+
+[choice_icon]  # icon at the left of the last choice bar (just above the text box), golden-d 4db37ad8bce5
+box = [274, 737, 36, 36]
+threshold = 0.85  # dev: every event_choice 1.0 (48: 2 or 3 choices); event_dialogue <= 0.58, others <= 0.70
+search = [254, 717, 76, 76]
+
+[choice_icon_upper]  # the same icon on the choice bar above it (a second choice), golden-d 4db37ad8bce5
+box = [274, 626, 36, 36]  # dev: every event_choice 0.99; a frame with one bar is labelled transition (13 frames)
+threshold = 0.85
+search = [254, 606, 76, 76]
+# --- end of the golden round 3 block -----------------------------------------------------------------------------
+
 [next_chibi]  # "Next" on the after-race Next button that carries the trainee's chibi, from dev-d frame ccca4ff88869
 box = [521, 1014, 62, 20]  # (URA Finale races: no Watch Concert beside it); the chibi itself is left out
 threshold = 0.85  # dev: alone 1.0, beside Watch Concert 0.96-0.97; other screens <= 0.42

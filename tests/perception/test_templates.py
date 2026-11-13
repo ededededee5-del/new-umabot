@@ -40,10 +40,11 @@ EXPECTED = {
     "hdr_training": {"training_preview", "event_dialogue"},  # an event during training keeps the Training header
     "infirmary_off": {"career_turn"},
     "infirmary_off_summer": {"career_turn"},  # summer-camp turn screen only
-    # The Home screen's team-rank badge and bottom tab bar; the Continue Career dialog opens over Home, lightly dimmed.
-    "home_team_rank": {"home", "continue_career"},
-    "home_tab": {"home", "continue_career"},
-    "scout_tab": {"home", "continue_career"},
+    # The Home screen's team-rank badge and bottom tab bar; the Continue Career dialog opens over Home, lightly dimmed;
+    # the career-setup pages (unknown: not catalogued) carry them too (home forbids their Back button, setup_back).
+    "home_team_rank": {"home", "continue_career", "unknown"},
+    "home_tab": {"home", "continue_career", "unknown"},
+    "scout_tab": {"home", "continue_career", "unknown"},
     "menu_button": {
         "career_turn",
         "concert",
@@ -56,7 +57,7 @@ EXPECTED = {
         "training_preview",
         "unknown",  # the Race Recommendations dialog
     },
-    "next_button": {"result"},
+    "next_button": {"result", "unknown"},  # unknown: the career-setup pages' Next (result forbids setup_back)
     "next_chibi": {"result"},  # the after-race Next with the trainee's chibi (alone, or beside Watch Concert)
     "now_loading": {"loading"},
     "now_loading_wide": {"loading"},  # the loading screen filling the whole window (landscape)
@@ -96,6 +97,13 @@ EXPECTED = {
     "skills_confirm": {"skill_list"},
     "choice_row": {"event_choice"},
     "lesson_cost": {"lessons"},
+    # Golden round 3 (golden-d, now dev). The career-setup pages (unknown: not catalogued) have their own Back button,
+    # bottom left; it keeps them from being called home or result.
+    "setup_back": {"unknown"},
+    "downloading": {"loading"},  # the white "Downloading NN%" screen
+    "now_loading_dim": {"loading"},  # "Loadin(g)", the part of "Now Loading..." no button covers
+    "choice_icon": {"event_choice"},  # the icons of the last two choice bars (every dev choice has 2 or 3)
+    "choice_icon_upper": {"event_choice"},
 }
 TRANSITION = "transition"
 
