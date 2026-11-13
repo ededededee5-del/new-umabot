@@ -60,3 +60,32 @@ header). Classifier vs verified labels on dev-a: 394/398; the 4 misses are fade 
 
 Race Recommendations dialog; "TECHNIQUE/SONG LEARNED!" and "HINT Lvl UP!" splashes (labelled `transition`; they
 went on by themselves); goal banner "N Turns to Reach Goal" (transition).
+
+## Training screen (Task 8)
+
+All 112 dev-a `training_preview` frames carry verified field labels (facility, level, the six gains, failure,
+Grand Concert performance gain, bond colours, card hints, hinted facilities, and `settled`). Values were checked by
+eye on review sheets; three settled frames that OCR can't read cleanly were labelled by eye.
+
+- **Fact C3 (bond colours), settled as far as dev-a reaches:** the bar under each support card is a 5-segment gauge.
+  Blue up to 52 % full was seen, green from 58 % (3 segments) to 74 %; the colour changes at the 3rd segment, i.e.
+  blue < 60, green 60–79. Orange (80+) and a full bar ("max") were not reached in this early Career; the reader
+  allows them by the game's known order and the golden session must confirm their hue (marked *verify* in the
+  reader). An empty bar is slate grey and counts as blue at 0 %.
+- The Grand Concert character with brown twin-tails and a purple bow shows up on facilities with no bond bar; she is
+  not a support card and has no bond. Portraits without a bar are skipped.
+- Each Grand Concert training adds points to exactly one performance type (one "+N" on the performance panel in all
+  98 settled frames).
+- A red "!" on a facility button means a card there has a skill hint; the same "!" sits on that card's portrait when
+  the facility is selected (seen on 2 frames; every other frame agrees: no badge, no card hint). The same badge also
+  appears on the Lessons button (race_day fixture).
+- Failure was 0 % on most frames and 2 % on four Power/Guts frames; 3 % was seen once on a bubble that was still
+  moving.
+- **Animations:** after a facility is picked, the "Failure N%" bubble bounces (its top moves between rows 757 and
+  790) and slides/fades between facilities, and the stat panel slides up into place. The banner and gains can
+  switch before the bubble arrives (b7d838: banner Speed, bubble still over Power). 14 of 112 frames were caught
+  mid-animation; the reader refuses all of them.
+
+Reader accuracy on dev-a (labelled frames): 0 wrong values; 98 settled frames, 95 read in full, 3 refused (a gain
+OCR couldn't read cleanly: "+5" read "+52" at 0.89, "+9" at 0.85, "+7" vs "+77"); gains read exactly 454 of 457
+(99.3 %), the other 3 refused. A digit-glyph matcher is left for Task 9 to decide, as planned.

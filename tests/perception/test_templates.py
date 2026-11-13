@@ -23,6 +23,10 @@ EXPECTED = {
     "continue_career_title": {"continue_career"},
     "effects_button": {"event_choice"},
     "event_banner": {"event_choice", "event_dialogue"},  # support-card events only
+    "gain_plus": {"training_preview"},
+    # The same red '!' marks a facility with a hint and the Lessons button when something is new (race_day fixture).
+    "hint_badge": {"training_preview", "race_day"},
+    "hint_card": {"training_preview"},  # only frames where the selected facility's card has a hint
     "hdr_career": {"career_turn", "event_choice", "event_dialogue", "race_day"},
     "hdr_concert": {"concert"},
     "hdr_learn": {"skill_list"},
@@ -94,6 +98,16 @@ def test_find_on_a_smaller_frame_scales_to_reference(tmp_path: Path) -> None:
     assert to_reference(small).shape == (1080, 1920, 3)
     m = lib.find(small, "shape")
     assert m is not None and abs(m.center[0] - 520) <= 3 and abs(m.center[1] - 315) <= 3
+
+
+def test_find_searches_a_given_box_instead_of_the_default(synthetic: tuple[TemplateLibrary, np.ndarray]) -> None:
+    lib, patch = synthetic
+    frame = noise(3)
+    frame[800:830, 1500:1540] = patch  # far outside the template's own search box
+    assert lib.find(frame, "patch") is None
+    m = lib.find(frame, "patch", search=(1450, 760, 140, 110))
+    assert m is not None and m.box[:2] == (1500, 800)
+    assert lib.find(frame, "patch", search=(100, 100, 140, 110)) is None
 
 
 def test_find_returns_none_when_absent(synthetic: tuple[TemplateLibrary, np.ndarray]) -> None:

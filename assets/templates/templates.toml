@@ -122,3 +122,18 @@ search = [140, 980, 170, 100]
 box = [300, 930, 100, 60]
 threshold = 0.85
 search = [270, 900, 160, 120]
+
+[hint_badge]  # red '!' on a facility button (a support card there has a skill hint); dev-a frame 21cd08
+box = [787, 810, 22, 26]
+threshold = 0.85
+search = [300, 780, 560, 130]
+
+[gain_plus]  # the '+' in front of a training gain (stat, skill points, Grand Concert performance); fs-20261112-195143-760
+box = [292, 678, 18, 20]
+threshold = 0.52  # dev-a: present 0.60-1.0, absent <= 0.45 (112 frames x 6 columns + 5 performance rows)
+search = [265, 660, 600, 50]  # the gain row; readers pass a narrower box per column or performance row
+
+[hint_card]  # red '!' on a support card portrait (that card has a skill hint); dev-a frame 21cd08
+box = [912, 157, 22, 24]
+threshold = 0.75  # dev-a: badges 0.87-0.90, no badge <= 0.50
+search = [880, 140, 80, 600]  # the support card column; readers pass one slot at a time

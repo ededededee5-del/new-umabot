@@ -67,16 +67,19 @@ class TemplateLibrary:
             self._images[name] = _gray(img)
         return self._images[name]
 
-    def _scores(self, frame: np.ndarray, name: str) -> tuple[np.ndarray, int, int]:
+    def _scores(
+        self, frame: np.ndarray, name: str, search: tuple[int, int, int, int] | None = None
+    ) -> tuple[np.ndarray, int, int]:
         tpl = self._image(name)
-        sx, sy, sw, sh = self.meta[name]["search"]
+        sx, sy, sw, sh = search if search is not None else self.meta[name]["search"]
         region = _gray(to_reference(frame)[sy : sy + sh, sx : sx + sw])
         if region.shape[0] < tpl.shape[0] or region.shape[1] < tpl.shape[1]:
             return np.zeros((0, 0), np.float32), sx, sy
         return cv2.matchTemplate(region, tpl, cv2.TM_CCOEFF_NORMED), sx, sy
 
-    def find(self, frame: np.ndarray, name: str) -> Match | None:
-        scores, sx, sy = self._scores(frame, name)
+    def find(self, frame: np.ndarray, name: str, search: tuple[int, int, int, int] | None = None) -> Match | None:
+        """Best match above the template's threshold, inside `search` (reference pixels) or its own search box."""
+        scores, sx, sy = self._scores(frame, name, search)
         if scores.size == 0:
             return None
         _, best, _, (x, y) = cv2.minMaxLoc(scores)

@@ -56,10 +56,60 @@ def test_turn_state_is_frozen() -> None:
 
 def test_facility_read_gains_need_every_stat_and_sp() -> None:
     gains = {**dict.fromkeys(STATS, 0), "sp": 5}
-    r = FacilityRead(facility="speed", level=1, gains=gains, failure=0, bonds=("blue",), hints=0, performance_gain={})
+    r = FacilityRead(
+        facility="speed",
+        level=1,
+        gains=gains,
+        failure=0,
+        bonds=("blue",),
+        bond_fill=(30,),
+        hints=0,
+        performance_gain={},
+    )
     assert r.gains["sp"] == 5
     with pytest.raises(ValidationError):
-        FacilityRead(facility="speed", level=1, gains={"speed": 1}, failure=0, bonds=(), hints=0, performance_gain={})
+        FacilityRead(
+            facility="speed",
+            level=1,
+            gains={"speed": 1},
+            failure=0,
+            bonds=(),
+            bond_fill=(),
+            hints=0,
+            performance_gain={},
+        )
+
+
+def _facility(**kw: object) -> FacilityRead:
+    base: dict[str, object] = {
+        "facility": "speed",
+        "level": 1,
+        "gains": {**dict.fromkeys(STATS, 0), "sp": 0},
+        "failure": 0,
+        "bonds": ("blue", "green"),
+        "bond_fill": (20, 65),
+        "hints": 0,
+        "performance_gain": {},
+    }
+    return FacilityRead(**{**base, **kw})  # type: ignore[arg-type]
+
+
+def test_facility_read_needs_one_fill_per_bond() -> None:
+    assert _facility().bond_fill == (20, 65)
+    with pytest.raises(ValidationError, match="bond_fill"):
+        _facility(bond_fill=(20,))
+
+
+@pytest.mark.parametrize("fill", [-1, 101])
+def test_facility_read_bond_fill_is_a_percent(fill: int) -> None:
+    with pytest.raises(ValidationError, match="bond_fill"):
+        _facility(bonds=("blue",), bond_fill=(fill,))
+
+
+def test_facility_read_performance_gain_keys_are_perf_types() -> None:
+    assert _facility(performance_gain={"da": 11}).performance_gain == {"da": 11}
+    with pytest.raises(ValidationError, match="performance_gain"):
+        _facility(performance_gain={"speed": 11})
 
 
 def test_require_range() -> None:

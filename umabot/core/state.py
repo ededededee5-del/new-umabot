@@ -62,13 +62,18 @@ class FacilityRead(_Frozen):
     level: int = Field(ge=1, le=5)
     gains: dict[str, int]  # every stat plus "sp"; 0 when the facility doesn't raise it
     failure: int = Field(ge=0, le=99)  # percent
-    bonds: tuple[Bond, ...]
-    hints: int = Field(ge=0, le=6)
-    performance_gain: dict[str, int]  # Grand Concert: type -> points
+    bonds: tuple[Bond, ...]  # one per support card bar, top to bottom
+    bond_fill: tuple[int, ...]  # how full each of those bars is, percent (≈ the bond value)
+    hints: int = Field(ge=0, le=6)  # cards on this facility showing a skill hint
+    performance_gain: dict[str, int]  # Grand Concert: type -> points; empty in other scenarios
 
     @model_validator(mode="after")
     def _check(self) -> FacilityRead:
         _keys_exactly(self.gains, (*STATS, "sp"), "gains")
         if any(v < 0 or v > 100 for v in self.gains.values()):
             raise ValueError(f"gains out of range: {self.gains}")
+        if len(self.bond_fill) != len(self.bonds) or any(f < 0 or f > 100 for f in self.bond_fill):
+            raise ValueError(f"bond_fill needs one percent per bond: {self.bonds} {self.bond_fill}")
+        if not set(self.performance_gain) <= set(PERF) or any(v < 1 for v in self.performance_gain.values()):
+            raise ValueError(f"performance_gain keys must be {PERF} with positive points: {self.performance_gain}")
         return self

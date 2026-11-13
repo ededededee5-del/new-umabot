@@ -1,0 +1,344 @@
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+import pytest
+
+from umabot.core.geometry import Rect, Viewport
+from umabot.core.state import STATS
+from umabot.device.port import Frame
+from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.ocr.rapid import Ocr
+from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.training import (
+    FACILITY_PTS,
+    bond_colour,
+    facility_fields,
+    hinted_facilities,
+    read_bonds,
+    read_facility,
+    read_selected,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+FIX = ROOT / "tests" / "fixtures" / "screens" / "training_preview"
+LIB = TemplateLibrary(ROOT / "assets" / "templates")
+VP = Viewport(client=Rect(left=0, top=0, width=1920, height=1080), game=Rect(left=0, top=0, width=1920, height=1080))
+
+
+def frame(img: np.ndarray) -> Frame:
+    return Frame(image=img, t=1.0, viewport=VP)
+
+
+def load(name: str) -> np.ndarray:
+    img = cv2.imread(str(FIX / name))
+    assert img is not None, name
+    return img
+
+
+def gains(**kw: int) -> dict[str, int]:
+    return {**dict.fromkeys((*STATS, "sp"), 0), **kw}
+
+
+# Values read by eye off each frame (see docs/milestones/r-m2-data.md).
+CASES: dict[str, dict[str, Any]] = {
+    "fs-20261112-195143-760.png": {
+        "facility": "speed",
+        "level": 1,
+        "gains": gains(speed=10, power=4, sp=5),
+        "failure": 0,
+        "performance_gain": {"da": 11},
+        "bonds": ("blue",),
+        "hints": 0,
+        "hinted": frozenset(),
+    },
+    "dev-a-21cd08.png": {
+        "facility": "wit",
+        "level": 2,
+        "gains": gains(speed=4, wit=10, sp=6),
+        "failure": 0,
+        "performance_gain": {"da": 7},
+        "bonds": ("blue",),
+        "hints": 1,
+        "hinted": frozenset({"wit"}),
+    },
+    "dev-a-187ace.png": {
+        "facility": "speed",
+        "level": 1,
+        "gains": gains(speed=16, power=8, sp=8),
+        "failure": 0,
+        "performance_gain": {"da": 19},
+        "bonds": ("blue", "blue", "blue", "blue"),
+        "hints": 0,
+        "hinted": frozenset({"wit"}),
+    },
+    "dev-a-7b766b.png": {
+        "facility": "stamina",
+        "level": 1,
+        "gains": gains(stamina=12, guts=9, sp=9),
+        "failure": 0,
+        "performance_gain": {"pa": 17},
+        "bonds": ("green", "blue", "blue"),
+        "hints": 0,
+        "hinted": frozenset(),
+    },
+    "dev-a-19694c.png": {  # grass and fence behind the card column: no bars there; failure bubble mid-slide
+        "facility": "guts",
+        "level": 1,
+        "gains": gains(speed=2, power=2, guts=7, sp=4),
+        "failure": 0,
+        "performance_gain": {"vi": 10},
+        "bonds": (),
+        "hints": 0,
+        "hinted": frozenset(),
+    },
+}
+FS = "fs-20261112-195143-760.png"
+
+
+@pytest.fixture(scope="module")
+def ocr() -> Ocr:
+    return Ocr()
+
+
+def test_facility_points_are_the_five_buttons() -> None:
+    assert list(FACILITY_PTS) == ["speed", "stamina", "power", "guts", "wit"]
+    xs = [p.x for p in FACILITY_PTS.values()]
+    assert xs == sorted(xs)
+    assert all(0.8 < p.y < 0.85 for p in FACILITY_PTS.values())
+
+
+@pytest.mark.parametrize(
+    "hue,fill,colour",
+    [(99, 0, "blue"), (99, 52, "blue"), (40, 60, "green"), (40, 79, "green"), (15, 80, "orange"), (15, 100, "max")],
+)
+def test_bond_colour(hue: int, fill: int, colour: str) -> None:
+    assert bond_colour(hue, fill) == colour
+
+
+@pytest.mark.parametrize("hue,fill", [(150, 50), (99, 75), (40, 20), (15, 30)])
+def test_bond_colour_that_disagrees_with_the_fill_is_unsure(hue: int, fill: int) -> None:
+    with pytest.raises(Unsure, match="bond"):
+        bond_colour(hue, fill)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", sorted(CASES))
+def test_reads_selected_facility(ocr: Ocr, name: str) -> None:
+    case = CASES[name]
+    assert read_selected(frame(load(name)), ocr) == (case["facility"], case["level"])
+
+
+MID_SLIDE = "dev-a-19694c.png"
+
+
+@pytest.mark.parametrize("name", sorted(CASES))
+def test_reads_bonds(name: str) -> None:
+    bonds, fills = read_bonds(frame(load(name)))
+    assert bonds == CASES[name]["bonds"] and len(fills) == len(bonds)
+
+
+@pytest.mark.slow
+def test_failure_bubble_mid_slide_is_unsure(ocr: Ocr) -> None:
+    with pytest.raises(Unsure, match="failure"):
+        read_facility(frame(load(MID_SLIDE)), ocr, LIB)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", sorted(set(CASES) - {MID_SLIDE}))
+def test_reads_facility(ocr: Ocr, name: str) -> None:
+    case = CASES[name]
+    r = read_facility(frame(load(name)), ocr, LIB)
+    assert (r.facility, r.level) == (case["facility"], case["level"])
+    assert r.gains == case["gains"]
+    assert r.failure == case["failure"]
+    assert r.performance_gain == case["performance_gain"]
+    assert r.bonds == case["bonds"]
+    assert r.hints == case["hints"]
+    assert len(r.bond_fill) == len(r.bonds)
+
+
+@pytest.mark.parametrize("name", sorted(CASES))
+def test_hinted_facilities(name: str) -> None:
+    assert hinted_facilities(frame(load(name)), LIB) == CASES[name]["hinted"]
+
+
+@pytest.mark.slow
+def test_green_bar_fill_is_in_the_green_band(ocr: Ocr) -> None:
+    r = read_facility(frame(load("dev-a-7b766b.png")), ocr, LIB)
+    assert 60 <= r.bond_fill[0] <= 79
+    assert all(f < 60 for f in r.bond_fill[1:])
+
+
+@pytest.mark.slow
+def test_expected_facility_must_match_the_banner(ocr: Ocr) -> None:
+    with pytest.raises(Unsure, match="selected"):
+        read_facility(frame(load(FS)), ocr, LIB, expect="wit")
+
+
+@pytest.mark.slow
+def test_empty_column_is_zero(ocr: Ocr) -> None:
+    img = load(FS).copy()
+    img[664:704, 465:560] = img[664:704, 465:466]  # smear the background over the power column's "+4"
+    assert read_facility(frame(img), ocr, LIB).gains == gains(speed=10, sp=5)
+
+
+@pytest.mark.slow
+def test_card_hints_must_agree_with_the_button_badge(ocr: Ocr) -> None:
+    img = load("dev-a-21cd08.png").copy()
+    img[150:192, 900:950] = img[150:192, 899:900]  # hide the card's '!' but keep the Wit button's
+    with pytest.raises(Unsure, match="hints"):
+        read_facility(frame(img), ocr, LIB)
+
+
+@pytest.mark.slow
+def test_no_gain_at_all_is_unsure(ocr: Ocr) -> None:  # every training raises something
+    img = load(FS).copy()
+    img[664:700, 270:850] = img[664:700, 269:270]
+    with pytest.raises(Unsure, match="gains"):
+        read_facility(frame(img), ocr, LIB)
+
+
+@pytest.mark.slow
+def test_two_digit_gain_reads(ocr: Ocr) -> None:
+    assert read_facility(frame(load("dev-a-187ace.png")), ocr, LIB).gains["speed"] == 16
+
+
+@pytest.mark.slow
+def test_garbled_gain_is_unsure(ocr: Ocr) -> None:
+    img = load(FS).copy()
+    rng = np.random.default_rng(7)
+    img[672:702, 312:362] = rng.integers(0, 255, (30, 50, 3), dtype=np.uint8)  # keep the '+', scramble "10"
+    with pytest.raises(Unsure, match="speed"):
+        read_facility(frame(img), ocr, LIB)
+
+
+@pytest.mark.slow
+def test_failure_99_reads(ocr: Ocr) -> None:
+    img = load(FS).copy()
+    bubble = img[800, 300].copy()  # the bubble's own blue, beside the text
+    img[786:812, 304:372] = bubble
+    cv2.putText(img, "99%", (310, 808), cv2.FONT_HERSHEY_DUPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA)
+    assert read_facility(frame(img), ocr, LIB).failure == 99
+
+
+@pytest.mark.slow
+def test_stat_panel_still_sliding_in_is_unsure(ocr: Ocr) -> None:
+    img = load(FS).copy()
+    img[662:800, 250:860] = load(FS)[640:778, 250:860]  # gains row and panel 22 px low, as on dev-a frame 6f7b08
+    with pytest.raises(Unsure, match="gains"):
+        read_facility(frame(img), ocr, LIB)
+
+
+@pytest.mark.slow
+def test_bubble_that_bounced_lower_still_reads(ocr: Ocr) -> None:
+    img = load(FS).copy()
+    img[772:838, 250:425] = load(FS)[761:827, 250:425]  # the bubble 11 px lower, as mid-bounce
+    assert read_facility(frame(img), ocr, LIB).failure == 0
+
+
+@pytest.mark.slow
+def test_bubble_off_its_button_is_unsure(ocr: Ocr) -> None:
+    img = load(FS).copy()
+    img[765:830, 270:430] = load(FS)[765:830, 250:410]  # the bubble 20 px right of the speed button, as mid-slide
+    with pytest.raises(Unsure, match="failure"):
+        read_facility(frame(img), ocr, LIB)
+
+
+@pytest.mark.slow
+def test_missing_failure_bubble_is_unsure(ocr: Ocr) -> None:
+    img = load(FS).copy()
+    img[760:815, 285:390] = img[760:815, 284:285]  # no bubble above the speed button
+    with pytest.raises(Unsure, match="failure"):
+        read_facility(frame(img), ocr, LIB)
+
+
+@pytest.mark.slow
+def test_garbled_banner_is_unsure(ocr: Ocr) -> None:
+    img = load(FS).copy()
+    img[168:196, 225:425] = img[168:196, 224:225]
+    with pytest.raises(Unsure, match="selected"):
+        read_selected(frame(img), ocr)
+
+
+@pytest.mark.slow
+def test_bar_in_an_unknown_colour_is_unsure(ocr: Ocr) -> None:
+    img = load(FS).copy()
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    bar = hsv[230:248, 858:926]
+    bar[..., 0] = np.where(bar[..., 1] > 90, 150, bar[..., 0])  # repaint the blue fill purple
+    img = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+    with pytest.raises(Unsure, match="bond"):
+        read_facility(frame(img), ocr, LIB)
+
+
+@pytest.mark.slow
+def test_facility_fields_round_trip(ocr: Ocr) -> None:
+    f = facility_fields(read_facility(frame(load("dev-a-7b766b.png")), ocr, LIB))
+    assert f == {
+        "facility": "stamina",
+        "level": 1,
+        "g_speed": 0,
+        "g_stamina": 12,
+        "g_power": 0,
+        "g_guts": 9,
+        "g_wit": 0,
+        "g_sp": 9,
+        "failure": 0,
+        "perf": "pa+17",
+        "bonds": "green,blue,blue",
+        "hints": 0,
+    }
+
+
+DATASETS = ROOT / "datasets"
+MAX_UNSURE_SETTLED = 0.05  # share of settled frames the reader may refuse (it re-reads the next frame)
+
+
+def _labelled_facilities():  # type: ignore[no-untyped-def]
+    if not (DATASETS / "sessions.json").exists():
+        return []
+    from umabot.perception.dataset import Dataset
+
+    return [r for r in Dataset(DATASETS).frames(split="dev", screen="training_preview") if "settled" in r.fields]
+
+
+@pytest.mark.slow
+def test_dev_facility_frames_are_read_right_or_refused(ocr: Ocr) -> None:
+    """Every labelled dev frame: settled ones read exactly (or Unsure, rarely); moving ones always Unsure."""
+    from umabot.perception.dataset import Dataset
+
+    recs = _labelled_facilities()
+    if not recs:
+        pytest.skip("no labelled training frames in datasets/")
+    ds = Dataset(DATASETS)
+    wrong, refused, read_moving = [], [], []
+    for rec in recs:
+        try:
+            got = facility_fields(read_facility(frame(ds.image(rec.id)), ocr, LIB))
+        except Unsure as e:
+            if rec.fields["settled"]:
+                refused.append(f"{rec.id[:8]} {e}")
+            continue
+        if not rec.fields["settled"]:
+            read_moving.append(rec.id[:8])
+        elif got != {k: rec.fields[k] for k in got}:
+            wrong.append(f"{rec.id[:8]} got {got}")
+    settled = sum(1 for r in recs if r.fields["settled"])
+    assert not wrong, wrong
+    assert not read_moving, f"read a frame mid-animation: {read_moving}"
+    assert len(refused) <= MAX_UNSURE_SETTLED * settled, refused
+
+
+def test_dev_hinted_facilities_match_their_labels() -> None:
+    from umabot.perception.dataset import Dataset
+
+    recs = _labelled_facilities()
+    if not recs:
+        pytest.skip("no labelled training frames in datasets/")
+    ds = Dataset(DATASETS)
+    bad = [
+        r.id[:8] for r in recs if ",".join(sorted(hinted_facilities(frame(ds.image(r.id)), LIB))) != r.fields["hinted"]
+    ]
+    assert not bad, bad
