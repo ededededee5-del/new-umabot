@@ -2,11 +2,125 @@
 
 from __future__ import annotations
 
+import ctypes
+import statistics
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Annotated
+
+import cv2
 import typer
 
 import umabot
+from umabot.core.config import ROOT, ConfigError, UmabotConfig, load_config
+from umabot.core.geometry import ref_to_norm
+from umabot.device.calibrate import CalibrationError
+from umabot.device.port import Device, GameUnavailable, StopRequested
+from umabot.navigation.actor import Actor
+from umabot.telemetry.log import new_run
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Umabot: Umamusume Career bot (Steam).")
+
+ConfigOpt = Annotated[Path, typer.Option("--config", help="Path to umabot.yaml")]
+DEFAULT_CONFIG = ROOT / "config" / "umabot.yaml"
+RUNS_DIR_OVERRIDE: Path | None = None  # tests point run folders somewhere temporary
+LIVE_REFUSED = "Live clicks are off (safety.dry_run is true in config/umabot.yaml)."
+
+
+class GameNotFound(Exception):
+    """The Umamusume window isn't open."""
+
+
+@dataclass
+class Session:
+    device: Device
+    actor: Actor
+    close: Callable[[], None]
+
+
+def open_session(cfg: UmabotConfig, live: bool) -> Session:
+    """Wire the real Steam device. `live` is only honoured when the config allows it (checked by the caller too)."""
+    from umabot.device.steam.capture import Capturer, FrameSource, PrintWindowSource, WgcSource
+    from umabot.device.steam.device import ScreenMouse, SteamDevice
+    from umabot.device.steam.hotkeys import Controls
+    from umabot.device.steam.input import DryRunMouse, SendInputMouse
+    from umabot.device.steam.window import GameWindow
+    from umabot.perception.match.templates import TemplateLibrary
+    from umabot.perception.ocr.rapid import Ocr
+
+    window = GameWindow.find(cfg.game)
+    if window is None:
+        raise GameNotFound("Umamusume window not found. Start the game first.")
+    fallback = PrintWindowSource(window)
+    wgc = WgcSource(window) if cfg.capture.backend == "wgc" else None
+    primary: FrameSource = wgc if wgc is not None else fallback
+    capturer = Capturer(window, primary, fallback, cfg.capture, log=typer.echo)
+    controls = Controls(cfg.safety.pause_key, cfg.safety.stop_key, log=typer.echo)
+    controls.start_listener()
+    mouse: ScreenMouse
+    if live and not cfg.safety.dry_run:
+        mouse = SendInputMouse(window, cfg.safety, cfg.input, controls, log=typer.echo)
+    else:
+        mouse = DryRunMouse(log=lambda s: typer.echo(f"{s} (dry run)"))
+    device = SteamDevice(window, capturer, mouse, cfg.input, ref_width=cfg.game.ref_width)
+    templates = cfg.paths.templates_dir if cfg.paths.templates_dir.is_absolute() else ROOT / cfg.paths.templates_dir
+    actor = Actor(device, TemplateLibrary(templates), Ocr(), log=typer.echo)
+
+    def close() -> None:
+        controls.stop_listener()
+        if wgc is not None:
+            wgc.close()
+
+    if wgc is not None:
+        time.sleep(0.3)  # let the first WGC frame arrive
+    return Session(device=device, actor=actor, close=close)
+
+
+def _load(path: Path) -> UmabotConfig:
+    try:
+        return load_config(path)
+    except ConfigError as e:
+        typer.echo(str(e))
+        raise typer.Exit(1) from e
+
+
+def _runs_dir(cfg: UmabotConfig) -> Path:
+    if RUNS_DIR_OVERRIDE is not None:
+        return RUNS_DIR_OVERRIDE
+    return cfg.paths.runs_dir if cfg.paths.runs_dir.is_absolute() else ROOT / cfg.paths.runs_dir
+
+
+def _session(cfg: UmabotConfig, live: bool) -> Session:
+    try:
+        return open_session(cfg, live)
+    except GameNotFound as e:
+        typer.echo(str(e))
+        raise typer.Exit(1) from e
+
+
+def _rss_mb() -> float:
+    class _PMC(ctypes.Structure):
+        _fields_ = [
+            ("cb", ctypes.c_ulong),
+            ("PageFaultCount", ctypes.c_ulong),
+            ("PeakWorkingSetSize", ctypes.c_size_t),
+            ("WorkingSetSize", ctypes.c_size_t),
+            ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+            ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+            ("PagefileUsage", ctypes.c_size_t),
+            ("PeakPagefileUsage", ctypes.c_size_t),
+        ]
+
+    pmc = _PMC()
+    pmc.cb = ctypes.sizeof(pmc)
+    handle = ctypes.windll.kernel32.GetCurrentProcess()
+    ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(pmc), pmc.cb)
+    return float(pmc.WorkingSetSize) / (1024 * 1024)
 
 
 @app.callback()
@@ -18,3 +132,97 @@ def main() -> None:
 def version() -> None:
     """Print the bot's version."""
     typer.echo(f"umabot {umabot.__version__}")
+
+
+@app.command()
+def calibrate(config: ConfigOpt = DEFAULT_CONFIG) -> None:
+    """Find the game window, detect the game area and save the frame used."""
+    cfg = _load(config)
+    s = _session(cfg, live=False)
+    try:
+        f = s.device.frame()
+    except (CalibrationError, GameUnavailable) as e:
+        typer.echo(f"calibration failed: {e}")
+        raise typer.Exit(1) from e
+    finally:
+        s.close()
+    c, g = f.viewport.client, f.viewport.game
+    typer.echo(f"client {c.left},{c.top} {c.width}x{c.height}")
+    typer.echo(f"game {g.left},{g.top} {g.width}x{g.height}")
+    typer.echo(f"scale {g.width / cfg.game.ref_width:.3f}")
+    run = new_run(_runs_dir(cfg))
+    cv2.imwrite(str(run.dir / "calibrate.png"), f.image)
+    typer.echo(f"frame saved: {run.dir / 'calibrate.png'}")
+
+
+@app.command("bench-capture")
+def bench_capture(seconds: float = 5.0, config: ConfigOpt = DEFAULT_CONFIG) -> None:
+    """Measure capture speed: distinct frames per second, frame age at hand-out, RAM."""
+    cfg = _load(config)
+    s = _session(cfg, live=False)
+    seen: set[float] = set()
+    ages: list[float] = []
+    try:
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            f = s.device.frame()
+            ages.append(max(0.0, (time.monotonic() - f.t) * 1000))
+            seen.add(f.t)
+            time.sleep(0.005)
+    except (CalibrationError, GameUnavailable) as e:
+        typer.echo(f"capture failed: {e}")
+        raise typer.Exit(1) from e
+    finally:
+        s.close()
+    p95 = statistics.quantiles(ages, n=20)[-1] if len(ages) >= 2 else ages[0]
+    typer.echo(f"fps {len(seen) / seconds:.1f} (target {cfg.capture.min_fps:.0f})")
+    typer.echo(f"frame age p50 {statistics.median(ages):.0f} ms, p95 {p95:.0f} ms")
+    typer.echo(f"RAM {_rss_mb():.0f} MB")
+
+
+@app.command()
+def tap(
+    ref: Annotated[tuple[int, int], typer.Option(help="Point in the 1920x1080 reference frame: X Y")],
+    label: Annotated[str, typer.Option(help="What the tap is for (logged)")],
+    live: Annotated[bool, typer.Option("--live", help="Really click (needs safety.dry_run: false)")] = False,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """One tap through the Actor (carat guard included). Dry unless --live and the config allows it."""
+    cfg = _load(config)
+    if live and cfg.safety.dry_run:
+        typer.echo(LIVE_REFUSED)
+        raise typer.Exit(1)
+    s = _session(cfg, live=live)
+    try:
+        s.actor.tap(ref_to_norm(*ref, cfg.game.ref_width, cfg.game.ref_height), label)
+    except StopRequested as e:
+        typer.echo(f"stopped: {e}")
+        raise typer.Exit(1) from e
+    finally:
+        s.close()
+    typer.echo(f"tapped {label} at ref {ref[0]},{ref[1]}" + ("" if live else " (dry run)"))
+
+
+@app.command()
+def capture(
+    label: str,
+    count: int = 1,
+    every: float = 1.0,
+    out: Annotated[Path, typer.Option(help="Folder for the frames")] = ROOT / "captures",
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Save game frames (the game area only) for fixtures."""
+    cfg = _load(config)
+    s = _session(cfg, live=False)
+    folder = out / label
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        for i in range(count):
+            f = s.device.frame()
+            path = folder / f"{datetime.now():%Y%m%d-%H%M%S-%f}"[:-3]
+            cv2.imwrite(f"{path}.png", f.image)
+            typer.echo(f"saved {path}.png")
+            if i + 1 < count:
+                time.sleep(every)
+    finally:
+        s.close()
