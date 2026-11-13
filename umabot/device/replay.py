@@ -30,7 +30,9 @@ explains it (`expected()` lists them):
 - the beat is a registered dialog: commit dialogs advance on `<id>:<button>` when the next screen is in the spec's
   `then`, and on Escape when it is not (the recording cancelled it) or when it is a screen whose edge opens the dialog
   (the recording may have cancelled back to it); info dialogs on their action (`<id>:<button>`, Escape, or by
-  themselves for `wait`); carat, stop and error dialogs never advance (the bot pauses or restarts);
+  themselves for `wait`), and a tapped one on Escape too (Close and Escape both close those popups, Task 5; the
+  navigator closes a popup this run opened with Escape); carat, stop and error dialogs never advance (the bot pauses
+  or restarts);
 - the next beat is "on the way" (a screen nothing names, an unregistered dialog, or a registered dialog no edge from
   here opens: an interrupt): the input is the one that leads to the first beat after it that is not on the way, and it
   advances to the next beat (the screen that appeared on the way); a dialog appearing with no known input, and a beat
@@ -83,6 +85,9 @@ LEAD_IN_MAX_S = 4.0  # a lead-in is shown over min(recorded gap, this), seconds
 LEAD_FRAME_MIN_S = 0.1  # each lead-in frame shows at least this long, seconds
 FRAME_MIN_S = 0.2  # each beat frame shows at least this long, seconds
 AUTO_MAX_S = 8.0  # a beat that moves on by itself does so after its recorded duration, at most this, seconds
+# ... and at least this: a screen the recorder caught once (a loading screen between an event and the paddock, golden-b
+# 3681f462e22c, recorded for 0 s) was on screen for seconds, long enough for the bot's still look (Task 11), seconds
+AUTO_MIN_S = 1.5
 PRESS_FRAME_S = 0.2  # a frame of the leaving input's button being pressed, shown after the input, seconds
 SPIN_PERIOD_S = 0.5  # the slow fault's loading spinner changes this often, seconds
 ESCAPE_CLEARS_UNKNOWN = 0.5  # chance that one Escape clears an unknown-screen fault
@@ -601,7 +606,7 @@ class ReplayGame:
         self._lead = lead
         self._lead_s = sum(d for _, _, d in lead)
         self._dt = max(FRAME_MIN_S, (beat.t1 - beat.t0) / len(self._frames))
-        self._auto_s = min(AUTO_MAX_S, self._dt * len(self._frames))
+        self._auto_s = min(AUTO_MAX_S, max(AUTO_MIN_S, self._dt * len(self._frames)))
         self.beat_log.append((t, self._pos(), self._is_booting()))
 
     def _gap(self, idx: int) -> float:
@@ -710,8 +715,8 @@ class ReplayGame:
             else None
         )
         if spec.kind == "info":
-            if spec.action == "tap" and button is not None:
-                return _Rule((button,), False, f"info {sid}: tap {spec.button}")
+            if spec.action == "tap" and button is not None:  # Escape closes these popups too (Task 5, Task 11)
+                return _Rule((button, ESCAPE), False, f"info {sid}: tap {spec.button} or Escape")
             if spec.action == "back":
                 return _Rule((ESCAPE,), False, f"info {sid}: Escape")
             if spec.action == "wait":

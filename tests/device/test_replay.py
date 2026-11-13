@@ -116,6 +116,21 @@ def test_wait_edge_advances_by_itself() -> None:
     assert g.pos == IDX["home"] and len(g.inputs) == n
 
 
+def test_a_beat_caught_once_still_stays_long_enough_to_be_seen() -> None:  # Task 11 (golden-b 3681f462e22c)
+    from dataclasses import replace
+
+    from umabot.device.replay import AUTO_MIN_S
+
+    bs = rs.beats()
+    load1 = bs[IDX["load1"]]
+    one = [replace(load1, frames=load1.frames[:1], t1=load1.t0), bs[IDX["home"]]]  # one loading frame: 0 s recorded
+    g = game(the_beats=one, with_boot=False)
+    settle(g)
+    exp = g.expected()
+    assert exp.auto_in_s is not None and exp.auto_in_s == pytest.approx(AUTO_MIN_S, abs=0.06)
+    assert NavConfig().still_s + 0.3 + 0.5 < AUTO_MIN_S  # the navigator's still look, after the Actor's settle
+
+
 def test_wait_is_capped_at_8_s() -> None:  # load2 was recorded for 30 s
     g = game(start="load2")
     settle(g)
@@ -352,6 +367,13 @@ def test_info_popup_that_appeared_by_itself() -> None:
     assert g.pos == 2 and g.divergences == []
 
 
+def test_info_popup_closed_with_escape_moves_on() -> None:  # Task 11: Close and Escape both close it (Task 5)
+    g = game(start="bonus")
+    settle(g)
+    g.key("escape", "cancel bonuses_updated")
+    assert g.pos == 1 and g.divergences == [] and g.inputs[-1].outcome == "advanced"
+
+
 def test_input_through_a_screen_on_the_way() -> None:
     # choice -> odd (unknown, nothing names it) -> turn6: the choice's input is the one that leads to turn6.
     g = game(start="choice")
@@ -362,7 +384,7 @@ def test_input_through_a_screen_on_the_way() -> None:
     assert g.pos == 1
     settle(g)
     assert g.expected().inputs == () and g.expected().auto_in_s is not None
-    g.clock.sleep(1.05)
+    g.clock.sleep(1.55)  # recorded for 1 s; a beat that moves on by itself shows at least AUTO_MIN_S (1.5 s)
     assert g.pos == 2
 
 
