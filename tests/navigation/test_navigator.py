@@ -381,6 +381,23 @@ def test_loading_longer_than_the_wait_cap_times_out(tmp_path: Path) -> None:
     assert 120.0 <= r.clock.now() <= 120.0 + 10.0 + 1.0  # the Wait cap (call 14), not more than one edge timeout over
 
 
+def test_frozen_game_is_caught_across_the_edges_resend(tmp_path: Path) -> None:  # Task 11: detect <= 30 s
+    # Tap edges wait 15 s and are re-sent once: a frozen game used to surface only as no_effect after 30 s and more.
+    g = tmp_path / "g15.yaml"
+    g.write_text(
+        "edges:\n  - {id: open_training, from: career_turn, tap: {at: [552, 840]}, to: [training_preview], "
+        "timeout_s: 15}\n"
+        "  - {id: back_training, from: training_preview, back: {}, to: [career_turn], timeout_s: 15}\n",
+        encoding="utf-8",
+    )
+    graph = ScreenGraph.load(g, screens=(Screen.CAREER_TURN, Screen.TRAINING_PREVIEW))
+    r = rig(tmp_path, "turn", graph=graph, ignore={"open_training": 99})  # pixels never change again
+    with pytest.raises(NavError, match="frozen") as e:
+        r.nav.run("open_training")
+    assert e.value.kind == "frozen" and r.dev.labels == ["open_training", "open_training"]
+    assert r.clock.now() <= CFG.frozen_after_s + 2.0
+
+
 def test_change_edge_arrives_on_a_new_frame(tmp_path: Path) -> None:
     r = rig(tmp_path, "event", {("event", "advance_event"): "event2"})
     obs = r.nav.run("advance_event")

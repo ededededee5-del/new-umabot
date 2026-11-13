@@ -346,17 +346,20 @@ class Navigator:
         sent: _Sent | None = None,
         keep: Ours | None = None,
         keep_max_s: float = 0.0,
+        frozen: Frozen | None = None,
     ) -> Observation:
         """Poll until a still observation satisfies `arrived`, handling interrupts; `_TimedOut` at `timeout_s`.
         `ours` marks extra dialogs (besides the one this run opened) that are arrivals, not interrupts. `sent` is a
         dialog input the caller just sent (cancel), so the same dialog isn't hit again too soon. A frame `keep` accepts
-        starts the timeout again from that frame, up to `keep_max_s` after the wait began."""
+        starts the timeout again from that frame, up to `keep_max_s` after the wait began. `frozen` carries the frozen
+        check over from an earlier wait (an edge's re-send)."""
         cfg = self.cfg
         begun = self.clock()
         deadline = begun + timeout_s
         settle = Stillness(cfg.still_diff, cfg.still_s)
         stuck = Stillness(cfg.still_diff, cfg.unknown_still_s)
-        frozen = Frozen(cfg.frozen_after_s, cfg.frozen_diff)
+        if frozen is None:
+            frozen = Frozen(cfg.frozen_after_s, cfg.frozen_diff)
         inputs: dict[str, int] = {} if sent is None else {sent.dialog: 1}
         last: Observation | None = None
         while True:
@@ -454,6 +457,7 @@ class Navigator:
 
         sent = 0
         rechecks = 0
+        frozen = Frozen(self.cfg.frozen_after_s, self.cfg.frozen_diff)  # one clock over the input and its re-send
         while True:
             if obs.dialog is not None or obs.screen != edge.src:
                 where = obs.dialog.id if obs.dialog is not None else obs.screen.value
@@ -469,7 +473,7 @@ class Navigator:
             self._send(edge, target)
             sent += 1
             try:
-                out = self._wait_arrival(edge, pre, ours)
+                out = self._wait_arrival(edge, pre, ours, frozen)
             except _TimedOut as t:
                 last = t.obs
                 same = (
@@ -490,16 +494,22 @@ class Navigator:
                 self.opened = out.dialog.id
             return out
 
-    def _wait_arrival(self, edge: Edge, pre: np.ndarray, ours: Ours) -> Observation:
+    def _wait_arrival(self, edge: Edge, pre: np.ndarray, ours: Ours, frozen: Frozen) -> Observation:
         """Wait for the edge's arrival: up to its timeout, counted again from the last frame of the game's loading
         screen (when loading isn't one of its destinations), and at most LOADING_WAIT_S in all (call 14: loading waits
-        <= 120 s). A slow load is the game working, not a lost input."""
+        <= 120 s). A slow load is the game working, not a lost input. The frozen check runs on across the re-send: a
+        frozen game is caught frozen_after_s after its pixels stopped, not after two edge timeouts."""
 
         def loading(o: Observation) -> bool:
             return o.screen is Screen.LOADING and Screen.LOADING not in edge.dst and self._known(o.guess)
 
         return self._wait(
-            partial(self._arrived, edge, pre), edge.timeout_s, ours=ours, keep=loading, keep_max_s=LOADING_WAIT_S
+            partial(self._arrived, edge, pre),
+            edge.timeout_s,
+            ours=ours,
+            keep=loading,
+            keep_max_s=LOADING_WAIT_S,
+            frozen=frozen,
         )
 
     def _arrived(self, edge: Edge, pre: np.ndarray, o: Observation) -> bool:
