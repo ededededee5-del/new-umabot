@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, NoReturn
+from typing import TYPE_CHECKING, Annotated, Literal, NoReturn
 
 import cv2
 import typer
@@ -33,6 +33,7 @@ if TYPE_CHECKING:
     from umabot.device.steam.device import SteamDevice
     from umabot.perception.bench import BenchReader
     from umabot.perception.classify.screens import ScreenGuess
+    from umabot.supervisor.replay_run import ReplayResult
     from umabot.supervisor.watchdog import Child
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Umabot: Umamusume Career bot (Steam).")
@@ -541,6 +542,85 @@ def tour(
         fault=lf,
         note="tour",
     )
+
+
+@app.command()
+def replay(
+    session: Annotated[str, typer.Argument(help="A dev session in datasets/ (golden sessions are refused)")],
+    faults: Annotated[
+        str, typer.Option("--faults", help="Fault kinds, comma-separated: frozen,unknown,closed,popup,slow,carat")
+    ] = "",
+    seed: Annotated[int, typer.Option(help="Seed of the first run; run k uses seed + k")] = 1,
+    runs: Annotated[int, typer.Option(min=1, help="Runs, one seed each")] = 1,
+    slice_beats: Annotated[
+        int | None, typer.Option("--slice", min=2, help="Beats per run, from a seeded Career turn (default: all)")
+    ] = None,
+    count: Annotated[
+        int | None, typer.Option(min=0, help="Faults per run (default: 1 for one kind, 3 for several)")
+    ] = None,
+    real: Annotated[bool, typer.Option("--real", help="Real perception instead of the verified labels")] = False,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Replay a recorded dev session through the bot on a simulated clock, with injected faults, and grade every run
+    against the M3 gate. Writes replay.json to a new run folder; exits 0 only when every run passes. Never touches
+    the game."""
+    from umabot.device.faults import FAULT_KINDS, FaultKind
+    from umabot.supervisor.replay_run import BOOT_SESSION, ReplayData, gate, run_replay
+
+    cfg = _load(config)
+    kinds: list[FaultKind] = []
+    for k in (s.strip() for s in faults.split(",") if s.strip()):
+        kind = next((x for x in FAULT_KINDS if x == k), None)
+        if kind is None:
+            _refuse(f"unknown fault kind {k!r}; kinds: {', '.join(FAULT_KINDS)}")
+        kinds.append(kind)
+    n = count if count is not None else (0 if not kinds else 1 if len(kinds) == 1 else 3)
+    root = DATASETS_DIR_OVERRIDE or ROOT / "datasets"
+    try:
+        splits = json.loads((root / "sessions.json").read_text(encoding="utf-8"))
+        boot = [BOOT_SESSION] if splits.get(BOOT_SESSION) == "dev" and session != BOOT_SESSION else []
+        data = ReplayData.load(root, [session, *boot])
+    except (OSError, ValueError) as e:
+        _refuse(f"can't replay {session}: {e}")
+    run = new_run(_runs_dir(cfg))
+    perception: Literal["oracle", "real"] = "real" if real else "oracle"
+    typer.echo(f"replay {session}: {runs} run(s), faults {','.join(kinds) or 'none'} x{n}, "
+               f"slice {slice_beats or 'whole'}, {perception} perception; run folder {run.dir}")  # fmt: skip
+    results = []
+    passed = 0
+    for i in range(runs):
+        run_seed = seed + i
+        try:
+            r = run_replay(data, session, seed=run_seed, kinds=kinds, count=n, slice_beats=slice_beats,
+                           perception=perception, cfg=cfg, tmp=run.dir / f"seed-{run_seed}")  # fmt: skip
+        except ValueError as e:
+            _refuse(f"can't replay {session}: {e}")
+        problems = gate(r)
+        passed += not problems
+        results.append({"result": r.model_dump(mode="json"), "gate": problems})
+        typer.echo(_replay_line(r, problems))
+    verdict = "PASS" if passed == runs else "FAIL"
+    path = run.dir / "replay.json"
+    path.write_text(
+        json.dumps({"session": session, "verdict": verdict, "passed": passed, "runs": results}, indent=2),
+        encoding="utf-8",
+    )
+    typer.echo(f"gate: {verdict} ({passed}/{runs}); wrote {path}")
+    raise typer.Exit(0 if passed == runs else 1)
+
+
+def _replay_line(r: ReplayResult, problems: list[str]) -> str:
+    def secs(xs: list[float | None]) -> str:
+        return "/".join("-" if x is None else f"{x:.1f}" for x in xs) or "-"
+
+    faults = ",".join(f"{f.kind}@{f.at_s:.0f}" for f in r.faults) or "none"
+    why = f" ({r.pause_reason})" if r.pause_reason else ""
+    head = (
+        f"seed {r.seed} beats {r.start_beat}+{r.beats} faults {faults}: exit {r.exit_code}{why}, "
+        f"detect {secs(r.detect_s)} s, recover {secs(r.recover_s)} s, recoveries {r.recoveries or '{}'}, "
+        f"restarts {r.restarts}, sim {r.sim_s:.0f} s"
+    )
+    return f"{head} -> {'PASS' if not problems else 'FAIL: ' + '; '.join(problems)}"
 
 
 @app.command()
