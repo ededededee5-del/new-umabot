@@ -15,7 +15,8 @@ CODE_FILE = re.compile(
 )
 PACKAGE_TOOLS = re.compile(r"\b(pip3?|npm|npx|yarn|pnpm|cargo|dotnet|uv|poetry|mvn|gradlew?|conda)\b", re.IGNORECASE)
 RUNNERS = re.compile(
-    r"\b(python[0-9.]*|pythonw|py|node|deno|bun|java|bash|sh|pwsh|powershell|cmd|start|make|"
+    # (?<![.\w/\\-]) keeps file extensions and path parts (uma_app.py, run.sh, x.cmd) from counting as commands
+    r"(?<![.\w/\\-])(python[0-9.]*|pythonw|py|node|deno|bun|java|bash|sh|pwsh|powershell|cmd|start|make|"
     r"invoke-expression|iex|start-process)\b|&\s*['\"]",
     re.IGNORECASE,
 )
