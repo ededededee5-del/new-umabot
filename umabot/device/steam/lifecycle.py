@@ -6,6 +6,11 @@ belongs to the game's exe and to the same pid. Never `/IM`, never another progra
 anti-goals). If the game survives even that (anti-cheat may block termination), `close()` says so and recovery pauses.
 
 Starting: only through Steam, `steam://rungameid/<game.steam_app_id>`.
+
+Finding the game for closing ignores visibility: Windows hides a hung window behind a "(Not Responding)" ghost owned by
+another process, and a frozen game is exactly what a restart is for. Waiting for a (re)started game needs a visible
+window. Nothing is closed or started unless `live` is True (the default is a dry run that only logs), so a dry-run
+session can never close the owner's game.
 """
 
 from __future__ import annotations
@@ -38,8 +43,10 @@ class SteamLifecycle:
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
         log: Callable[[str], None] = print,
+        live: bool = False,
     ) -> None:
         self.cfg = cfg
+        self.live = live  # False: close() and launch() only log what they would do
         self.api: Win32 = api or Win32Api()
         self.opener = opener
         self.kill = kill
@@ -47,11 +54,24 @@ class SteamLifecycle:
         self.sleep = sleep
         self.log = log
 
-    def _find(self) -> GameWindow | None:
-        return GameWindow.find(self.cfg, self.api)
+    def _game_hwnd(self) -> int | None:
+        """The game's top-level window, visible or not (a visible one first)."""
+        hidden: int | None = None
+        for hwnd in self.api.enum_windows():
+            try:
+                if self.api.window_text(hwnd) != self.cfg.window_title:
+                    continue
+                if self.api.process_exe(hwnd).lower() != self.cfg.exe_name.lower():
+                    continue
+                if self.api.is_visible(hwnd):
+                    return hwnd
+            except Exception:  # pywintypes.error: the window went away while we looked
+                continue
+            hidden = hwnd if hidden is None else hidden
+        return hidden
 
     def running(self) -> bool:
-        return self._find() is not None
+        return self._game_hwnd() is not None
 
     def _gone(self, hwnd: int) -> bool:
         return hwnd not in self.api.enum_windows()
@@ -65,10 +85,12 @@ class SteamLifecycle:
         return True
 
     def close(self) -> bool:
-        w = self._find()
-        if w is None:
+        hwnd = self._game_hwnd()
+        if hwnd is None:
             return True
-        hwnd = w.hwnd
+        if not self.live:
+            self.log("dry run: the game would be closed now (nothing was closed)")
+            return False
         pid = self.api.pid(hwnd)  # the pid of the window just verified as the game's
         self.log(f"closing the game (window {hwnd}, pid {pid})")
         self.api.post_close(hwnd)
@@ -93,12 +115,16 @@ class SteamLifecycle:
 
     def launch(self) -> None:
         url = f"steam://rungameid/{self.cfg.steam_app_id}"
+        if not self.live:
+            self.log(f"dry run: the game would be started now through Steam ({url})")
+            return
         self.log(f"starting the game through Steam ({url})")
         self.opener(url)
 
     def wait_window(self, timeout_s: float) -> bool:
+        """Wait for a visible game window (one that can be captured and clicked)."""
         deadline = self.clock() + timeout_s
-        while not self.running():
+        while GameWindow.find(self.cfg, self.api) is None:
             if self.clock() >= deadline:
                 return False
             self.sleep(POLL_S)

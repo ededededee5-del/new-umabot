@@ -179,10 +179,37 @@ def _edge(raw: object, templates: Collection[str] | None) -> Edge:
         raise GraphError(f"edge {eid}: a commit edge must be a tap (a {kind} can't commit anything)")
     if edge.confirm and kind != "tap":
         raise GraphError(f"edge {eid}: confirm only applies to a tap")
+    _check_facility_rules(edge)
     template = action.template if isinstance(action, Tap) else None
     if template is not None and templates is not None and template not in templates:
         raise GraphError(f"edge {eid}: template {template!r} is not in the template library")
     return edge
+
+
+FACILITY_GUARDS = frozenset({"facility_selected", "facility_not_selected"})
+
+
+def _check_facility_rules(edge: Edge) -> None:
+    """Training opens with the last facility selected, so tapping it trains (Review Focus 2). Every facility tap
+    therefore declares which way it goes: a select needs `facility_not_selected` and names its facility in `arg`;
+    tapping the selected facility is the train itself: a commit guarded by `facility_selected`."""
+    facility = edge.action.facility if isinstance(edge.action, Tap) else None
+    if facility is None:
+        if edge.guard in FACILITY_GUARDS:
+            raise GraphError(f"edge {edge.id}: guard {edge.guard} only applies to a facility tap")
+        return
+    if facility == "selected":
+        if not edge.commit or edge.guard != "facility_selected":
+            raise GraphError(
+                f"edge {edge.id}: tapping the selected facility trains: needs commit and facility_selected"
+            )
+        return
+    if edge.guard != "facility_not_selected":
+        raise GraphError(f"edge {edge.id}: a facility select needs guard facility_not_selected (else it may train)")
+    if edge.commit:
+        raise GraphError(f"edge {edge.id}: a facility select is not a commit (train is the selected-facility edge)")
+    if edge.arg != facility:
+        raise GraphError(f"edge {edge.id}: a facility select needs arg {facility!r}, got {edge.arg!r}")
 
 
 class ScreenGraph:

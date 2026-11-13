@@ -210,6 +210,52 @@ def test_rejects_bad_edge(tmp_path: Path, edge_id: str, change: dict[str, Any], 
     assert edge_id in str(err.value)
 
 
+SELECT_SPEED = {
+    "id": "select_speed",
+    "from": "training_preview",
+    "tap": {"facility": "speed"},
+    "to": ["training_preview"],
+    "timeout_s": 10,
+    "change": True,
+    "guard": "facility_not_selected",
+    "arg": "speed",
+}
+
+
+def test_select_edge_loads(tmp_path: Path) -> None:
+    g = ScreenGraph.load(variant(tmp_path, lambda d: d["edges"].append(dict(SELECT_SPEED))), screens=SMALL)
+    assert g.edge("select_speed").action == Tap(facility="speed") and g.edge("select_speed").arg == "speed"
+
+
+@pytest.mark.parametrize(
+    ("edge_id", "change", "match"),
+    [
+        ("select_speed", {"guard": None}, "facility_not_selected"),  # a select without its guard could train
+        ("select_speed", {"guard": "facility_selected"}, "facility_not_selected"),
+        ("select_speed", {"arg": "wit"}, "arg"),
+        ("select_speed", {"arg": None}, "arg"),
+        ("select_speed", {"commit": True}, "facility_not_selected|commit"),
+        ("train", {"commit": False}, "commit"),  # tapping the selected facility trains: always a commit
+        ("train", {"guard": None}, "facility_selected"),
+        ("open_skills", {"guard": "facility_selected"}, "facility"),
+        ("open_skills", {"guard": "facility_not_selected"}, "facility"),
+    ],
+)
+def test_facility_taps_follow_the_guard_rules(tmp_path: Path, edge_id: str, change: dict[str, Any], match: str) -> None:
+    def bad(data: dict[str, Any]) -> None:
+        data["edges"].append(dict(SELECT_SPEED))
+        e = edge_of(data, edge_id)
+        for k, v in change.items():
+            if v is None:
+                e.pop(k, None)
+            else:
+                e[k] = v
+
+    with pytest.raises(GraphError, match=match) as err:
+        ScreenGraph.load(variant(tmp_path, bad), screens=SMALL)
+    assert edge_id in str(err.value)
+
+
 def test_rejects_unknown_top_level_key(tmp_path: Path) -> None:
     def extra(data: dict[str, Any]) -> None:
         data["nodes"] = []

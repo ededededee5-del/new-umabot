@@ -168,6 +168,20 @@ def test_events_round_trip_and_filter_since(tmp_path: Path) -> None:
     db.close()
 
 
+def test_events_within_a_window_use_the_dbs_own_clock(tmp_path: Path) -> None:
+    clk = Clock(1_800_000_000.0)  # wall-clock seconds, as the default time.time stamps them
+    db = RunDb(tmp_path / "u.sqlite", clock=clk.now)
+    db.event("r1", "restart", {})
+    clk.t += 4000
+    db.event("r1", "restart", {})
+    db.event("r1", "recovery", {})
+    assert len(db.events("restart", within_s=3600)) == 1  # a caller on time.monotonic can't get the base wrong
+    assert len(db.events(within_s=3600)) == 2 and len(db.events("restart")) == 2
+    with pytest.raises(ValueError):
+        db.events("restart", since_t=1.0, within_s=10)
+    db.close()
+
+
 def test_events_survive_reopen(tmp_path: Path) -> None:  # the restart budget outlives a bot restart
     path = tmp_path / "u.sqlite"
     db = RunDb(path)

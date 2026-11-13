@@ -154,7 +154,15 @@ class RunDb:
             "INSERT INTO events VALUES (?, ?, ?, ?)", (run_id, self.clock(), kind, json.dumps(dict(data), default=str))
         )
 
-    def events(self, kind: str | None = None, since_t: float | None = None) -> list[EventRecord]:
+    def events(
+        self, kind: str | None = None, since_t: float | None = None, within_s: float | None = None
+    ) -> list[EventRecord]:
+        """Events in time order. `within_s` counts back from this DB's own clock (wall time by default): use it for
+        budgets such as "restarts in the last hour", so a caller on another clock can't get the base wrong."""
+        if within_s is not None:
+            if since_t is not None:
+                raise ValueError("give since_t or within_s, not both")
+            since_t = self.clock() - within_s
         sql = "SELECT run_id, t, kind, data_json FROM events WHERE 1 = 1"
         args: list[object] = []
         if kind is not None:

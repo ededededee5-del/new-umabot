@@ -6,10 +6,11 @@ from pathlib import Path
 import pytest
 
 from umabot.core.config import WatchdogConfig
+from umabot.supervisor import watchdog as wd_mod
 from umabot.supervisor.codes import NO_RESTART, ExitCode
 from umabot.supervisor.heartbeat import HeartbeatRecord, read_heartbeat
 from umabot.supervisor.notify import Level
-from umabot.supervisor.watchdog import Child, ProcessChild, Watchdog, spawn_process
+from umabot.supervisor.watchdog import Child, ProcessChild, Watchdog, direct_children, spawn_process
 
 ROOT = Path(__file__).resolve().parents[2]
 NO_GRACE = WatchdogConfig(startup_grace_s=0)
@@ -85,7 +86,12 @@ class Rig:
     """Children are made from a script of (exit code or None, life in s, beats); spawn records the resume flag."""
 
     def __init__(
-        self, tmp_path: Path, script: list[tuple[int | None, float, bool]], cfg: WatchdogConfig, launcher: bool = False
+        self,
+        tmp_path: Path,
+        script: list[tuple[int | None, float, bool]],
+        cfg: WatchdogConfig,
+        launcher: bool = False,
+        alive: bool = False,
     ) -> None:
         self.launcher = launcher
         self.clk = Clock()
@@ -97,7 +103,14 @@ class Rig:
         self.notes = Notes()
         self.lines: list[str] = []
         self.wd = Watchdog(
-            self.spawn, self.hb, cfg, self.notes, clock=self.clk.now, sleep=self.clk.sleep, log=self.lines.append
+            self.spawn,
+            self.hb,
+            cfg,
+            self.notes,
+            clock=self.clk.now,
+            sleep=self.clk.sleep,
+            log=self.lines.append,
+            alive=lambda pid: alive,  # is a killed bot's own pid still running? (fake: never a real pid)
         )
 
     def spawn(self, resume: bool) -> Child:
@@ -178,23 +191,75 @@ def test_beats_from_the_childs_own_child_count(tmp_path: Path) -> None:  # the v
     assert rig.wd.run() == ExitCode.OK and not rig.children[0].killed
 
 
-def test_process_child_kills_its_whole_tree() -> None:
-    class Proc:
-        pid = 123
+def test_one_unreadable_heartbeat_does_not_kill_a_healthy_bot(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    rig = Rig(tmp_path, [(0, 300, True)], WatchdogConfig())
+    real_read = wd_mod.read_heartbeat
+    reads = [0]
 
-        def __init__(self) -> None:
-            self.killed = False
+    def flaky(path: Path) -> HeartbeatRecord | None:  # the file was being replaced at that moment (Windows)
+        reads[0] += 1
+        return None if reads[0] == 40 else real_read(path)  # read 40 is at 200 s, well past grace + hang_s
 
-        def poll(self) -> int | None:
-            return None
+    monkeypatch.setattr(wd_mod, "read_heartbeat", flaky)
+    assert rig.wd.run() == ExitCode.OK and not rig.children[0].killed and reads[0] > 40
 
-        def kill(self) -> None:
-            self.killed = True
 
-    calls: list[list[str]] = []
+class Proc:
+    def __init__(self, pid: int = 123, code: int | None = None) -> None:
+        self.pid = pid
+        self.code = code
+        self.killed = False
+
+    def poll(self) -> int | None:
+        return self.code
+
+    def kill(self) -> None:
+        self.killed = True
+
+
+def test_process_child_kills_the_launchers_interpreter_then_the_launcher() -> None:
+    ended: list[int] = []
+    asked: list[int] = []
     proc = Proc()
-    ProcessChild(proc, run=lambda argv: calls.append(argv)).kill()  # type: ignore[arg-type]
-    assert calls == [["taskkill", "/F", "/T", "/PID", "123"]] and proc.killed
+
+    def children(pid: int) -> list[int]:
+        asked.append(pid)
+        return [555]
+
+    ProcessChild(proc, end_pid=ended.append, children=children).kill()  # type: ignore[arg-type]
+    assert asked == [123] and ended == [555] and proc.killed  # one level only: never Steam or the game below it
+
+
+def test_process_child_leaves_children_alone_once_the_launcher_is_gone() -> None:  # its pid may be reused
+    ended: list[int] = []
+    proc = Proc(code=1)
+    ProcessChild(proc, end_pid=ended.append, children=lambda pid: [555]).kill()  # type: ignore[arg-type]
+    assert ended == [] and proc.killed
+
+
+def test_watchdog_pauses_when_the_hung_bot_survives_the_kill(tmp_path: Path) -> None:  # never two bots at once
+    rig = Rig(tmp_path, [(None, 0, False), (0, 10, True)], NO_GRACE, alive=True)
+    write_beat(rig.hb, 1100, progress_t=rig.clk.t - 200, alive_t=rig.clk.t - 200, ppid=100)
+    assert rig.wd.run() == ExitCode.PAUSED and rig.spawned == [False] and rig.children[0].killed
+    assert rig.notes.calls[-1][2] == "pause" and "1100" in rig.notes.calls[-1][1]
+
+
+def test_direct_children_finds_a_venv_interpreter() -> None:  # real processes: the launcher and its python
+    p = spawn_process([sys.executable, "-c", "import time; time.sleep(20)"])
+    try:
+        deadline = time.monotonic() + 10
+        kids: list[int] = []
+        while time.monotonic() < deadline and not kids:
+            kids = direct_children(p.pid)
+            time.sleep(0.05)
+        assert kids, "the venv launcher should run the interpreter as its child"
+        assert os.getpid() not in kids and p.pid not in kids
+        p.kill()
+        assert p.poll() is not None or gone(p.pid)
+        assert all(gone(k) for k in kids)
+    finally:
+        if p.poll() is None:
+            p.kill()
 
 
 def gone(pid: int, wait_s: float = 3.0) -> bool:
