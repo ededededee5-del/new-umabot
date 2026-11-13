@@ -23,10 +23,10 @@ box = [245, 172, 155, 22]
 threshold = 0.85
 search = [205, 132, 235, 102]
 
-[hdr_career]
-box = [152, 4, 95, 24]
+[hdr_career]  # from dev-a frame 773b29df54d3; the bar's opaque rows only (the old cut took in the scene above and
+box = [152, 7, 95, 19]  # below it and scored 0.70-0.84 on events over dark scenes)
 threshold = 0.85
-search = [112, 0, 175, 68]
+search = [140, 0, 120, 34]
 
 [hdr_learn]
 box = [152, 4, 95, 24]
@@ -38,10 +38,10 @@ box = [152, 4, 95, 24]
 threshold = 0.85
 search = [112, 0, 175, 68]
 
-[hdr_training]
-box = [152, 4, 95, 24]
+[hdr_training]  # from dev-a frame 53c188f95348; the bar's opaque rows only, like hdr_career
+box = [152, 7, 95, 19]
 threshold = 0.85
-search = [112, 0, 175, 68]
+search = [140, 0, 120, 34]
 
 [home_team_rank]
 box = [276, 22, 94, 24]
@@ -63,10 +63,10 @@ box = [862, 1015, 62, 52]
 threshold = 0.85
 search = [830, 985, 130, 95]
 
-[race_day]  # from dev-a frame 015a79d9a230; 0.75: the banner glows (real race-day frames scored 0.76-0.83)
-box = [500, 820, 150, 50]
-threshold = 0.75
-search = [460, 780, 230, 130]
+[race_day]  # "Race Day" ribbon text, from dev-a frame 015a79d9a230; the old cut took in the glow and hair around the
+box = [498, 835, 110, 26]  # ribbon (0.64 on golden-b 6f474b); the ribbon alone scores >= 0.94, other screens <= 0.43
+threshold = 0.85
+search = [468, 805, 170, 86]
 
 [cancel_button]  # from dev-a frame 2f7ee819c449
 box = [370, 688, 100, 30]
@@ -110,7 +110,7 @@ search = [620, 980, 340, 100]
 
 [tap_prompt]  # from dev-a frame 9c3fd615ec52; blinks, so only some placing frames show it
 box = [500, 876, 92, 34]
-threshold = 0.85
+threshold = 0.65  # half-faded TAP scores 0.69-0.79; every other dev frame <= 0.56 (a placing-like transition 0.82)
 search = [440, 840, 220, 100]
 
 [back_button]  # from dev-a frame 53c188f95348 (training screen)
@@ -137,3 +137,28 @@ search = [265, 660, 600, 50]  # the gain row; readers pass a narrower box per co
 box = [912, 157, 22, 24]
 threshold = 0.75  # dev-a: badges 0.87-0.90, no badge <= 0.50
 search = [880, 140, 80, 600]  # the support card column; readers pass one slot at a time
+
+[rest_rec_button]  # summer camp "Rest & Recreation" (where Rest is), from golden-b frame 6a1713417569
+box = [290, 800, 120, 80]
+threshold = 0.85
+search = [250, 760, 200, 160]
+
+[watch_concert]  # "Watch Concert" beside Next on a Grand Concert race result, from golden-b frame 1d0c8e01e32d
+box = [352, 1010, 146, 28]  # the Next button beside it bounces and sparkles; this one stays put
+threshold = 0.85
+search = [320, 980, 210, 85]
+
+[predictions]  # race list "Predictions" button, from golden-b frame 51f5615aca40 (header label not drawn yet)
+box = [306, 898, 104, 26]
+threshold = 0.85
+search = [280, 870, 160, 80]
+
+[trainee_event]  # "Trainee Event" label on the pink event banner, from golden-b frame aa814de61f07
+box = [246, 173, 108, 20]
+threshold = 0.85
+search = [226, 158, 150, 50]
+
+[concert_in]  # "Concert in N turns" splash (a transition), from dev-a frame 097e4c231832; used as a forbid
+box = [280, 522, 190, 50]
+threshold = 0.85
+search = [255, 495, 240, 105]

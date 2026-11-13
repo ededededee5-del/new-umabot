@@ -6,13 +6,20 @@ import pytest
 
 from umabot.core.geometry import Rect, Viewport
 from umabot.device.port import Frame
-from umabot.perception.classify.screens import Screen, classify, load_rules
+from umabot.perception.classify.screens import (
+    Screen,
+    classify,
+    inspiration_bg_score,
+    load_feature_thresholds,
+    load_rules,
+)
 from umabot.perception.match.templates import TemplateLibrary
 
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "tests" / "fixtures" / "screens"
 LIB = TemplateLibrary(ROOT / "assets" / "templates")
 RULES = load_rules(ROOT / "config" / "screens.yaml")
+FEATS = load_feature_thresholds(ROOT / "config" / "screens.yaml")
 VP = Viewport(client=Rect(left=0, top=0, width=1920, height=1080), game=Rect(left=0, top=0, width=1920, height=1080))
 
 
@@ -26,11 +33,19 @@ def _cases():  # type: ignore[no-untyped-def]
             yield pytest.param(img, folder.name, id=f"{folder.name}-{img.stem}")
 
 
+# Folders whose frames must come out UNKNOWN: `transition` (fades, splashes, half-drawn screens) and `unknown`
+# (screens not catalogued yet, such as the Inspiration "GO!" screen and the Race Recommendations dialog).
+NOT_A_SCREEN = {"transition", "unknown"}
+
+
 @pytest.mark.parametrize("img,expected", list(_cases()))
 def test_every_fixture_is_classified(img: Path, expected: str) -> None:
-    g = classify(frame(cv2.imread(str(img))), LIB, RULES)
-    assert g.screen == Screen(expected)
-    assert 0.0 < g.confidence <= 1.0
+    g = classify(frame(cv2.imread(str(img))), LIB, RULES, FEATS)
+    if expected in NOT_A_SCREEN:
+        assert g.screen is Screen.UNKNOWN and g.confidence == 0.0
+    else:
+        assert g.screen == Screen(expected)
+        assert 0.0 < g.confidence <= 1.0
 
 
 def test_every_fixture_folder_is_a_screen() -> None:
@@ -79,3 +94,90 @@ def test_unknown_screen_name_rejected(tmp_path: Path) -> None:
     p.write_text("rules:\n  - {screen: carat_dialog, need: [carat_icon]}\n  - {screen: hoem, need: [x]}\n")
     with pytest.raises(ValueError):
         load_rules(p)
+
+
+def fixture(folder: str, name: str) -> np.ndarray:
+    img = cv2.imread(str(FIX / folder / f"{name}.png"))
+    assert img is not None, f"{folder}/{name}.png"
+    return img
+
+
+def screen_of(img: np.ndarray) -> Screen:
+    return classify(frame(img), LIB, RULES, FEATS).screen
+
+
+def test_summer_camp_turn_is_career_turn_by_rest_and_recreation() -> None:  # golden-b round 1: 8 frames unknown
+    img = fixture("career_turn", "golden-b-6a1713417569")
+    assert screen_of(img) is Screen.CAREER_TURN
+    img[790:890, 270:430] = 200  # Rest & Recreation not drawn yet
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_race_result_with_watch_concert_is_result() -> None:  # the Next button bounces; Watch Concert stays put
+    img = fixture("result", "golden-b-1d0c8e01e32d")
+    assert screen_of(img) is Screen.RESULT
+    img[1000:1045, 340:510] = 230
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_race_list_without_header_text_is_found_by_predictions() -> None:  # the header label slides in late
+    img = fixture("race_list", "golden-b-51f5615aca40")
+    assert screen_of(img) is Screen.RACE_LIST
+    img[890:930, 300:420] = 230
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_race_list_header_alone_is_not_race_list() -> None:  # the header changes before the list is drawn
+    assert screen_of(fixture("transition", "dev-a-c758cb3c6bb2")) is Screen.UNKNOWN
+
+
+def test_concert_countdown_splash_is_not_a_screen() -> None:  # "Concert in 5 turns" over a race-day screen
+    img = fixture("transition", "golden-b-85751cff765d")
+    assert screen_of(img) is Screen.UNKNOWN
+    img[495:600, 255:495] = cv2.imread(str(FIX / "race_day" / "golden-b-6f474be58dff.png"))[495:600, 255:495]
+    assert screen_of(img) is Screen.RACE_DAY  # the splash is the only thing holding it back
+
+
+def test_glowing_race_day_banner_is_race_day() -> None:  # the old template's background scored 0.64 here
+    assert screen_of(fixture("race_day", "golden-b-6f474be58dff")) is Screen.RACE_DAY
+
+
+def test_faded_tap_prompt_is_race_placing() -> None:  # TAP blinks; caught half-faded
+    assert screen_of(fixture("race_placing", "golden-b-d65ba0960e26")) is Screen.RACE_PLACING
+
+
+def test_inspiration_event_is_event_dialogue() -> None:  # no header and no banner on the Inspiration screens
+    img = fixture("event_dialogue", "golden-b-58f705715027")
+    assert inspiration_bg_score(img) > 0.8
+    assert screen_of(img) is Screen.EVENT_DIALOGUE
+    img[790:960, 262:850] = 120  # text box not drawn yet
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_inspiration_background_is_not_found_on_other_screens() -> None:
+    for folder in ("career_turn", "result", "unknown", "event_choice", "skill_list", "loading"):
+        for p in sorted((FIX / folder).glob("*.png")):
+            assert inspiration_bg_score(cv2.imread(str(p))) < 0.3, p.name
+
+
+def test_event_on_dark_scene_is_found_by_its_header() -> None:  # the old header template included background rows
+    assert screen_of(fixture("event_dialogue", "golden-b-d7ead313e1ea")) is Screen.EVENT_DIALOGUE
+    assert screen_of(fixture("event_choice", "golden-b-a87b16389025")) is Screen.EVENT_CHOICE
+
+
+def test_training_event_on_training_header_is_event_dialogue() -> None:
+    assert screen_of(fixture("event_dialogue", "golden-b-cb8c764c9bbd")) is Screen.EVENT_DIALOGUE
+
+
+def test_trainee_event_without_header_text_is_event_dialogue() -> None:
+    img = fixture("event_dialogue", "golden-b-4d3589c67416")
+    assert screen_of(img) is Screen.EVENT_DIALOGUE
+    img[160:210, 220:380] = 230  # the "Trainee Event" banner label
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_two_rules_for_the_same_screen_do_not_halve_confidence() -> None:
+    g = classify(frame(fixture("race_list", "dev-a-864c3dbbe5eb")), LIB, RULES, FEATS)  # header and Predictions
+    assert g.screen is Screen.RACE_LIST
+    assert g.confidence > 0.5
+    assert not any(k.startswith("ambiguous_with") for k in g.scores)

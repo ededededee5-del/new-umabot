@@ -22,3 +22,11 @@ owner's real setup, 1920x1080 borderless full-screen (Unity `Fullscreen mode` = 
 
 Missing (add when they come up): race_list (Races is locked before the debut), race_result, full-screen frames of
 the other screens.
+
+Recorded frames (`<session>-<frame id>.png`): PNG copies of labelled dataset frames, full-screen 1920x1080.
+`dev-a-*` come from data session A; `golden-b-*` from golden round 1 (golden-b, retired to dev 2026-11-13), added for
+the screens it missed: summer-camp turn, Grand Concert race result (Watch Concert), race list and Trainee Event
+before the header label is drawn, glowing Race Day banner, half-faded TAP, Inspiration event, events over dark
+scenes and over the Training header. Two folders hold frames that must classify as UNKNOWN: `unknown` (screens not
+catalogued: the Inspiration "GO!" screen, the Race Recommendations dialog) and `transition` (a "Concert in N turns"
+splash, a Race List header over an undrawn list); any template may match a `transition` frame half-drawn.

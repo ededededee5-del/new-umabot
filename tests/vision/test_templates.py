@@ -10,6 +10,8 @@ from umabot.vision.templates import Match, TemplateLibrary
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "screens"
 LIB = ROOT / "assets" / "templates"
+# Frames copied from recording sessions (restart M2) are for the new classifier; this build never saw them.
+RECORDED = ("dev-a-", "golden-b-")
 
 # template name -> the fixture folders it must be found in (and nowhere else)
 EXPECTED = {
@@ -81,7 +83,7 @@ def _fixture_cases():
     folders = sorted(p for p in FIXTURES.iterdir() if p.is_dir() and p.name in {"carat_dialog", "continue_career", "career_turn", "event_choice", "event_dialogue", "home", "lessons", "popup", "skill_list", "training_preview"})
     for name, where in EXPECTED.items():
         for folder in folders:
-            for img in sorted(x for x in folder.glob("*.png") if not x.name.startswith("dev-a-")):
+            for img in sorted(x for x in folder.glob("*.png") if not x.name.startswith(RECORDED)):
                 yield pytest.param(name, img, folder.name in where, id=f"{name}-{folder.name}-{img.stem}")
 
 

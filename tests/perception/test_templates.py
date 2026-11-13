@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "screens"
 LIB = ROOT / "assets" / "templates"
 
-# template name -> the fixture folders it may match (it must match at least one frame of each, and nothing elsewhere)
+# template name -> the fixture folders it may match (it must match at least one frame of each, and nothing elsewhere).
+# The `transition` folder holds frames caught mid-animation: any anchor may show there half-drawn, so a match in it is
+# never a failure; list `transition` only for an anchor that exists to recognise one (a splash used as a forbid).
 EXPECTED = {
     "back_button": {"lessons", "race_list", "skill_list", "training_preview"},
     "cancel_button": {"continue_career", "dialog"},
@@ -20,19 +22,21 @@ EXPECTED = {
     "choices_title": {"event_choice"},
     "close_button": {"carat_dialog", "popup"},
     "concert_ff": {"concert_live"},
+    "concert_in": {"transition"},  # the "Concert in N turns" splash over a turn or race-day screen
     "continue_career_title": {"continue_career"},
     "effects_button": {"event_choice"},
     "event_banner": {"event_choice", "event_dialogue"},  # support-card events only
     "gain_plus": {"training_preview"},
-    # The same red '!' marks a facility with a hint and the Lessons button when something is new (race_day fixture).
-    "hint_badge": {"training_preview", "race_day"},
+    # The same red '!' marks a facility with a hint and a turn-screen button when something is new (race_day fixture,
+    # the summer-camp Training button).
+    "hint_badge": {"training_preview", "race_day", "career_turn"},
     "hint_card": {"training_preview"},  # only frames where the selected facility's card has a hint
     "hdr_career": {"career_turn", "event_choice", "event_dialogue", "race_day"},
     "hdr_concert": {"concert"},
     "hdr_learn": {"skill_list"},
     "hdr_lessons": {"lessons"},
     "hdr_race_list": {"race_list"},
-    "hdr_training": {"training_preview"},
+    "hdr_training": {"training_preview", "event_dialogue"},  # an event during training keeps the Training header
     "infirmary_off": {"career_turn"},
     "home_team_rank": {"home"},
     "menu_button": {
@@ -45,15 +49,21 @@ EXPECTED = {
         "race_list",
         "skill_list",
         "training_preview",
+        "unknown",  # the Race Recommendations dialog
     },
     "next_button": {"result"},
     "now_loading": {"loading"},
+    "predictions": {"race_list"},
     "race_day": {"race_day"},
     "rest_button": {"career_turn"},
+    "rest_rec_button": {"career_turn"},  # summer camp: "Rest & Recreation" replaces Rest
     "tap_prompt": {"race_placing"},
     "title_criware": {"title"},
+    "trainee_event": {"event_choice", "event_dialogue"},
     "view_results": {"paddock"},
+    "watch_concert": {"result"},  # Grand Concert race result: Watch Concert beside Next
 }
+TRANSITION = "transition"
 
 
 def noise(seed: int = 0) -> np.ndarray:
@@ -156,7 +166,7 @@ def test_template_found_on_its_screens(name: str) -> None:
 def test_template_never_found_elsewhere(name: str) -> None:
     lib = TemplateLibrary(LIB)
     for folder, paths in FOLDERS.items():
-        if folder in EXPECTED[name]:
+        if folder in EXPECTED[name] or folder == TRANSITION:
             continue
         for p in paths:
             m = lib.find(cv2.imread(str(p)), name)

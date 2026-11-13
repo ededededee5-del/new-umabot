@@ -11,6 +11,8 @@ from umabot.vision.templates import TemplateLibrary
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "tests" / "fixtures" / "screens"
 LIB = TemplateLibrary(ROOT / "assets" / "templates")
+# Frames copied from recording sessions (restart M2) are for the new classifier; this build never saw them.
+RECORDED = ("dev-a-", "golden-b-")
 
 FOLDER_TO_ID = {
     "carat_dialog": ScreenId.CARAT_DIALOG,
@@ -28,7 +30,7 @@ FOLDER_TO_ID = {
 
 def _cases():
     for folder in sorted(p for p in FIX.iterdir() if p.is_dir() and p.name in FOLDER_TO_ID):
-        for img in sorted(x for x in folder.glob("*.png") if not x.name.startswith("dev-a-")):
+        for img in sorted(x for x in folder.glob("*.png") if not x.name.startswith(RECORDED)):
             yield pytest.param(img, FOLDER_TO_ID[folder.name], id=f"{folder.name}-{img.stem}")
 
 

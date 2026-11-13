@@ -1,8 +1,9 @@
 """Screen identification by ordered anchor rules, with a confidence (ADR 0006).
 
 Rules live in `config/screens.yaml`. Confidence of a match = the weakest needed anchor's margin over its threshold,
-scaled to 0..1. If another, unrelated rule matches the same frame too, confidence is halved: the frame looks like two
-screens, so callers that need certainty treat it as unsure.
+scaled to 0..1. If a later rule for another, unrelated screen matches the same frame too, confidence is halved: the
+frame looks like two screens, so callers that need certainty treat it as unsure. (A later rule for the same screen is
+just a second way to recognise it.)
 """
 
 from __future__ import annotations
@@ -58,8 +59,19 @@ def dialogue_box_score(img: np.ndarray) -> float:
     return float((strip.min(axis=2) >= 225).mean())
 
 
+INSPIRATION_BGR = np.array([215, 226, 232])  # the pastel backdrop of the Inspiration (legacy spark) screens
+
+
+def inspiration_bg_score(img: np.ndarray) -> float:
+    """Share of the top-left backdrop within 12 levels of the Inspiration screens' pastel colour (0..1).
+    Measured on dev frames: Inspiration screens 0.85-0.99; every other frame <= 0.27. Those screens have no header
+    or event banner, so this plus the text box is what identifies them."""
+    region = to_reference(img)[40:200:2, 160:400:2].astype(np.int16)  # every other pixel: a flat backdrop
+    return float((np.abs(region - INSPIRATION_BGR).max(axis=2) <= 12).mean())
+
+
 # Named colour features usable in rules like templates: name -> scoring function (0..1).
-FEATURES = {"dialogue_box": dialogue_box_score}
+FEATURES = {"dialogue_box": dialogue_box_score, "inspiration_bg": inspiration_bg_score}
 
 
 @dataclass(frozen=True)
@@ -125,7 +137,7 @@ def classify(
         conf = max(0.01, min(1.0, min(margins)))
         found = {n: s for n, s in scores.items() if s is not None}
         for other in rules[i + 1 :]:
-            if other.screen not in rule.overlaps and matches(other):
+            if other.screen is not rule.screen and other.screen not in rule.overlaps and matches(other):
                 conf /= 2
                 found[f"ambiguous_with:{other.screen.value}"] = 1.0
                 break
