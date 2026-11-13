@@ -6,7 +6,7 @@ A missing file means defaults. Unknown keys and bad values are errors: a typo in
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -127,6 +127,21 @@ class NavConfig(_Section):
         return self
 
 
+class RecoveryConfig(_Section):
+    """The recovery ladder (plan M3 Task 8, call 5): BACK x2 -> HOME -> RESTART -> BACKOFF + RESTART -> PAUSE."""
+
+    back_tries: int = Field(2, ge=0, le=2)  # Escapes on an unsure screen (call 2: at most twice, never on turn/Home)
+    home: Literal["career_turn", "home"] = "career_turn"  # the screen HOME goes to and a restart boots back to
+    max_restarts: int = Field(3, ge=0)  # game restarts per restart_window_s (run DB events, kept across bot restarts)
+    restart_window_s: float = Field(3600.0, gt=0)  # seconds
+    backoff_s: tuple[Annotated[float, Field(gt=0)], ...] = (120.0, 240.0, 480.0)  # waits before further restarts, s
+    escalate_after_s: float = Field(180.0, gt=0)  # one recovery this long -> a "still recovering" warning, seconds
+    boot_timeout_s: float = Field(300.0, gt=0)  # from the relaunched game's window to `home`, seconds
+    beat_every_s: float = Field(5.0, gt=0)  # longest wait without a heartbeat while recovering, seconds
+    repeat_window_s: float = Field(300.0, ge=0)  # a recovery this soon after the last, same first rung: a rung up, s
+    changed_diff: float = Field(1.5, gt=0)  # thumbnails differing more than this = the game responded (0..255)
+
+
 class PathsConfig(_Section):
     runs_dir: Path = Path("runs")  # logs and saved frames, one folder per run
     templates_dir: Path = Path("assets/templates")
@@ -142,6 +157,7 @@ class UmabotConfig(_Section):
     notify: NotifyConfig = NotifyConfig()
     watchdog: WatchdogConfig = WatchdogConfig()
     nav: NavConfig = NavConfig()
+    recovery: RecoveryConfig = RecoveryConfig()
 
 
 def load_config(path: Path = DEFAULT_PATH) -> UmabotConfig:
