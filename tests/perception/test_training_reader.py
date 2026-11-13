@@ -14,9 +14,11 @@ from umabot.perception.ocr.rapid import Box, Ocr
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.training import (
     FACILITY_PTS,
+    banner_glyphs,
     bond_colour,
     facility_fields,
     hinted_facilities,
+    number_fonts,
     read_bonds,
     read_facility,
     read_selected,
@@ -417,7 +419,7 @@ def test_gains_come_from_glyphs_when_ocr_cannot_read_them() -> None:
     o = ScriptedOcr("Speed Lvl 1", "0%", ("", 0.0))
     r = read_facility(frame(load("dev-a-187ace.png")), o, LIB)
     assert r.gains == gains(speed=16, power=8, sp=8) and r.performance_gain == {"da": 19}
-    assert o.batches == [["banner", "failure", "gains"]]  # one OCR batch; every gain in one line
+    assert o.batches == [["gains"]]  # one OCR batch, one line: banner and failure came from glyphs
 
 
 def test_ocr_agreeing_with_the_glyphs_reads() -> None:
@@ -443,13 +445,13 @@ def test_lost_second_digit_is_unsure() -> None:  # "+16" with the 6 gone reads "
         read_facility(frame(img), ScriptedOcr("Speed Lvl 1", "0%", ("", 0.0)), LIB)
 
 
-def test_moving_panel_costs_only_the_banner_read() -> None:
+def test_moving_panel_costs_no_ocr() -> None:  # the banner reads by glyphs; nothing else is needed to refuse it
     img = load(FS).copy()
     img[662:800, 250:860] = load(FS)[640:778, 250:860]  # gains row and panel 22 px low (still sliding in)
     o = ScriptedOcr("Speed Lvl 1", "0%", ("", 0.0))
     with pytest.raises(Unsure, match="gains"):
         read_facility(frame(img), o, LIB)
-    assert o.batches == [["banner"]]
+    assert o.batches == []
 
 
 @pytest.mark.slow
@@ -467,7 +469,7 @@ def test_training_read_is_one_ocr_batch(ocr: Ocr) -> None:
     o = Counting()
     o._engine = ocr._eng()
     r = read_facility(frame(load("dev-a-187ace.png")), o, LIB)
-    assert r.gains["speed"] == 16 and calls == [3]  # banner, failure, the gains line
+    assert r.gains["speed"] == 16 and calls == [1]  # the gains line; banner and failure by glyphs
 
 
 @pytest.mark.parametrize(
@@ -488,3 +490,70 @@ def test_card_hint_stands_when_the_bubble_hides_the_button_badge(ocr: Ocr, stem:
 @pytest.mark.slow
 def test_card_hint_near_the_top_of_the_column_is_found(ocr: Ocr) -> None:  # the column sits higher on this frame
     assert read_facility(frame(load_r("559de9dae0e5")), ocr, LIB).hints == 1
+
+
+# --- banner and failure percent: glyphs first, OCR for what they refuse (ADR 0007) ---------------------------------
+
+
+class NoOcr(Ocr):
+    def read_lines_scored(self, crops: Sequence[np.ndarray]) -> list[tuple[str, float]]:
+        raise AssertionError("OCR call")
+
+    def read_scored(self, img: np.ndarray, box: Box | None) -> tuple[str, float]:
+        raise AssertionError("OCR call")
+
+
+@pytest.mark.parametrize("name", sorted(CASES))
+def test_banner_reads_by_glyphs(name: str) -> None:
+    assert read_selected(frame(load(name)), NoOcr()) == (CASES[name]["facility"], CASES[name]["level"])
+
+
+def test_banner_and_failure_need_no_ocr() -> None:  # OCR says nonsense for both; the glyphs read them
+    o = ScriptedOcr("Spood Lvl 9", "7%", ("+16 +8 +8 +19", 0.99))
+    r = read_facility(frame(load("dev-a-187ace.png")), o, LIB)
+    assert (r.facility, r.level, r.failure) == ("speed", 1, 0)
+
+
+@pytest.mark.parametrize(
+    "stem,facility,level,failure",
+    [("ad47d1adddd2", "speed", 3, 30), ("c559afe7dce2", "guts", 1, 20), ("8946399c8453", "guts", 1, 0)],
+)
+def test_failure_reads_by_glyphs_in_blue_and_orange_bubbles(stem: str, facility: str, level: int, failure: int) -> None:
+    o = ScriptedOcr("", "", ("", 0.0))
+    r = read_facility(frame(load_r(stem)), o, LIB)
+    assert (r.facility, r.level, r.failure) == (facility, level, failure)
+    assert all(b == ["gains"] for b in o.batches)
+
+
+WIDE_COLON_READ = "0%" + chr(0xFF1A)  # what RapidOCR read on dev 894639: "0%" and a full-width colon
+
+
+def test_refused_failure_in_round_1_dev_reads() -> None:  # dev 894639: OCR read '0%' and a wide colon at 0.80
+    r = read_facility(frame(load_r("8946399c8453")), ScriptedOcr("", WIDE_COLON_READ, ("", 0.0)), LIB)
+    assert r.failure == 0 and r.gains == gains(speed=3, power=3, guts=10, sp=6)
+
+
+def test_failure_the_glyphs_refuse_falls_back_to_ocr() -> None:
+    img = load("dev-a-187ace.png").copy()
+    img[800:803, 300:375] = 255  # a white bar through "0%" (a sparkle): one blob, not a glyph
+    o = ScriptedOcr("", "0%", ("", 0.0))
+    assert read_facility(frame(img), o, LIB).failure == 0
+    assert o.batches == [["failure", "gains"]]
+    with pytest.raises(Unsure, match="failure"):
+        read_facility(frame(img), ScriptedOcr("", WIDE_COLON_READ, ("", 0.0)), LIB)  # and OCR must be clean then
+
+
+def test_banner_the_glyphs_refuse_falls_back_to_ocr() -> None:
+    img = load("dev-a-187ace.png").copy()
+    img[176:194, 318:332] = img[176:194, 350:364]  # the level digit wiped (banner colour pasted over it)
+
+    class BannerOcr(Ocr):
+        def read_scored(self, img: np.ndarray, box: Box | None) -> tuple[str, float]:
+            return "Speed Lvl 1", 0.99
+
+    with pytest.raises(Unsure, match="selected"):
+        banner_glyphs(img, number_fonts())
+    assert read_selected(frame(img), BannerOcr()) == ("speed", 1)
+    o = ScriptedOcr("Speed Lvl 1", "", ("", 0.0))
+    r = read_facility(frame(img), o, LIB)
+    assert (r.facility, r.level) == ("speed", 1) and o.batches == [["banner", "gains"]]

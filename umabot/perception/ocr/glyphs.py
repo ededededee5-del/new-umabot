@@ -22,6 +22,10 @@ position within `slack` pixels of where that glyph sits in a slot); the best dig
 - its pixels are close to the variant's: mean absolute difference under the mask at most `max_diff` (the score is a
   normalised correlation, blind to a glyph faded, dimmed or tinted as a whole).
 
+A "light" solid font (`light = true` in font.toml: the failure percent in its bubble, the training banner) is white text
+on a flat colour. It is read, and was cut, on `light_text` of the box and a margin: dark ink on white whatever the
+colour behind (a blue or an orange bubble, a green or a blue banner), so one set of glyphs and thresholds serves all.
+
 The '+' must pass `accept` and `max_diff` too. A slot whose best score is below `absent` is empty and ends the
 number. Anything else (a weak best, a close runner-up, a score between `absent` and `accept`, a faded glyph, no digit
 at all, too many digits, a leading zero) raises Unsure. Thresholds come from the dev frames the glyphs were cut from
@@ -32,7 +36,7 @@ from __future__ import annotations
 
 import functools
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -149,6 +153,10 @@ class Font:
     max_digits: int
     kind: str = "plus"  # "plus" or "solid" (module docstring)
     ink: int = 0  # solid: a pixel is ink when 255 minus its darkest channel is above this
+    light: bool = False  # solid: white text on a colour, read on `light_text` (module docstring)
+    residual: float = 255.0  # solid: most ink (255 minus the darkest channel) allowed in an accepted glyph's box off
+    # its mask; 255 = no check. Light fonts set it: their glyphs sit on a flat colour, so stray ink beside a glyph
+    # (another digit half blended in, a sparkle) refuses it even when the glyph itself still matches
 
     @functools.cached_property
     def digit_bank(self) -> _Bank:
@@ -219,6 +227,8 @@ def load_font(directory: Path) -> Font:
         max_digits=int(lay["max_digits"]),
         kind=str(meta.get("kind", "plus")),
         ink=int(lay.get("ink", 0)),
+        light=bool(lay.get("light", False)),
+        residual=float(th.get("residual", 255.0)),
     )
 
 
@@ -272,6 +282,17 @@ def find_plus(img: np.ndarray, font: Font, near: tuple[int, int]) -> SlotScore:
     return _best_variant(img, font.glyphs[PLUS], near[0], near[1], font.plus_slack)
 
 
+def residual_ink(img: np.ndarray, at: SlotScore) -> float:
+    """The most ink (255 minus the darkest channel) in a match's box off its variant's mask: 0 on a clean background."""
+    g = at.glyph
+    h, w = g.mask.shape
+    region = img[at.y : at.y + h, at.x : at.x + w]
+    if region.shape[:2] != (h, w):
+        return 255.0
+    off = ~g.mask.astype(bool)
+    return float(255 - int(region.min(axis=2)[off].min())) if off.any() else 0.0
+
+
 def pixel_diff(img: np.ndarray, at: SlotScore) -> float:
     """Mean absolute difference (0-255, over the mask and the three channels) between a match and its variant."""
     g = at.glyph
@@ -321,6 +342,39 @@ def read_plus_number(img: np.ndarray, font: Font, near: tuple[int, int], field: 
 MIN_INK_AREA = 6  # ink blobs smaller than this are specks
 BLOB_FIT = 2  # px a blob's width and height may differ from its char's ink: a wider blob is more than one glyph
 EDGE_MAX_H = 9  # a blob touching the box edge may be this tall at most (a border or icon edge); taller is a cut glyph
+LIGHT_MARGIN = 3  # px around a light font's box that `light_region` transforms too (glyph offsets and slack reach out)
+MIN_LIGHT_BG = 60  # light_text: a background whose darkest channel is above 255 minus this is too light to read on
+
+
+def union_box(parts: Sequence[tuple[int, int, int, int]]) -> tuple[int, int, int, int]:
+    """The box around several blobs (x, y, w, h): a word read as one glyph."""
+    x0, y0 = min(p[0] for p in parts), min(p[1] for p in parts)
+    x1, y1 = max(p[0] + p[2] for p in parts), max(p[1] + p[3] for p in parts)
+    return x0, y0, x1 - x0, y1 - y0
+
+
+def light_text(region: np.ndarray, field: str) -> np.ndarray:
+    """White text on a flat colour as dark ink on white (BGR, three equal channels): 255 minus each pixel's darkest
+    channel (white text -> 0, a saturated colour -> high), scaled so that the background (the region's median) is
+    255. The colour drops out; a faded glyph stays half way between ink and background. Unsure when the background is
+    too light to tell white text on it."""
+    t = 255.0 - region.min(axis=2).astype(np.float32)
+    bg = float(np.median(t))
+    if bg < MIN_LIGHT_BG:
+        raise Unsure(field, f"no colour behind the text (background {bg:.0f} < {MIN_LIGHT_BG})")
+    out = np.clip(t * (255.0 / bg) + 0.5, 0, 255).astype(np.uint8)
+    return np.dstack([out, out, out])
+
+
+def light_region(
+    img: np.ndarray, box: tuple[int, int, int, int], field: str
+) -> tuple[np.ndarray, tuple[int, int, int, int]]:
+    """`light_text` of `box` plus LIGHT_MARGIN on every side, and the box inside it."""
+    x, y, w, h = box
+    m = LIGHT_MARGIN
+    if x < m or y < m or x + w + m > img.shape[1] or y + h + m > img.shape[0]:
+        raise Unsure(field, f"box {box} at the frame edge")
+    return light_text(img[y - m : y + h + m, x - m : x + w + m], field), (m, m, w, h)
 
 
 def ink_parts(img: np.ndarray, box: tuple[int, int, int, int], ink: int) -> list[tuple[int, int, int, int]]:
@@ -361,9 +415,32 @@ def part_scores(img: np.ndarray, font: Font, part: tuple[int, int, int, int]) ->
     return sorted(best.values(), key=lambda s: -s.score)
 
 
+def char_at(
+    img: np.ndarray, font: Font, part: tuple[int, int, int, int], field: str, where: str
+) -> tuple[SlotScore, float]:
+    """The char of a solid font on one blob (`part`, reference px) and its lead over the runner-up. Raises
+    Unsure(field) unless it matches clearly: accept, margin, max_diff, and the blob is the size of that char's ink."""
+    ranked = part_scores(img, font, part)
+    best = ranked[0]
+    second = ranked[1].score if len(ranked) > 1 else -1.0
+    rival = f"{ranked[1].char} {second:.2f}" if len(ranked) > 1 else "no other char"
+    if best.score < font.accept[best.char] or best.score - second < font.margin:
+        raise Unsure(field, f"{where}: {best.char} {best.score:.2f} vs {rival}")
+    if (d := pixel_diff(img, best)) > font.max_diff:
+        raise Unsure(field, f"{where}: {best.char} pixels differ by {d:.0f} > {font.max_diff:.0f}")
+    if (r := residual_ink(img, best)) > font.residual:
+        raise Unsure(field, f"{where}: stray ink {r:.0f} > {font.residual:.0f} beside the {best.char}")
+    iw, ih = ink_size(best.glyph, font.ink)
+    if abs(part[2] - iw) > BLOB_FIT or abs(part[3] - ih) > BLOB_FIT:
+        raise Unsure(field, f"{where}: a {part[2]}x{part[3]} blob is not one {best.char} ({iw}x{ih})")
+    return best, best.score - second
+
+
 def read_solid_number(img: np.ndarray, font: Font, box: tuple[int, int, int, int], field: str) -> SolidRead:
     """The chars in `box` (reference px) of a solid font. Raises Unsure(field) unless every blob is one char that
-    matches clearly (same rules as a "plus" slot: accept, margin, max_diff)."""
+    matches clearly (same rules as a "plus" slot: accept, margin, max_diff). A light font reads `light_region`."""
+    if font.light:
+        img, box = light_region(img, box, field)
     try:
         parts = ink_parts(img, box, font.ink)
     except ValueError as e:
@@ -374,18 +451,9 @@ def read_solid_number(img: np.ndarray, font: Font, box: tuple[int, int, int, int
         raise Unsure(field, f"{len(parts)} blobs, at most {font.max_digits} chars")
     text, low, lead = "", 1.0, 1.0
     for part in parts:
-        ranked = part_scores(img, font, part)
-        best, second = ranked[0], ranked[1]
-        where = f"char {len(text) + 1} after {text!r}"
-        if best.score < font.accept[best.char] or best.score - second.score < font.margin:
-            raise Unsure(field, f"{where}: {best.char} {best.score:.2f} vs {second.char} {second.score:.2f}")
-        if (d := pixel_diff(img, best)) > font.max_diff:
-            raise Unsure(field, f"{where}: {best.char} pixels differ by {d:.0f} > {font.max_diff:.0f}")
-        iw, ih = ink_size(best.glyph, font.ink)
-        if abs(part[2] - iw) > BLOB_FIT or abs(part[3] - ih) > BLOB_FIT:
-            raise Unsure(field, f"{where}: a {part[2]}x{part[3]} blob is not one {best.char} ({iw}x{ih})")
+        best, ahead = char_at(img, font, part, field, f"char {len(text) + 1} after {text!r}")
         text += best.char
-        low, lead = min(low, best.score), min(lead, best.score - second.score)
+        low, lead = min(low, best.score), min(lead, ahead)
     return SolidRead(text, low, lead)
 
 

@@ -8,6 +8,10 @@ Fonts:
   with gain labels; the '+' is found with the gain_plus template like the reader does.
 - turn_stat, turn_cap, turn_sp, turn_perf ("solid" fonts): the turn screen's stats, caps ("/1624"), skill points
   and performance points. Samples: every career_turn frame with field labels, cut at the reader's boxes.
+- failure, banner_word, banner_level ("light" solid fonts: white text on a colour, cut on glyphs.light_text like the
+  reader reads them): the training screen's failure "N%" in its bubble (every settled training_preview frame whose
+  bubble over the labelled facility is settled), and the banner's facility name (one glyph per word) and level digit
+  (every settled frame whose banner splits into "<word> Lvl <n>").
 
 Dev frames only: golden frames are refused (glyph_build.dev_image). `--sessions` cuts from some dev sessions only,
 to measure the glyphs on a session they were not cut from.
@@ -34,11 +38,32 @@ from umabot.perception.ocr.glyph_build import (  # noqa: E402
     dev_image,
     write_font,
 )
-from umabot.perception.readers.training import GAIN_SEARCH_Y, GAIN_X, PERF_SEARCH_X, PERF_Y  # noqa: E402
+from umabot.perception.ocr.glyphs import light_text, union_box  # noqa: E402
+from umabot.perception.readers.base import Unsure  # noqa: E402
+from umabot.perception.readers.training import (  # noqa: E402
+    GAIN_SEARCH_Y,
+    GAIN_X,
+    PERF_SEARCH_X,
+    PERF_Y,
+    _bubble_masks,
+    _percent_box,
+    banner_words,
+    failure_glyph_box,
+)
 from umabot.perception.readers.turn import TURN_BOXES  # noqa: E402
 
 MAX_DIGITS = 3  # gains are 1..100
 SOLID_INK = 90  # turn-screen digits: ink when 255 minus the darkest channel is above this (dev: one blob per char)
+# Light fonts: (most chars, whole words, ink). Ink: a pixel of light_text is ink when 255 minus it is above this. The
+# failure digits take half-dark pixels as ink (a digit half blended over another one then makes a blob of the wrong
+# size: Unsure); the banner needs a stricter one (at 128 its slanted top edge joins the first letter). Dev: one blob
+# per char in every settled failure "N%" and banner but two (a sparkle, a bounced bubble).
+LIGHT_FONTS: dict[str, tuple[int, bool, int]] = {
+    "failure": (3, False, 100),
+    "banner_word": (1, True, 160),
+    "banner_level": (1, False, 160),
+}
+LIGHT_VARIANTS = 8  # the failure "N%" sits at many sub-pixel places (5 bubbles, centred text, the settle bounce)
 TURN_FONTS: dict[str, tuple[tuple[str, ...], str, int]] = {  # font: (label fields, text prefix, most chars)
     "turn_stat": (STATS, "", 4),
     "turn_cap": (tuple(f"{s}_cap" for s in STATS), "/", 5),
@@ -96,6 +121,49 @@ def turn_samples(ds: Dataset, sessions: set[str] | None) -> dict[str, list[Sampl
     return out
 
 
+def _settled_training(ds: Dataset, sessions: set[str] | None) -> list:  # type: ignore[type-arg]
+    return [
+        r
+        for r in ds.frames(split="dev", screen="training_preview")
+        if r.fields.get("settled") and (sessions is None or r.session in sessions)
+    ]
+
+
+def failure_samples(ds: Dataset, sessions: set[str] | None) -> list[Sample]:
+    out = []
+    for rec in _settled_training(ds, sessions):
+        if rec.fields.get("failure") is None:
+            continue
+        img = dev_image(ds, rec.id)
+        try:
+            x, y, w, h = failure_glyph_box(_percent_box(img, str(rec.fields["facility"]), _bubble_masks(img)))
+            m = SOLID_MARGIN
+            crop = light_text(img[y - m : y + h + m, x - m : x + w + m], "failure")
+        except Unsure:
+            continue
+        text = f"{rec.fields['failure']}%"
+        out.append(Sample(rec.id, crop, text, f"{rec.fields['facility']}@{x},{y}:{text}"))
+    return out
+
+
+def banner_samples(ds: Dataset, sessions: set[str] | None) -> dict[str, list[Sample]]:
+    out: dict[str, list[Sample]] = {"banner_word": [], "banner_level": []}
+    for rec in _settled_training(ds, sessions):
+        facility, level = rec.fields.get("facility"), rec.fields.get("level")
+        if facility is None or level is None:
+            continue
+        try:
+            lt, words = banner_words(dev_image(ds, rec.id), LIGHT_FONTS["banner_word"][2])
+        except Unsure:
+            continue
+        if [len(w) for w in words][1:] != [3, 1]:
+            continue
+        word, digit = union_box(words[0]), words[2][0]  # samples with the same glyph box render alike
+        out["banner_word"].append(Sample(rec.id, lt, str(facility), f"{facility}:{level}@{word}", word))
+        out["banner_level"].append(Sample(rec.id, lt, str(level), f"{facility}:{level}@{digit}", digit))
+    return out
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--datasets", type=Path, default=ROOT / "datasets")
@@ -107,17 +175,24 @@ def main(argv: list[str]) -> int:
     lib = TemplateLibrary(ROOT / "assets" / "templates")
     only = set(args.sessions) if args.sessions else None
     sessions = ", ".join(s for s, split in sorted(ds.sessions().items()) if split == "dev" and (not only or s in only))
-    wanted = set(args.fonts or ["gain", "gain_small", *TURN_FONTS])
+    wanted = set(args.fonts or ["gain", "gain_small", *TURN_FONTS, *LIGHT_FONTS])
     jobs: dict[str, list[Sample]] = {}
     if wanted & {"gain", "gain_small"}:
         jobs |= gain_samples(ds, lib, only)
     if wanted & set(TURN_FONTS):
         jobs |= turn_samples(ds, only)
+    if "failure" in wanted:
+        jobs["failure"] = failure_samples(ds, only)
+    if wanted & {"banner_word", "banner_level"}:
+        jobs |= banner_samples(ds, only)
     for name, ss in jobs.items():
         if name not in wanted:
             continue
         if name in TURN_FONTS:
             font, report = build_solid_font(name, ss, SOLID_INK, TURN_FONTS[name][2])
+        elif name in LIGHT_FONTS:
+            most, whole, ink = LIGHT_FONTS[name]
+            font, report = build_solid_font(name, ss, ink, most, True, whole, LIGHT_VARIANTS)
         else:
             font, report = build_font(name, ss, MAX_DIGITS)
         note = (

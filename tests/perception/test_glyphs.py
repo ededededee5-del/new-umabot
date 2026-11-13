@@ -2,6 +2,7 @@
 
 import functools
 import itertools
+from dataclasses import replace
 from pathlib import Path
 
 import cv2
@@ -16,7 +17,10 @@ from umabot.perception.ocr.glyph_build import dev_image
 from umabot.perception.ocr.glyphs import (
     DIGITS,
     Font,
+    char_at,
     ink_parts,
+    light_region,
+    light_text,
     load_font,
     read_plus_number,
     read_solid_number,
@@ -222,7 +226,17 @@ FONTS = sorted(d.name for d in GLYPHS.iterdir() if (d / "font.toml").exists())
 
 
 def test_every_font_is_shipped() -> None:
-    assert FONTS == ["gain", "gain_small", "turn_cap", "turn_perf", "turn_sp", "turn_stat"]
+    assert FONTS == [
+        "banner_level",
+        "banner_word",
+        "failure",
+        "gain",
+        "gain_small",
+        "turn_cap",
+        "turn_perf",
+        "turn_sp",
+        "turn_stat",
+    ]
 
 
 @pytest.mark.parametrize("name", FONTS)
@@ -328,3 +342,136 @@ def test_a_swapped_stat_digit_never_reads_as_the_original(
     except Unsure:
         return
     assert got != original, (field, slot, new, variant, dx, dy, alpha)
+
+
+# --- light fonts: white text on a flat colour (the failure bubble, the facility banner) ------------------------------
+
+
+def _white_on(colour: tuple[int, int, int], alpha: float = 1.0) -> np.ndarray:
+    img = np.zeros((30, 60, 3), np.float32)
+    img[:] = colour
+    text = np.zeros((30, 60), np.uint8)
+    cv2.putText(text, "30", (5, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.8, 255, 2)
+    a = alpha * text[..., None].astype(np.float32) / 255.0
+    return (a * 255 + (1 - a) * img).astype(np.uint8)
+
+
+def test_light_text_drops_the_colour_behind_the_text() -> None:  # a blue and an orange failure bubble read alike
+    blue, orange = light_text(_white_on((240, 140, 30)), "t"), light_text(_white_on((0, 150, 255)), "t")
+    assert np.abs(blue.astype(int) - orange.astype(int)).max() <= 3
+    assert blue[0, 0].tolist() == [255, 255, 255] and blue.min() == 0  # background white, text black
+
+
+def test_light_text_keeps_a_faded_glyph_faded() -> None:  # so the pixel-difference check still refuses it
+    assert 100 < light_text(_white_on((240, 140, 30), alpha=0.5), "t").min() < 160
+
+
+def test_light_text_on_a_light_background_is_unsure() -> None:  # no colour to read white text on
+    with pytest.raises(Unsure, match="failure"):
+        light_text(np.full((30, 60, 3), 235, np.uint8), "failure")
+
+
+LIGHT = ("failure", "banner_word", "banner_level")
+
+
+@pytest.mark.parametrize("name", LIGHT)
+def test_light_fonts_say_so(name: str) -> None:  # read on light_text, as they were cut
+    font = shipped_font(name)
+    assert font.kind == "solid" and font.light
+    assert min(font.accept.values()) >= 0.9 and font.margin > 0
+
+
+@functools.cache
+def _orange() -> tuple[np.ndarray, tuple[int, int, int, int]]:  # golden-b ad47d1: "30%" in an orange bubble
+    from umabot.perception.readers.training import _percent_box, failure_glyph_box
+
+    img = golden("ad47d1adddd2")
+    lt, box = light_region(img, failure_glyph_box(_percent_box(img, "speed")), "failure")
+    lt.flags.writeable = False
+    return lt, box
+
+
+def test_failure_font_reads_an_orange_bubble() -> None:
+    lt, box = _orange()
+    assert read_solid_number(lt, replace(shipped_font("failure"), light=False), box, "failure").text == "30%"
+
+
+@settings(max_examples=200, deadline=None, derandomize=True)
+@given(
+    slot=st.integers(0, 1),
+    new=st.sampled_from(DIGITS),
+    variant=st.integers(0, 7),
+    dx=st.integers(-1, 1),
+    dy=st.integers(-1, 1),
+    alpha=st.one_of(st.sampled_from([0.5, 0.75, 1.0]), st.floats(0.5, 1.0)),
+)
+def test_a_swapped_failure_digit_never_reads_as_the_original(
+    slot: int, new: str, variant: int, dx: int, dy: int, alpha: float
+) -> None:
+    """Review Focus 3 on the failure percent: a digit pasted over "30%" gives Unsure or another number."""
+    font = replace(shipped_font("failure"), light=False)
+    lt, box = _orange()
+    img = lt.copy()
+    if new == "30"[slot] or new not in font.glyphs:
+        return
+    x, y, _, _ = ink_parts(img, box, font.ink)[slot]
+    g = font.glyphs[new][variant % len(font.glyphs[new])]
+    h, w = g.mask.shape
+    region = img[y + g.dy + dy : y + g.dy + dy + h, x + g.dx + dx : x + g.dx + dx + w]
+    on = g.mask[: region.shape[0], : region.shape[1]].astype(bool)
+    region[on] = (alpha * g.image[: region.shape[0], : region.shape[1]][on] + (1 - alpha) * region[on]).astype(np.uint8)
+    try:
+        got = read_solid_number(img, font, box, "failure").text
+    except Unsure:
+        return
+    assert got != "30%", (slot, new, variant, dx, dy, alpha)
+
+
+def _swap_failure(slot: int, new: str, variant: int, dx: int, dy: int, alpha: float) -> None:
+    test_a_swapped_failure_digit_never_reads_as_the_original.hypothesis.inner_test(  # type: ignore[attr-defined]
+        slot, new, variant, dx, dy, alpha
+    )
+
+
+@pytest.mark.slow
+def test_every_failure_swap_on_the_grid_never_reads_as_the_original() -> None:  # the property above, exhaustively
+    for slot, new, variant, dx, dy, alpha in itertools.product(
+        (0, 1), DIGITS, range(8), (-1, 0, 1), (-1, 0, 1), (0.5, 0.6, 0.75, 1.0)
+    ):
+        _swap_failure(slot, new, variant, dx, dy, alpha)
+
+
+@settings(max_examples=150, deadline=None, derandomize=True)
+@given(
+    stem=st.sampled_from(["ad47d1adddd2", "c559afe7dce2", "8946399c8453"]),  # Speed Lvl 3, Guts Lvl 1, Guts Lvl 1
+    new=st.sampled_from("12345"),
+    variant=st.integers(0, 2),
+    dx=st.integers(-1, 1),
+    dy=st.integers(-1, 1),
+    alpha=st.one_of(st.sampled_from([0.5, 0.75, 1.0]), st.floats(0.5, 1.0)),
+)
+def test_a_swapped_level_digit_never_reads_as_the_original(
+    stem: str, new: str, variant: int, dx: int, dy: int, alpha: float
+) -> None:
+    """The banner's level: another level digit pasted over it gives Unsure or another level."""
+    from umabot.perception.readers.training import banner_glyphs, banner_words, number_fonts
+
+    fonts = number_fonts()
+    img = golden(stem)
+    original = banner_glyphs(img, fonts)
+    if new == str(original[1]):
+        return
+    lt, words = banner_words(img, fonts.word.ink)
+    x, y, _, _ = words[2][0]
+    g = fonts.level.glyphs[new][variant % len(fonts.level.glyphs[new])]
+    h, w = g.mask.shape
+    lt = lt.copy()
+    region = lt[y + g.dy + dy : y + g.dy + dy + h, x + g.dx + dx : x + g.dx + dx + w]
+    on = g.mask[: region.shape[0], : region.shape[1]].astype(bool)
+    region[on] = (alpha * g.image[: region.shape[0], : region.shape[1]][on] + (1 - alpha) * region[on]).astype(np.uint8)
+    parts = ink_parts(lt, (x - 4, y - 4, g.mask.shape[1] + 8, g.mask.shape[0] + 8), fonts.level.ink)
+    try:
+        got = [char_at(lt, replace(fonts.level, light=False), p, "level", "level")[0].char for p in parts]
+    except Unsure:
+        return
+    assert got != [str(original[1])], (stem, new, variant, dx, dy, alpha)

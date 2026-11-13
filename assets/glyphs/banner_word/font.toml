@@ -1,0 +1,61 @@
+# Cut by tools/cut_glyphs.py from 211 labelled samples on dev sessions dev-a, dev-d, golden-b. Each glyph lists the frames its variant was cut from.
+name = "banner_word"
+kind = "solid"
+
+[layout]
+ink = 160  # a pixel is ink when 255 minus its darkest channel is above this
+slack = 1  # px searched around each blob's top-left
+max_digits = 1  # chars, '/' included
+light = true  # white text on a colour: read and cut on glyphs.light_text
+
+[thresholds]
+# from 211 dev samples: lowest true score per char {'guts': 0.999, 'power': 0.999, 'speed': 1.0, 'stamina': 1.0, 'wit': 0.998},
+# smallest lead of a true digit over the runner-up 0.592,
+# highest best score in an empty slot -,
+# largest pixel difference of a true glyph 1.3
+margin = 0.12
+absent = 0.0
+max_diff = 12.0
+accept = { "guts" = 0.9, "power" = 0.9, "speed" = 0.9, "stamina" = 0.9, "wit" = 0.9 }
+
+[[glyph]]
+char = "guts"
+file = "guts_0.png"
+dx = -1
+dy = -1
+sources = ["56264547c643", "e0daed8ff62f", "8ce9858f45ce", "2f8b3c6a5193", "0803372de295", "fb6ac7429f6b", "f320a987453f", "397785d28d74", "f32c81f01ac4", "496037a2df3b", "38d32d56794e", "c559afe7dce2", "676ba484decb", "258adb36e129", "036ab29229e7", "a1c3e00022ec", "3bf9eb857238", "699205bc894b", "9cedaffdf96e", "64ea25db5165", "bdd603c69ec9", "72f34e660b5b", "8946399c8453", "52704ab50d39"]
+
+[[glyph]]
+char = "power"
+file = "power_0.png"
+dx = -1
+dy = -1
+sources = ["744123b36fa8", "4dadd5e7f189", "4cec3aa3cd8f", "ac41a911bb7a", "ab7e3c19c283", "9151fffcb52e", "4457dc9dedf8", "7e13d40ae842", "96691c1764d2", "d71afbbb82fd", "8a0d206da707", "11557185c3c7", "8bd6bac5d6c1", "86883421713a", "716574bf2094", "bb3952d05dfe", "63717bf9560e", "ea611656cec7", "157fff376f9c", "0ebb4d7e19dc", "377bcabe9e8c", "57d96e373d2c", "60b333a17ccb", "817d75e0925d", "b7fa03216002", "69285b53acb0", "b864781a7544", "ee02baa39faa", "e6eabd015521", "efddd708cb64", "acf09cdc8929", "2d7f83aaf3bd", "900119b1fc8f"]
+
+[[glyph]]
+char = "power"
+file = "power_1.png"
+dx = -1
+dy = -1
+sources = ["3b27050e86ab"]
+
+[[glyph]]
+char = "speed"
+file = "speed_0.png"
+dx = -1
+dy = -1
+sources = ["53c188f95348", "7e77a8d6a408", "37d1f6753705", "cd7236df4fbf", "0ae9b34f7c04", "fcdaeebfcdee", "0eefb2f794ff", "187acec33f89", "e1cb0fb1f0fe", "b5c5c6818351", "ba83af37bc6c", "82dd28193eaa", "521733405eb7", "5832725fd2bd"]
+
+[[glyph]]
+char = "stamina"
+file = "stamina_0.png"
+dx = -1
+dy = -1
+sources = ["d04221d73d22", "50c070caee7e", "c8c1cad417b5", "d82d1789bc3a", "749573e1b07d", "469fceda82e5", "987d63ceec7c", "f2acde370c22", "3d3fd8bc0f56", "ac3795bd4842", "31fb7bc4cf03", "c161f4f61400", "0cf235d3bdac", "7b766b439a8d", "d9d78d06bb95", "f7e194701483", "d109f3c29dc7", "09c9262a57aa", "9492ec1fd7a3", "85b586c1a586", "b6f2585676b7", "436981107028", "a51be6bd3ccd", "0bb5c219c524", "d5c60eb5465b", "b2c97363d367"]
+
+[[glyph]]
+char = "wit"
+file = "wit_0.png"
+dx = -1
+dy = -1
+sources = ["0902262fd38f", "21cd08bf8417", "ae3764944021", "eb6cd8733d6c", "21170864db92", "3b1756fe7ea5", "7cc240ba9346", "27e59418cce0", "af1705fe979d", "3f48bc3386c4", "f9f373fa47d5", "fc772afa0233", "54f988bf90b2", "6679c42e546f"]

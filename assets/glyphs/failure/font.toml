@@ -1,0 +1,202 @@
+# Cut by tools/cut_glyphs.py from 211 labelled samples on dev sessions dev-a, dev-d, golden-b. Each glyph lists the frames its variant was cut from.
+name = "failure"
+kind = "solid"
+
+[layout]
+ink = 100  # a pixel is ink when 255 minus its darkest channel is above this
+slack = 1  # px searched around each blob's top-left
+max_digits = 3  # chars, '/' included
+light = true  # white text on a colour: read and cut on glyphs.light_text
+
+[thresholds]
+# from 211 dev samples: lowest true score per char {'%': 0.952, '0': 0.956, '1': 0.953, '2': 0.96, '3': 0.956, '4': 1.0, '6': 0.96, '8': 0.951},
+# smallest lead of a true digit over the runner-up 0.128,
+# highest best score in an empty slot -,
+# largest pixel difference of a true glyph 20.8
+margin = 0.098
+absent = 0.0
+max_diff = 41.6
+residual = 100.0  # most stray ink beside a true glyph on dev 80.0, plus 20
+accept = { "%" = 0.9, "0" = 0.9, "1" = 0.9, "2" = 0.9, "3" = 0.9, "4" = 0.9, "6" = 0.9, "8" = 0.9 }
+
+[[glyph]]
+char = "0"
+file = "0_0.png"
+dx = -1
+dy = -1
+sources = ["bb3952d05dfe", "817d75e0925d", "e6eabd015521", "2d7f83aaf3bd"]
+
+[[glyph]]
+char = "0"
+file = "0_1.png"
+dx = -1
+dy = -1
+sources = ["93087ceb1746"]
+
+[[glyph]]
+char = "0"
+file = "0_2.png"
+dx = -1
+dy = -1
+sources = ["ac41a911bb7a", "96691c1764d2", "86883421713a", "9beb69015a07", "ee02baa39faa"]
+
+[[glyph]]
+char = "0"
+file = "0_3.png"
+dx = -1
+dy = -1
+sources = ["d04221d73d22", "c8c1cad417b5", "987d63ceec7c", "3d3fd8bc0f56", "ac3795bd4842", "c161f4f61400", "7b766b439a8d", "bfca9222ed9c", "559de9dae0e5"]
+
+[[glyph]]
+char = "0"
+file = "0_4.png"
+dx = -1
+dy = -1
+sources = ["56264547c643", "258adb36e129", "036ab29229e7", "c0148b1b5000", "52704ab50d39"]
+
+[[glyph]]
+char = "1"
+file = "1_0.png"
+dx = -1
+dy = -1
+sources = ["65aa14963a67"]
+
+[[glyph]]
+char = "1"
+file = "1_1.png"
+dx = -1
+dy = -1
+sources = ["817a78b341ce", "007358e4830c"]
+
+[[glyph]]
+char = "2"
+file = "2_0.png"
+dx = -1
+dy = -1
+sources = ["157fff376f9c"]
+
+[[glyph]]
+char = "2"
+file = "2_1.png"
+dx = -1
+dy = -1
+sources = ["377bcabe9e8c"]
+
+[[glyph]]
+char = "2"
+file = "2_2.png"
+dx = -1
+dy = -1
+sources = ["42c94d3390af"]
+
+[[glyph]]
+char = "2"
+file = "2_3.png"
+dx = -1
+dy = -1
+sources = ["38d32d56794e"]
+
+[[glyph]]
+char = "3"
+file = "3_0.png"
+dx = -1
+dy = -1
+sources = ["64ea25db5165"]
+
+[[glyph]]
+char = "3"
+file = "3_1.png"
+dx = -1
+dy = -1
+sources = ["ad47d1adddd2", "1f861c79e862", "7e92c3d805f9"]
+
+[[glyph]]
+char = "3"
+file = "3_2.png"
+dx = -1
+dy = -1
+sources = ["817a78b341ce", "007358e4830c"]
+
+[[glyph]]
+char = "3"
+file = "3_3.png"
+dx = -1
+dy = -1
+sources = ["a8706ede08b0"]
+
+[[glyph]]
+char = "4"
+file = "4_0.png"
+dx = -1
+dy = -1
+sources = ["42c94d3390af"]
+
+[[glyph]]
+char = "6"
+file = "6_0.png"
+dx = -1
+dy = -1
+sources = ["f7e194701483"]
+
+[[glyph]]
+char = "8"
+file = "8_0.png"
+dx = -1
+dy = -1
+sources = ["efddd708cb64"]
+
+[[glyph]]
+char = "8"
+file = "8_1.png"
+dx = -1
+dy = -1
+sources = ["acf09cdc8929"]
+
+[[glyph]]
+char = "%"
+file = "percent_0.png"
+dx = -1
+dy = -1
+sources = ["157fff376f9c"]
+
+[[glyph]]
+char = "%"
+file = "percent_1.png"
+dx = -1
+dy = -1
+sources = ["68435ea69860"]
+
+[[glyph]]
+char = "%"
+file = "percent_2.png"
+dx = -1
+dy = -1
+sources = ["436981107028"]
+
+[[glyph]]
+char = "%"
+file = "percent_3.png"
+dx = -1
+dy = -1
+sources = ["0902262fd38f", "ae3764944021", "21170864db92", "f9f373fa47d5", "fc772afa0233", "9fd31926ab23", "d0fe3a54a718", "fcbecdd4d1aa", "eb3bcacb8cfb", "a5d5147972ed", "dfd7fb9bc52d", "72f93be0e264"]
+
+[[glyph]]
+char = "%"
+file = "percent_4.png"
+dx = -1
+dy = -1
+sources = ["f32c81f01ac4"]
+
+[[glyph]]
+char = "%"
+file = "percent_5.png"
+dx = -1
+dy = -1
+sources = ["bb3952d05dfe", "817d75e0925d", "e6eabd015521", "2d7f83aaf3bd"]
+
+[[glyph]]
+char = "%"
+file = "percent_6.png"
+dx = -1
+dy = -1
+sources = ["efddd708cb64"]

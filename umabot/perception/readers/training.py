@@ -10,8 +10,13 @@ Boxes are reference pixels (1920x1080), measured on dev-a frames and tests/fixtu
   or not one "+N" per gain) -> the glyph value (the glyph matcher has its own thresholds and margins; RapidOCR
   stumbling on these outlined digits over busy art is the failure golden round 1 found); glyphs unsure -> Unsure,
   whatever OCR says. A stat gain is centred in its column: a "+N" off the column's centre (a lost digit) is Unsure.
-- OCR: the banner, the failure percent and the gains line go to RapidOCR in one batch. Frames that will be refused
-  before the gains matter (panel still sliding in, no settled failure bubble) only read the banner.
+- Banner ("Speed Lvl 1") and failure percent: glyphs first (`light` solid fonts in assets/glyphs, ADR 0007: white text
+  on a colour, read on glyphs.light_text). The banner's blobs must group as "<word> Lvl <n>"; the word is one glyph of
+  `banner_word`, the level one of `banner_level`; the failure "N%" is read by `failure`. OCR reads only what the glyphs
+  refuse (a char not cut yet, e.g. a failure digit dev never showed; a sparkle over the bubble), as before.
+- OCR: what the glyphs refused, and the gains line, go to RapidOCR in one batch (none at all when there is nothing to
+  read). Frames that will be refused before the gains matter (panel still sliding in, no settled failure bubble)
+  read only the banner.
 - Bond bars: a 5-segment gauge under each support card portrait, with four dark dividers between the segments
   (that is what tells a bar from grass or sky behind it). Colour comes from the fill's hue and must agree with how
   full the bar is: blue below 60 %, green 60-79 %, orange 80 % and up, max when full (fact C3, r-m2-data.md).
@@ -32,7 +37,17 @@ from umabot.core.geometry import NormPoint, ref_to_norm
 from umabot.core.state import STATS, Bond, FacilityRead
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary, to_reference
-from umabot.perception.ocr.glyphs import Font, GlyphRead, read_plus_number, shipped_font
+from umabot.perception.ocr.glyphs import (
+    Font,
+    GlyphRead,
+    char_at,
+    ink_parts,
+    light_region,
+    read_plus_number,
+    read_solid_number,
+    shipped_font,
+    union_box,
+)
 from umabot.perception.ocr.rapid import Ocr, number_from
 from umabot.perception.readers.base import Unsure
 
@@ -42,7 +57,11 @@ FACILITY_CX = {"speed": 337, "stamina": 445, "power": 552, "guts": 660, "wit": 7
 BUTTON_Y = 880  # centre of an unraised button; the raised (selected) one still covers it
 FACILITY_PTS: dict[str, NormPoint] = {f: ref_to_norm(x, BUTTON_Y) for f, x in FACILITY_CX.items()}
 
-BANNER_BOX: Box = (225, 168, 200, 28)  # "Speed Lvl 1" over the top-left banner
+BANNER_BOX: Box = (225, 168, 200, 28)  # "Speed Lvl 1" over the top-left banner (OCR)
+# The banner's text for the glyphs: inside the banner (its slanted top edge and the light scene right of it stay out).
+# Dev: every settled frame's text splits into "<word> Lvl <n>" here; between words 6-13 px, within a word <= 3 px.
+BANNER_TEXT: Box = (231, 172, 138, 22)
+BANNER_WORD_GAP = 5
 GAIN_X = {"speed": 275, "stamina": 370, "power": 465, "guts": 560, "wit": 655, "sp": 750}  # column left edges
 GAIN_SEARCH_Y = (664, 40)  # rows where a column's '+' sits
 PERF_Y = {"da": 300, "pa": 355, "vo": 410, "vi": 465, "co": 520}  # Grand Concert performance rows (top)
@@ -57,7 +76,8 @@ BUBBLE_X1 = max(FACILITY_CX.values()) + BUBBLE_HALF_W
 BUBBLE_HUES = ((95, 115), (8, 22))
 BUBBLE_MIN_S, BUBBLE_MIN_V = 150, 200
 BUBBLE_AREA, BUBBLE_W, BUBBLE_CENTRE = (5600, 6300), (156, 164), 6  # dev-a settled: area 5918-5950, width 160
-PERCENT_IN_BUBBLE: Box = (35, 24, 90, 28)  # offset/size of "N%" from the bubble's top-left
+PERCENT_IN_BUBBLE: Box = (35, 24, 90, 28)  # offset/size of "N%" from the bubble's top-left (OCR)
+FAILURE_IN_BUBBLE: Box = (35, 20, 90, 21)  # the same for the glyphs: the digits (rows 23-38) clear of every edge
 GAIN_MIN_SCORE = 0.9  # an OCR read of a gain (or the banner) below this score is not clean
 # A stat gain "+N" is centred in its column: centre ('+' to last digit) = column left + GAIN_CENTRE_DX. Dev: 45-48
 # for one and two digits in all six columns; a lost last digit moves it ~10 px.
@@ -74,6 +94,19 @@ class GainFonts:
 
 def gain_fonts() -> GainFonts:
     return GainFonts(stat=shipped_font("gain"), perf=shipped_font("gain_small"))
+
+
+@dataclass(frozen=True)
+class NumberFonts:
+    failure: Font  # "N%" in the failure bubble
+    word: Font  # the banner's facility name, one glyph per word
+    level: Font  # the banner's level digit
+
+
+def number_fonts() -> NumberFonts:
+    return NumberFonts(
+        failure=shipped_font("failure"), word=shipped_font("banner_word"), level=shipped_font("banner_level")
+    )
 
 
 # The stat panel slides up into place after a facility is picked; while it moves, the gains sit below their rows.
@@ -112,9 +145,59 @@ def bond_colour(hue: int, fill: int) -> Bond:
     return colour
 
 
-def read_selected(frame: Frame, ocr: Ocr) -> tuple[str, int]:
-    """(facility, level) from the banner, e.g. ("wit", 2) for "Wit Lvl 2"."""
-    return _selected(*ocr.read_scored(frame.image, BANNER_BOX))
+def read_selected(frame: Frame, ocr: Ocr, fonts: NumberFonts | None = None) -> tuple[str, int]:
+    """(facility, level) from the banner, e.g. ("wit", 2) for "Wit Lvl 2": glyphs, OCR when they refuse."""
+    try:
+        return banner_glyphs(to_reference(frame.image), fonts or number_fonts())
+    except Unsure:
+        return _selected(*ocr.read_scored(frame.image, BANNER_BOX))
+
+
+def banner_words(img: np.ndarray, ink: int) -> tuple[np.ndarray, list[list[Box]]]:
+    """`light_text` of the banner text (BANNER_TEXT plus a margin) and its ink blobs grouped into words, left to right
+    ("Speed", "Lvl", "1"), in that image's pixels. Unsure when a glyph is cut by the box (the banner not in place)."""
+    lt, box = light_region(img, BANNER_TEXT, "selected")
+    try:
+        parts = ink_parts(lt, box, ink)
+    except ValueError as e:
+        raise Unsure("selected", f"banner: {e}") from e
+    words: list[list[Box]] = []
+    for p in parts:
+        if words and p[0] - max(q[0] + q[2] for q in words[-1]) <= BANNER_WORD_GAP:
+            words[-1].append(p)
+        else:
+            words.append([p])
+    return lt, words
+
+
+def banner_glyphs(img: np.ndarray, fonts: NumberFonts) -> tuple[str, int]:
+    """(facility, level) from the banner by glyphs: "<word> Lvl <n>", the word one `banner_word` glyph, the level one
+    `banner_level` glyph, each passing the font's accept, margin and pixel checks. Unsure otherwise."""
+    lt, words = banner_words(img, fonts.word.ink)
+    shape = [len(w) for w in words]
+    if len(words) != 3 or shape[1:] != [3, 1]:
+        raise Unsure("selected", f"banner blobs grouped {shape}, not '<word> Lvl <n>'")
+    word, _ = char_at(lt, fonts.word, union_box(words[0]), "selected", "banner word")
+    level, _ = char_at(lt, fonts.level, words[2][0], "selected", "banner level")
+    if word.char not in FACILITIES or level.char not in "12345":
+        raise Unsure("selected", f"banner glyphs {word.char!r} {level.char!r}")
+    return word.char, int(level.char)
+
+
+def failure_glyph_box(percent_box: Box) -> Box:
+    """The glyphs' "N%" box in the bubble whose OCR box (`_percent_box`) is `percent_box`."""
+    ox, oy, _, _ = PERCENT_IN_BUBBLE
+    gx, gy, gw, gh = FAILURE_IN_BUBBLE
+    return percent_box[0] - ox + gx, percent_box[1] - oy + gy, gw, gh
+
+
+def failure_glyphs(img: np.ndarray, percent_box: Box, font: Font) -> int:
+    """The failure percent by glyphs ("0%" .. "99%"); Unsure unless every char reads clearly."""
+    r = read_solid_number(img, font, failure_glyph_box(percent_box), "failure")
+    m = re.fullmatch(r"([1-9]?\d)%", r.text)
+    if not m:
+        raise Unsure("failure", f"glyphs read {r.text!r}, not a percent")
+    return int(m.group(1))
 
 
 def _selected(text: str, score: float) -> tuple[str, int]:
@@ -307,11 +390,17 @@ def hinted_facilities(frame: Frame, lib: TemplateLibrary) -> frozenset[str]:
 
 
 def read_facility(
-    frame: Frame, ocr: Ocr, lib: TemplateLibrary, expect: str | None = None, fonts: GainFonts | None = None
+    frame: Frame,
+    ocr: Ocr,
+    lib: TemplateLibrary,
+    expect: str | None = None,
+    fonts: GainFonts | None = None,
+    numbers: NumberFonts | None = None,
 ) -> FacilityRead:
     """Everything shown for the selected facility. `expect`: the facility the caller just selected."""
     img = to_reference(frame.image)
     fonts = fonts or gain_fonts()
+    numbers = numbers or number_fonts()
     settled = _panel_settled(img)
     bubbles: dict[str, Box | Unsure] = {}
     masks = _bubble_masks(img)
@@ -329,17 +418,31 @@ def read_facility(
             reads[k] = _glyph_gain(img, lib, fonts.stat, (x - 4, sy, 68, sh), k, x + GAIN_CENTRE_DX)
         for p, y in PERF_Y.items():
             reads[f"perf_{p}"] = _glyph_gain(img, lib, fonts.perf, (px, y - 8, pw, 44), f"perf_{p}")
-    lines: dict[str, np.ndarray] = {"banner": _cut(img, BANNER_BOX)}
-    glyph_reads = {k: r for k, r in reads.items() if isinstance(r, GlyphRead)}
+    # Banner and failure percent by glyphs; OCR reads what they refuse (the failure only of the selected facility
+    # once the banner is known, of every settled bubble otherwise).
+    lines: dict[str, np.ndarray] = {}
+    try:
+        selected: tuple[str, int] | None = banner_glyphs(img, numbers)
+    except Unsure:
+        selected = None
+        lines["banner"] = _cut(img, BANNER_BOX)
+    failures: dict[str, int] = {}
     if reads:
-        lines |= {f"failure_{f}": _cut(img, b) for f, b in bubbles.items() if not isinstance(b, Unsure)}
+        for f, b in bubbles.items():
+            if isinstance(b, Unsure) or (selected is not None and f != selected[0]):
+                continue
+            try:
+                failures[f] = failure_glyphs(img, b, numbers.failure)
+            except Unsure:
+                lines[f"failure_{f}"] = _cut(img, b)
+    glyph_reads = {k: r for k, r in reads.items() if isinstance(r, GlyphRead)}
     if glyph_reads:
         lines["gains"] = _gains_line(img, list(glyph_reads.values()))
-    ocr_reads = dict(zip(lines, ocr.read_lines_scored(list(lines.values())), strict=True))
+    ocr_reads = dict(zip(lines, ocr.read_lines_scored(list(lines.values())), strict=True)) if lines else {}
     line = _line_values(*ocr_reads["gains"], len(glyph_reads)) if glyph_reads else None
     ocr_gains = dict(zip(glyph_reads, line, strict=True)) if line is not None else {}
 
-    facility, level = _selected(*ocr_reads["banner"])
+    facility, level = selected if selected is not None else _selected(*ocr_reads["banner"])
     if expect is not None and facility != expect:
         raise Unsure("selected", f"banner says {facility}, expected {expect}")
     if not settled:
@@ -347,7 +450,11 @@ def read_facility(
     bubble = bubbles[facility]
     if isinstance(bubble, Unsure):
         raise bubble
-    failure = number_from(*ocr_reads[f"failure_{facility}"], 0, 99, "failure")
+    failure = (
+        failures[facility]
+        if facility in failures
+        else number_from(*ocr_reads[f"failure_{facility}"], 0, 99, "failure").value
+    )
 
     def value(key: str) -> int:
         r = reads[key]
@@ -369,7 +476,7 @@ def read_facility(
         facility=facility,
         level=level,
         gains=gains,
-        failure=failure.value,
+        failure=failure,
         bonds=bonds,
         bond_fill=fills,
         hints=hints,

@@ -19,7 +19,8 @@ the median over a group cleans out what differs between frames (the background b
 Solid fonts (`build_solid_font`, turn-screen numbers on white panels): the samples are the field boxes; the glyphs
 are the ink blobs inside (`glyphs.ink_parts`), one per char of the label, left to right; a glyph's mask is its ink plus
 a one-pixel ring of the panel around it. Variants and thresholds as above (no empty slots: the blobs say where the
-number ends).
+number ends). A light font (white text on a colour) is cut from `glyphs.light_text` crops, as it is read; a "whole"
+font takes all the ink in a sample as one glyph whose char is the whole label (a word: the training banner's "Speed").
 
 Golden frames never feed this: `dev_image` refuses them (plan Review Focus 5).
 """
@@ -42,13 +43,16 @@ from umabot.perception.ocr.glyphs import (
     Font,
     Glyph,
     best_at,
+    char_at,
     find_plus,
     ink_parts,
     part_scores,
     pixel_diff,
     read_plus_number,
     read_solid_number,
+    residual_ink,
     slot_scores,
+    union_box,
 )
 from umabot.perception.readers.base import Unsure
 
@@ -64,11 +68,13 @@ SLACK, PLUS_SLACK, SOLID_SLACK = 1, 3, 1
 # The cost (held-out check, cut from dev-a only and read on golden-b): true scores on placements dev-a never showed
 # fell to 0.88-0.89 for the performance gains, which then read Unsure until those placements are cut too.
 ACCEPT_BELOW_MIN = 0.05  # a char's accept = its lowest true score on dev minus this ...
-ACCEPT_RANGE = (0.80, 0.90)  # ... kept within this range
+ACCEPT_RANGE = (0.90, 0.90)  # ... kept within this range: never below 0.90 (above), so accept is 0.90
 MARGIN_MAX = 0.12  # margin = min(this, the smallest true lead on dev minus MARGIN_BELOW_MIN)
 MARGIN_BELOW_MIN = 0.03
 ABSENT_ABOVE_MAX = 0.05  # absent = the highest score in an empty slot on dev plus this
 DIFF_ABOVE_MAX = 2.0  # max_diff = the largest pixel difference of a true glyph on dev times this (held-out: 1.6x)
+RESIDUAL_ABOVE_MAX = 20.0  # light fonts: residual = the most stray ink beside a true glyph on dev plus this (dev
+# failure %: 80; a digit blended at 50 % over another one leaves >= 128)
 DIFF_FLOOR = 12.0  # ... but never below this: glyphs that render identically on every dev frame (diff ~0) would
 # otherwise refuse the next sub-pixel placement (a 4-digit skill point total shifts the centred digits)
 SOLID_MARGIN = 3  # px kept around a solid sample's box, so glyphs at the box edge can still be slid over
@@ -91,6 +97,8 @@ class Sample:
     crop: np.ndarray  # CROP_H x CROP_W BGR, the '+' hit at (CROP_LEFT, CROP_TOP)
     text: str  # "+12"
     group: str  # samples that render identically (column and '+' position)
+    part: tuple[int, int, int, int] | None = None  # solid fonts: the glyph's box in the crop when the sample says where
+    # it is (the training banner: crop = the whole banner text, part = one word); None: the ink blobs of the inner box
 
 
 def crop_at(img: np.ndarray, plus: tuple[int, int]) -> np.ndarray | None:
@@ -253,11 +261,11 @@ def build_font(name: str, samples: Sequence[Sample], max_digits: int) -> tuple[F
     return font, report
 
 
-def _choose(cands: Sequence[_Cut]) -> list[_Cut]:
-    """Greedy cover: the candidate covering the most samples, then the most of those left, up to MAX_VARIANTS."""
+def _choose(cands: Sequence[_Cut], most: int = MAX_VARIANTS) -> list[_Cut]:
+    """Greedy cover: the candidate covering the most samples, then the most of those left, up to `most`."""
     chosen: list[_Cut] = []
     left: set[tuple[int, int]] = set().union(*(c.covers for c in cands))
-    while left and len(chosen) < MAX_VARIANTS:
+    while left and len(chosen) < most:
         best = max(cands, key=lambda c: len(c.covers & left))
         if not best.covers & left:
             break
@@ -316,9 +324,36 @@ def _thresholds(font: Font, samples: Sequence[Sample]) -> tuple[Font, dict[str, 
     return font, report
 
 
-def build_solid_font(name: str, samples: Sequence[Sample], ink: int, max_chars: int) -> tuple[Font, dict[str, object]]:
-    """A solid font from field-box samples (crop = the box plus SOLID_MARGIN on every side, text = its label).
-    Report as `build_font`'s."""
+def _sample_parts(
+    crop: np.ndarray, ink: int, whole: bool, part: tuple[int, int, int, int] | None = None
+) -> list[tuple[int, int, int, int]]:
+    """The glyph boxes of a sample crop: `part` when given, else its ink blobs, or (whole) one box around all of them.
+    Empty if a glyph is cut by the box."""
+    if part is not None:
+        return [part]
+    try:
+        parts = ink_parts(crop, _inner(crop), ink)
+    except ValueError:
+        return []
+    return [union_box(parts)] if whole and parts else parts
+
+
+def build_solid_font(
+    name: str,
+    samples: Sequence[Sample],
+    ink: int,
+    max_chars: int,
+    light: bool = False,
+    whole: bool = False,
+    max_variants: int = MAX_VARIANTS,
+) -> tuple[Font, dict[str, object]]:
+    """A solid font from field-box samples (crop = the box plus SOLID_MARGIN on every side, text = its label; for a
+    light font, `light_text` of that). `whole`: each sample is one glyph, its char the whole label. Report as
+    `build_font`'s."""
+
+    def chars(text: str) -> list[str]:
+        return [text] if whole else list(text)
+
     by_group: dict[str, list[Sample]] = defaultdict(list)
     for smp in samples:
         by_group[smp.group].append(smp)
@@ -328,16 +363,16 @@ def build_solid_font(name: str, samples: Sequence[Sample], ink: int, max_chars: 
         text = members[0].text
         med = np.median(np.stack([m.crop for m in members]).astype(np.float32), axis=0).astype(np.uint8)
         h, w = med.shape[:2]
-        try:
-            parts = ink_parts(med, _inner(med), ink)
-        except ValueError:
-            parts = []
-        if len(parts) != len(text):
+        if len({m.part for m in members}) != 1:
+            skipped.append(f"{group} ({len(members)} samples, glyph boxes differ)")
+            continue
+        parts = _sample_parts(med, ink, whole, members[0].part)
+        if len(parts) != len(chars(text)):
             skipped.append(f"{group} ({len(members)} samples, {len(parts)} blobs)")
             continue
         inked = ((255 - med.min(axis=2).astype(np.int16)) > ink).astype(np.uint8)
         _, lab = cv2.connectedComponents(inked, connectivity=8)
-        for ch, (x, y, pw, ph) in zip(text, parts, strict=True):
+        for ch, (x, y, pw, ph) in zip(chars(text), parts, strict=True):
             ids = np.unique(lab[y : y + ph, x : x + pw])
             own = np.zeros_like(inked, bool)
             for i in ids[ids > 0]:
@@ -362,12 +397,9 @@ def build_solid_font(name: str, samples: Sequence[Sample], ink: int, max_chars: 
             )
     occurrences: dict[str, list[tuple[int, int, tuple[int, int, int, int]]]] = defaultdict(list)
     for i, smp in enumerate(samples):
-        try:
-            parts = ink_parts(smp.crop, _inner(smp.crop), ink)
-        except ValueError:
-            continue
-        if len(parts) == len(smp.text):
-            for k, (ch, part) in enumerate(zip(smp.text, parts, strict=True)):
+        parts = _sample_parts(smp.crop, ink, whole, smp.part)
+        if len(parts) == len(chars(smp.text)):
+            for k, (ch, part) in enumerate(zip(chars(smp.text), parts, strict=True)):
                 occurrences[ch].append((i, k, part))
     variants: dict[str, list[Glyph]] = {}
     for ch in sorted({c.char for c in cuts}):
@@ -377,7 +409,7 @@ def build_solid_font(name: str, samples: Sequence[Sample], ink: int, max_chars: 
             for i, k, (px, py, _, _) in occurrences[ch]:
                 if best_at(samples[i].crop, g, px + g.dx, py + g.dy, SOLID_SLACK).score >= COVER:
                     c.covers.add((i, k))
-        variants[ch] = [Glyph(c.char, c.image, c.mask, c.x, c.y, c.fids) for c in _choose(cands)]
+        variants[ch] = [Glyph(c.char, c.image, c.mask, c.x, c.y, c.fids) for c in _choose(cands, max_variants)]
     font = Font(
         name=name,
         glyphs={c: tuple(v) for c, v in variants.items()},
@@ -396,6 +428,7 @@ def build_solid_font(name: str, samples: Sequence[Sample], ink: int, max_chars: 
     true: dict[str, list[float]] = defaultdict(list)
     diffs: list[float] = []
     leads: list[float] = []
+    residuals: list[float] = []
     for ch, occ in occurrences.items():
         for i, _, part in occ:
             ranked = part_scores(samples[i].crop, font, part)
@@ -403,6 +436,7 @@ def build_solid_font(name: str, samples: Sequence[Sample], ink: int, max_chars: 
             rival = next(r for r in ranked if r.char != ch)
             true[ch].append(mine.score)
             diffs.append(pixel_diff(samples[i].crop, mine))
+            residuals.append(residual_ink(samples[i].crop, mine))
             leads.append(mine.score - rival.score)
     lo, hi = ACCEPT_RANGE
     font = replace(
@@ -410,11 +444,18 @@ def build_solid_font(name: str, samples: Sequence[Sample], ink: int, max_chars: 
         accept={c: round(min(hi, max(lo, min(v) - ACCEPT_BELOW_MIN)), 3) for c, v in true.items()},
         margin=round(min(MARGIN_MAX, min(leads) - MARGIN_BELOW_MIN), 3),
         max_diff=round(max(DIFF_FLOOR, max(diffs) * DIFF_ABOVE_MAX), 1),
+        residual=round(min(255.0, max(residuals) + RESIDUAL_ABOVE_MAX), 1) if light else 255.0,
     )
     misreads = []
-    for smp in samples:
+    for smp in samples:  # read as the reader will (the crops are already light_text for a light font)
         try:
-            got = read_solid_number(smp.crop, font, _inner(smp.crop), "sample").text
+            if smp.part is not None or whole:
+                parts = _sample_parts(smp.crop, ink, whole, smp.part)
+                if not parts:
+                    raise Unsure("sample", "a glyph cut by the box")
+                got = char_at(smp.crop, font, parts[0], "sample", "glyph")[0].char
+            else:
+                got = read_solid_number(smp.crop, font, _inner(smp.crop), "sample").text
         except Unsure as e:
             got = f"unsure ({e})"
         if got != smp.text:
@@ -427,9 +468,10 @@ def build_solid_font(name: str, samples: Sequence[Sample], ink: int, max_chars: 
         "diff_max": round(max(diffs), 1),
         "misreads": misreads,
         "skipped": skipped,
-        "missing": [c for c in DIGITS if c not in variants],
+        "missing": [] if whole else [c for c in DIGITS if c not in variants],
+        "residual_max": round(max(residuals), 1),
     }
-    return font, report
+    return replace(font, light=light), report
 
 
 def _inner(crop: np.ndarray) -> tuple[int, int, int, int]:
@@ -449,6 +491,8 @@ def write_font(font: Font, directory: Path, report: dict[str, object], note: str
             f"slack = {font.slack}  # px searched around each blob's top-left",
             f"max_digits = {font.max_digits}  # chars, '/' included",
         ]
+        if font.light:
+            layout.append("light = true  # white text on a colour: read and cut on glyphs.light_text")
     else:
         layout = [
             f"first = {font.first}  # px from the '+' hit to the first digit slot",
@@ -473,11 +517,20 @@ def write_font(font: Font, directory: Path, report: dict[str, object], note: str
         f"margin = {font.margin}",
         f"absent = {font.absent}",
         f"max_diff = {font.max_diff}",
+        *(
+            [
+                f"residual = {font.residual}  # most stray ink beside a true glyph on dev"
+                f" {report['residual_max']}, plus {RESIDUAL_ABOVE_MAX:.0f}"
+            ]
+            if font.residual < 255
+            else []
+        ),
         "accept = { " + ", ".join(f'"{c}" = {v}' for c, v in sorted(font.accept.items())) + " }",
     ]
-    for ch in (PLUS, *DIGITS, "/"):
+    known = (PLUS, *DIGITS, "/", "%")
+    for ch in (*known, *sorted(c for c in font.glyphs if c not in known)):
         for i, g in enumerate(font.glyphs.get(ch, ())):
-            fname = f"{ {PLUS: 'plus', '/': 'slash'}.get(ch, ch) }_{i}.png"
+            fname = f"{ {PLUS: 'plus', '/': 'slash', '%': 'percent'}.get(ch, ch) }_{i}.png"
             rgba = np.dstack([g.image, g.mask * 255]).astype(np.uint8)
             cv2.imwrite(str(directory / fname), rgba)
             sources = ", ".join(f'"{s}"' for s in g.sources)
