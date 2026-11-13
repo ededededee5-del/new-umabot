@@ -7,6 +7,6 @@
 - Decision: The pywebview app stays the UI. It talks to the bot through a Python `js_api` bridge and an event queue
   (no network port other than pywebview's own 127.0.0.1 page server). The prompt's dashboard features (live frame with
   detection overlays, state, per-option utility terms, run history, rating trends, CM results, pause/resume/kill) are
-  added to its screens as each milestone produces the data. The bot core never imports UI code, so it runs headless
-  from the CLI as well.
+  ported into its screens in M10, once, as the owner asked; until then the restart runs from the CLI and the app on
+  `master` keeps working with the first build. The bot core never imports UI code, so it runs headless as well.
 - Consequences: No FastAPI/React build chain. Discord notifications (prompt §12) are a separate, opt-in module.

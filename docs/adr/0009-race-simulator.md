@@ -1,6 +1,6 @@
 # ADR 0009: Race simulator
 
-- Status: proposed (the owner should confirm the licence reading below)
+- Status: accepted (owner, 2026-11-12: "yes, run it separately")
 - Context: Prompt §8.6 and §9 want skills valued by expected length gained in a race simulator. uma-skill-tools
   (alpha123, GPL-3.0) runs without a browser; its CLI runs a race with and without a skill and reports the gain
   (min/max/mean/median). Its Global data (2026-11-08) is fresher than the kachi-dev fork (2026-07-07, which doesn't build

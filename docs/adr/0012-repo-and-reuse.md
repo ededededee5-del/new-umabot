@@ -9,5 +9,5 @@
   app, `cli/`). A first-build part moves in only when it fits the new interfaces and comes with its tests; the rest is
   rewritten. Old modules are deleted from the branch once replaced. `master` keeps the first build until the restart
   reaches its M2 (perception v1) and replaces it.
-- Consequences: The desktop app keeps working throughout; it is rewired to the new core as each milestone lands
+- Consequences: The desktop app on `master` keeps working with the first build; it is ported to the new core in M10
   (ADR 0003).

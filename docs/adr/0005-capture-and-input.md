@@ -15,5 +15,5 @@
   (target ≥ 10 fps, ≤ 100 ms per frame). Input with SendInput, only while the game is in front and the click point is
   the game's own (first-build checks kept). In M1, a time-boxed spike tries AnchoredTouch in-game; adopt it only if every
   click lands for a full career and the carat guard still sees the frame it clicks on.
-- Consequences: The owner can't use the PC while the bot plays unless the spike succeeds. Play windows and runtime caps
-  (prompt §3) are on by default. Moving the mouse pauses the bot (detected as cursor movement the bot didn't make).
+- Consequences: The owner can't use the PC while the bot plays unless the spike succeeds. A daily runtime cap (10 h,
+  changeable in the app) is on by default; soak tests switch it off when the owner starts one (owner, 2026-11-12). Moving the mouse pauses the bot (detected as cursor movement the bot didn't make).
