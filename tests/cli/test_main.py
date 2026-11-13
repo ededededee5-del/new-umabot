@@ -521,3 +521,11 @@ def test_fault_is_not_injected_again_on_resume(bot_session: dict[str, object], t
     assert result.exit_code == 5, result.output
     logs = run_logs(tmp_path)
     assert any("not injected" in s for s in logs) and not any(s.startswith("fault:") for s in logs)
+
+
+@pytest.mark.parametrize("command", ["run", "nav", "tour", "watch", "record", "notify", "bench-perception"])
+def test_every_command_help_renders(command: str) -> None:
+    # Live session 2026-11-13: `umabot run --help` crashed because rich read "[/R]" in the --fault help as markup.
+    result = CliRunner().invoke(app, [command, "--help"])
+    assert result.exit_code == 0, result.output
+    assert "Usage" in result.output

@@ -45,7 +45,7 @@ FaultOpt = Annotated[
     str | None,
     typer.Option(
         "--fault",
-        help="Live test fault KIND@S[/R]: closed@40 closes the game at 40 s (needs --live), "
+        help="Live test fault KIND@S\\[/R]: closed@40 closes the game at 40 s (needs --live), "
         "closed@1800/1800 every 30 min, hang@30 stops the main loop at 30 s. Not injected with --resume.",
     ),
 ]
