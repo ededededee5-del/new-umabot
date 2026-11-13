@@ -1,3 +1,8 @@
+import json
+import os
+import sqlite3
+import sys
+import time
 from pathlib import Path
 
 import cv2
@@ -6,14 +11,26 @@ import pytest
 from typer.testing import CliRunner
 
 import umabot
+from tests.navigation.script_device import ScriptDevice
 from umabot.cli import main as cli
 from umabot.cli.main import Session, app
+from umabot.core.config import UmabotConfig
 from umabot.core.geometry import Rect, Viewport
-from umabot.device.fake import FakeDevice
+from umabot.device.fake import FakeDevice, FakeLifecycle
+from umabot.device.port import Frame
 from umabot.navigation.actor import Actor
+from umabot.navigation.dialogs import DialogRegistry, DialogSpec
+from umabot.navigation.navigator import Perception
+from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.readers.base import Unsure
+from umabot.supervisor import notify as notify_mod
+from umabot.supervisor import wiring
+from umabot.supervisor.heartbeat import read_heartbeat
 
 ROOT = Path(__file__).resolve().parents[2]
+FIX = ROOT / "tests" / "fixtures"
+TEMPLATES = ROOT / "assets" / "templates"
 TURN = cv2.imread(str(sorted((ROOT / "tests" / "fixtures" / "screens" / "career_turn").glob("fs-*.png"))[0]))
 VP = Viewport(client=Rect(left=0, top=0, width=1920, height=1080), game=Rect(left=0, top=0, width=1920, height=1080))
 
@@ -21,6 +38,23 @@ VP = Viewport(client=Rect(left=0, top=0, width=1920, height=1080), game=Rect(lef
 class NoOcr:
     def read_text(self, img: np.ndarray, box: tuple[int, int, int, int] | None = None, multiline: bool = False) -> str:
         return ""
+
+
+@pytest.fixture(autouse=True)
+def no_real_game(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """CLI tests never reach the real game window, the real game lifecycle, a real toast or the real run folder and
+    run DB: a test that needs a session or a lifecycle installs a fake one."""
+
+    def no_session(cfg: object, live: bool) -> Session:
+        raise AssertionError("a CLI test reached the real game window")
+
+    def no_lifecycle(cfg: object, live: bool) -> object:
+        raise AssertionError("a CLI test reached the real game lifecycle")
+
+    monkeypatch.setattr(cli, "open_session", no_session)
+    monkeypatch.setattr(cli, "game_lifecycle", no_lifecycle)
+    monkeypatch.setattr(cli, "RUNS_DIR_OVERRIDE", tmp_path / "runs")
+    monkeypatch.setattr(notify_mod.WindowsToast, "notify", lambda self, title, body, level: None)
 
 
 @pytest.fixture
@@ -116,9 +150,7 @@ class ScriptedChild:
         pass
 
 
-def test_watch_command_passes_heartbeat_and_resume(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    import sys
-
+def test_watch_command_passes_heartbeat_config_and_resume(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     argvs: list[list[str]] = []
     codes = [1, 0]  # the first bot crashes, the restarted one finishes
 
@@ -127,22 +159,52 @@ def test_watch_command_passes_heartbeat_and_resume(monkeypatch: pytest.MonkeyPat
         return ScriptedChild(codes.pop(0))
 
     monkeypatch.setattr(cli, "spawn_bot", spawn_bot)
-    monkeypatch.setattr(cli, "RUNS_DIR_OVERRIDE", tmp_path / "runs")
     cfg = tmp_path / "umabot.yaml"
-    cfg.write_text("watchdog:\n  check_s: 0.01\nnotify:\n  windows: false\n", encoding="utf-8")
+    cfg.write_text("safety:\n  dry_run: false\nwatchdog:\n  check_s: 0.01\nnotify:\n  windows: false\n", "utf-8")
     result = CliRunner().invoke(app, ["watch", "--config", str(cfg), "--", "tour", "--rounds", "2", "--live"])
     assert result.exit_code == 0, result.output
     (run_dir,) = (tmp_path / "runs").iterdir()
     hb = str(run_dir / "heartbeat.json")
     first = [sys.executable, "-m", "umabot.cli", "tour", "--rounds", "2", "--live", "--heartbeat", hb]
+    first += ["--config", str(cfg)]  # the bot reads the watchdog's config
     assert argvs == [first, [*first, "--resume"]]
     assert (run_dir / "watchdog.jsonl").read_text(encoding="utf-8").count("\n") >= 2
     assert "code 1" in (run_dir / "notifications.jsonl").read_text(encoding="utf-8")
 
 
+def test_watch_keeps_the_bots_own_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    argvs: list[list[str]] = []
+    monkeypatch.setattr(cli, "spawn_bot", lambda argv: argvs.append(argv) or ScriptedChild(0))
+    cfg = tmp_path / "umabot.yaml"
+    cfg.write_text("watchdog:\n  check_s: 0.01\nnotify:\n  windows: false\n", encoding="utf-8")
+    other = tmp_path / "other.yaml"
+    other.write_text("notify:\n  windows: false\n", encoding="utf-8")
+    result = CliRunner().invoke(app, ["watch", "--config", str(cfg), "--", "run", "--config", str(other)])
+    assert result.exit_code == 0, result.output
+    assert argvs[0].count("--config") == 1 and argvs[0][argvs[0].index("--config") + 1] == str(other)
+
+
+def test_watch_refuses_live_when_dry_run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    spawned: list[list[str]] = []
+    monkeypatch.setattr(cli, "spawn_bot", lambda argv: spawned.append(argv) or ScriptedChild(0))
+    cfg = tmp_path / "umabot.yaml"
+    cfg.write_text("watchdog:\n  check_s: 0.01\nnotify:\n  windows: false\n", encoding="utf-8")  # dry_run: true
+    result = CliRunner().invoke(app, ["watch", "--config", str(cfg), "--", "tour", "--live"])
+    assert result.exit_code == 1 and cli.LIVE_REFUSED in result.output
+    assert spawned == []  # refused before any bot started: nothing for the watchdog to restart
+
+
+def test_watch_refuses_a_closed_fault_without_live(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    spawned: list[list[str]] = []
+    monkeypatch.setattr(cli, "spawn_bot", lambda argv: spawned.append(argv) or ScriptedChild(0))
+    cfg = tmp_path / "umabot.yaml"
+    cfg.write_text("safety:\n  dry_run: false\nnotify:\n  windows: false\n", encoding="utf-8")
+    result = CliRunner().invoke(app, ["watch", "--config", str(cfg), "--", "tour", "--fault", "closed@40"])
+    assert result.exit_code == 1 and "--fault closed needs --live" in result.output and spawned == []
+
+
 def test_watch_returns_the_bots_pause(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(cli, "spawn_bot", lambda argv: ScriptedChild(3))
-    monkeypatch.setattr(cli, "RUNS_DIR_OVERRIDE", tmp_path / "runs")
     cfg = tmp_path / "umabot.yaml"
     cfg.write_text("watchdog:\n  check_s: 0.01\nnotify:\n  windows: false\n", encoding="utf-8")
     result = CliRunner().invoke(app, ["watch", "--config", str(cfg), "--", "run", "--resume"])
@@ -241,3 +303,221 @@ def test_bench_perception_rejects_an_unknown_split(monkeypatch: pytest.MonkeyPat
     monkeypatch.setattr(cli, "bench_setup", _no_bench_setup)
     result = CliRunner().invoke(app, ["bench-perception", "--split", "test", "--config", cfg_file(tmp_path, True)])
     assert result.exit_code == 1 and "split must be dev or golden" in result.output
+
+
+# --- the bot commands: run, nav, tour (plan M3 Task 10) ---------------------------------------------------------------
+
+FAST = (  # real time in these tests: a quick navigator, so no test waits more than a moment
+    "notify:\n  windows: false\n"
+    "nav:\n  poll_s: 0.02\n  still_s: 0.06\n  unknown_still_s: 1.0\n  stuck_after_s: 3.0\n"
+    "input:\n  post_click_settle_s: 0.03\n  frame_wait_s: 1.0\n"
+)
+
+
+def bot_cfg(tmp_path: Path, dry_run: bool) -> str:
+    p = tmp_path / "bot.yaml"
+    p.write_text(f"safety:\n  dry_run: {'true' if dry_run else 'false'}\n" + FAST, encoding="utf-8")
+    return str(p)
+
+
+class RealClock:
+    """ScriptDevice's clock on real time: the CLI wires the navigator to time.monotonic."""
+
+    def now(self) -> float:
+        return time.monotonic()
+
+    def sleep(self, s: float) -> None:
+        time.sleep(max(0.0, s))
+
+
+def _img(rel: str) -> np.ndarray:
+    out = cv2.imread(str(FIX / rel))
+    assert out is not None, rel
+    return out
+
+
+CLI_STATES = {
+    "turn": _img("screens/career_turn/fs-20261112-195119-792.png"),
+    "training": _img("screens/training_preview/fs-20261112-195143-760.png"),
+}
+CLI_SCREENS = {"turn": Screen.CAREER_TURN, "training": Screen.TRAINING_PREVIEW}
+CLI_MOVES = {("turn", "open_training"): "training", ("training", "back_training"): "turn"}
+
+
+@pytest.fixture
+def bot_session(monkeypatch: pytest.MonkeyPatch) -> dict[str, object]:
+    """A scripted game on real time (the real graph and templates, lookup perception) and a fake lifecycle. The bot
+    stops itself (the stop key) `stop_after` seconds after the session opens."""
+    made: dict[str, object] = {"events": [], "lifecycle": FakeLifecycle(), "stop_after": 0.4, "lc_live": []}
+
+    def game_lifecycle(cfg: UmabotConfig, live: bool) -> FakeLifecycle:
+        made["lc_live"].append(live)  # type: ignore[attr-defined]
+        return made["lifecycle"]  # type: ignore[return-value]
+
+    def open_session(cfg: UmabotConfig, live: bool) -> Session:
+        made["events"].append("session")  # type: ignore[attr-defined]
+        dev = ScriptDevice(CLI_STATES, "turn", CLI_MOVES, clock=RealClock())  # type: ignore[arg-type]
+        made["device"], made["live"] = dev, live
+        actor = Actor(dev, TemplateLibrary(TEMPLATES), NoOcr(), log=lambda s: None, settle_s=0.03, max_wait_s=1.0)
+        until = time.monotonic() + float(made["stop_after"])  # type: ignore[arg-type]
+        return Session(
+            device=dev,
+            actor=actor,
+            close=lambda: made.__setitem__("closed", True),
+            stopped=lambda: time.monotonic() >= until,
+            lifecycle=made["lifecycle"],  # type: ignore[arg-type]
+            reconnect=lambda: None,
+        )
+
+    def perception(cfg: UmabotConfig, lib: TemplateLibrary, registry: DialogRegistry, ocr: object) -> Perception:
+        dev: ScriptDevice = made["device"]  # type: ignore[assignment]
+
+        def classify(f: Frame) -> ScreenGuess:
+            st = dev.state_of(f.image)
+            return ScreenGuess(CLI_SCREENS[st], 1.0) if st in CLI_SCREENS else ScreenGuess(Screen.UNKNOWN, 0.0)
+
+        def identify(f: Frame, g: ScreenGuess) -> DialogSpec | None:
+            return None
+
+        def turn(f: Frame) -> int:
+            if dev.state_of(f.image) != "turn":
+                raise Unsure("turn", "not a turn screen")
+            return 8
+
+        def selected(f: Frame) -> str:
+            raise Unsure("selected", "not read here")
+
+        return Perception(classify=classify, identify=identify, selected=selected, turn=turn)
+
+    monkeypatch.setattr(cli, "game_lifecycle", game_lifecycle)
+    monkeypatch.setattr(cli, "open_session", open_session)
+    monkeypatch.setattr(wiring, "real_perception", perception)
+    return made
+
+
+def run_logs(tmp_path: Path) -> list[str]:
+    out: list[str] = []
+    for p in sorted((tmp_path / "runs").glob("*/log.jsonl")):
+        out += [json.loads(line)["msg"] for line in p.read_text(encoding="utf-8").splitlines()]
+    return out
+
+
+def test_run_refuses_live_when_dry_run(bot_session: dict[str, object], tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["run", "--live", "--config", bot_cfg(tmp_path, dry_run=True)])
+    assert result.exit_code == 1 and cli.LIVE_REFUSED in result.output
+    assert "device" not in bot_session and bot_session["lc_live"] == []  # nothing opened, nothing built
+
+
+def test_run_is_dry_without_live(bot_session: dict[str, object], tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["run", "--config", bot_cfg(tmp_path, dry_run=False)])
+    assert result.exit_code == 5, result.output  # stopped by the (scripted) stop key
+    assert bot_session["live"] is False and set(bot_session["lc_live"]) == {False}  # type: ignore[arg-type]
+
+
+def test_run_is_live_only_with_the_flag_and_the_config(bot_session: dict[str, object], tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["run", "--live", "--config", bot_cfg(tmp_path, dry_run=False)])
+    assert result.exit_code == 5, result.output
+    assert bot_session["live"] is True and set(bot_session["lc_live"]) == {True}  # type: ignore[arg-type]
+
+
+def test_fault_closed_needs_live(bot_session: dict[str, object], tmp_path: Path) -> None:
+    args = ["tour", "--fault", "closed@40", "--config", bot_cfg(tmp_path, dry_run=False)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1 and "--fault closed needs --live" in result.output
+    assert "device" not in bot_session and bot_session["lc_live"] == []
+
+
+def test_fault_syntax_is_refused(bot_session: dict[str, object], tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["run", "--fault", "boom@3", "--config", bot_cfg(tmp_path, dry_run=True)])
+    assert result.exit_code == 1 and "--fault" in result.output and "device" not in bot_session
+
+
+def test_nav_goes_to_screen(bot_session: dict[str, object], tmp_path: Path) -> None:
+    bot_session["stop_after"] = 30.0
+    result = CliRunner().invoke(app, ["nav", "training_preview", "--config", bot_cfg(tmp_path, dry_run=True)])
+    assert result.exit_code == 0, result.output
+    dev: ScriptDevice = bot_session["device"]  # type: ignore[assignment]
+    assert dev.labels == ["open_training"] and dev.state == "training"
+    assert bot_session.get("closed") is True
+    logs = run_logs(tmp_path)
+    assert any("open_training" in s for s in logs) and any("exit OK" in s for s in logs)
+
+
+@pytest.mark.parametrize("screen", ["nowhere", "dialog", "unknown"])
+def test_nav_refuses_a_screen_it_cannot_go_to(bot_session: dict[str, object], tmp_path: Path, screen: str) -> None:
+    result = CliRunner().invoke(app, ["nav", screen, "--config", bot_cfg(tmp_path, dry_run=True)])
+    assert result.exit_code == 1 and "career_turn" in result.output and "device" not in bot_session
+
+
+def test_live_run_launches_missing_game(bot_session: dict[str, object], tmp_path: Path) -> None:
+    events: list[str] = bot_session["events"]  # type: ignore[assignment]
+
+    class Missing(FakeLifecycle):  # no game window: a watchdog restart after the game crashed
+        def launch(self) -> None:
+            events.append("launch")
+            super().launch()
+
+    lc = Missing(running=False)
+    bot_session["lifecycle"] = lc
+    result = CliRunner().invoke(app, ["run", "--live", "--config", bot_cfg(tmp_path, dry_run=False)])
+    assert result.exit_code == 5, result.output
+    assert lc.launches == 1 and events == ["launch", "session"]
+
+
+def test_missing_game_without_live_is_a_clear_error(bot_session: dict[str, object], tmp_path: Path) -> None:
+    lc = FakeLifecycle(running=False)
+    bot_session["lifecycle"] = lc
+    result = CliRunner().invoke(app, ["run", "--config", bot_cfg(tmp_path, dry_run=False)])
+    assert result.exit_code == 1 and "Start the game first" in result.output
+    assert lc.launches == 0 and "device" not in bot_session
+
+
+def test_live_run_gives_up_when_the_game_never_opens(bot_session: dict[str, object], tmp_path: Path) -> None:
+    lc = FakeLifecycle(running=False, launch_ok=False)
+    bot_session["lifecycle"] = lc
+    cfg = tmp_path / "bot.yaml"
+    cfg.write_text("safety:\n  dry_run: false\ngame:\n  launch_timeout_s: 0.2\n" + FAST, encoding="utf-8")
+    result = CliRunner().invoke(app, ["run", "--live", "--config", str(cfg)])
+    assert result.exit_code == 1 and "no game window" in result.output
+    assert lc.launches == 1 and "device" not in bot_session
+
+
+def test_bot_commands_use_the_tmp_run_db(bot_session: dict[str, object], tmp_path: Path) -> None:
+    real = ROOT / "runs" / "umabot.sqlite"
+    before = real.stat().st_mtime_ns if real.exists() else None
+    result = CliRunner().invoke(app, ["run", "--config", bot_cfg(tmp_path, dry_run=True)])
+    assert result.exit_code == 5, result.output
+    assert (tmp_path / "runs" / "umabot.sqlite").exists()
+    assert (real.stat().st_mtime_ns if real.exists() else None) == before
+
+
+def test_resume_option_continues_the_career(bot_session: dict[str, object], tmp_path: Path) -> None:
+    cfg = bot_cfg(tmp_path, dry_run=True)
+    assert CliRunner().invoke(app, ["run", "--config", cfg]).exit_code == 5
+    result = CliRunner().invoke(app, ["run", "--resume", "--config", cfg])
+    assert result.exit_code == 5, result.output
+    assert "resume continue turn 8" in run_logs(tmp_path)
+    con = sqlite3.connect(tmp_path / "runs" / "umabot.sqlite")
+    try:
+        assert con.execute("SELECT COUNT(*) FROM careers").fetchone()[0] == 1
+    finally:
+        con.close()
+
+
+def test_heartbeat_option_writes_there(bot_session: dict[str, object], tmp_path: Path) -> None:
+    hb = tmp_path / "watch" / "heartbeat.json"
+    args = ["tour", "--rounds", "0", "--heartbeat", str(hb), "--config", bot_cfg(tmp_path, dry_run=True)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 5, result.output
+    rec = read_heartbeat(hb)
+    assert rec is not None and rec.pid == os.getpid()  # the watchdog reads this file
+    assert not list((tmp_path / "runs").glob("*/heartbeat.json"))
+
+
+def test_fault_is_not_injected_again_on_resume(bot_session: dict[str, object], tmp_path: Path) -> None:
+    # A watchdog restart passes the same --fault plus --resume: the restarted bot must not hang (or close) again.
+    args = ["run", "--resume", "--fault", "hang@0", "--config", bot_cfg(tmp_path, dry_run=True)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 5, result.output
+    logs = run_logs(tmp_path)
+    assert any("not injected" in s for s in logs) and not any(s.startswith("fault:") for s in logs)
