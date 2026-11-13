@@ -55,6 +55,28 @@ def test_session_split_is_fixed(tmp_path: Path) -> None:
         ds.add(img(2), session="dev-a", split="golden", t=2.0)
 
 
+def test_retired_golden_session_becomes_dev_and_stays_dev(tmp_path: Path) -> None:
+    ds = Dataset(tmp_path)
+    ds.add(img(1), session="golden-b", split="golden", t=1.0)
+    rec = ds.frames(session="golden-b")[0]
+    ds.label(rec.id, screen="title")
+    ds.retire_golden("golden-b")
+    again = Dataset(tmp_path)  # survives a reload
+    assert again.sessions()["golden-b"] == "dev"
+    assert [r.id for r in again.frames(split="dev")] == [rec.id] and again.frames(split="golden") == []
+    assert again.frames(split="dev")[0].screen == "title"  # labels kept
+    again.add(img(2), session="golden-b", split="dev", t=2.0)  # now takes dev frames
+
+
+def test_only_golden_sessions_can_be_retired(tmp_path: Path) -> None:
+    ds = Dataset(tmp_path)
+    ds.add(img(1), session="dev-a", split="dev", t=1.0)
+    with pytest.raises(ValueError, match="dev-a"):
+        ds.retire_golden("dev-a")
+    with pytest.raises(KeyError):
+        ds.retire_golden("nope")
+
+
 def test_dev_never_returns_golden(tmp_path: Path) -> None:  # Review Focus 5
     ds = Dataset(tmp_path)
     for i in range(3):

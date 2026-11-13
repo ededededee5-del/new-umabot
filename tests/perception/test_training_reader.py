@@ -334,7 +334,7 @@ def test_dev_facility_frames_are_read_right_or_refused(ocr: Ocr) -> None:
 def test_dev_hinted_facilities_match_their_labels() -> None:
     from umabot.perception.dataset import Dataset
 
-    recs = _labelled_facilities()
+    recs = [r for r in _labelled_facilities() if "hinted" in r.fields]  # golden-b frames carry no `hinted` label
     if not recs:
         pytest.skip("no labelled training frames in datasets/")
     ds = Dataset(DATASETS)

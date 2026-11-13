@@ -1,0 +1,3738 @@
+{
+  "split": "golden",
+  "session": null,
+  "frames": 506,
+  "screens": {
+    "n": 395,
+    "correct": 340,
+    "accuracy": 0.8607594936708861,
+    "transition_n": 111,
+    "transition_called": 20,
+    "confusion": [
+      {
+        "label": "event_dialogue",
+        "predicted": "unknown",
+        "count": 27
+      },
+      {
+        "label": "career_turn",
+        "predicted": "unknown",
+        "count": 8
+      },
+      {
+        "label": "result",
+        "predicted": "unknown",
+        "count": 7
+      },
+      {
+        "label": "event_choice",
+        "predicted": "unknown",
+        "count": 4
+      },
+      {
+        "label": "popup",
+        "predicted": "unknown",
+        "count": 2
+      },
+      {
+        "label": "race_day",
+        "predicted": "unknown",
+        "count": 2
+      },
+      {
+        "label": "race_list",
+        "predicted": "unknown",
+        "count": 2
+      },
+      {
+        "label": "race_placing",
+        "predicted": "unknown",
+        "count": 2
+      },
+      {
+        "label": "training_preview",
+        "predicted": "unknown",
+        "count": 1
+      }
+    ]
+  },
+  "readers": {
+    "turn": {
+      "name": "turn",
+      "screen": "career_turn",
+      "frames": 47,
+      "moving_n": 0,
+      "moving_read": 0,
+      "fields": {
+        "speed": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "stamina": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "power": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "guts": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "wit": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "speed_cap": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "stamina_cap": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "power_cap": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "guts_cap": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "wit_cap": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "sp": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "turn": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "concert_in": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "goal_left": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "mood": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "da": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "pa": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "vo": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "vi": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        },
+        "co": {
+          "n": 47,
+          "exact": 40,
+          "unsure": 7,
+          "wrong": 0,
+          "rate": 0.851063829787234
+        }
+      }
+    },
+    "training": {
+      "name": "training",
+      "screen": "training_preview",
+      "frames": 127,
+      "moving_n": 13,
+      "moving_read": 0,
+      "fields": {
+        "facility": {
+          "n": 114,
+          "exact": 91,
+          "unsure": 23,
+          "wrong": 0,
+          "rate": 0.7982456140350878
+        },
+        "level": {
+          "n": 114,
+          "exact": 91,
+          "unsure": 23,
+          "wrong": 0,
+          "rate": 0.7982456140350878
+        },
+        "g_speed": {
+          "n": 114,
+          "exact": 91,
+          "unsure": 23,
+          "wrong": 0,
+          "rate": 0.7982456140350878
+        },
+        "g_stamina": {
+          "n": 114,
+          "exact": 91,
+          "unsure": 23,
+          "wrong": 0,
+          "rate": 0.7982456140350878
+        },
+        "g_power": {
+          "n": 114,
+          "exact": 91,
+          "unsure": 23,
+          "wrong": 0,
+          "rate": 0.7982456140350878
+        },
+        "g_guts": {
+          "n": 114,
+          "exact": 91,
+          "unsure": 23,
+          "wrong": 0,
+          "rate": 0.7982456140350878
+        },
+        "g_wit": {
+          "n": 114,
+          "exact": 91,
+          "unsure": 23,
+          "wrong": 0,
+          "rate": 0.7982456140350878
+        },
+        "g_sp": {
+          "n": 114,
+          "exact": 91,
+          "unsure": 23,
+          "wrong": 0,
+          "rate": 0.7982456140350878
+        },
+        "failure": {
+          "n": 114,
+          "exact": 91,
+          "unsure": 23,
+          "wrong": 0,
+          "rate": 0.7982456140350878
+        },
+        "perf": {
+          "n": 114,
+          "exact": 91,
+          "unsure": 23,
+          "wrong": 0,
+          "rate": 0.7982456140350878
+        },
+        "bonds": {
+          "n": 114,
+          "exact": 74,
+          "unsure": 23,
+          "wrong": 17,
+          "rate": 0.6491228070175439
+        },
+        "hints": {
+          "n": 114,
+          "exact": 91,
+          "unsure": 23,
+          "wrong": 0,
+          "rate": 0.7982456140350878
+        }
+      }
+    }
+  },
+  "latency": {
+    "classify": {
+      "n": 506,
+      "p50_ms": 136.391,
+      "p95_ms": 199.5
+    },
+    "turn": {
+      "n": 47,
+      "p50_ms": 798.426,
+      "p95_ms": 855.158
+    },
+    "training": {
+      "n": 127,
+      "p50_ms": 214.617,
+      "p95_ms": 276.112
+    }
+  },
+  "misses": [
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "level",
+      "expected": 3,
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 19,
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 6,
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "failure",
+      "expected": 30,
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+15",
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "green,blue",
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "ad47d1adddd2",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 206, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "level",
+      "expected": 3,
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 19,
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 6,
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "failure",
+      "expected": 30,
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+15",
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "green,blue",
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "93087ceb1746",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 194, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "level",
+      "expected": 3,
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 19,
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 6,
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "failure",
+      "expected": 30,
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+15",
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "green,blue",
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "1f861c79e862",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 207, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "level",
+      "expected": 3,
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 19,
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 6,
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "failure",
+      "expected": 30,
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+15",
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "green,blue",
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "68435ea69860",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 196, width 27, centre 299)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "level",
+      "expected": 3,
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 19,
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 6,
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "failure",
+      "expected": 30,
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+15",
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "green,blue",
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "7e92c3d805f9",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 268, width 29, centre 298)"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "facility",
+      "expected": "guts",
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "level",
+      "expected": 1,
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 2,
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 2,
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 8,
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 4,
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "failure",
+      "expected": 20,
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "perf",
+      "expected": "vi+13",
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "",
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "c559afe7dce2",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: speed: '+' at 303,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "b57b11abd119",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_choice",
+      "got": "unknown"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "facility",
+      "expected": "stamina",
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "level",
+      "expected": 1,
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 0,
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 11,
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 0,
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 8,
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 7,
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "failure",
+      "expected": 0,
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "perf",
+      "expected": "vo+17",
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue,blue",
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "85b586c1a586",
+      "kind": "field",
+      "what": "hints",
+      "expected": 1,
+      "got": "unsure: bond: blue bar but 100% full"
+    },
+    {
+      "frame": "e1100b5497d7",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "bbccaea4c21e",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_choice",
+      "got": "unknown"
+    },
+    {
+      "frame": "6f474be58dff",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "race_day",
+      "got": "unknown"
+    },
+    {
+      "frame": "d65ba0960e26",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "race_placing",
+      "got": "unknown"
+    },
+    {
+      "frame": "bacb554e8556",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "result",
+      "got": "unknown"
+    },
+    {
+      "frame": "1d0c8e01e32d",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "result",
+      "got": "unknown"
+    },
+    {
+      "frame": "03a20a66ed8e",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "result",
+      "got": "unknown"
+    },
+    {
+      "frame": "f19e4931763e",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "43f8e5452d84",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "f51f85bbba18",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "62648c1733ee",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "157e4e3cc0b4",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "e1f1837f6540",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "a9cec41f4060",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "58f705715027",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "d51bbdb545ca",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "30c0910acc42",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "e5125163ec24",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "9783e572a058",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "417cd9b1cf7b",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "c975a1ca7f7e",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "aa814de61f07",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "d7c33954e743",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "5c876444dfe2",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "d06994c74fca",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "3a1a380df051",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "race_day",
+      "got": "unknown"
+    },
+    {
+      "frame": "7cf6acc20522",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "popup",
+      "got": "unknown"
+    },
+    {
+      "frame": "863e3cba31ad",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "race_placing",
+      "got": "unknown"
+    },
+    {
+      "frame": "acc7f384053b",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "result",
+      "got": "unknown"
+    },
+    {
+      "frame": "c37347de72c8",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "result",
+      "got": "unknown"
+    },
+    {
+      "frame": "2bd1364e28d2",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue,orange,green",
+      "got": "blue,max,green"
+    },
+    {
+      "frame": "cb8c764c9bbd",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "51f5615aca40",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "race_list",
+      "got": "unknown"
+    },
+    {
+      "frame": "5c317fccbf19",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "result",
+      "got": "unknown"
+    },
+    {
+      "frame": "ad455ff5fc77",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_choice",
+      "got": "unknown"
+    },
+    {
+      "frame": "d7ead313e1ea",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "982bb9f048f2",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "race_list",
+      "got": "unknown"
+    },
+    {
+      "frame": "4d3589c67416",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "bf633926851a",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "result",
+      "got": "unknown"
+    },
+    {
+      "frame": "67319aef782f",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "level",
+      "expected": 3,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 22,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 7,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 7,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "failure",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "perf",
+      "expected": "vi+22",
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue,green",
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4bb52550a90f",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "4af80478f208",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "d39de876c1ad",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "ee679391cccd",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "82a2f04f9e7c",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "popup",
+      "got": "unknown"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "career_turn",
+      "got": "unknown"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "speed",
+      "expected": 538,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 178,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "power",
+      "expected": 285,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "guts",
+      "expected": 226,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "wit",
+      "expected": 313,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1633,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1300,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1307,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1505,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1311,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "sp",
+      "expected": 471,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "turn",
+      "expected": 37,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": 11,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 11,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "mood",
+      "expected": "GREAT",
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "da",
+      "expected": 22,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "pa",
+      "expected": 28,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "vo",
+      "expected": 45,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "vi",
+      "expected": 69,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "6a1713417569",
+      "kind": "field",
+      "what": "co",
+      "expected": 54,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "career_turn",
+      "got": "unknown"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "speed",
+      "expected": 538,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 178,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "power",
+      "expected": 285,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "guts",
+      "expected": 226,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "wit",
+      "expected": 313,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1633,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1300,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1307,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1505,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1311,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "sp",
+      "expected": 471,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "turn",
+      "expected": 37,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": 11,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 11,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "mood",
+      "expected": "GREAT",
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "da",
+      "expected": 22,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "pa",
+      "expected": 28,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "vo",
+      "expected": 45,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "vi",
+      "expected": 69,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "f289dff394b3",
+      "kind": "field",
+      "what": "co",
+      "expected": 54,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "c0148b1b5000",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max",
+      "got": ""
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "career_turn",
+      "got": "unknown"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "speed",
+      "expected": 562,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 178,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "power",
+      "expected": 295,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "guts",
+      "expected": 226,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "wit",
+      "expected": 313,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1633,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1300,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1307,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1505,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1311,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "sp",
+      "expected": 477,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "turn",
+      "expected": 38,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": 10,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 10,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "mood",
+      "expected": "GREAT",
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "da",
+      "expected": 22,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "pa",
+      "expected": 28,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "vo",
+      "expected": 68,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "vi",
+      "expected": 69,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "edc597b3e451",
+      "kind": "field",
+      "what": "co",
+      "expected": 54,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "career_turn",
+      "got": "unknown"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "speed",
+      "expected": 562,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 178,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "power",
+      "expected": 295,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "guts",
+      "expected": 226,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "wit",
+      "expected": 313,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1633,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1300,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1307,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1505,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1311,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "sp",
+      "expected": 477,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "turn",
+      "expected": 38,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": 10,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 10,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "mood",
+      "expected": "GREAT",
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "da",
+      "expected": 22,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "pa",
+      "expected": 28,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "vo",
+      "expected": 68,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "vi",
+      "expected": 69,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "42829c84dcfd",
+      "kind": "field",
+      "what": "co",
+      "expected": 54,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "career_turn",
+      "got": "unknown"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "speed",
+      "expected": 562,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 178,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "power",
+      "expected": 295,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "guts",
+      "expected": 226,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "wit",
+      "expected": 313,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1633,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1300,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1307,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1505,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1311,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "sp",
+      "expected": 477,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "turn",
+      "expected": 38,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": 10,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 10,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "mood",
+      "expected": "GREAT",
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "da",
+      "expected": 22,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "pa",
+      "expected": 28,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "vo",
+      "expected": 68,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "vi",
+      "expected": 69,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "5fb874f61221",
+      "kind": "field",
+      "what": "co",
+      "expected": 54,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "fb26b428a16f",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max",
+      "got": ""
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "facility",
+      "expected": "stamina",
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 0,
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 20,
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 0,
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 13,
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "failure",
+      "expected": 0,
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "perf",
+      "expected": "pa+23",
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "green",
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "559de9dae0e5",
+      "kind": "field",
+      "what": "hints",
+      "expected": 1,
+      "got": "unsure: hints: 0 card hint(s) but the stamina button badge says otherwise"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "training_preview",
+      "got": "unknown"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "facility",
+      "expected": "stamina",
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 0,
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 18,
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 0,
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 12,
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "failure",
+      "expected": 31,
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "perf",
+      "expected": "pa+30",
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "",
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "72ad1ecbe433",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: selected: banner '' (0.00)"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "facility",
+      "expected": "stamina",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 18,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 12,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "failure",
+      "expected": 31,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "perf",
+      "expected": "pa+30",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "817a78b341ce",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "facility",
+      "expected": "stamina",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 18,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 12,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "failure",
+      "expected": 31,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "perf",
+      "expected": "pa+30",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "fbfb499e3482",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "facility",
+      "expected": "stamina",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 18,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 12,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "failure",
+      "expected": 31,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "perf",
+      "expected": "pa+30",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "08c763e71973",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "facility",
+      "expected": "stamina",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 18,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 12,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "failure",
+      "expected": 31,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "perf",
+      "expected": "pa+30",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "",
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "007358e4830c",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: no bubble over stamina"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 30,
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 12,
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 8,
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "failure",
+      "expected": 33,
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+23,pa+23",
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "orange",
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "e16b3ac5fa2b",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: bubble over speed not settled (area 11, width 10, centre 300)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "facility",
+      "expected": "power",
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 0,
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 7,
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 15,
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 4,
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "failure",
+      "expected": 32,
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "perf",
+      "expected": "vo+14",
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "",
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "a8706ede08b0",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: bubble over power not settled (area 18, width 2, centre 659)"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "facility",
+      "expected": "guts",
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "level",
+      "expected": 5,
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 7,
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 6,
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 17,
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 8,
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "failure",
+      "expected": 24,
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+23",
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue,max,blue",
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "42c94d3390af",
+      "kind": "field",
+      "what": "hints",
+      "expected": 1,
+      "got": "unsure: hints: 1 card hint(s) but the guts button badge says otherwise"
+    },
+    {
+      "frame": "a87b16389025",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_choice",
+      "got": "unknown"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "career_turn",
+      "got": "unknown"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "speed",
+      "expected": 569,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 198,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "power",
+      "expected": 305,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "guts",
+      "expected": 239,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "wit",
+      "expected": 330,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1633,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1300,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1307,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1505,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1311,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "sp",
+      "expected": 490,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "turn",
+      "expected": 40,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": 8,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 8,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "mood",
+      "expected": "GREAT",
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "da",
+      "expected": 22,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "pa",
+      "expected": 51,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "vo",
+      "expected": 68,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "vi",
+      "expected": 69,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "8e401de7a618",
+      "kind": "field",
+      "what": "co",
+      "expected": 69,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "career_turn",
+      "got": "unknown"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "speed",
+      "expected": 569,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "stamina",
+      "expected": 198,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "power",
+      "expected": 305,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "guts",
+      "expected": 239,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "wit",
+      "expected": 330,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "speed_cap",
+      "expected": 1633,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "stamina_cap",
+      "expected": 1300,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "power_cap",
+      "expected": 1307,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "guts_cap",
+      "expected": 1505,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "wit_cap",
+      "expected": 1311,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "sp",
+      "expected": 490,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "turn",
+      "expected": 40,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "concert_in",
+      "expected": 8,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "goal_left",
+      "expected": 8,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "mood",
+      "expected": "GREAT",
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "da",
+      "expected": 22,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "pa",
+      "expected": 51,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "vo",
+      "expected": 68,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "vi",
+      "expected": 69,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "31c15fac63c8",
+      "kind": "field",
+      "what": "co",
+      "expected": 69,
+      "got": "unsure: infirmary: the greyed Infirmary button isn't there (active button not catalogued yet)"
+    },
+    {
+      "frame": "004c809007b5",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "level",
+      "expected": 3,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 24,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 7,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 7,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "failure",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "perf",
+      "expected": "da+18,vo+18",
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue,orange",
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "1091252c87f5",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "a5d5147972ed",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue,max,orange",
+      "got": "blue,orange"
+    },
+    {
+      "frame": "7266da8e2fc6",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,orange",
+      "got": "max"
+    },
+    {
+      "frame": "6e6db780bc4e",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,orange",
+      "got": "max"
+    },
+    {
+      "frame": "64aabe56d311",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,orange",
+      "got": "max"
+    },
+    {
+      "frame": "bc0bb1e2bf02",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,orange",
+      "got": "max"
+    },
+    {
+      "frame": "d39c844ddcee",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,orange",
+      "got": "max"
+    },
+    {
+      "frame": "ff83e5b58d6c",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue,max,orange,blue",
+      "got": "blue,orange,blue"
+    },
+    {
+      "frame": "9ca7e3791692",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue,max,orange,blue",
+      "got": "blue,orange,blue"
+    },
+    {
+      "frame": "8bd15cc54d57",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue,max,orange,blue",
+      "got": "blue,orange,blue"
+    },
+    {
+      "frame": "65aa14963a67",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue,max,orange,blue",
+      "got": "blue,orange,blue"
+    },
+    {
+      "frame": "efddd708cb64",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,blue",
+      "got": "blue"
+    },
+    {
+      "frame": "acf09cdc8929",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,blue",
+      "got": "blue"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "facility",
+      "expected": "guts",
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "level",
+      "expected": 1,
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 3,
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 2,
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 10,
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 5,
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "failure",
+      "expected": 30,
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "perf",
+      "expected": "vi+17",
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "green",
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "64ea25db5165",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: failure: bubble over guts not settled (area 29, width 10, centre 671)"
+    },
+    {
+      "frame": "dfd7fb9bc52d",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max",
+      "got": ""
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "facility",
+      "expected": "power",
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "level",
+      "expected": 1,
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 0,
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 6,
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 13,
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 9,
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "failure",
+      "expected": 0,
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "perf",
+      "expected": "vo+17",
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max,blue",
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "2d7f83aaf3bd",
+      "kind": "field",
+      "what": "hints",
+      "expected": 1,
+      "got": "unsure: hints: 1 card hint(s) but the power button badge says otherwise"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "facility",
+      "expected": "guts",
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "level",
+      "expected": 1,
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 3,
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 3,
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 10,
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "failure",
+      "expected": 0,
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "perf",
+      "expected": "vo+15",
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "green,orange",
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "8946399c8453",
+      "kind": "field",
+      "what": "hints",
+      "expected": 1,
+      "got": "unsure: failure: read '0%：' with score 0.80"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "facility",
+      "expected": "speed",
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "level",
+      "expected": 4,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 20,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 7,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 6,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "failure",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "perf",
+      "expected": "vi+24",
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "green",
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "bfd3f389c8dd",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: sp: '+' at 778,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "facility",
+      "expected": "guts",
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "level",
+      "expected": 1,
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "g_speed",
+      "expected": 4,
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "g_stamina",
+      "expected": 0,
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "g_power",
+      "expected": 4,
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "g_guts",
+      "expected": 9,
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "g_wit",
+      "expected": 0,
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "g_sp",
+      "expected": 5,
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "failure",
+      "expected": 0,
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "perf",
+      "expected": "vi+13",
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "green,green",
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "52704ab50d39",
+      "kind": "field",
+      "what": "hints",
+      "expected": 0,
+      "got": "unsure: guts: '+' at 589,678 but no agreeing clean read ([])"
+    },
+    {
+      "frame": "72f93be0e264",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "max",
+      "got": ""
+    },
+    {
+      "frame": "e98756dfebbd",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "career_turn",
+      "got": "unknown"
+    }
+  ]
+}

@@ -76,6 +76,17 @@ class Dataset:
             (self.root / session).mkdir(parents=True, exist_ok=True)
             (self.root / "sessions.json").write_text(json.dumps(self._sessions, indent=2), encoding="utf-8")
 
+    def retire_golden(self, session: str) -> None:
+        """Turn a measured golden session into dev data (plan Task 9: after a golden round, its misses are fixed on
+        dev and a NEW golden session re-measures). One way only: a dev session never becomes golden."""
+        if self._sessions[session] != "golden":
+            raise ValueError(f"session {session} is {self._sessions[session]}, not golden")
+        self._sessions[session] = "dev"
+        (self.root / "sessions.json").write_text(json.dumps(self._sessions, indent=2), encoding="utf-8")
+        for rec in list(self._records.values()):
+            if rec.session == session:
+                self._write(rec.model_copy(update={"split": "dev"}))
+
     def _write(self, rec: FrameRecord) -> FrameRecord:
         with (self.root / rec.session / "labels.jsonl").open("a", encoding="utf-8") as f:
             f.write(rec.model_dump_json() + "\n")
