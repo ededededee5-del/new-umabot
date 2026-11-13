@@ -16,6 +16,8 @@ class FakeDevice:
         self.viewport = viewport
         self.clicks: list[tuple[NormPoint, str]] = []
         self.foreground = True
+        self.last_click_t: float | None = None
+        self._last_t = 0.0
         self._i = 0
         self._clock = itertools.count(1)
 
@@ -24,10 +26,12 @@ class FakeDevice:
             raise GameUnavailable("fake device has no frames")
         img = self.frames[min(self._i, len(self.frames) - 1)]
         self._i += 1
-        return Frame(image=img, t=float(next(self._clock)), viewport=self.viewport)
+        self._last_t = float(next(self._clock))
+        return Frame(image=img, t=self._last_t, viewport=self.viewport)
 
     def click(self, p: NormPoint, label: str) -> None:
         self.clicks.append((p, label))
+        self.last_click_t = self._last_t + 0.5  # after the frame the caller saw, before the next one
 
     def is_foreground(self) -> bool:
         return self.foreground

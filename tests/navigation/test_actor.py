@@ -64,3 +64,51 @@ def test_confirm_clicks_normal_screen() -> None:
     p = ref_to_norm(350, 840)
     actor(dev).confirm(p, "rest")
     assert dev.clicks == [(p, "rest")]
+
+
+class TimedDevice:
+    """Serves frames with chosen capture times; records clicks and when the last one happened."""
+
+    def __init__(self, frames: list[tuple[np.ndarray, float]], last_click_t: float | None) -> None:
+        self.frames = frames
+        self.i = 0
+        self.last_click_t = last_click_t
+        self.clicks: list[tuple[NormPoint, str]] = []
+
+    def frame(self):  # type: ignore[no-untyped-def]
+        from umabot.device.port import Frame
+
+        img, t = self.frames[min(self.i, len(self.frames) - 1)]
+        self.i += 1
+        return Frame(image=img, t=t, viewport=VP)
+
+    def click(self, p: NormPoint, label: str) -> None:
+        self.clicks.append((p, label))
+
+    def is_foreground(self) -> bool:
+        return True
+
+
+def test_guard_skips_frames_older_than_the_last_click() -> None:  # reviewer finding 3
+    dev = TimedDevice([(TURN, 1.0), (CARAT, 2.0)], last_click_t=1.5)  # the 1.0 frame predates the last click
+    a = Actor(dev, LIB, FakeOcr(), log=lambda s: None, settle_s=0.3, max_wait_s=1.0)  # type: ignore[arg-type]
+    with pytest.raises(CaratBlocked):
+        a.tap(NormPoint(x=0.5, y=0.5), "next")
+    assert dev.clicks == []
+
+
+def test_no_frame_newer_than_the_last_click_means_no_click() -> None:
+    from umabot.device.port import GameUnavailable
+
+    dev = TimedDevice([(TURN, 1.0)], last_click_t=1.5)
+    a = Actor(dev, LIB, FakeOcr(), log=lambda s: None, settle_s=0.3, max_wait_s=0.2)  # type: ignore[arg-type]
+    with pytest.raises(GameUnavailable):
+        a.tap(NormPoint(x=0.5, y=0.5), "next")
+    assert dev.clicks == []
+
+
+def test_fake_device_records_its_last_click_time() -> None:
+    dev = FakeDevice([TURN], VP)
+    f = dev.frame()
+    dev.click(NormPoint(x=0.5, y=0.5), "x")
+    assert dev.last_click_t is not None and dev.last_click_t > f.t

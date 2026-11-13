@@ -114,3 +114,21 @@ def test_capture_origin_offsets_client_inside_frame():
     api.frame_bounds = lambda hwnd: (234, 110, 1549, 884)
     w = GameWindow.find(CFG, api=api)
     assert w.client_offset_in_frame() == (8, 31)
+
+
+def test_closed_window_is_game_unavailable():
+    from umabot.device.port import GameUnavailable
+
+    api = FakeWin32Api({2: GAME})
+    w = GameWindow.find(CFG, api=api)
+
+    def gone(hwnd):
+        raise OSError("invalid window handle (1400)")
+
+    api.client_size = gone
+    api.client_origin = gone
+    with pytest.raises(GameUnavailable):
+        w.client_rect()
+    api.frame_bounds = gone
+    with pytest.raises(GameUnavailable):
+        w.client_offset_in_frame()

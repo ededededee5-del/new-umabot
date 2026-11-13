@@ -48,6 +48,7 @@ class Sender(Protocol):
 
 class ClickWindow(Protocol):
     def focus(self, settle_s: float = 0.0) -> bool: ...
+    def is_foreground(self) -> bool: ...
     def owns_point(self, x: int, y: int) -> bool: ...
 
 
@@ -131,6 +132,9 @@ class SendInputMouse:
         cx, cy = self.sender.cursor_pos()
         self._check_failsafe(cx, cy)
         self._check_owner(cx, cy)
+        if self._last_cursor is not None and not self.window.is_foreground():
+            # Mid-run the bot never takes focus back: something else is in front, maybe the owner (ADR 0005).
+            raise OwnerActivity("the game is no longer in front, so the bot paused instead of taking it back")
         if not self.window.focus(settle_s=self.input_cfg.focus_settle_s):
             raise StopRequested("the game window could not be brought to the front")
         x, y = screen_xy

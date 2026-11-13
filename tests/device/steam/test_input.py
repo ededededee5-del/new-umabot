@@ -22,6 +22,9 @@ class FakeWindow:
     def owns_point(self, x: int, y: int) -> bool:
         return not self.covered
 
+    def is_foreground(self) -> bool:
+        return self.can_focus
+
 
 class FakeSender:
     def __init__(self, cursor: tuple[int, int] = (900, 500)) -> None:
@@ -129,3 +132,23 @@ def test_dry_mouse_records_and_never_sends() -> None:
     m = DryRunMouse()
     m.click((1, 2), "ok")
     assert m.clicks == [((1, 2), "ok")]
+
+
+class FocusWindow(FakeWindow):
+    def __init__(self) -> None:
+        super().__init__()
+        self.front = True
+
+    def is_foreground(self) -> bool:
+        return self.front
+
+
+def test_lost_focus_mid_run_pauses_instead_of_stealing_it() -> None:
+    sender = FakeSender()
+    win = FocusWindow()
+    m = mouse(sender, win)
+    m.click((500, 500), "first")
+    win.front = False  # the owner alt-tabbed away without touching the mouse
+    with pytest.raises(OwnerActivity, match="front"):
+        m.click((500, 500), "second")
+    assert win.focused == 1 and sender.clicks == [(500, 500)]

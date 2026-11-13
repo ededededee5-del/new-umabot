@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PATH = ROOT / "config" / "umabot.yaml"
@@ -23,13 +23,22 @@ class _Section(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+FKey = Literal["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"]
+
+
 class SafetyConfig(_Section):
     dry_run: bool = True  # true = never click; live needs dry_run false AND --live
-    pause_key: str = "F8"
-    stop_key: str = "F9"
+    pause_key: FKey = "F8"  # an unknown key would crash the hotkey thread and silently disable stop
+    stop_key: FKey = "F9"
     failsafe_corner_px: int = Field(5, ge=0)  # mouse in a screen corner (px) stops the bot
     owner_move_px: int = Field(8, ge=1)  # cursor moved this far (px) since the bot's last click = the owner is using it
     daily_cap_hours: float = Field(10.0, gt=0)  # play time per day (hours); soak tests turn it off explicitly
+
+    @model_validator(mode="after")
+    def _distinct_keys(self) -> SafetyConfig:
+        if self.pause_key == self.stop_key:
+            raise ValueError("pause_key and stop_key must be different keys")
+        return self
 
 
 class InputConfig(_Section):
@@ -37,6 +46,14 @@ class InputConfig(_Section):
     min_delay_s: float = Field(0.25, ge=0)  # pause after a click, seconds (lower bound)
     max_delay_s: float = Field(0.6, ge=0)  # pause after a click, seconds (upper bound)
     focus_settle_s: float = Field(0.2, ge=0)  # wait after bringing the game to the front, seconds
+    post_click_settle_s: float = Field(0.3, ge=0)  # a frame counts as "after the last click" only this much later, s
+    frame_wait_s: float = Field(3.0, gt=0)  # longest wait for such a frame before giving up, seconds
+
+    @model_validator(mode="after")
+    def _ordered_delays(self) -> InputConfig:
+        if self.min_delay_s > self.max_delay_s:
+            raise ValueError("min_delay_s must not be larger than max_delay_s")
+        return self
 
 
 class CaptureConfig(_Section):

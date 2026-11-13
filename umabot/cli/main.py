@@ -67,7 +67,14 @@ def open_session(cfg: UmabotConfig, live: bool) -> Session:
         mouse = DryRunMouse(log=lambda s: typer.echo(f"{s} (dry run)"))
     device = SteamDevice(window, capturer, mouse, cfg.input, ref_width=cfg.game.ref_width)
     templates = cfg.paths.templates_dir if cfg.paths.templates_dir.is_absolute() else ROOT / cfg.paths.templates_dir
-    actor = Actor(device, TemplateLibrary(templates), Ocr(), log=typer.echo)
+    actor = Actor(
+        device,
+        TemplateLibrary(templates),
+        Ocr(),
+        log=typer.echo,
+        settle_s=cfg.input.post_click_settle_s,
+        max_wait_s=cfg.input.frame_wait_s,
+    )
 
     def close() -> None:
         controls.stop_listener()

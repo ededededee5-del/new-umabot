@@ -21,7 +21,7 @@ Milestones from [the restart design](superpowers/specs/2026-11-12-restart-design
 - [x] Templates, OCR, carat guard (taps and confirms), Actor (live tap landed)
 - [x] `bench-capture`, `tap`, `capture` commands; RAM 122 MB
 - [x] AnchoredTouch spike: rejected ([r-m1-report.md](milestones/r-m1-report.md))
-- [ ] Final whole-branch review
+- [x] Final whole-branch review (fresh reviewer; 4 Important + 1 re-graded fixed, minors deferred)
 
 ## M2–M10
 - [ ] not started

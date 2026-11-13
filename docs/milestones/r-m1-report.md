@@ -37,7 +37,7 @@ build's 463 tests). Slow OCR tests (`-m slow`) pass. The live capture test (`-m 
 
 ## AnchoredTouch spike (Task 9, ~30 min of the 2 h box)
 
-Script: `tools/spikes/anchored_touch.py` (throwaway, not imported by the bot). Synthetic touch through
+Script: `tools/spikes/anchored_touch.py` (throwaway; deleted after the final review because it clicked without the Actor or the carat guard; it remains in commit 522117a's history). Synthetic touch through
 `CreateSyntheticPointerDevice` + `InjectSyntheticPointerInput` on the Home screen's side-panel tabs, game in front.
 
 | Trial | Result |

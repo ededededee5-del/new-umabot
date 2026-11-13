@@ -44,3 +44,19 @@ def test_config_is_frozen() -> None:
 
 def test_shipped_config_matches_defaults() -> None:
     assert load_config(ROOT / "config" / "umabot.yaml") == UmabotConfig()
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "safety:\n  stop_key: F13\n",
+        "safety:\n  pause_key: Escape\n",
+        "safety:\n  pause_key: F9\n  stop_key: F9\n",
+        "input:\n  min_delay_s: 1.0\n  max_delay_s: 0.5\n",
+    ],
+)
+def test_unsafe_values_rejected(tmp_path: Path, body: str) -> None:
+    p = tmp_path / "c.yaml"
+    p.write_text(body, encoding="utf-8")
+    with pytest.raises(ConfigError):
+        load_config(p)

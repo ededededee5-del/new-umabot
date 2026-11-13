@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+import time
 from typing import Protocol
 
 from umabot.core.config import InputConfig
@@ -41,6 +42,7 @@ class SteamDevice:
         self.input_cfg = input_cfg
         self.rng = rng or random.Random()
         self.ref_width = ref_width
+        self.last_click_t: float | None = None
 
     def frame(self) -> Frame:
         return self.capturer.frame()
@@ -63,6 +65,7 @@ class SteamDevice:
         x = min(max(x, c.left + g.left), c.left + g.left + g.width - 1)
         y = min(max(y, c.top + g.top), c.top + g.top + g.height - 1)
         self.mouse.click((x, y), label)
+        self.last_click_t = time.monotonic()
 
     def is_foreground(self) -> bool:
         return self.window.is_foreground()

@@ -13,6 +13,8 @@ input:
   min_delay_s: 0.25       # seconds to wait after a click (lower bound)
   max_delay_s: 0.6        # seconds to wait after a click (upper bound)
   focus_settle_s: 0.2     # seconds to wait after bringing the game to the front
+  post_click_settle_s: 0.3  # seconds: the carat guard only trusts frames captured this long after the last click
+  frame_wait_s: 3.0       # seconds to wait for such a frame; none -> no click
 
 capture:
   backend: wgc            # wgc (Windows Graphics Capture) or printwindow

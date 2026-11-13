@@ -11,6 +11,7 @@ from typing import Protocol
 
 from umabot.core.config import GameConfig
 from umabot.core.geometry import Rect
+from umabot.device.port import GameUnavailable
 
 SW_MINIMIZE = 6
 SW_RESTORE = 9
@@ -144,14 +145,20 @@ class GameWindow:
         return None
 
     def client_rect(self) -> Rect:
-        w, h = self.api.client_size(self.hwnd)
-        x, y = self.api.client_origin(self.hwnd)
+        try:
+            w, h = self.api.client_size(self.hwnd)
+            x, y = self.api.client_origin(self.hwnd)
+        except Exception as e:  # pywintypes.error on a closed window
+            raise GameUnavailable(f"the game window is gone ({e})") from e
         return Rect(left=x, top=y, width=max(w, 1), height=max(h, 1))
 
     def client_offset_in_frame(self) -> tuple[int, int]:
         """Where the client area starts inside a whole-window capture."""
-        left, top, _, _ = self.api.frame_bounds(self.hwnd)
-        x, y = self.api.client_origin(self.hwnd)
+        try:
+            left, top, _, _ = self.api.frame_bounds(self.hwnd)
+            x, y = self.api.client_origin(self.hwnd)
+        except Exception as e:
+            raise GameUnavailable(f"the game window is gone ({e})") from e
         return x - left, y - top
 
     def is_minimised(self) -> bool:

@@ -32,6 +32,8 @@ class Frame:
 
 
 class Device(Protocol):
+    last_click_t: float | None  # monotonic time of the last click (same clock as Frame.t), None before any
+
     def frame(self) -> Frame: ...
 
     def click(self, p: NormPoint, label: str) -> None: ...
