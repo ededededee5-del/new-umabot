@@ -95,6 +95,22 @@ def _text_score(txts: Sequence[str], scores: Sequence[float]) -> tuple[str, floa
     return text, float(min(scores)) if scores and text else 0.0
 
 
+def _no_spinning(rec: Any) -> None:
+    """Swap RapidOCR's recognition session (`rec`, its OrtInferSession) for the same model with ONNX Runtime's
+    intra-op spinning off; every other option as RapidOCR sets them. By default the pool's threads spin between runs,
+    and with the game holding the cores that stole the CPU from everything around them (ADR 0007, golden round 2:
+    the turn screen's text boxes p95 547-693 ms spinning, 259-277 ms not; same strings)."""
+    import onnxruntime as ort  # type: ignore[import-untyped]
+
+    old = rec.session
+    opts = ort.SessionOptions()
+    opts.log_severity_level = 4
+    opts.enable_cpu_mem_arena = False
+    opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    opts.add_session_config_entry("session.intra_op.allow_spinning", "0")
+    rec.session = ort.InferenceSession(old._model_path, sess_options=opts, providers=old.get_providers())
+
+
 class Ocr:
     def __init__(self) -> None:
         self._engine: Any = None
@@ -104,7 +120,9 @@ class Ocr:
             from rapidocr import RapidOCR
 
             logging.getLogger("RapidOCR").setLevel(logging.WARNING)
-            self._engine = RapidOCR()
+            engine: Any = RapidOCR()
+            _no_spinning(engine._load_rec_model().session)
+            self._engine = engine
         return self._engine
 
     def read_scored(self, img: np.ndarray, box: Box | None) -> tuple[str, float]:

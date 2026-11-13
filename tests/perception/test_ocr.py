@@ -151,3 +151,12 @@ def test_batch_matches_single(ocr: Ocr, fixture: str, boxes: str) -> None:
     assert [t for t, _ in batch] == [t for t, _ in singles]
     assert [s for _, s in batch] == pytest.approx([s for _, s in singles], abs=2e-3)
     assert ocr.read_texts(frame, bs) == [t for t, _ in singles]
+
+
+def test_the_recogniser_does_not_spin() -> None:
+    """ONNX Runtime's intra-op threads spin between runs by default. With the game holding the cores that stole the CPU
+    from everything else: the turn screen's text boxes took p50/p95 255/693 and 271/547 ms spinning, 193/259 and
+    227/277 ms not (ADR 0007). The recogniser runs with spinning off; same model, same strings."""
+    rec = Ocr()._eng()._load_rec_model().session.session
+    assert rec.get_session_options().get_session_config_entry("session.intra_op.allow_spinning") == "0"
+    assert rec.get_providers() == ["CPUExecutionProvider"]
