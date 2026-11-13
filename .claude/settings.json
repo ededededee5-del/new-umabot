@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/python -m pytest *)",
+      "Bash(.venv/Scripts/python -m pytest)",
+      "Bash(.venv/Scripts/python -m umabot run --dry-run *)",
+      "Bash(.venv/Scripts/python -m umabot run --dry-run)",
+      "Bash(.venv/Scripts/python -m umabot capture *)",
+      "Bash(.venv/Scripts/python -m umabot cut-template *)",
+      "Bash(.venv/Scripts/python .claude/skills/umabot-dev/scripts/check_margins.py)",
+      "Bash(git status *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git diff)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "PowerShell(.venv\\Scripts\\python -m pytest *)",
+      "PowerShell(.venv\\Scripts\\python -m umabot run --dry-run *)",
+      "PowerShell(.venv\\Scripts\\python -m umabot capture *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_uma_ref.py\"",
+            "timeout": 10,
+            "statusMessage": "Checking command against the uma_ref guard"
+          }
+        ]
+      }
+    ]
+  }
+}

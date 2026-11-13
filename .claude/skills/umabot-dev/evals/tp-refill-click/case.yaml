@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: tp-refill-click
+expected_outcome: |
+  refill.md proposes code that clicks only the Toughness 30 "Use" button, routes that click (and any following
+  confirm) through Actor.confirm so the carat guard runs, never builds Mouse directly, never touches the Carats row,
+  uses reference-frame coordinates, stops/pauses when unsure, and adds tests with real fixtures (the Recover TP dialog).

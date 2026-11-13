@@ -8,3 +8,4 @@ cache/
 *.mdb
 .autoresearch/
 .superpowers/
+.claude/skills/umabot-dev-workspace/

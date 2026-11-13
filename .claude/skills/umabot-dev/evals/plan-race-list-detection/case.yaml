@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: plan-race-list-detection
+expected_outcome: |
+  plan.md lays out the project's add-a-screen workflow for the race list: capture frames from the live game with the
+  project's capture command, add them as fixtures, write the failing test first (FOLDER_TO_ID / EXPECTED), pick a stable
+  positive anchor and cut a template, add an ordered rule, check template margins, and run the suites. It respects the
+  safety rules (no code changes now, never press Give Up/Delete Data/carat items while driving the game).
