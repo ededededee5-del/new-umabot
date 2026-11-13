@@ -35,6 +35,21 @@ build's 463 tests). Slow OCR tests (`-m slow`) pass. The live capture test (`-m 
 - The owner-activity pause and `reset_owner_reference()` exist; resuming after a pause is wired in M3 (supervisor).
 - The daily runtime cap is in config; enforcement comes with the supervisor in M3.
 
-## AnchoredTouch spike
+## AnchoredTouch spike (Task 9, ~30 min of the 2 h box)
 
-Pending (Task 9).
+Script: `tools/spikes/anchored_touch.py` (throwaway, not imported by the bot). Synthetic touch through
+`CreateSyntheticPointerDevice` + `InjectSyntheticPointerInput` on the Home screen's side-panel tabs, game in front.
+
+| Trial | Result |
+|---|---|
+| Control: one SendInput click on the Jukebox tab | switched the panel (tab green 30.7 vs -2.6 before) |
+| 20 touch taps alternating Jukebox / Menu | every tap injected (API returned success); at most 1 changed the panel |
+| 9 single-tab touch taps, state read after each | 0 of 9 changed the panel |
+| Cursor | moved on 20 of 20 touch taps (Windows moves the cursor to the touch point) |
+
+A first attempt targeted the Log tab, which is greyed out on the Home screen; the control click showed that, and the
+trial was redone on Jukebox/Menu.
+
+**Decision: reject.** The game (Unity, "Using Windows.Gaming.Input") does not reliably act on injected touch, and the
+cursor moves anyway, so touch injection gives neither reliability nor a free mouse. The covered-window trial was skipped:
+with the game in front already failing, it can't do better. SendInput with the game in front stays (ADR 0005).

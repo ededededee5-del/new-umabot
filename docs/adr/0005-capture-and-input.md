@@ -1,6 +1,6 @@
 # ADR 0005: Capture and input on Steam
 
-- Status: proposed
+- Status: accepted (M1, 2026-11-12)
 - Context: Prompt §2 asks for ≥ 10 fps capture and input that doesn't steal the mouse. On Steam every blueprint moves the
   real cursor (blueprint analysis §1). The first build used `PrintWindow(PW_RENDERFULLCONTENT)` + SendInput with focus,
   covered-point and corner-failsafe checks, all verified live at 1920×1080 full-screen.
@@ -17,3 +17,6 @@
   click lands for a full career and the carat guard still sees the frame it clicks on.
 - Consequences: The owner can't use the PC while the bot plays unless the spike succeeds. A daily runtime cap (10 h,
   changeable in the app) is on by default; soak tests switch it off when the owner starts one (owner, 2026-11-12). Moving the mouse pauses the bot (detected as cursor movement the bot didn't make).
+- Result (M1, 2026-11-12): WGC measured 27–29.5 fps, frame age p50 31–47 ms, p95 ≤ 63 ms, bot RAM 122 MB. The
+  AnchoredTouch spike was **rejected**: injected touch taps reached the game at most once in ~30 tries and moved the
+  cursor anyway (`docs/milestones/r-m1-report.md`). SendInput with the game in front is the input method.

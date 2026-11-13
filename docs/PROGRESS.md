@@ -14,7 +14,14 @@ Milestones from [the restart design](superpowers/specs/2026-11-12-restart-design
 - [ ] CI: private GitHub repository (needs the owner's OK)
 
 ## M1: Device, capture, calibration
-- [ ] not started
+
+- [x] Normalised geometry, viewport detection, `calibrate` (live: game 0,0 1920x1080)
+- [x] Device port + fake device; Steam window, WGC capture with PrintWindow fallback (live: 27–29.5 fps, p95 ≤ 63 ms)
+- [x] SendInput mouse with failsafe, focus, covered-point and owner-activity checks; F8/F9 hotkeys
+- [x] Templates, OCR, carat guard (taps and confirms), Actor (live tap landed)
+- [x] `bench-capture`, `tap`, `capture` commands; RAM 122 MB
+- [x] AnchoredTouch spike: rejected ([r-m1-report.md](milestones/r-m1-report.md))
+- [ ] Final whole-branch review
 
 ## M2–M10
 - [ ] not started
