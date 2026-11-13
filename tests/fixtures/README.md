@@ -17,4 +17,8 @@ Career, Maruzensky [Hot☆Summer Night], Junior Year Pre-Debut.
 | loading | "Now Loading" screen with Tazuna's Advice |
 | carat_dialog | Recover TP dialog: Carats row and Toughness 30 row, each with a Use button |
 
-Missing (add when they come up): race_list (Races is locked before the debut), race_result, full-screen frames.
+Full-screen frames (`fs-*.png`, 2026-11-12 19:51): career_turn, training_preview, skill_list, lessons, captured at the
+owner's real setup, 1920x1080 borderless full-screen (Unity `Fullscreen mode` = 1).
+
+Missing (add when they come up): race_list (Races is locked before the debut), race_result, full-screen frames of
+the other screens.
