@@ -1,0 +1,341 @@
+{
+  "split": "golden",
+  "session": "golden-e",
+  "frames": 502,
+  "screens": {
+    "n": 366,
+    "correct": 360,
+    "accuracy": 0.9836065573770492,
+    "transition_n": 136,
+    "transition_called": 45,
+    "confusion": [
+      {
+        "label": "event_dialogue",
+        "predicted": "unknown",
+        "count": 3
+      },
+      {
+        "label": "unknown",
+        "predicted": "concert_live",
+        "count": 2
+      },
+      {
+        "label": "unknown",
+        "predicted": "race_placing",
+        "count": 1
+      }
+    ]
+  },
+  "readers": {
+    "turn": {
+      "name": "turn",
+      "screen": "career_turn",
+      "frames": 70,
+      "moving_n": 0,
+      "moving_read": 0,
+      "fields": {
+        "speed": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "stamina": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "power": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "guts": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "wit": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "speed_cap": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "stamina_cap": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "power_cap": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "guts_cap": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "wit_cap": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "sp": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "turn": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "concert_in": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "goal_left": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "mood": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "da": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "pa": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "vo": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "vi": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "co": {
+          "n": 70,
+          "exact": 70,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        }
+      }
+    },
+    "training": {
+      "name": "training",
+      "screen": "training_preview",
+      "frames": 97,
+      "moving_n": 11,
+      "moving_read": 0,
+      "fields": {
+        "facility": {
+          "n": 86,
+          "exact": 86,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "level": {
+          "n": 86,
+          "exact": 86,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_speed": {
+          "n": 86,
+          "exact": 86,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_stamina": {
+          "n": 86,
+          "exact": 86,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_power": {
+          "n": 86,
+          "exact": 86,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_guts": {
+          "n": 86,
+          "exact": 86,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_wit": {
+          "n": 86,
+          "exact": 86,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "g_sp": {
+          "n": 86,
+          "exact": 86,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "failure": {
+          "n": 86,
+          "exact": 86,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "perf": {
+          "n": 86,
+          "exact": 86,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        },
+        "bonds": {
+          "n": 86,
+          "exact": 85,
+          "unsure": 0,
+          "wrong": 1,
+          "rate": 0.9883720930232558
+        },
+        "hints": {
+          "n": 86,
+          "exact": 86,
+          "unsure": 0,
+          "wrong": 0,
+          "rate": 1.0
+        }
+      }
+    }
+  },
+  "latency": {
+    "classify": {
+      "n": 502,
+      "p50_ms": 25.725,
+      "p95_ms": 39.226
+    },
+    "turn": {
+      "n": 70,
+      "p50_ms": 81.984,
+      "p95_ms": 101.837
+    },
+    "training": {
+      "n": 97,
+      "p50_ms": 35.227,
+      "p95_ms": 87.612
+    }
+  },
+  "misses": [
+    {
+      "frame": "b7197c41be78",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "concert_live"
+    },
+    {
+      "frame": "73804fa855b7",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "concert_live"
+    },
+    {
+      "frame": "d41f8c625850",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "unknown",
+      "got": "race_placing"
+    },
+    {
+      "frame": "06ad310a34dd",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "d02d8ca91956",
+      "kind": "field",
+      "what": "bonds",
+      "expected": "blue,orange",
+      "got": "orange"
+    },
+    {
+      "frame": "febd44dd7e45",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    },
+    {
+      "frame": "d7023aa8e967",
+      "kind": "screen",
+      "what": "screen",
+      "expected": "event_dialogue",
+      "got": "unknown"
+    }
+  ]
+}

@@ -201,3 +201,36 @@ Paired in one process (each turn frame read A B B A): date and NORMAL by OCR p50
 Left: 01b99f (above); the classifier's p95 on dev under this load is over its 50 ms target (it met it on golden-d,
 42 ms); a new career raises refusals until its frames are cut (a date word or a mood not seen yet goes to OCR, as a URA
 finale date line does). Round 4 is measured on golden-e.
+
+## Round 4 — golden-e (2026-11-13, 10:58–11:20; measured 14:40)
+
+Recorded while Claude played the Kitasan Black career from Classic Year Late February to Senior Year Late January:
+the daily reset mid-turn (Date Changed → Login Bonus → Home → Continue Career), lessons and songs, the 2nd and 3rd
+Concerts, summer camp, St. Lite Kinen 1st, Kikuka Sho 2nd (a G1 with View Results locked: the Race Playback dialog
+and the landscape race view, first seen here), Arima Kinen 1st. 502 frames, labelled by eye before the bench ran
+(161 screen corrections; turn 70, all reads checked right; training 97: 85 checked reads, 1 bonds fixed, 11 moving).
+Fixes between rounds 3 and 4 were made on dev only and never opened golden-e.
+
+`umabot bench-perception --split golden --session golden-e` at 7d21887 (run 20261113-144057, game running, CPU ~29 %;
+`bench-golden-e-round4.json`):
+
+| Measure | Round 3 | Round 4 | Target |
+|---|---|---|---|
+| Screens | 96.7 % | **98.4 %** (360/366) | ≥ 99.5 % |
+| Turn reader, every field | 91.8 % | **100 %** (70/70) | ≥ 99 % |
+| Training: every field but bonds | 99.1 % | **100 %** (86/86) | ≥ 99 % |
+| Training: bonds | 99.1 % | 98.8 % (85/86, **1 wrong**) | ≥ 99 %, 0 wrong |
+| Mid-animation training frames read | 0 / 9 | 0 / 11 | 0 |
+| Latency p95 classify / turn / training | 42 / 330 / 76 ms | **39 / 102 / 88 ms** | 50 / 300 / 200 ms |
+
+Met: the turn reader, training gains/failure/level/performance/hints, no mid-animation read, all three latency
+targets. Missed:
+1. Bonds (1 wrong): d02d8c — card 2's hint '!' badge bounces up over card 1's gauge; the reader reads card 1 as
+   absent and returns `orange` for `blue,orange`. The first wrong value since round 1: a gauge partly covered by a
+   badge must be read under the badge or refused.
+2. Screens (6): two Login Bonus pages called `concert_live` and the Uma Outing bonus (TAP) called `race_placing`
+   (labelled `unknown`: not catalogued) — known screens called on uncatalogued ones, the riskier kind; three event
+   frames refused (`unknown`): a training-result line with no banner, a SONG LEARNED splash over the text box, a
+   trainee event before a race.
+
+golden-e is now dev; fixes go on dev; round 5 is golden-f (recorded and labelled 11:57–13:00, never opened).
