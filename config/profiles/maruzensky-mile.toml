@@ -1,0 +1,13 @@
+# Build profile: what the bot trains this horse girl for.
+name = "Maruzensky · Mile"
+scenario = "Our Grand Concert"
+distance = "Mile"
+style = "Front Runner"
+surface = "Turf"
+
+[trainee]
+card_id = 100402
+name = "[Hot☆Summer Night] Maruzensky"
+
+# Stat targets are filled in once milestone 2 settles them (design §9).
+[stat_targets]

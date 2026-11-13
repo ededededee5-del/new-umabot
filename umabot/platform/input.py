@@ -5,7 +5,7 @@ import ctypes
 import random
 import time
 from ctypes import wintypes
-from typing import Protocol
+from typing import Callable, Protocol
 
 from umabot.config import Settings
 from umabot.platform.geometry import ref_to_screen
@@ -81,6 +81,7 @@ class Mouse:
         self.rng = rng or random.Random()
         self.sleep = sleep
         self.log = log
+        self.gate: Callable[[], bool] | None = None  # set by SwitchableMouse; False = drop the click
 
     def _check_failsafe(self) -> None:
         x, y = self.sender.cursor_pos()
@@ -102,6 +103,9 @@ class Mouse:
         sx, sy = ref_to_screen((x, y), self.window.client_rect())
         if not self.window.owns_point(sx, sy):
             raise StopRequested(f"game covered by another window at {sx},{sy}")
+        if self.gate is not None and not self.gate():
+            self.log(f"click {label} dropped: switched to dry run")
+            return
         self.log(f"click {label} at ref {ref_pt}")
         self.sender.click(sx, sy)
         self.sleep(self.rng.uniform(self.settings.min_delay_s, self.settings.max_delay_s))
@@ -115,6 +119,23 @@ class DryRunMouse:
 
     def click(self, ref_pt: tuple[int, int], label: str) -> None:
         self.clicks.append((ref_pt, label))
+
+
+class SwitchableMouse:
+    """Routes clicks to the live mouse only while live is on; switching to dry applies before the next click."""
+
+    def __init__(self, live_mouse, dry_mouse: DryRunMouse):
+        self._live_mouse = live_mouse
+        self.dry = dry_mouse
+        self.live = False
+        if live_mouse is not None and hasattr(live_mouse, "gate"):
+            live_mouse.gate = lambda: self.live  # re-checked right before the OS click
+
+    def set_live(self, value: bool) -> None:
+        self.live = bool(value) and self._live_mouse is not None
+
+    def click(self, ref_pt: tuple[int, int], label: str) -> None:
+        (self._live_mouse if self.live else self.dry).click(ref_pt, label)
 
 
 def make_mouse(settings: Settings, live: bool, window, controls: _Controls, sender=None,

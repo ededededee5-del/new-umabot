@@ -1,0 +1,205 @@
+"""The Python side of the app, called from JavaScript (pywebview js_api). Every method returns JSON-safe data."""
+from __future__ import annotations
+
+import re
+import sys
+from dataclasses import asdict
+from pathlib import Path
+from typing import Callable
+
+from umabot.app import assets
+from umabot.app.profiles import get_profile
+from umabot.app.settings_store import SettingsStore
+from umabot.app.settings_toml import read_dry_run, set_dry_run
+
+ROOT = Path(__file__).resolve().parents[2]
+# Keys the page may change. Files, the window and the profile are set by Python only.
+JS_SETTABLE = {"theme", "accent", "background", "dim", "blur", "glass", "density", "hide_names", "sound_on_stop",
+               "keep_over_side_panel"}
+_HEADING = re.compile(r"^##\s+(\S+)\s+[—-]\s+(\S+)\s*$")
+
+
+def parse_changelog(text: str) -> list[dict]:
+    out: list[dict] = []
+    for line in text.splitlines():
+        m = _HEADING.match(line)
+        if m:
+            out.append({"version": m.group(1), "date": m.group(2), "items": []})
+        elif line.startswith("- ") and out:
+            out[-1]["items"].append(line[2:].strip())
+    return out
+
+
+class PywebviewDialogs:
+    def open_file(self, title: str, patterns: tuple[str, ...]) -> str | None:
+        import webview
+
+        result = webview.windows[0].create_file_dialog(webview.FileDialog.OPEN, allow_multiple=False,
+                                                       file_types=patterns)
+        return result[0] if result else None
+
+
+def _screen_size() -> tuple[int, int]:
+    import ctypes
+
+    u = ctypes.windll.user32
+    return u.GetSystemMetrics(0), u.GetSystemMetrics(1)
+
+
+def _beep() -> None:
+    try:
+        import winsound
+
+        winsound.MessageBeep(winsound.MB_ICONASTERISK)
+    except Exception:  # noqa: BLE001 - sound is a nicety
+        pass
+
+
+def _find_window():
+    from umabot.platform.window import GameWindow
+
+    return GameWindow.find()
+
+
+class AppApi:
+    def __init__(self, store: SettingsStore, profiles_dir: Path, bridge, settings_toml: Path = ROOT / "config" / "settings.toml",
+                 changelog: Path = ROOT / "CHANGELOG.md", find_window: Callable = _find_window,
+                 screen_size: Callable = _screen_size, dialogs=None, version: str = "0.1.0"):
+        self._store = store
+        self._profiles_dir = Path(profiles_dir)
+        self._bridge = bridge
+        self._settings_toml = Path(settings_toml)
+        self._changelog = Path(changelog)
+        self._find_window = find_window
+        self._screen_size = screen_size
+        self._dialogs = dialogs or PywebviewDialogs()
+        self._version = version
+        self.on_icon_changed: Callable[[Path], None] | None = None
+        self._beep: Callable[[], None] = _beep
+
+    # --- state -------------------------------------------------------------
+    def _game(self) -> dict:
+        try:
+            w = self._find_window()
+        except Exception:  # noqa: BLE001 - status display only
+            w = None
+        if w is None:
+            return {"found": False, "width": 0, "height": 0, "fullscreen": False}
+        r = w.client_rect()
+        sw, sh = self._screen_size()
+        return {"found": True, "width": r.width, "height": r.height, "fullscreen": (r.width, r.height) == (sw, sh)}
+
+    def get_state(self) -> dict:
+        s = self._store.load()
+        p = get_profile(self._profiles_dir, s.active_profile)
+        profile = asdict(p) if p else None
+        if profile and s.hide_names:
+            profile["trainee_name"] = "Trainee hidden"
+            profile["name"] = "Profile"
+        try:
+            changelog = parse_changelog(self._changelog.read_text(encoding="utf-8"))
+        except OSError:
+            changelog = []
+        preview = assets.user_web_dir() / "icon.png"
+        icon_url = f"user/icon.png?v={preview.stat().st_mtime_ns}" if s.icon and preview.exists() else "icon.ico"
+        return {
+            "settings": s.to_dict(),
+            "background_url": assets.background_url(s.background_file),
+            "icon_url": icon_url,
+            "keys": self._keys(),
+            "profile": profile,
+            "game": self._game(),
+            "safety": self._safety(),
+            "running": bool(self._bridge.running),
+            "version": self._version,
+            "changelog": changelog,
+        }
+
+    def _keys(self) -> dict:
+        from umabot.config import Settings, load_settings
+
+        try:
+            st = load_settings(self._settings_toml)
+        except (OSError, ValueError, TypeError):
+            st = Settings()
+        return {"pause": st.pause_key, "stop": st.stop_key}
+
+    def _safety(self) -> dict:
+        return {"dry_run_setting": read_dry_run(self._settings_toml), "live_session": bool(self._bridge.live_session)}
+
+    # --- run control -------------------------------------------------------
+    def poll_events(self) -> list[dict]:
+        events = self._bridge.poll()
+        if any(e.kind == "stopped" for e in events) and self._store.load().sound_on_stop:
+            self._beep()
+        return [{"kind": e.kind, "text": e.text, "t": e.t} for e in events]
+
+    def start_run(self) -> dict:
+        started = bool(self._bridge.start())
+        return {"started": started, "running": bool(self._bridge.running)}
+
+    def stop_run(self) -> dict:
+        self._bridge.stop()
+        return {"running": bool(self._bridge.running)}
+
+    def go_live(self) -> dict:
+        ok, message = self._bridge.go_live()
+        return {"ok": ok, "message": message}
+
+    def go_dry(self) -> dict:
+        self._bridge.go_dry()
+        return self._safety()
+
+    def set_dry_run_permission(self, allow_live: bool) -> dict:
+        if not allow_live:
+            self._bridge.go_dry()
+        set_dry_run(self._settings_toml, not allow_live)
+        return self._safety()
+
+    # --- settings and files ------------------------------------------------
+    def save_settings(self, changes: dict) -> dict:
+        allowed = {k: v for k, v in dict(changes or {}).items() if k in JS_SETTABLE}
+        return self._store.update(allowed).to_dict()
+
+    def choose_background(self, kind: str) -> dict:
+        patterns = ("Pictures (*.png;*.jpg;*.jpeg;*.webp)",) if kind == "picture" else \
+            ("Animated (*.gif;*.webp;*.mp4;*.webm)",)
+        path = self._dialogs.open_file("Choose a background", patterns)
+        if not path:
+            return {"ok": False, "error": "No file chosen"}
+        try:
+            out = assets.import_background(Path(path), kind)
+        except assets.AssetError as e:
+            return {"ok": False, "error": str(e)}
+        self._store.update({"background": kind, "background_file": str(out)})
+        return {"ok": True, "url": assets.background_url(out)}
+
+    def choose_icon(self) -> dict:
+        path = self._dialogs.open_file("Choose an app icon", ("Images (*.png;*.jpg;*.jpeg;*.ico)",))
+        if not path:
+            return {"ok": False, "error": "No file chosen"}
+        try:
+            out = assets.import_icon(Path(path))
+        except assets.AssetError as e:
+            return {"ok": False, "error": str(e)}
+        self._store.update({"icon": str(out)})
+        if self.on_icon_changed:
+            self.on_icon_changed(out)
+        return {"ok": True}
+
+    def reset_icon(self) -> dict:
+        self._store.update({"icon": None})
+        if self.on_icon_changed:
+            self.on_icon_changed(assets.default_icon_path())
+        return {"ok": True}
+
+    def create_shortcut(self) -> dict:
+        s = self._store.load()
+        icon = Path(s.icon) if s.icon and Path(s.icon).exists() else assets.default_icon_path()
+        pythonw = Path(sys.executable).with_name("pythonw.exe")
+        try:
+            lnk = assets.create_shortcut(str(pythonw if pythonw.exists() else sys.executable), "-m umabot app",
+                                         icon, str(ROOT))
+        except Exception as e:  # noqa: BLE001 - report to the UI
+            return {"ok": False, "error": str(e)}
+        return {"ok": True, "path": str(lnk)}

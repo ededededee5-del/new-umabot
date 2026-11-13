@@ -9,3 +9,6 @@ cache/
 .autoresearch/
 .superpowers/
 .claude/skills/umabot-dev-workspace/
+umabot/app/web/icon.ico
+config/app_settings.json
+umabot/app/web/user/
