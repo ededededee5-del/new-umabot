@@ -1,0 +1,16 @@
+# Screen identification rules (ADR 0006), checked top to bottom; the first rule whose anchors are all present wins.
+# need:     templates that must all match (names from assets/templates/templates.toml)
+# forbid:   templates that must not match
+# overlaps: later rules that are expected to match too (they don't lower confidence)
+# carat_dialog must stay first: the carat guard depends on it.
+rules:
+  - {screen: carat_dialog, need: [carat_icon], overlaps: [popup]}
+  - {screen: continue_career, need: [continue_career_title], overlaps: [popup]}
+  - {screen: popup, need: [close_button]}
+  - {screen: event_choice, need: [hdr_career, effects_button], overlaps: [event_dialogue]}
+  - {screen: training_preview, need: [hdr_training]}
+  - {screen: skill_list, need: [hdr_learn]}
+  - {screen: lessons, need: [hdr_lessons]}
+  - {screen: career_turn, need: [hdr_career, rest_button]}
+  - {screen: event_dialogue, need: [hdr_career, event_banner], forbid: [rest_button, effects_button]}
+  - {screen: home, need: [home_team_rank]}
