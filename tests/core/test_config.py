@@ -42,6 +42,11 @@ def test_config_is_frozen() -> None:
         cfg.safety.dry_run = False  # type: ignore[misc]
 
 
+def test_game_lifecycle_defaults() -> None:
+    g = UmabotConfig().game
+    assert (g.steam_app_id, g.launch_timeout_s, g.close_timeout_s) == (3224770, 180.0, 10.0)
+
+
 def test_shipped_config_matches_defaults() -> None:
     assert load_config(ROOT / "config" / "umabot.yaml") == UmabotConfig()
 

@@ -1,7 +1,8 @@
-"""Mouse input on Steam (ADR 0005). Ported from the first build (umabot/platform/input.py).
+"""Mouse and key input on Steam (ADR 0005). Ported from the first build (umabot/platform/input.py).
 
 Before every click: stop/pause keys, the corner failsafe, owner activity (the cursor moved since the bot's own last
-click), the game in front, and the click point belonging to the game. Any failure clicks nothing.
+input), the game in front, and the click point belonging to the game. Any failure clicks nothing. A key press (M3:
+Escape only) runs the same checks except the last one, since a key has no point on screen.
 """
 
 from __future__ import annotations
@@ -17,8 +18,11 @@ from typing import Protocol
 from umabot.core.config import InputConfig, SafetyConfig
 from umabot.device.port import OwnerActivity, StopRequested
 
-_INPUT_MOUSE = 0
+_INPUT_MOUSE, _INPUT_KEYBOARD = 0, 1
 _MOVE, _LEFTDOWN, _LEFTUP, _ABSOLUTE, _VIRTUALDESK = 0x0001, 0x0002, 0x0004, 0x8000, 0x4000
+_KEYUP = 0x0002
+_MAPVK_VK_TO_VSC = 0
+VK = {"escape": 0x1B}  # the keys the bot may press: virtual-key codes
 
 
 class _MOUSEINPUT(ctypes.Structure):
@@ -32,9 +36,19 @@ class _MOUSEINPUT(ctypes.Structure):
     ]
 
 
+class _KEYBDINPUT(ctypes.Structure):
+    _fields_ = [
+        ("wVk", wintypes.WORD),
+        ("wScan", wintypes.WORD),
+        ("dwFlags", wintypes.DWORD),
+        ("time", wintypes.DWORD),
+        ("dwExtraInfo", ctypes.c_size_t),
+    ]
+
+
 class _INPUT(ctypes.Structure):
     class _U(ctypes.Union):
-        _fields_ = [("mi", _MOUSEINPUT), ("_pad", ctypes.c_byte * 32)]
+        _fields_ = [("mi", _MOUSEINPUT), ("ki", _KEYBDINPUT), ("_pad", ctypes.c_byte * 32)]
 
     _anonymous_ = ("u",)
     _fields_ = [("type", wintypes.DWORD), ("u", _U)]
@@ -44,6 +58,7 @@ class Sender(Protocol):
     def cursor_pos(self) -> tuple[int, int]: ...
     def screen_size(self) -> tuple[int, int]: ...
     def click(self, x: int, y: int) -> None: ...
+    def key(self, vk: int) -> None: ...
 
 
 class ClickWindow(Protocol):
@@ -86,6 +101,16 @@ class SendInputSender:
         time.sleep(0.05)
         self._send(x, y, _MOVE | _LEFTUP)
 
+    def key(self, vk: int) -> None:
+        """One key down/up. The scan code goes along: some games read it rather than the virtual key."""
+        scan = int(self.user32.MapVirtualKeyW(vk, _MAPVK_VK_TO_VSC))
+        for flags in (0, _KEYUP):
+            inp = _INPUT(type=_INPUT_KEYBOARD)
+            inp.ki = _KEYBDINPUT(vk, scan, flags, 0, 0)
+            self.user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(_INPUT))
+            if flags == 0:
+                time.sleep(0.05)
+
 
 class SendInputMouse:
     def __init__(
@@ -127,7 +152,8 @@ class SendInputMouse:
         if math.hypot(x - lx, y - ly) > self.safety.owner_move_px:
             raise OwnerActivity(f"the mouse moved from {lx},{ly} to {x},{y}: you are using it, so the bot paused")
 
-    def click(self, screen_xy: tuple[int, int], label: str) -> None:
+    def _check_before_input(self) -> tuple[int, int]:
+        """Every check a click and a key share; returns where the cursor is."""
         self.controls.check()
         cx, cy = self.sender.cursor_pos()
         self._check_failsafe(cx, cy)
@@ -137,6 +163,10 @@ class SendInputMouse:
             raise OwnerActivity("the game is no longer in front, so the bot paused instead of taking it back")
         if not self.window.focus(settle_s=self.input_cfg.focus_settle_s):
             raise StopRequested("the game window could not be brought to the front")
+        return cx, cy
+
+    def click(self, screen_xy: tuple[int, int], label: str) -> None:
+        self._check_before_input()
         x, y = screen_xy
         if not self.window.owns_point(x, y):
             raise StopRequested(f"the game is covered by another window at {x},{y}")
@@ -148,14 +178,32 @@ class SendInputMouse:
         self._last_cursor = (x, y)
         self.sleep(self.rng.uniform(self.input_cfg.min_delay_s, self.input_cfg.max_delay_s))
 
+    def press(self, key: str, label: str) -> None:
+        vk = VK.get(key)
+        if vk is None:
+            raise ValueError(f"no such key {key!r}; the bot only presses {sorted(VK)}")
+        cx, cy = self._check_before_input()
+        if self.gate is not None and not self.gate():
+            self.log(f"key {key} ({label}) dropped: switched to dry run")
+            return
+        self.log(f"key {key} ({label})")
+        self.sender.key(vk)
+        self._last_cursor = (cx, cy)  # unmoved: the owner reference for the next input
+        self.sleep(self.rng.uniform(self.input_cfg.min_delay_s, self.input_cfg.max_delay_s))
+
 
 class DryRunMouse:
     """Records what would be clicked; never sends input."""
 
     def __init__(self, log: Callable[[str], None] = lambda s: None) -> None:
         self.clicks: list[tuple[tuple[int, int], str]] = []
+        self.presses: list[tuple[str, str]] = []
         self.log = log
 
     def click(self, screen_xy: tuple[int, int], label: str) -> None:
         self.clicks.append((screen_xy, label))
         self.log(f"dry click {label} at {screen_xy[0]},{screen_xy[1]}")
+
+    def press(self, key: str, label: str) -> None:
+        self.presses.append((key, label))
+        self.log(f"dry key {key} ({label})")

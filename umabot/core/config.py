@@ -67,6 +67,9 @@ class GameConfig(_Section):
     exe_name: str = "UmamusumePrettyDerby.exe"
     ref_width: int = Field(1920, gt=0)  # reference frame width the fixtures use, pixels
     ref_height: int = Field(1080, gt=0)  # reference frame height, pixels
+    steam_app_id: int = Field(3224770, gt=0)  # the game is started only via steam://rungameid/<this>
+    launch_timeout_s: float = Field(180.0, gt=0)  # longest wait from launch to the game window, seconds
+    close_timeout_s: float = Field(10.0, gt=0)  # wait per close stage (WM_CLOSE, then taskkill), seconds
 
 
 class PathsConfig(_Section):

@@ -41,9 +41,13 @@ class Cap:
 class Rec:
     def __init__(self) -> None:
         self.clicks: list[tuple[tuple[int, int], str]] = []
+        self.presses: list[tuple[str, str]] = []
 
     def click(self, xy: tuple[int, int], label: str) -> None:
         self.clicks.append((xy, label))
+
+    def press(self, key: str, label: str) -> None:
+        self.presses.append((key, label))
 
 
 def make(jitter: int = 0) -> tuple[SteamDevice, Win, Cap, Rec]:
@@ -90,3 +94,10 @@ def test_is_foreground_comes_from_the_window() -> None:
     dev, win, _, _ = make()
     win.fg = False
     assert dev.is_foreground() is False
+
+
+def test_key_goes_through_the_mouse_and_counts_as_an_input() -> None:
+    dev, _, _, rec = make()
+    assert dev.last_click_t is None
+    dev.key("escape", "back")
+    assert rec.presses == [("escape", "back")] and rec.clicks == [] and dev.last_click_t is not None

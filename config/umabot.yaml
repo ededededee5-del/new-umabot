@@ -26,6 +26,9 @@ game:
   exe_name: UmamusumePrettyDerby.exe
   ref_width: 1920         # pixels: the reference frame fixtures are captured at
   ref_height: 1080
+  steam_app_id: 3224770   # the bot starts the game only through steam://rungameid/<this id>
+  launch_timeout_s: 180.0 # seconds from launch until the game window must exist
+  close_timeout_s: 10.0   # seconds per close stage: WM_CLOSE first, then taskkill of the game's own pid
 
 paths:
   runs_dir: runs                    # one folder per run: log.jsonl and saved frames

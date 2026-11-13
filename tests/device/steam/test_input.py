@@ -30,6 +30,7 @@ class FakeSender:
     def __init__(self, cursor: tuple[int, int] = (900, 500)) -> None:
         self.cursor = cursor
         self.clicks: list[tuple[int, int]] = []
+        self.keys: list[int] = []
 
     def cursor_pos(self) -> tuple[int, int]:
         return self.cursor
@@ -40,6 +41,9 @@ class FakeSender:
     def click(self, x: int, y: int) -> None:
         self.clicks.append((x, y))
         self.cursor = (x, y)
+
+    def key(self, vk: int) -> None:
+        self.keys.append(vk)
 
 
 class NoKeys:
@@ -152,3 +156,72 @@ def test_lost_focus_mid_run_pauses_instead_of_stealing_it() -> None:
     with pytest.raises(OwnerActivity, match="front"):
         m.click((500, 500), "second")
     assert win.focused == 1 and sender.clicks == [(500, 500)]
+
+
+def test_press_runs_the_click_checks() -> None:
+    sender = FakeSender()  # the owner moved the mouse since the bot's last click
+    m = mouse(sender)
+    m.click((500, 500), "first")
+    sender.cursor = (700, 520)
+    with pytest.raises(OwnerActivity):
+        m.press("escape", "back")
+    assert sender.keys == []
+
+    sender = FakeSender()  # mid-run, something else came to the front
+    win = FocusWindow()
+    m = mouse(sender, win)
+    m.click((500, 500), "first")
+    win.front = False
+    with pytest.raises(OwnerActivity, match="front"):
+        m.press("escape", "back")
+    assert sender.keys == []
+
+    sender = FakeSender()  # the app switched to dry run
+    m = mouse(sender)
+    m.gate = lambda: False
+    m.press("escape", "back")
+    assert sender.keys == []
+
+    sender = FakeSender()
+    win = FakeWindow()
+    mouse(sender, win).press("escape", "back")
+    assert sender.keys == [0x1B] and win.focused == 1 and sender.clicks == []
+
+
+def test_press_stops_in_the_failsafe_corner() -> None:
+    sender = FakeSender(cursor=(0, 0))
+    with pytest.raises(StopRequested):
+        mouse(sender).press("escape", "back")
+    assert sender.keys == []
+
+
+def test_press_refused_when_game_cannot_be_focused() -> None:
+    sender = FakeSender()
+    with pytest.raises(StopRequested, match="front"):
+        mouse(sender, FakeWindow(can_focus=False)).press("escape", "back")
+    assert sender.keys == []
+
+
+def test_press_does_not_need_the_cursor_over_the_game() -> None:  # a key has no point; owns_point is skipped
+    sender = FakeSender()
+    mouse(sender, FakeWindow(covered=True)).press("escape", "back")
+    assert sender.keys == [0x1B]
+
+
+def test_press_unknown_key_refused() -> None:
+    sender = FakeSender()
+    with pytest.raises(ValueError, match="enter"):
+        mouse(sender).press("enter", "x")
+    assert sender.keys == []
+
+
+def test_press_is_logged_with_label() -> None:
+    lines: list[str] = []
+    mouse(FakeSender(), lines=lines).press("escape", "cancel carat")
+    assert any("cancel carat" in ln for ln in lines)
+
+
+def test_dry_run_press_records() -> None:
+    m = DryRunMouse()
+    m.press("escape", "back")
+    assert m.presses == [("escape", "back")] and m.clicks == []

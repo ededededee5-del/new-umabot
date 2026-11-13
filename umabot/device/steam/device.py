@@ -8,7 +8,7 @@ from typing import Protocol
 
 from umabot.core.config import InputConfig
 from umabot.core.geometry import REF_W, NormPoint, Rect, Viewport
-from umabot.device.port import Frame
+from umabot.device.port import Frame, Key
 
 
 class DeviceWindow(Protocol):
@@ -24,6 +24,7 @@ class FrameCapturer(Protocol):
 
 class ScreenMouse(Protocol):
     def click(self, screen_xy: tuple[int, int], label: str) -> None: ...
+    def press(self, key: str, label: str) -> None: ...
 
 
 class SteamDevice:
@@ -66,6 +67,10 @@ class SteamDevice:
         y = min(max(y, c.top + g.top), c.top + g.top + g.height - 1)
         self.mouse.click((x, y), label)
         self.last_click_t = time.monotonic()
+
+    def key(self, key: Key, label: str) -> None:
+        self.mouse.press(key, label)
+        self.last_click_t = time.monotonic()  # a key is an input too: the next action waits for a newer frame
 
     def is_foreground(self) -> bool:
         return self.window.is_foreground()

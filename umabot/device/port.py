@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Literal, Protocol
 
 import numpy as np
 
 from umabot.core.geometry import NormPoint, Viewport
+
+Key = Literal["escape"]  # the only key the bot sends: the game's back/cancel (plan M3, call 2)
 
 
 class StopRequested(Exception):
@@ -32,10 +34,29 @@ class Frame:
 
 
 class Device(Protocol):
-    last_click_t: float | None  # monotonic time of the last click (same clock as Frame.t), None before any
+    # Monotonic time of the last click or key (same clock as Frame.t), None before any input.
+    last_click_t: float | None
 
     def frame(self) -> Frame: ...
 
     def click(self, p: NormPoint, label: str) -> None: ...
 
+    def key(self, key: Key, label: str) -> None: ...
+
     def is_foreground(self) -> bool: ...
+
+
+class GameLifecycle(Protocol):
+    """Closing and starting the game itself (M3 recovery). Steam: `device/steam/lifecycle.py`."""
+
+    def running(self) -> bool: ...
+
+    def close(self) -> bool:
+        """Close the game; True when no game window is left."""
+        ...
+
+    def launch(self) -> None: ...
+
+    def wait_window(self, timeout_s: float) -> bool:
+        """Wait for the game window to appear; False after `timeout_s` seconds without one."""
+        ...
