@@ -346,6 +346,41 @@ def test_wait_edge_arrives_without_input(tmp_path: Path) -> None:
     assert obs.screen is Screen.CAREER_TURN and r.dev.labels == []
 
 
+def _spinning_loading() -> dict[str, Sequence[np.ndarray]]:
+    """The loading screen with its spinner animated (as the real one, and the replay's slow fault): never frozen."""
+    from umabot.device.faults import loading_frames
+
+    return {"spin": list(loading_frames(image("screens/loading/dev-a-46e9ab28d5f6.png")))}
+
+
+def test_tap_edge_waits_out_a_long_loading_screen(tmp_path: Path) -> None:  # Task 11: slow faults, call 14
+    r = rig(
+        tmp_path,
+        "turn",
+        {("turn", "open_training"): "spin"},
+        screens={"spin": Screen.LOADING},
+        after={"spin": (50.0, "training")},
+        extra=_spinning_loading(),  # type: ignore[arg-type]
+    )
+    obs = r.nav.run("open_training")  # its timeout is 10 s; the game loads for 50 s
+    assert obs.screen is Screen.TRAINING_PREVIEW and r.dev.labels == ["open_training"]
+
+
+def test_loading_longer_than_the_wait_cap_times_out(tmp_path: Path) -> None:
+    r = rig(
+        tmp_path,
+        "turn",
+        {("turn", "open_training"): "spin"},
+        screens={"spin": Screen.LOADING},
+        extra=_spinning_loading(),  # type: ignore[arg-type]
+    )
+    with pytest.raises(NavError, match="timeout") as e:
+        r.nav.run("open_training")
+    assert e.value.obs is not None and e.value.obs.screen is Screen.LOADING
+    assert r.dev.labels == ["open_training"]
+    assert 120.0 <= r.clock.now() <= 120.0 + 10.0 + 1.0  # the Wait cap (call 14), not more than one edge timeout over
+
+
 def test_change_edge_arrives_on_a_new_frame(tmp_path: Path) -> None:
     r = rig(tmp_path, "event", {("event", "advance_event"): "event2"})
     obs = r.nav.run("advance_event")

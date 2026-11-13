@@ -74,6 +74,7 @@ MAX_BLIND_BACKS = 2  # Escapes on unsure screens before a known screen shows aga
 MAX_DIALOG_INPUTS = 3  # inputs to one dialog within one wait (it keeps coming back): then no_effect
 MAX_RECHECKS = 3  # times the screen may move between the observation and the input before giving up
 GREYED_INFIRMARY = ("infirmary_off", "infirmary_off_summer")  # templates of the greyed (inactive) Infirmary button
+LOADING_WAIT_S = 120.0  # seconds an edge keeps waiting while the game shows its loading screen (call 14: Wait <= 120)
 
 
 @dataclass(frozen=True)
@@ -343,12 +344,16 @@ class Navigator:
         timeout_s: float,
         ours: Ours = _never,
         sent: _Sent | None = None,
+        keep: Ours | None = None,
+        keep_max_s: float = 0.0,
     ) -> Observation:
         """Poll until a still observation satisfies `arrived`, handling interrupts; `_TimedOut` at `timeout_s`.
         `ours` marks extra dialogs (besides the one this run opened) that are arrivals, not interrupts. `sent` is a
-        dialog input the caller just sent (cancel), so the same dialog isn't hit again too soon."""
+        dialog input the caller just sent (cancel), so the same dialog isn't hit again too soon. A frame `keep` accepts
+        starts the timeout again from that frame, up to `keep_max_s` after the wait began."""
         cfg = self.cfg
-        deadline = self.clock() + timeout_s
+        begun = self.clock()
+        deadline = begun + timeout_s
         settle = Stillness(cfg.still_diff, cfg.still_s)
         stuck = Stillness(cfg.still_diff, cfg.unknown_still_s)
         frozen = Frozen(cfg.frozen_after_s, cfg.frozen_diff)
@@ -364,6 +369,8 @@ class Navigator:
                 self.on_tick(obs)
                 if guess.screen is Screen.CARAT_DIALOG:
                     self._carat(obs)
+                if keep is not None and keep(obs):
+                    deadline = max(deadline, min(self.clock() + timeout_s, begun + keep_max_s))
                 th = self._thumb(f.image)
                 black = is_black(f.image, th=th)
                 known = self._known(guess) and not black
@@ -462,7 +469,7 @@ class Navigator:
             self._send(edge, target)
             sent += 1
             try:
-                out = self._wait(partial(self._arrived, edge, pre), edge.timeout_s, ours=ours)
+                out = self._wait_arrival(edge, pre, ours)
             except _TimedOut as t:
                 last = t.obs
                 same = (
@@ -482,6 +489,18 @@ class Navigator:
             if out.dialog is not None and out.dialog.id == edge.opens:
                 self.opened = out.dialog.id
             return out
+
+    def _wait_arrival(self, edge: Edge, pre: np.ndarray, ours: Ours) -> Observation:
+        """Wait for the edge's arrival: up to its timeout, counted again from the last frame of the game's loading
+        screen (when loading isn't one of its destinations), and at most LOADING_WAIT_S in all (call 14: loading waits
+        <= 120 s). A slow load is the game working, not a lost input."""
+
+        def loading(o: Observation) -> bool:
+            return o.screen is Screen.LOADING and Screen.LOADING not in edge.dst and self._known(o.guess)
+
+        return self._wait(
+            partial(self._arrived, edge, pre), edge.timeout_s, ours=ours, keep=loading, keep_max_s=LOADING_WAIT_S
+        )
 
     def _arrived(self, edge: Edge, pre: np.ndarray, o: Observation) -> bool:
         if o.screen not in edge.dst:
