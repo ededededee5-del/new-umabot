@@ -484,14 +484,14 @@ def part_scores(img: np.ndarray, font: Font, part: tuple[int, int, int, int]) ->
     if bank is None:
         return []
     ox, oy, s = part[0], part[1], font.slack
-    fits = (
+    inside = (
         ox + bank.x0 - s >= 0
         and oy + bank.y0 - s >= 0
         and ox + bank.x0 + bank.w + s <= img.shape[1]
         and oy + bank.y0 + bank.h + s <= img.shape[0]
     )
     scores = (
-        bank_scores(img, bank, ox, oy, s) if fits else [best_at(img, g, ox + g.dx, oy + g.dy, s) for g in bank.glyphs]
+        bank_scores(img, bank, ox, oy, s) if inside else [best_at(img, g, ox + g.dx, oy + g.dy, s) for g in bank.glyphs]
     )
     best: dict[str, SlotScore] = {}
     for sc in scores:
