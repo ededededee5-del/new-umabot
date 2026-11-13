@@ -1,0 +1,203 @@
+"""The real screen graph, config/graph.yaml (plan M3, Task 6): it loads, its template taps find their buttons, and it
+explains every recorded dev session (marked `replay`: needs datasets/, run with -m replay).
+
+Golden sessions are held out: the replay tests take an explicit list of dev sessions, and `read_dev_sessions` refuses
+any session sessions.json doesn't call dev before reading a label."""
+
+from itertools import pairwise
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+
+from umabot.navigation.beats import (
+    HIDDEN_STEPS,
+    SessionLabels,
+    beats_from_session,
+    explain,
+    graph_gaps,
+    read_dev_sessions,
+    unknown_runs,
+)
+from umabot.navigation.dialogs import DialogRegistry
+from umabot.navigation.graph import Edge, ScreenGraph, Tap
+from umabot.perception.classify.screens import Screen
+from umabot.perception.match.templates import TemplateLibrary, reference_gray
+
+ROOT = Path(__file__).resolve().parents[2]
+LIB = TemplateLibrary(ROOT / "assets" / "templates")
+GRAPH = ScreenGraph.load(ROOT / "config" / "graph.yaml", LIB.names())
+REG = DialogRegistry.load(ROOT / "config" / "dialogs.yaml", LIB.names(), log=lambda s: None)
+FIXTURES = ROOT / "tests" / "fixtures"
+DATASETS = ROOT / "datasets"
+DEV_SESSIONS = ["dev-a", "golden-b", "golden-c", "dev-d", "golden-d"]  # all dev since their golden rounds
+
+
+def test_real_graph_loads() -> None:
+    path = GRAPH.path(Screen.TRAINING_PREVIEW, Screen.SKILL_LIST)
+    assert path is not None and [e.id for e in path] == ["back_training", "open_skills"]
+
+
+def test_needs_policy_and_commit_edges() -> None:
+    assert GRAPH.needs_policy == frozenset({Screen.EVENT_CHOICE, Screen.CONCERT})
+    # The graph's own commits; the rest (rest, race entry, lessons, skills, concerts) commit in the registry's confirm.
+    assert {e.id for e in GRAPH.edges if e.commit} == {"train", "choose_top"}
+    # Every commit click goes through Actor.confirm (umabot-dev skill: the full carat check), and nothing else does.
+    assert {e.id for e in GRAPH.edges if e.confirm} == {"train", "choose_top"}
+
+
+def test_every_opened_dialog_is_registered_where_the_edge_lands() -> None:
+    for e in GRAPH.edges:
+        if e.opens is not None:
+            spec = REG.get(e.opens)
+            assert set(e.dst) <= set(spec.screens), e.id
+
+
+def test_every_commit_dialog_has_an_edge_that_opens_it() -> None:
+    opened = {e.opens for e in GRAPH.edges}
+    assert {s.id for s in REG.specs if s.kind == "commit"} <= opened
+
+
+def test_the_way_back_to_the_turn_screen() -> None:
+    plans = {s: GRAPH.path(s, Screen.CAREER_TURN) for s in (Screen.TITLE, Screen.HOME, Screen.LESSONS)}
+    assert [e.id for e in plans[Screen.TITLE] or []] == ["tap_title", "boot_wait"]
+    assert [e.id for e in plans[Screen.HOME] or []] == ["open_career", "resume_career"]
+    assert [e.id for e in plans[Screen.LESSONS] or []] == ["back_lessons"]
+
+
+# --- template taps: each one finds its button on a fixture of the screen it leaves ---------------------------------
+
+TEMPLATE_TAPS = [e for e in GRAPH.edges if isinstance(e.action, Tap) and e.action.template is not None]
+
+
+def fixtures(screen: Screen) -> list[np.ndarray]:
+    """Screen fixtures, plus button fixtures: frames of a screen state the classifier fixtures don't show."""
+    paths = sorted((FIXTURES / "screens" / screen.value).glob("*.png"))
+    paths += sorted((FIXTURES / "buttons" / screen.value).glob("*.png"))
+    out = []
+    for p in paths:
+        img = cv2.imread(str(p))
+        assert img is not None, p
+        out.append(img)
+    return out
+
+
+@pytest.mark.parametrize("edge", TEMPLATE_TAPS, ids=lambda e: e.id)
+def test_tap_template_found_on_its_screen(edge: Edge) -> None:  # on >= 1 fixture of edge.src
+    assert isinstance(edge.action, Tap) and edge.action.template is not None
+    assert any(LIB.find(img, edge.action.template) for img in fixtures(edge.src))
+
+
+def test_choice_row_marks_each_choice() -> None:
+    # pick top = the first ("A filling soup ..."), then "A slow-cooked stew!"
+    img = cv2.imread(str(FIXTURES / "screens" / "event_choice" / "dev-a-13e50cbd826e.png"))
+    assert sorted(h.box[1] for h in LIB.find_all(img, "choice_row")) == [618, 729]
+
+
+def test_lesson_cost_marks_each_card() -> None:  # pick top = the first lesson card
+    img = cv2.imread(str(FIXTURES / "screens" / "lessons" / "fs-20261112-195207-831.png"))
+    assert sorted(h.box[1] for h in LIB.find_all(img, "lesson_cost")) == [368, 598, 827]  # three cards, 230 px apart
+
+
+# --- the recorded dev sessions (replay) -----------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def dev() -> SessionLabels:
+    if not (DATASETS / "sessions.json").exists():
+        pytest.skip("no datasets/")
+    return read_dev_sessions(DATASETS, DEV_SESSIONS)
+
+
+@pytest.mark.replay
+@pytest.mark.parametrize("session", DEV_SESSIONS)
+def test_recorded_sessions_have_no_graph_gaps(dev: SessionLabels, session: str) -> None:
+    beats = beats_from_session(dev, session)
+    assert len(beats) > 100
+    assert graph_gaps(GRAPH, REG, beats) == []
+
+
+@pytest.mark.replay
+def test_every_hidden_step_is_needed_and_fits(dev: SessionLabels) -> None:
+    """Each listed hidden step explains its pair, and without it that pair is a gap (no stale entries)."""
+    found = {}
+    for session in DEV_SESSIONS:
+        beats = beats_from_session(dev, session)
+        for a, b in pairwise(beats):
+            if b.frames[0] in HIDDEN_STEPS:
+                found[b.frames[0]] = (explain(GRAPH, REG, a, b), explain(GRAPH, REG, a, b, hidden={}))
+    assert set(found) == set(HIDDEN_STEPS)
+    for fid, (with_it, without) in found.items():
+        assert with_it == f"hidden {HIDDEN_STEPS[fid]}" and without is None, fid
+
+
+@pytest.mark.replay
+def test_unknown_runs_are_only_uncatalogued_screens(dev: SessionLabels) -> None:
+    """The M3 report lists these: uncatalogued views (Inspiration intro, the title's logos, the career's start and end)
+    and dialogs the registry doesn't know yet. None sits between two turn screens."""
+    for session in DEV_SESSIONS:
+        beats = beats_from_session(dev, session)
+        runs = unknown_runs(beats)
+        assert all(b.dialog is None for b in runs)
+        for i, b in enumerate(beats[1:-1], start=1):
+            if b in runs:
+                assert not (beats[i - 1].screen is Screen.CAREER_TURN and beats[i + 1].screen is Screen.CAREER_TURN)
+
+
+# --- the template rule on every dev frame (umabot-dev skill): >= threshold on its own screens, <= 0.78 elsewhere ---
+
+# template -> (screens it is found on, screens it may show behind: a dialog or popup over that screen, or Continue
+# Career over Home). Transition frames are never counted (anything may show half drawn).
+BEHIND = {"dialog", "popup", "carat_dialog"}
+TEMPLATE_SCREENS = {
+    "training_button": ({"career_turn"}, BEHIND),
+    "skills_button": ({"career_turn", "race_day"}, BEHIND),
+    "lessons_button": ({"career_turn", "race_day"}, BEHIND),
+    "recreation_button": ({"career_turn"}, BEHIND),
+    "infirmary_button": ({"career_turn"}, BEHIND),
+    "races_button": ({"career_turn"}, BEHIND),
+    "career_button": ({"home"}, {"continue_career"}),
+    "resume_button": ({"continue_career"}, set()),
+    "race_list_race": ({"race_list"}, BEHIND),
+    "race_day_race": ({"race_day"}, BEHIND),
+    "concert_button": ({"concert"}, BEHIND),
+    "grand_concert_button": ({"concert"}, BEHIND),
+    "concert_lessons": ({"concert"}, BEHIND),
+    "skills_confirm": ({"skill_list"}, BEHIND),
+    "choice_row": ({"event_choice"}, set()),
+    "lesson_cost": ({"lessons"}, BEHIND),
+}
+ELSEWHERE_MAX = 0.78
+
+
+def score(gray: np.ndarray, name: str) -> float:
+    sx, sy, sw, sh = LIB.meta[name]["search"]
+    tpl = LIB._image(name)
+    return float(cv2.matchTemplate(gray[sy : sy + sh, sx : sx + sw], tpl, cv2.TM_CCOEFF_NORMED).max())
+
+
+def test_template_screens_cover_every_graph_template_this_task_added() -> None:
+    added = {"training_button", "skills_button", "lessons_button", "recreation_button", "infirmary_button"}
+    assert added <= set(TEMPLATE_SCREENS) and set(TEMPLATE_SCREENS) <= set(LIB.names())
+
+
+@pytest.mark.replay
+def test_button_templates_keep_the_template_rule_on_every_dev_frame(dev: SessionLabels) -> None:
+    best: dict[str, float] = dict.fromkeys(TEMPLATE_SCREENS, 0.0)
+    worst_elsewhere: dict[str, tuple[float, str]] = {n: (0.0, "") for n in TEMPLATE_SCREENS}
+    for rec in dev.frames():
+        if not rec.verified or rec.screen in (None, "transition"):
+            continue
+        img = cv2.imread(str(DATASETS / rec.session / f"{rec.id}.webp"), cv2.IMREAD_COLOR)
+        assert img is not None, rec.id
+        gray = reference_gray(img)
+        for name, (own, behind) in TEMPLATE_SCREENS.items():
+            s = score(gray, name)
+            if rec.screen in own:
+                best[name] = max(best[name], s)
+            elif rec.screen not in behind and s > worst_elsewhere[name][0]:
+                worst_elsewhere[name] = (s, f"{rec.session}/{rec.id} ({rec.screen})")
+    for name in TEMPLATE_SCREENS:
+        assert best[name] >= LIB.meta[name]["threshold"], name
+        assert worst_elsewhere[name][0] <= ELSEWHERE_MAX, (name, worst_elsewhere[name])

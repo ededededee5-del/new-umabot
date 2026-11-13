@@ -236,3 +236,90 @@ search = [462, 814, 190, 146]
 box = [435, 563, 48, 48]
 threshold = 0.85  # dev: Rest/Recreation/Infirmary boxes 0.95-1.0 ticked or not; other real checkboxes (Race
 search = [150, 0, 810, 1080]  # Recommendations, skip scene, Grand Concert cutscene, Auto-Select) 0.90-0.98; no box <= 0.66
+
+# --- M3 Task 6: screen graph buttons (config/graph.yaml) --------------------------------------------------------------
+# Cut from full-screen dev frames, the label text only (clear of hint badges, chibis and art that changes). Measured
+# 2026-11-13 on every labelled dev frame (dev-a, golden-b, golden-c, dev-d, golden-d; transition frames not counted):
+# "own" = frames of its screen it is found on, "behind" = the same button seen through a dialog or popup over its
+# screen (never tapped there: the navigator only taps on the edge's own screen). Checked by
+# tests/navigation/test_graph_catalogue.py (-m replay: the template rule on every dev frame).
+
+[training_button]  # "Training" on the turn screen, from dev-a frame 000140198c43
+box = [498, 842, 114, 28]
+threshold = 0.85  # dev: turn 0.947-1.0 (218/222; the 4 misses are the button row fading in); behind a Rest dialog
+search = [470, 815, 170, 85]  # <= 0.92; every other frame <= 0.40
+
+[skills_button]  # "Skills" on the turn screen (x 718) and on a race day (x 314), from dev-a frame 000140198c43
+box = [718, 842, 76, 28]
+threshold = 0.85  # dev: turn and race day 0.921-1.0 (253/255; misses: buttons fading in); every other frame <= 0.35
+search = [290, 815, 530, 160]  # covers both places
+
+[lessons_button]  # "Lessons" on the turn screen (x 574), summer camp (x 503) and race day (x 704), dev-a 000140198c43
+box = [574, 960, 98, 28]
+threshold = 0.85  # dev: 0.911-1.0 (249/255; misses: the locked "?" before the debut); every other frame <= 0.38
+search = [480, 900, 350, 110]
+
+[recreation_button]  # "Recreation" on the turn screen, from dev-a frame 000140198c43 (summer camp has none)
+box = [427, 963, 112, 28]
+threshold = 0.85  # dev: 0.883-1.0 (208/222; the 14 misses are summer-camp turns); every other frame <= 0.48
+search = [400, 935, 170, 85]
+
+[infirmary_button]  # "Infirmary" on the turn screen, active, from golden-b frame f1769bdd4566. Also matches the greyed
+box = [300, 961, 86, 28]  # button (0.855+): the graph's infirmary edge has guard infirmary_active
+threshold = 0.85  # dev: 208/222 (misses: summer camp, where it sits elsewhere and was always greyed); others <= 0.54
+search = [270, 930, 210, 90]
+
+[races_button]  # "Races" on the turn screen (x 726) and summer camp (x 678), the label's lower part only (the
+box = [726, 966, 70, 24]  # trainee's chibi sits on the button), from golden-b frame f1769bdd4566
+threshold = 0.80  # dev: turn 0.87-1.0, summer camp 0.825-0.83 (222/222, greyed "locked" Races included); every other
+search = [640, 935, 190, 80]  # frame <= 0.45
+
+[career_button]  # Home's "CAREER" while a career is in progress, from dev-a frame 02ff2ee69005 (dev-d's Home after a
+box = [688, 913, 134, 30]  # career ended draws a smaller CAREER further left: 0.30, not found; starting one is M5)
+threshold = 0.85  # dev: 6/7 Home 0.981-1.0; behind Continue Career 1.0; every other frame <= 0.27
+search = [580, 880, 280, 90]
+
+[resume_button]  # "Resume" on the Continue Career dialog, from dev-a frame 53a00961f304
+box = [645, 761, 86, 28]
+threshold = 0.85  # dev: 1.0 when still (2/4; the other 2 have Resume pressed: 0.47-0.58); every other frame <= 0.56
+search = [600, 720, 180, 110]
+
+[race_list_race]  # "Race" on the race list's button, from dev-a frame 864c3dbbe5eb (not the paddock's Race, x 615
+box = [522, 898, 62, 30]  # y 975, outside the search box; not the race-entry dialog's race_button)
+threshold = 0.85  # dev: race list 1.0 (31/31); behind the race-entry dialog 1.0; every other frame <= 0.59
+search = [480, 860, 150, 100]
+
+[race_day_race]  # the middle of "Race!" on the race-day button, from dev-a frame 015a79d9a230 ("URA Finale" over the
+box = [507, 924, 86, 24]  # label's top and sparkles under it cut the whole label to 0.75-0.82)
+threshold = 0.85  # dev: race day 0.915-1.0 (32/33; the miss is fading in); every other frame <= 0.44
+search = [470, 880, 180, 110]
+
+[concert_button]  # "Concert" on the concert screen, from dev-a frame d70ff2017956
+box = [622, 920, 122, 34]
+threshold = 0.85  # dev: 1.0 (20/25; the 5 misses are the Grand Concert finale: grand_concert_button); others <= 0.43
+search = [580, 880, 210, 110]
+
+[grand_concert_button]  # "Grand Concert" on the finale's concert screen, from golden-c frame 8303e288a55a
+box = [592, 918, 176, 30]
+threshold = 0.85  # dev: the finale 0.964-1.0 (4 frames, golden-c); other concerts <= 0.35; every other frame <= 0.40
+search = [560, 880, 240, 110]
+
+[concert_lessons]  # "Lessons" on the concert screen, from dev-a frame d70ff2017956
+box = [370, 920, 106, 34]
+threshold = 0.85  # dev: 1.0 (24/25; the miss is fading in); every other frame <= 0.47
+search = [330, 880, 190, 110]
+
+[skills_confirm]  # "Confirm" under the skill list, from golden-b frame 9e2e3857a83e
+box = [508, 898, 92, 30]
+threshold = 0.85  # dev: 0.896-1.0 (73/77; misses: the list drawn half-faded); every other frame <= 0.53
+search = [470, 860, 170, 100]
+
+[choice_row]  # the left end of an event choice (its icon on white), from dev-a frame 13e50cbd826e; find_all gives each
+box = [274, 618, 44, 46]  # choice, the graph picks the top one
+threshold = 0.85  # dev: the first choice 0.999-1.0 (43/43, always at y 618); every other frame <= 0.75 (loading)
+search = [250, 250, 120, 700]
+
+[lesson_cost]  # "Performance Point Cost" on each lesson card (cards 230 px apart), from dev-a frame 2b52aead2362
+box = [282, 368, 126, 22]
+threshold = 0.80  # dev: 0.817-1.0 (61/64; misses: cards fading in or out); behind the lesson confirm 1.0; every other
+search = [250, 150, 200, 800]  # frame <= 0.64

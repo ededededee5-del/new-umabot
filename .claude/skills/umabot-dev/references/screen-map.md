@@ -37,4 +37,38 @@ CARAT_DIALOG → CONTINUE_CAREER → POPUP → EVENT_CHOICE → TRAINING_PREVIEW
 
 Rest ≈ (350, 840), Training ≈ (555, 840), Skills ≈ (757, 840), Infirmary ≈ (345, 960), Recreation ≈ (483, 960),
 Lessons (Grand Concert) ≈ (622, 960), Races ≈ (762, 960), Skip ≈ (565, 1052), Quick ≈ (703, 1052), menu ≈ (893, 1040).
-These came from windowed frames; confirm on full-screen frames before relying on them.
+Measured on full-screen dev frames (2026-11-13): the label centres are Training (555, 856), Skills (756, 856),
+Recreation (483, 977), Infirmary (343, 975), Lessons (623, 974), Races (761, 978). Summer camp has a 3-button lower
+row: Infirmary, Lessons (x ≈ 552) and Races (x ≈ 713), and "Rest & Recreation" where Rest is. The trainee's chibi
+sits on the Training and Races buttons, so their templates are the labels only (Races: the label's lower part).
+
+## Screen graph buttons (M3 Task 6, `config/graph.yaml`)
+
+Every edge of the graph taps one template, a fixed point or a training facility. The templates (label text, cut from
+full-screen dev frames; numbers in `templates.toml`):
+
+| Template | Box (x, y, w, h) | Screen (edge) | Notes |
+|---|---|---|---|
+| `career_button` | 688, 913, 134, 30 | home (`open_career`) | "CAREER" while a career is in progress; Home after a career ended draws a smaller one (not found) |
+| `resume_button` | 645, 761, 86, 28 | continue_career (`resume_career`) | not found while Resume is pressed (sparkles) |
+| `training_button` | 498, 842, 114, 28 | career_turn (`open_training`) | |
+| `skills_button` | 718, 842, 76, 28 | career_turn (`open_skills`), race_day (`race_day_skills`, x 314 y 920) | one search box over both |
+| `lessons_button` | 574, 960, 98, 28 | career_turn (`open_lessons`) | also summer camp (x 503) and race day (x 704); the locked "?" before the debut is not found |
+| `recreation_button` | 427, 963, 112, 28 | career_turn (`recreation`) | none in summer camp |
+| `infirmary_button` | 300, 961, 86, 28 | career_turn (`infirmary`) | matches the greyed button too: the edge has guard `infirmary_active` |
+| `races_button` | 726, 966, 70, 24 | career_turn (`open_races`) | threshold 0.80 (summer camp 0.83); matches the locked button too |
+| `race_day_race` | 507, 924, 86, 24 | race_day (`race_day`) | the middle of "Race!" ("URA Finale" overlaps its top) |
+| `race_list_race` | 522, 898, 62, 30 | race_list (`enter_race`) | opens the race-entry dialog (its own Race is `race_button`) |
+| `skills_confirm` | 508, 898, 92, 30 | skill_list (`open_skill_confirm`) | greyed and inert until skills are picked |
+| `lesson_cost` | 282, 368, 126, 22 | lessons (`pick_lesson`, top) | "Performance Point Cost" on each card, 230 px apart; threshold 0.80 |
+| `choice_row` | 274, 618, 44, 46 | event_choice (`choose_top`, top) | each choice's left end; choices 111 px apart |
+| `concert_button` | 622, 920, 122, 34 | concert (`concert_start`) | |
+| `grand_concert_button` | 592, 918, 176, 30 | concert (`grand_concert_start`) | the finale only |
+| `concert_lessons` | 370, 920, 106, 34 | concert (`concert_lessons`) | |
+
+Older templates the graph also taps: `rest_button`, `rest_rec_button`, `menu_button`, `back_button` (training, skills,
+lessons, race list), `predictions`, `view_results`, `tap_prompt`, `next_button` and `next_chibi` (two Next buttons on
+`result`), `concert_ff`. Fixed points: the title (555, 700); event text (555, 905), inside the text box on 293/296 dev
+event frames and, if a tap falls through, between the turn screen's buttons (never on Rest, Recreation or Infirmary).
+Turn-screen templates are also found behind a Rest/Recreation dialog (dimmed): harmless, the navigator only taps on
+the edge's own screen.

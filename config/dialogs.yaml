@@ -113,7 +113,8 @@ dialogs:
     text: ["Enter race?"]
     action: back
     button: race_button
-    then: [loading, paddock, race_list]
+    # event_dialogue: a pre-race trainee event (golden-b 425199c3fae5 -> 3f35cd640697, "Before the Satsuki Sho")
+    then: [loading, paddock, race_list, event_dialogue]
     verified: true
   # Every concert, the Grand Concert finale too (that one adds a "Skip the Grand Concert cutscene" box, left as is).
   - id: concert_start

@@ -78,6 +78,24 @@ EXPECTED = {
     "learn_button": set(),
     "go_button": {"unknown"},  # the Inspiration GO! screen
     "checkbox": {"dialog", "unknown"},  # Rest/Recreation "Do not show again"; the Race Recommendations dialog's box
+    # M3 Task 6, screen graph buttons (config/graph.yaml); checked on every dev frame by
+    # tests/navigation/test_graph_catalogue.py (-m replay). The Grand Concert finale's frame is in fixtures/buttons/.
+    "training_button": {"career_turn"},
+    "skills_button": {"career_turn", "race_day"},
+    "lessons_button": {"career_turn", "race_day"},
+    "recreation_button": {"career_turn"},
+    "infirmary_button": {"career_turn"},  # active or greyed: the graph's infirmary edge is guarded
+    "races_button": {"career_turn"},
+    "career_button": {"home", "continue_career"},  # the dialog opens over Home
+    "resume_button": {"continue_career"},
+    "race_list_race": {"race_list"},
+    "race_day_race": {"race_day"},
+    "concert_button": {"concert"},
+    "grand_concert_button": set(),
+    "concert_lessons": {"concert"},
+    "skills_confirm": {"skill_list"},
+    "choice_row": {"event_choice"},
+    "lesson_cost": {"lessons"},
 }
 TRANSITION = "transition"
 
