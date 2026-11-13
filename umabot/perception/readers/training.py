@@ -41,7 +41,9 @@ PERF_SEARCH_X = (240, 100)
 # fades while sliding to another facility; only a settled one (opaque, full size, centred on the button) is read.
 BUBBLE_SEARCH_Y = (730, 110)
 BUBBLE_HALF_W = 110
-BUBBLE_HUE, BUBBLE_MIN_S, BUBBLE_MIN_V = (95, 115), 150, 200
+# Blue up to ~20 % failure, orange above (golden-b: 21 % blue, 24-33 % orange); same shape and place either way.
+BUBBLE_HUES = ((95, 115), (8, 22))
+BUBBLE_MIN_S, BUBBLE_MIN_V = 150, 200
 BUBBLE_AREA, BUBBLE_W, BUBBLE_CENTRE = (5600, 6300), (156, 164), 6  # dev-a settled: area 5918-5950, width 160
 PERCENT_IN_BUBBLE: Box = (35, 24, 90, 28)  # offset/size of "N%" from the bubble's top-left
 GAIN_WIDTHS = (70, 60, 80)  # OCR box widths tried from the '+': the first clean read at >= GAIN_SURE wins outright
@@ -65,9 +67,11 @@ BAR_INSIDE = 0.9  # share of the gauge's inside that must be slate (empty) or sa
 HINT_SLOT_Y0, HINT_SLOT_H = 140, 50
 
 # Hue ranges (OpenCV 0-179) of the bar fill, and the fill each colour allows (percent, with a few points of slack
-# for the pixel measurement). Orange/max are from the game's known order and still to be seen in our data.
+# for the pixel measurement). A maxed bond has no gauge: a gold "MAX" plate replaces it (fact C3, golden-b), so a
+# full orange gauge is still orange.
 BOND_HUES: dict[Bond, tuple[int, int]] = {"blue": (88, 115), "green": (30, 55), "orange": (5, 25)}
-BOND_FILL: dict[Bond, tuple[int, int]] = {"blue": (0, 62), "green": (57, 82), "orange": (77, 97), "max": (97, 100)}
+BOND_FILL: dict[Bond, tuple[int, int]] = {"blue": (0, 62), "green": (57, 82), "orange": (77, 100)}
+BADGE_HUE = (6, 160)  # a card's red/pink '!' badge (hue <= 6 or >= 160) can overlap the gauge above it: not fill
 
 
 def bond_colour(hue: int, fill: int) -> Bond:
@@ -77,8 +81,6 @@ def bond_colour(hue: int, fill: int) -> Bond:
     colour = next((c for c, (lo, hi) in BOND_HUES.items() if lo <= hue <= hi), None)
     if colour is None:
         raise Unsure("bond", f"fill hue {hue} is no known bond colour")
-    if colour == "orange" and fill >= BOND_FILL["max"][0]:
-        colour = "max"
     lo, hi = BOND_FILL[colour]
     if not lo <= fill <= hi:
         raise Unsure("bond", f"{colour} bar but {fill}% full")
@@ -114,22 +116,26 @@ def _percent_box(img: np.ndarray, facility: str) -> Box:
     cx = FACILITY_CX[facility]
     y0, h = BUBBLE_SEARCH_Y
     hsv = cv2.cvtColor(img[y0 : y0 + h, cx - BUBBLE_HALF_W : cx + BUBBLE_HALF_W], cv2.COLOR_BGR2HSV)
-    lo, hi = BUBBLE_HUE
-    blue = (hsv[..., 0] >= lo) & (hsv[..., 0] <= hi) & (hsv[..., 1] > BUBBLE_MIN_S) & (hsv[..., 2] > BUBBLE_MIN_V)
-    n, _, stats, _ = cv2.connectedComponentsWithStats(blue.astype(np.uint8))
-    if n < 2:
+    seen = ""
+    for lo, hi in BUBBLE_HUES:
+        mask = (hsv[..., 0] >= lo) & (hsv[..., 0] <= hi) & (hsv[..., 1] > BUBBLE_MIN_S) & (hsv[..., 2] > BUBBLE_MIN_V)
+        n, _, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8))
+        if n < 2:
+            continue
+        i = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+        x, y, w, _, area = (int(v) for v in stats[i])
+        bx, by = cx - BUBBLE_HALF_W + x, y0 + y
+        if (
+            BUBBLE_AREA[0] <= area <= BUBBLE_AREA[1]
+            and BUBBLE_W[0] <= w <= BUBBLE_W[1]
+            and abs(bx + w // 2 - cx) <= BUBBLE_CENTRE
+        ):
+            ox, oy, ow, oh = PERCENT_IN_BUBBLE
+            return bx + ox, by + oy, ow, oh
+        seen += f" (area {area}, width {w}, centre {bx + w // 2})"
+    if not seen:
         raise Unsure("failure", f"no bubble over {facility}")
-    i = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-    x, y, w, _, area = (int(v) for v in stats[i])
-    bx, by = cx - BUBBLE_HALF_W + x, y0 + y
-    if not (
-        BUBBLE_AREA[0] <= area <= BUBBLE_AREA[1]
-        and BUBBLE_W[0] <= w <= BUBBLE_W[1]
-        and abs(bx + w // 2 - cx) <= BUBBLE_CENTRE
-    ):
-        raise Unsure("failure", f"bubble over {facility} not settled (area {area}, width {w}, centre {bx + w // 2})")
-    ox, oy, ow, oh = PERCENT_IN_BUBBLE
-    return bx + ox, by + oy, ow, oh
+    raise Unsure("failure", f"bubble over {facility} not settled{seen}")
 
 
 def _gain(img: np.ndarray, ocr: Ocr, lib: TemplateLibrary, search: Box, field: str) -> int:
@@ -162,9 +168,11 @@ def _bar(hsv: np.ndarray, top: int) -> int | None:
     x0, x1 = BAR_X
     inner = hsv[top + 1 : top + 9, x0:x1]
     s, v = inner[..., 1].astype(int), inner[..., 2].astype(int)
+    h = inner[..., 0].astype(int)
     slate = (s < 50) & (v > 60) & (v < 140)
-    filled = (s > 90) & (v > 120)
-    if float((slate | filled).mean()) < BAR_INSIDE:
+    badge = ((h <= BADGE_HUE[0]) | (h >= BADGE_HUE[1])) & (s > 90)
+    filled = (s > 90) & (v > 120) & ~badge
+    if float((slate | filled | badge).mean()) < BAR_INSIDE:
         return None
     vv = hsv[top + 2 : top + 8, :, 2].astype(int)
     for d in BAR_DIVIDERS:
@@ -191,7 +199,8 @@ def read_bonds(frame: Frame) -> tuple[tuple[Bond, ...], tuple[int, ...]]:
             if fill is None:
                 continue
             inner = hsv[top + 1 : top + 9, BAR_X[0] : BAR_X[1]]
-            sat = (inner[..., 1] > 90) & (inner[..., 2] > 120)
+            hh = inner[..., 0]
+            sat = (inner[..., 1] > 90) & (inner[..., 2] > 120) & (hh > BADGE_HUE[0]) & (hh < BADGE_HUE[1])
             hue = int(np.median(inner[..., 0][sat])) if sat.any() else -1
             bonds.append(bond_colour(hue, fill))
             fills.append(fill)

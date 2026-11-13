@@ -111,7 +111,7 @@ def test_facility_points_are_the_five_buttons() -> None:
 
 @pytest.mark.parametrize(
     "hue,fill,colour",
-    [(99, 0, "blue"), (99, 52, "blue"), (40, 60, "green"), (40, 79, "green"), (15, 80, "orange"), (15, 100, "max")],
+    [(99, 0, "blue"), (99, 52, "blue"), (40, 60, "green"), (40, 79, "green"), (15, 80, "orange"), (15, 100, "orange")],
 )
 def test_bond_colour(hue: int, fill: int, colour: str) -> None:
     assert bond_colour(hue, fill) == colour
@@ -342,3 +342,27 @@ def test_dev_hinted_facilities_match_their_labels() -> None:
         r.id[:8] for r in recs if ",".join(sorted(hinted_facilities(frame(ds.image(r.id)), LIB))) != r.fields["hinted"]
     ]
     assert not bad, bad
+
+
+READERS = ROOT / "tests" / "fixtures" / "readers" / "training"
+
+
+def load_r(stem: str) -> np.ndarray:
+    img = cv2.imread(str(READERS / f"golden-b-{stem}.png"))
+    assert img is not None, stem
+    return img
+
+
+@pytest.mark.slow
+def test_orange_failure_bubble_reads(ocr: Ocr) -> None:  # failure >= ~21 % turns the bubble orange
+    r = read_facility(frame(load_r("ad47d1adddd2")), ocr, LIB)
+    assert (r.facility, r.failure, r.gains["speed"]) == ("speed", 30, 19)
+
+
+def test_full_orange_gauge_is_orange_not_max() -> None:  # a maxed bond shows a gold MAX plate, not a full gauge
+    assert read_bonds(frame(load_r("2bd1364e28d2")))[0] == ("blue", "orange", "green")
+
+
+def test_hint_badge_over_a_gauge_is_not_fill() -> None:  # the next card's red '!' overlaps this gauge's right end
+    bonds, fills = read_bonds(frame(load_r("85b586c1a586")))
+    assert bonds == ("blue", "blue") and fills[0] < 50
