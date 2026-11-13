@@ -85,6 +85,13 @@ GAIN_MIN_SCORE = 0.9  # an OCR read of a gain (or the banner) below this score i
 # for one and two digits in all six columns; a lost last digit moves it ~10 px.
 GAIN_CENTRE_DX, GAIN_CENTRE_TOL = 46, 3
 GAIN_OCR_PAD = 4  # each gain's crop in the OCR line spans its glyphs plus this on each side
+# A glyph read is confident when every glyph scores at least CONFIDENT_SCORE and every digit leads its runner-up by at
+# least CONFIDENT_LEAD: it needs no OCR cross-check (ADR 0007, ruling of golden round 2); only the other gains go to
+# the OCR line. Dev (337 settled frames, 1,445 gains): a clean OCR line never disagreed with the glyphs; 1,444 reads
+# score >= 0.95 (a digit half blended with another scored 0.85-0.88); leads run from 0.134 (3 vs 8, 5 vs 6), and the
+# reads under 0.15 (26) keep OCR's second vote. 316 of the 337 frames need no OCR line.
+CONFIDENT_SCORE = 0.95
+CONFIDENT_LEAD = 0.15
 GAIN_LINE_GAP = 16  # white px between two gains in the OCR line (dev: the line agreed with the glyphs on 212/212)
 
 
@@ -309,6 +316,11 @@ def _line_values(text: str, score: float, n: int) -> list[int] | None:
     return values if len(values) == n else None
 
 
+def confident(r: GlyphRead) -> bool:
+    """A glyph read clear enough to need no OCR cross-check (CONFIDENT_SCORE, CONFIDENT_LEAD)."""
+    return r.score >= CONFIDENT_SCORE and r.margin >= CONFIDENT_LEAD
+
+
 def _cross_check(r: GlyphRead, ocr_value: int | None, field: str) -> int:
     """The glyph value unless a clean OCR read says another number (module docstring)."""
     if ocr_value is not None and ocr_value != r.value:
@@ -437,12 +449,12 @@ def read_facility(
                 failures[f] = failure_glyphs(img, b, numbers.failure)
             except Unsure:
                 lines[f"failure_{f}"] = _cut(img, b)
-    glyph_reads = {k: r for k, r in reads.items() if isinstance(r, GlyphRead)}
-    if glyph_reads:
-        lines["gains"] = _gains_line(img, list(glyph_reads.values()))
+    checked = {k: r for k, r in reads.items() if isinstance(r, GlyphRead) and not confident(r)}
+    if checked:
+        lines["gains"] = _gains_line(img, list(checked.values()))
     ocr_reads = dict(zip(lines, ocr.read_lines_scored(list(lines.values())), strict=True)) if lines else {}
-    line = _line_values(*ocr_reads["gains"], len(glyph_reads)) if glyph_reads else None
-    ocr_gains = dict(zip(glyph_reads, line, strict=True)) if line is not None else {}
+    line = _line_values(*ocr_reads["gains"], len(checked)) if checked else None
+    ocr_gains = dict(zip(checked, line, strict=True)) if line is not None else {}
 
     facility, level = selected if selected is not None else _selected(*ocr_reads["banner"])
     if expect is not None and facility != expect:

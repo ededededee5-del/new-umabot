@@ -415,6 +415,22 @@ class ScriptedOcr(Ocr):
         raise AssertionError("single-box OCR call in the training reader")
 
 
+def test_confident_glyph_gains_need_no_ocr() -> None:  # every glyph well clear of accept and margin: no OCR line
+    o = ScriptedOcr("Speed Lvl 1", "0%", ("+18 +8 +8 +19", 0.99))  # it would disagree, but it is not asked
+    r = read_facility(frame(load("dev-a-187ace.png")), o, LIB)
+    assert r.gains == gains(speed=16, power=8, sp=8) and r.performance_gain == {"da": 19}
+    assert o.batches == []
+
+
+@pytest.fixture
+def cross_check_every_gain(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No glyph read counts as confident: every gain goes to the OCR cross-check (the rule for the others)."""
+    import umabot.perception.readers.training as training
+
+    monkeypatch.setattr(training, "CONFIDENT_SCORE", 1.01)
+
+
+@pytest.mark.usefixtures("cross_check_every_gain")
 def test_gains_come_from_glyphs_when_ocr_cannot_read_them() -> None:
     o = ScriptedOcr("Speed Lvl 1", "0%", ("", 0.0))
     r = read_facility(frame(load("dev-a-187ace.png")), o, LIB)
@@ -422,20 +438,54 @@ def test_gains_come_from_glyphs_when_ocr_cannot_read_them() -> None:
     assert o.batches == [["gains"]]  # one OCR batch, one line: banner and failure came from glyphs
 
 
+@pytest.mark.usefixtures("cross_check_every_gain")
 def test_ocr_agreeing_with_the_glyphs_reads() -> None:
     o = ScriptedOcr("Speed Lvl 1", "0%", ("+16 +8 +8 +19", 0.99))
     assert read_facility(frame(load("dev-a-187ace.png")), o, LIB).gains == gains(speed=16, power=8, sp=8)
 
 
+@pytest.mark.usefixtures("cross_check_every_gain")
 def test_ocr_that_disagrees_with_the_glyphs_is_unsure() -> None:  # glyphs +16, a clean OCR line says +18
     with pytest.raises(Unsure, match="speed"):
         read_facility(frame(load("dev-a-187ace.png")), ScriptedOcr("Speed Lvl 1", "0%", ("+18 +8 +8 +19", 0.99)), LIB)
 
 
+@pytest.mark.usefixtures("cross_check_every_gain")
 def test_unclean_ocr_disagreement_leaves_the_glyph_read() -> None:  # below the score floor, or a gain short
     for line in (("+18 +8 +8 +19", 0.6), ("+18 +8 +19", 0.99)):
         r = read_facility(frame(load("dev-a-187ace.png")), ScriptedOcr("Speed Lvl 1", "0%", line), LIB)
         assert r.gains["speed"] == 16
+
+
+def _faint_eight_over_the_six(img: np.ndarray) -> np.ndarray:
+    """dev-a 187ace's speed "+16" with an 8 blended faintly over the 6: still a 6 to the glyphs, but not clearly."""
+    from umabot.perception.ocr.glyphs import read_plus_number, shipped_font, slot_scores
+
+    font = shipped_font("gain")
+    hit = LIB.find(img, "gain_plus", search=(271, 664, 68, 40))
+    assert hit is not None
+    r = read_plus_number(img, font, hit.box[:2], "probe")
+    six = slot_scores(img, font, r.plus, 1)[0]
+    eight = font.glyphs["8"][0]
+    h, w = eight.mask.shape
+    region = img[six.y : six.y + h, six.x : six.x + w]
+    on = eight.mask[: region.shape[0], : region.shape[1]].astype(bool)
+    region[on] = (FAINT * eight.image[: region.shape[0], : region.shape[1]][on] + (1 - FAINT) * region[on]).astype(
+        np.uint8
+    )
+    return img
+
+
+FAINT = 0.25  # share of the 8 blended in: the 6 still reads (0.98), but leads the 8 by 0.128, under CONFIDENT_LEAD
+
+
+def test_a_gain_read_without_confidence_is_cross_checked() -> None:  # and a clean OCR line that disagrees refuses it
+    img = _faint_eight_over_the_six(load("dev-a-187ace.png").copy())
+    o = ScriptedOcr("Speed Lvl 1", "0%", ("+18", 0.99))
+    with pytest.raises(Unsure, match="speed"):
+        read_facility(frame(img), o, LIB)
+    assert o.batches == [["gains"]]  # only the unconfident gain goes to OCR
+    assert read_facility(frame(img), ScriptedOcr("Speed Lvl 1", "0%", ("+16", 0.99)), LIB).gains["speed"] == 16
 
 
 def test_lost_second_digit_is_unsure() -> None:  # "+16" with the 6 gone reads "+1" off the column's centre
@@ -455,6 +505,7 @@ def test_moving_panel_costs_no_ocr() -> None:  # the banner reads by glyphs; not
 
 
 @pytest.mark.slow
+@pytest.mark.usefixtures("cross_check_every_gain")
 def test_training_read_is_one_ocr_batch(ocr: Ocr) -> None:
     calls: list[int] = []
 
@@ -538,7 +589,7 @@ def test_failure_the_glyphs_refuse_falls_back_to_ocr() -> None:
     img[800:803, 300:375] = 255  # a white bar through "0%" (a sparkle): one blob, not a glyph
     o = ScriptedOcr("", "0%", ("", 0.0))
     assert read_facility(frame(img), o, LIB).failure == 0
-    assert o.batches == [["failure", "gains"]]
+    assert o.batches == [["failure"]]  # the gains are confident glyph reads: no OCR line for them
     with pytest.raises(Unsure, match="failure"):
         read_facility(frame(img), ScriptedOcr("", WIDE_COLON_READ, ("", 0.0)), LIB)  # and OCR must be clean then
 
@@ -593,4 +644,4 @@ def test_banner_the_glyphs_refuse_falls_back_to_ocr() -> None:
     assert read_selected(frame(img), BannerOcr()) == ("speed", 1)
     o = ScriptedOcr("Speed Lvl 1", "", ("", 0.0))
     r = read_facility(frame(img), o, LIB)
-    assert (r.facility, r.level) == ("speed", 1) and o.batches == [["banner", "gains"]]
+    assert (r.facility, r.level) == ("speed", 1) and o.batches == [["banner"]]
