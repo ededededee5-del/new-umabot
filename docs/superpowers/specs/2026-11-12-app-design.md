@@ -36,7 +36,9 @@ show "Coming soon". No packaging into an .exe yet.
 ## 4. Anti-goals
 
 - The app never sends game input itself; only the bot's `Actor` clicks, and only with `--live` + `dry_run = false`.
-- It never opens a network port in v1.
+- It never opens a port other devices can reach. (Amended during the build: pywebview serves the page from its own
+  server bound to `127.0.0.1`, reachable from this PC only; the owner's backgrounds and icon preview are copied into
+  that served folder, `umabot/app/web/user/`, because a served page can't load `file://` files.)
 - It never covers the game area the bot clicks while live (x 150–960 of the game's 1920×1080 frame): "keep over the side
   panel" places it at x ≥ 1000; the bot's own covered-point check stays as the backstop.
 - Background files are copied into the app's own data folder; the app never loads remote content except Google Fonts.

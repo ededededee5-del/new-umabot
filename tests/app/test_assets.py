@@ -18,7 +18,7 @@ def _png(path, size=(64, 48)):
 
 def test_import_picture_copies_into_data_dir(tmp_path, data_dir):
     out = import_background(_png(tmp_path / "bg.png"), "picture")
-    assert out.parent == data_dir / "backgrounds"
+    assert out.parent == data_dir / "web_user" / "backgrounds"
     assert out.suffix == ".png" and out.exists()
 
 
@@ -77,3 +77,8 @@ def test_default_icon_exists_after_call():
     assert p.exists()
     with Image.open(p) as im:
         assert (256, 256) in im.info["sizes"]
+
+
+def test_import_icon_writes_preview_png(tmp_path, data_dir):
+    import_icon(_png(tmp_path / "icon.png", (300, 300)))
+    assert (data_dir / "web_user" / "icon.png").exists()

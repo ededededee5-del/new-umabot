@@ -97,10 +97,11 @@ class AppApi:
             changelog = parse_changelog(self._changelog.read_text(encoding="utf-8"))
         except OSError:
             changelog = []
-        bg = Path(s.background_file) if s.background_file else None
+        preview = assets.user_web_dir() / "icon.png"
         return {
             "settings": s.to_dict(),
-            "background_url": bg.as_uri() if bg and bg.is_absolute() and bg.exists() else None,
+            "background_url": assets.background_url(s.background_file),
+            "icon_url": "user/icon.png" if s.icon and preview.exists() else "icon.ico",
             "profile": profile,
             "game": self._game(),
             "safety": self._safety(),
@@ -156,7 +157,7 @@ class AppApi:
         except assets.AssetError as e:
             return {"ok": False, "error": str(e)}
         self._store.update({"background": kind, "background_file": str(out)})
-        return {"ok": True, "url": out.as_uri()}
+        return {"ok": True, "url": assets.background_url(out)}
 
     def choose_icon(self) -> dict:
         path = self._dialogs.open_file("Choose an app icon", ("Images (*.png;*.jpg;*.jpeg;*.ico)",))

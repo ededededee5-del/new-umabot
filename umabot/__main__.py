@@ -59,6 +59,12 @@ def cmd_run(args) -> None:
     print(f"Runner ended: {reason}")
 
 
+def cmd_app(args) -> None:
+    from umabot.app.window import run_app
+
+    run_app()
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="umabot")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -85,6 +91,9 @@ def main(argv: list[str] | None = None) -> None:
     mode.add_argument("--dry-run", action="store_true")
     r.add_argument("--steps", type=int, default=None, help="stop after this many screens (default: no limit)")
     r.set_defaults(fn=cmd_run)
+
+    a = sub.add_parser("app", help="open the Umabot desktop app")
+    a.set_defaults(fn=cmd_app)
 
     args = p.parse_args(argv)
     args.fn(args)

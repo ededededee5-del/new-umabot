@@ -102,7 +102,7 @@ def test_choose_background_sets_settings(api, tmp_path):
     Image.new("RGB", (8, 8)).save(src)
     a = api(dialog_path=str(src))
     r = a.choose_background("picture")
-    assert r["ok"] is True and r["url"].startswith("file:///") and r["url"].endswith(".png")
+    assert r["ok"] is True and r["url"].startswith("user/backgrounds/") and r["url"].endswith(".png")
     st = a.get_state()
     assert st["settings"]["background"] == "picture"
     assert st["background_url"] == r["url"]

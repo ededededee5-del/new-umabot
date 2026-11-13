@@ -1,5 +1,8 @@
 /* Umabot app front end. Talks to Python through window.pywebview.api (AppApi). */
 "use strict";
+window.__errs = [];
+window.addEventListener("error", (e) => window.__errs.push(String(e.message)));
+window.addEventListener("unhandledrejection", (e) => window.__errs.push("promise: " + String(e.reason && (e.reason.message || e.reason))));
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -27,7 +30,7 @@ function mockApi() {
     density: "comfortable", hide_names: false, sound_on_stop: true, keep_over_side_panel: false, icon: null };
   let running = false;
   return {
-    get_state: async () => ({ settings: { ...s }, background_url: null, running, version: "0.1.0",
+    get_state: async () => ({ settings: { ...s }, background_url: null, icon_url: "icon.ico", running, version: "0.1.0",
       profile: { name: "Maruzensky · Mile", trainee_name: "[Hot☆Summer Night] Maruzensky", scenario: "Our Grand Concert", distance: "Mile", style: "Front Runner", surface: "Turf" },
       game: { found: true, width: 1920, height: 1080, fullscreen: true }, safety: { dry_run_setting: true, live_session: false },
       changelog: [{ version: "0.1.0", date: "preview", items: ["Opened outside the app: preview mode"] }] }),
@@ -198,14 +201,13 @@ function renderSettings() {
   $("#soundStop").checked = s.sound_on_stop;
   $("#keepSide").checked = s.keep_over_side_panel;
   $("#iconLabel").textContent = s.icon ? "Your image" : "Default icon";
-  $("#iconPreview").src = s.icon ? fileUrl(s.icon) + `?v=${Date.now() % 100000}` : "icon.ico";
+  const iconSrc = state.icon_url + (s.icon ? `?v=${s.icon.length}${state.settings.accent}` : "");
+  if ($("#iconPreview").getAttribute("src") !== iconSrc) $("#iconPreview").src = iconSrc;
   $("#dryRunState").textContent = state.safety.dry_run_setting ? "Dry run only" : "Live allowed";
   $("#dryRunState").className = `value ${state.safety.dry_run_setting ? "ok" : "warn"}`;
   $("#liveState").textContent = state.safety.live_session ? "LIVE" : "Dry run";
   $("#liveState").className = `value ${state.safety.live_session ? "warn" : "ok"}`;
 }
-
-function fileUrl(p) { return "file:///" + String(p).replace(/\\/g, "/"); }
 
 function segmented(sel, options, current, onPick) {
   const box = $(sel);

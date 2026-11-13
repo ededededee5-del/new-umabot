@@ -27,6 +27,21 @@ def data_dir() -> Path:
     return base
 
 
+def user_web_dir() -> Path:
+    """Folder inside the page's own served directory for the owner's files (pywebview's server is 127.0.0.1 only)."""
+    d = data_dir() / "web_user" if os.environ.get("UMABOT_DATA_DIR") else WEB_DIR / "user"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def background_url(path: Path | str | None) -> str | None:
+    """URL the page uses for a stored background, or None if it isn't one of ours or is gone."""
+    if not path:
+        return None
+    p = Path(path)
+    return f"user/backgrounds/{p.name}" if p.parent == user_web_dir() / "backgrounds" and p.exists() else None
+
+
 def _check_file(src: Path, allowed: set[str], max_bytes: int | None = None) -> str:
     src = Path(src)
     if not src.is_file():
@@ -44,7 +59,7 @@ def import_background(src: Path, kind: str) -> Path:
         raise AssetError(f"Unknown background kind: {kind}")
     ext = _check_file(src, PICTURE_EXT if kind == "picture" else ANIMATED_EXT, MAX_BACKGROUND_BYTES)
     digest = hashlib.sha1(Path(src).read_bytes()).hexdigest()[:12]
-    out_dir = data_dir() / "backgrounds"
+    out_dir = user_web_dir() / "backgrounds"
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{digest}{ext}"
     if not out.exists():
@@ -71,6 +86,7 @@ def import_icon(src: Path) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / "app.ico"
     square.save(out, sizes=ICO_SIZES)
+    square.save(user_web_dir() / "icon.png")  # preview for the Settings page
     return out
 
 
