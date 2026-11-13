@@ -234,3 +234,56 @@ targets. Missed:
    trainee event before a race.
 
 golden-e is now dev; fixes go on dev; round 5 is golden-f (recorded and labelled 11:57–13:00, never opened).
+
+## Perception fixes after round 4 (dev only)
+
+Made on dev (dev-a, golden-b, golden-c, dev-d, golden-d, golden-e; 2,753 frames) in a worktree; golden-f was not
+opened, printed or benched. Rulings in the M2 ledger; the URA Finale reads in ADR 0007.
+
+1. **Bonds under a hint badge (d02d8c, the wrong value).** A card's '!' badge bounces (its match 16-37 px below the
+   slot's hint search top on dev); at the top of the bounce it hides the right end of the gauge above. The reader found
+   no gauge there and skipped the card. Now: badge pixels in a gauge (one is enough; dev fills are hue 17-19, 40-42,
+   99-103, the badge 165-172) end the part in view 3 px before them; the gauge is read there if at least two dividers
+   show and the fill stops 3 px short of the badge, else Unsure (the fill could run on under it). A slot with no
+   readable gauge is skipped only when nothing says one is there: badge pixels over its gauge rows, or any three
+   segments of a gauge in view (two segments showed on 243 of the 2,686 empty dev slots, three only on d02d8c), make
+   the card Unsure. d02d8c reads blue (~20 %), orange. Occlusion test: the badge cut from d02d8c pasted over the gauge
+   above every read card at every px of its bounce (x 910 and 912) on all 530 settled dev frames: 0 placements read
+   anything but the frame's own bonds and fills (Unsure otherwise). The first version of the fix failed it: with two
+   badge pixels per column needed, the badge's rim dipping into the middle rows read as fill (orange 94 % -> 100 %).
+   Also: only the card column is converted to HSV (read_bonds on golden-b ff83e5: 14.6 -> 5.7 ms, same reads).
+2. **Uncatalogued screens called known screens.** The Login Bonus pages (b7197c, 73804f) carry the concert's
+   fast-forward button: concert_live now also needs `concert_title` ("Con" of "<n> Concert": 0.811-1.0 on the 10
+   concert_live frames, at most 0.394 anywhere else; threshold 0.70, sparkles cross the letters). The Uma Outing bonus
+   (d41f8c) shows TAP where a race placing does: race_placing now also needs `placing_tabs` (the dimmed race result's
+   Attribute / Skills tabs: 0.989-1.0 on the 14 race_placing frames, below 0.55 on the outing). All three are
+   `unknown`. No `Screen` member added. Transition frames called a screen: 167 -> 165.
+3. **Event frames refused: not fixed.** Each one's anchors are those of dev frames labelled `transition`, so a rule
+   for it would call them event_dialogue: 06ad31 (training-result line, text box and advance arrow, no banner): golden-c
+   e9501c (the same line), 558532, 036a9b and dev-d 3d3207 look the same and are `transition` (arrow 0.89-0.99, text
+   box 0.73-0.77); febd44 (SONG LEARNED over the text box): 7 older dev frames with that splash and a white text box
+   are `transition` (golden-e's convention calls the splash event_dialogue, the older sessions did not); d7023a
+   ("Trainee Event" label faded, 0.576): golden-b be2918, a transition with the text box drawn, scores 0.585. The labels
+   disagree with each other, not the classifier with the labels; the owner should settle them (ledger).
+4. **URA Finale turns.** dev-d has five (Qualifier ×2, Semifinal ×2, Finals; "Finale Underway", FINISHED); they were
+   labelled career_turn with no fields and are now labelled by eye (stats, caps, skill points, mood GREAT, 1 turn left,
+   performance, concert_in None, turn 73/75/77). The reader reads "Finale Underway" (year senior, no month) and
+   FINISHED (no countdown, the performance panel still read; FINISHED with a month is Unsure) by OCR, and takes the
+   turn from the goal race: master.mdb puts the Qualifier, Semifinal and Finals on turns 74, 76, 78 for every trainee,
+   so turn = race turn - turns left, as Make Debut (turn 12) before the debut. A Finale goal not read clearly leaves
+   the turn, and so the read, Unsure: `TurnState.turn` stays required (no change to core/state.py).
+
+`umabot bench-perception --split dev`, at the base (0c3d25e, 14:44) and on this branch (15:37), game running:
+
+| Measure | Base | This branch |
+|---|---|---|
+| Screens (2,011 labelled frames) | 2,005 (99.70 %) | 2,008 (99.85 %; the 3 event frames above) |
+| Uncatalogued screens called a known screen | 3 | 0 |
+| Transition frames called a screen (742) | 167 | 165 |
+| Turn reader, every field | 286 labelled frames, 286 exact | 291 (the 5 Finale frames labelled), 291 exact |
+| Training, every field (530 settled) | bonds 529 exact, **1 wrong** | 530 exact, 0 wrong |
+| Mid-animation training frames read | 0 / 54 | 0 / 54 |
+| Latency p50 / p95: classify, turn, training | 53.5 / 76.8, 146.6 / 202.1, 71.7 / 125.0 ms | 15.1 / 28.1, 42.8 / 67.6, 22.7 / 42.2 ms |
+
+The latency columns are one run each under different machine load (the base ran beside other scans): they don't
+measure this change; the classifier gained two small template searches, and read_bonds got cheaper.

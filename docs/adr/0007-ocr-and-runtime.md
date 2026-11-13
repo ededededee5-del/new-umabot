@@ -95,9 +95,16 @@
      - Date (golden round 3, for latency): glyphs, OCR only for what they refuse, as for the turns left. The words
        must make a date ("<year> Year <Early|Late> <month>" or "Junior Year Pre-Debut") or the line goes to OCR. Dev:
        216 / 216 labelled turn frames exact, 0 wrong; the 5 dev-d turn frames that say "Finale Underway" (URA finale)
-       refuse and go to OCR.
+       refuse and go to OCR (which reads them since the golden round 4 fixes, below).
      - Goal text: OCR, strict parse, score ≥ 0.9. A turn read is now one recognition run (the goal) unless a glyph
        refuses.
+     - URA Finale turns (golden round 4 fixes, dev-d's five Finale frames): the date line "Finale Underway" and the
+       concert box FINISHED are not glyphs; the glyphs refuse them and OCR reads both (0.98 and 1.0 on dev-d), matched
+       loosely to those fixed texts (difflib ≥ 0.8). Two extra lines in the turn read's one OCR batch on Finale turns
+       only (not cut as glyphs: three turns a career). FINISHED counts only with the Finale date (anywhere else it is
+       Unsure). The turn then comes from the goal race, as Make Debut's does: the goal line's last word after "Finale"
+       (OCR reads "Place Tst in ORA Finale Quallfier" at 0.96) matched loosely to Qualifier / Semifinal / Finals, on
+       turns 74 / 76 / 78 (master.mdb `single_mode_route_race`; ruling in the M2 ledger), minus the turns left.
      - The concert box's "?" (golden round 3): `concert_mark`; then no countdown, no performance (None, None) and the
        turn from the Make Debut goal (readers/turn.py, ruling in the M2 ledger).
 - Measurements (this laptop, 2026-11-13):

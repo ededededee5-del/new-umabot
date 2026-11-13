@@ -548,3 +548,87 @@ def test_reads_summer_camp_turn(ocr: Ocr) -> None:  # 3 buttons in the bottom ro
     assert s.stats == {"speed": 538, "stamina": 178, "power": 285, "guts": 226, "wit": 313}
     assert (s.skill_pts, s.turn, s.concert_in, s.goal_turns_left, s.mood) == (471, 37, 11, 11, Mood.GREAT)
     assert s.infirmary_active is False
+
+
+# --- URA Finale turns (dev-d, the owner's Maruzensky career; seen again on golden-e/f): the date line says "Finale
+# Underway" (no month) and the concert box FINISHED; stats, caps, skill points, mood, turns left and performance are
+# all on screen. The turn comes from the goal race: master.mdb `single_mode_route_race` has the URA Finale Qualifier,
+# Semifinal and Finals on turns 74, 76 and 78 for every trainee (ruling in the M2 ledger), so turn = race turn - turns
+# left, as Make Debut (turn 12) does before the debut. Labels set by eye on the five dev-d frames.
+
+FINALE_CAPS = {"speed": 1638, "stamina": 1300, "power": 1308, "guts": 1506, "wit": 1311}
+FINALE = {  # fixture: (the goal line as RapidOCR read it, turn, stats, skill points, performance)
+    "dev-d-57e0f4c3b94e.png": (
+        "Place Tst in ORA Finale Quallfier",
+        73,
+        {"speed": 1208, "stamina": 361, "power": 535, "guts": 380, "wit": 498},
+        664,
+        {"da": 142, "pa": 98, "vo": 147, "vi": 156, "co": 144},
+    ),
+    "dev-d-ecb9de25aad7.png": (
+        "Place Tst in ORA Finale Semifinal",
+        75,
+        {"speed": 1214, "stamina": 373, "power": 547, "guts": 392, "wit": 510},
+        212,
+        {"da": 142, "pa": 98, "vo": 147, "vi": 156, "co": 144},
+    ),
+    "dev-d-702b10e09db8.png": (
+        "Place Tst in ORA Finale Finals",
+        77,
+        {"speed": 1220, "stamina": 401, "power": 559, "guts": 414, "wit": 522},
+        298,
+        {"da": 142, "pa": 118, "vo": 147, "vi": 156, "co": 144},
+    ),
+}
+FINALE_TEXTS = {"date": "Finale Underway", "concert_in": "FINISHED"}  # what OCR reads there (0.98, 1.0)
+# The speed glyphs refuse 702b10's "1220" (a 2x12 blob of the rank badge touches the box edge): OCR reads it.
+FINALE_OCR_NUMBERS = {"dev-d-702b10e09db8.png": {"speed": "1220"}}
+
+
+@pytest.mark.parametrize("name", sorted(FINALE))
+def test_a_finale_turn_reads(name: str) -> None:
+    goal, turn, stats, sp, perf = FINALE[name]
+    texts = {**FINALE_TEXTS, "goal": goal, **FINALE_OCR_NUMBERS.get(name, {})}
+    s = read_turn(frame(cv2.imread(str(TURN_C / name))), ScriptedTurnOcr(texts), LIB)
+    assert (s.year, s.turn, s.date_text, s.concert_in, s.goal_turns_left, s.mood) == (
+        "senior",
+        turn,
+        "Finale Underway",
+        None,
+        1,
+        Mood.GREAT,
+    )
+    assert s.stats == stats and s.caps == FINALE_CAPS and s.skill_pts == sp and s.performance == perf
+
+
+def test_the_finale_turn_comes_from_its_goal_race() -> None:
+    from umabot.perception.readers.turn import goal_race_turn
+
+    assert goal_race_turn("Place 1st in URA Finale Qualifier", 0.99) == 74
+    assert goal_race_turn("Place Tst in ORA Finale Semifinal", 0.97) == 76
+    assert goal_race_turn("Place Tst in ORA Finale Finals", 0.96) == 78
+    assert goal_race_turn("Run in Junior Make Debut", 0.99) == 12
+    assert goal_race_turn("Place 1st in URA Finale Qualifier", 0.6) is None  # not read clearly
+    assert goal_race_turn("Place top 3 in Kikuka Sho", 0.99) is None  # a race on no fixed turn
+    assert turn_from("senior", None, None, CT, goal_race=(74, 1)) == 73
+
+
+def test_a_finale_turn_whose_goal_names_no_finale_race_is_unsure() -> None:  # no month, no countdown: nothing else
+    img = cv2.imread(str(TURN_C / "dev-d-57e0f4c3b94e.png"))
+    with pytest.raises(Unsure, match="turn"):
+        read_turn(frame(img), ScriptedTurnOcr({**FINALE_TEXTS, "goal": "Place 1st in Arima Kinen"}), LIB)
+
+
+def test_finished_with_a_month_in_the_date_is_unsure() -> None:  # FINISHED belongs with "Finale Underway" only
+    img = cv2.imread(str(TURN_C / "dev-d-57e0f4c3b94e.png"))
+    texts = {"date": "Senior Year Late Dec", "concert_in": "FINISHED", "goal": FINALE["dev-d-57e0f4c3b94e.png"][0]}
+    with pytest.raises(Unsure, match="concert_in"):
+        read_turn(frame(img), ScriptedTurnOcr(texts), LIB)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", sorted(FINALE))
+def test_a_finale_turn_reads_with_real_ocr(ocr: Ocr, name: str) -> None:
+    _, turn, stats, sp, perf = FINALE[name]
+    s = read_turn(frame(cv2.imread(str(TURN_C / name))), ocr, LIB)
+    assert (s.turn, s.concert_in, s.stats, s.skill_pts, s.performance) == (turn, None, stats, sp, perf)

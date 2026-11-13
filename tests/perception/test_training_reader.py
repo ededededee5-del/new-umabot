@@ -645,3 +645,109 @@ def test_banner_the_glyphs_refuse_falls_back_to_ocr() -> None:
     o = ScriptedOcr("Speed Lvl 1", "", ("", 0.0))
     r = read_facility(frame(img), o, LIB)
     assert (r.facility, r.level) == ("speed", 1) and o.batches == [["banner"]]
+
+
+# --- golden round 4 miss (golden-e, now dev): a card's hint badge bouncing over the bond gauge above it -------------
+# The '!' badge on a card's portrait bounces: its hint_card match sits 16-37 px below the slot's hint search top on dev
+# (HINT_SLOT_Y0 + 97 k), x 910-912. At the top of the bounce it covers the right end of the gauge above (d02d8c: card
+# 1's blue gauge, last segment and divider hidden). The reader read card 1 as absent and returned ("orange",): a missing
+# card, a wrong value. A gauge partly covered must be read beside the badge or refused, never dropped or recoloured.
+
+BADGE_OVER_GAUGE = "d02d8ca91956"  # card 2's badge (match at 912, 233) over card 1's gauge; card 2 orange
+BADGE_C, BADGE_R = (923, 245), 16  # the badge's disk on that frame: centre 11 px right of, 12 px below its match
+BOUNCE_DY = range(16, 38)  # the badge's match, px below its slot's hint search top (dev: 16, 22, 32, 35-37)
+BADGE_X = (910, 912)  # the badge's match x on dev
+
+
+def load_e(stem: str) -> np.ndarray:
+    img = cv2.imread(str(READERS / f"golden-e-{stem}.png"))
+    assert img is not None, stem
+    return img
+
+
+def _badge() -> tuple[np.ndarray, np.ndarray]:
+    img = load_e(BADGE_OVER_GAUGE)
+    (cx, cy), r = BADGE_C, BADGE_R
+    yy, xx = np.mgrid[-r : r + 1, -r : r + 1]
+    return img[cy - r : cy + r + 1, cx - r : cx + r + 1].copy(), (xx**2 + yy**2) <= r * r
+
+
+BADGE = _badge()
+
+
+def with_badge(img: np.ndarray, slot: int, dy: int, mx: int = 912) -> np.ndarray:
+    """`img` with slot `slot`'s hint badge pasted where its hint_card match would be (mx, slot's search top + dy)."""
+    from umabot.perception.readers.training import HINT_SLOT_Y0, SLOT_PITCH
+
+    patch, mask = BADGE
+    r = BADGE_R
+    cx, cy = mx + BADGE_C[0] - 912, HINT_SLOT_Y0 + SLOT_PITCH * slot + dy + BADGE_C[1] - 233
+    out = img.copy()
+    out[cy - r : cy + r + 1, cx - r : cx + r + 1][mask] = patch[mask]
+    return out
+
+
+def badge_grid_misses(img: np.ndarray, dys: Sequence[int], xs: Sequence[int]) -> list[str]:
+    """Each badge placement (on the slot below every read card) where read_bonds returns something other than what it
+    reads without the badge. Unsure is fine there: the badge bounces off again a frame later."""
+    want = read_bonds(frame(img), LIB)
+    misses = []
+    for slot in range(1, min(len(want[0]) + 1, 6)):
+        for dy in dys:
+            for mx in xs:
+                try:
+                    got = read_bonds(frame(with_badge(img, slot, dy, mx)), LIB)
+                except Unsure:
+                    continue
+                if got != want:
+                    misses.append(f"slot {slot} dy {dy} x {mx}: {got} instead of {want}")
+    return misses
+
+
+def test_gauge_under_a_bouncing_hint_badge_is_read_beside_it() -> None:  # d02d8c: blue ~20 %, the fill well clear
+    bonds, fills = read_bonds(frame(load_e(BADGE_OVER_GAUGE)), LIB)
+    assert bonds == ("blue", "orange") and fills[0] < 30
+
+
+def _training_fixtures() -> list[Path]:
+    return sorted(FIX.glob("*.png")) + sorted(READERS.glob("*.png"))
+
+
+@pytest.mark.parametrize("path", _training_fixtures(), ids=lambda p: p.stem)
+def test_a_badge_over_a_gauge_never_drops_or_changes_a_card(path: Path) -> None:  # every 3rd px of the bounce
+    assert not badge_grid_misses(cv2.imread(str(path)), BOUNCE_DY[::3], BADGE_X[1:])
+
+
+def test_fill_running_under_the_badge_is_unsure() -> None:  # card 2's full orange gauge, its end under card 3's badge
+    img = with_badge(load_r("2bd1364e28d2"), 2, BOUNCE_DY[0])
+    with pytest.raises(Unsure, match="bond"):
+        read_bonds(frame(img), LIB)
+
+
+def test_gauge_partly_hidden_by_anything_is_unsure_not_dropped() -> None:  # a white flash over its last two segments
+    img = load("dev-a-187ace.png").copy()
+    img[232:248, 899:930] = 255
+    with pytest.raises(Unsure, match="bond"):
+        read_bonds(frame(img), LIB)
+
+
+def test_max_plate_under_a_badge_is_not_dropped() -> None:  # card 1's MAX plate, card 2's badge over it
+    img = load_r("7266da8e2fc6")
+    for dy in BOUNCE_DY:
+        try:
+            got = read_bonds(frame(with_badge(img, 1, dy)), LIB)[0]
+        except Unsure:
+            continue
+        assert got == ("max", "orange"), dy
+
+
+@pytest.mark.slow
+def test_dev_gauges_never_drop_or_change_a_card_under_a_badge() -> None:  # every labelled dev frame, every px
+    from umabot.perception.dataset import Dataset
+
+    recs = [r for r in _labelled_facilities() if r.fields["settled"]]
+    if not recs:
+        pytest.skip("no labelled training frames in datasets/")
+    ds = Dataset(DATASETS)
+    misses = [f"{r.id[:8]} {m}" for r in recs for m in badge_grid_misses(ds.image(r.id), BOUNCE_DY, BADGE_X)]
+    assert not misses, misses[:20]

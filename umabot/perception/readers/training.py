@@ -139,6 +139,21 @@ HINT_SLOT_Y0, HINT_SLOT_H = 120, 70  # a card's '!' sits 128-160 px below its sl
 BOND_HUES: dict[Bond, tuple[int, int]] = {"blue": (88, 115), "green": (30, 55), "orange": (5, 25)}
 BOND_FILL: dict[Bond, tuple[int, int]] = {"blue": (0, 62), "green": (57, 82), "orange": (77, 100)}
 BADGE_HUE = (6, 160)  # a card's red/pink '!' badge (hue <= 6 or >= 160) can overlap the gauge above it: not fill
+# The badge bounces (its hint_card match 16-37 px below the slot's search top on dev); at the top of the bounce it hides
+# the right end of the gauge above (golden round 4, d02d8c: last segment and divider). Such a gauge is read on the part
+# in view, left of the badge: a gauge column with BADGE_MIN_PX badge pixels (dev: hue 165-172, value 255) is covered,
+# and BADGE_RIM px left of the first one are its anti-aliased rim. The part in view must show MIN_DIVIDERS_SEEN dividers
+# and the fill must end FILL_CLEAR px short of the badge (it could run on under it), or the card is Unsure. One pixel
+# is enough: with the badge's top edge just inside the gauge, its rim (neither pink nor slate) read as fill and took
+# an orange 94 % to 100 % in the dev badge grid when two were asked for. On dev no gauge shows a badge-coloured pixel
+# except the two covered ones (85b586, d02d8c); the fills are hue 17-19, 40-42, 99-103.
+BADGE_MIN_PX, BADGE_RIM, MIN_DIVIDERS_SEEN, FILL_CLEAR = 1, 3, 2, 3
+# A slot where no gauge reads is skipped (no card, a Grand Concert guest) only when nothing says a gauge is there:
+# badge pixels (hue >= 160) over BADGE_COVER_PX of its gauge rows, or any three segments of a gauge in view (inside and
+# both dividers; on dev only d02d8c's covered gauge shows that among 2,686 empty slots, two segments 243) -> Unsure.
+BADGE_COVER_PX, EVIDENCE_SEGMENTS = 40, 3
+BAR_EDGES = (BAR_X[0], *BAR_DIVIDERS, BAR_X[1])  # segment i spans BAR_EDGES[i] (+2 after a divider) .. BAR_EDGES[i+1]
+COLUMN_X = (840, 960)  # the card column: only this strip is converted to HSV
 
 
 def bond_colour(hue: int, fill: int) -> Bond:
@@ -334,35 +349,86 @@ def _gain_range(v: int, field: str) -> int:
     return v
 
 
-def _bar(hsv: np.ndarray, top: int) -> int | None:
-    """Fill percent of a bond bar whose inside starts at row `top`, or None if no bar is there."""
-    x0, x1 = BAR_X
-    inner = hsv[top + 1 : top + 9, x0:x1]
-    s, v = inner[..., 1].astype(int), inner[..., 2].astype(int)
-    h = inner[..., 0].astype(int)
-    slate = (s < 50) & (v > 60) & (v < 140)
+def _gauge(hsv: np.ndarray, top: int, x0: int, x1: int) -> tuple[np.ndarray, np.ndarray]:
+    """The gauge's inside rows (top+1 .. top+8) over reference columns x0..x1 of the card column's HSV, as int
+    (hue, saturation, value) planes stacked, and the 'filled' mask over them (saturated, bright, not badge-coloured)."""
+    c0 = COLUMN_X[0]
+    inner = hsv[top + 1 : top + 9, x0 - c0 : x1 - c0].astype(int)
+    h, s, v = inner[..., 0], inner[..., 1], inner[..., 2]
     badge = ((h <= BADGE_HUE[0]) | (h >= BADGE_HUE[1])) & (s > 90)
-    filled = (s > 90) & (v > 120) & ~badge
-    if float((slate | filled | badge).mean()) < BAR_INSIDE:
-        return None
+    return inner, (s > 90) & (v > 120) & ~badge
+
+
+def _divider_contrast(hsv: np.ndarray, top: int, d: int) -> float:
+    """How much darker the divider starting at column d is than the segments either side of it (HSV value)."""
     vv = hsv[top + 2 : top + 8, :, 2].astype(int)
-    for d in BAR_DIVIDERS:
-        div = float(np.median(vv[:, d : d + 2].min(axis=1)))
-        side = min(float(np.median(vv[:, d - 3])), float(np.median(vv[:, d + 4])))
-        if side - div < DIVIDER_CONTRAST:
-            return None
+    c = d - COLUMN_X[0]
+    div = float(np.median(vv[:, c : c + 2].min(axis=1)))
+    return min(float(np.median(vv[:, c - 3])), float(np.median(vv[:, c + 4]))) - div
+
+
+def _in_view(hsv: np.ndarray, top: int) -> int:
+    """Where the gauge's inside stops being in view (exclusive x): BAR_X[1], or the first column a hint badge covers,
+    less the badge's rim."""
+    inner, _ = _gauge(hsv, top, *BAR_X)
+    h, s, v = inner[..., 0], inner[..., 1], inner[..., 2]
+    badge = ((h <= BADGE_HUE[0]) | (h >= BADGE_HUE[1])) & (s > 90) & (v > 150)
+    cols = np.flatnonzero(badge.sum(axis=0) >= BADGE_MIN_PX)
+    return BAR_X[1] if cols.size == 0 else BAR_X[0] + int(cols[0]) - BADGE_RIM
+
+
+def _bar(hsv: np.ndarray, top: int) -> tuple[int, int] | None:
+    """(fill percent, fill hue) of a bond bar whose inside starts at row `top`, or None if no bar is there. A gauge
+    whose right end a hint badge covers is read on the part in view; Unsure when too little of it shows or the fill
+    reaches the badge (it could run on under it). `hsv`: the card column (COLUMN_X) in HSV."""
+    x0, x1 = BAR_X
+    end = _in_view(hsv, top)
+    seen = [d for d in BAR_DIVIDERS if d + 4 < end]
+    if end < x1 and len(seen) < MIN_DIVIDERS_SEEN:
+        return None
+    inner, filled = _gauge(hsv, top, x0, end)
+    s, v = inner[..., 1], inner[..., 2]
+    slate = (s < 50) & (v > 60) & (v < 140)
+    if float((slate | filled).mean()) < BAR_INSIDE:
+        return None
+    if any(_divider_contrast(hsv, top, d) < DIVIDER_CONTRAST for d in seen):
+        return None
+    hue = int(np.median(inner[..., 0][filled])) if filled.any() else -1
     mid = filled[3:5].any(axis=0)  # middle rows: filled columns, read left to right
     if not mid.any():
-        return 0
+        return 0, hue
     last = int(np.flatnonzero(mid)[-1])
-    return min(100, round((last + 1) / (x1 - x0) * 100))
+    if end < x1 and last >= end - x0 - FILL_CLEAR:
+        raise Unsure("bond", f"the fill runs under a hint badge (in view up to x {end})")
+    return min(100, round((last + 1) / (x1 - x0) * 100)), hue
+
+
+def _gauge_hidden(hsv: np.ndarray, base: int) -> str | None:
+    """Why a slot with no readable gauge may still have one (a reason), or None: a hint badge over its gauge rows, or
+    three segments of a gauge in view at any top within the slack."""
+    for top in range(base - BAR_SLACK, base + BAR_SLACK + 1):
+        inner, _ = _gauge(hsv, top, *BAR_X)
+        h, s, v = inner[..., 0], inner[..., 1], inner[..., 2]
+        if int(((h >= BADGE_HUE[1]) & (s > 90) & (v > 150)).sum()) >= BADGE_COVER_PX:
+            return f"a hint badge over the gauge rows at y {top}"
+        for i in range(len(BAR_EDGES) - EVIDENCE_SEGMENTS):
+            a, b = BAR_EDGES[i] + (2 if i else 0), BAR_EDGES[i + EVIDENCE_SEGMENTS]
+            part, filled = _gauge(hsv, top, a, b)
+            slate = (part[..., 1] < 50) & (part[..., 2] > 60) & (part[..., 2] < 140)
+            dividers = BAR_DIVIDERS[i : i + EVIDENCE_SEGMENTS - 1]
+            if float((slate | filled).mean()) >= BAR_INSIDE and all(
+                _divider_contrast(hsv, top, d) >= DIVIDER_CONTRAST for d in dividers
+            ):
+                return f"segments {i + 1}-{i + EVIDENCE_SEGMENTS} of a gauge in view at y {top}"
+    return None
 
 
 def read_bonds(frame: Frame, lib: TemplateLibrary) -> tuple[tuple[Bond, ...], tuple[int, ...]]:
     """Colour and fill percent of each support card's bond, top to bottom (portraits without a bond skipped). A maxed
-    bond has a gold MAX plate (template bond_max) where the gauge would be: "max", 100 %."""
+    bond has a gold MAX plate (template bond_max) where the gauge would be: "max", 100 %. A gauge partly covered (a
+    hint badge, anything else) is read on the part in view or the read is Unsure: a card is never dropped for it."""
     img = to_reference(frame.image)
-    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    hsv = cv2.cvtColor(img[:, COLUMN_X[0] : COLUMN_X[1]], cv2.COLOR_BGR2HSV)
     sx, sy, sw, sh = lib.meta["bond_max"]["search"]
     bonds: list[Bond] = []
     fills: list[int] = []
@@ -373,16 +439,16 @@ def read_bonds(frame: Frame, lib: TemplateLibrary) -> tuple[tuple[Bond, ...], tu
             fills.append(100)
             continue
         for top in sorted(range(base - BAR_SLACK, base + BAR_SLACK + 1), key=lambda t: abs(t - base)):
-            fill = _bar(hsv, top)
-            if fill is None:
-                continue
-            inner = hsv[top + 1 : top + 9, BAR_X[0] : BAR_X[1]]
-            hh = inner[..., 0]
-            sat = (inner[..., 1] > 90) & (inner[..., 2] > 120) & (hh > BADGE_HUE[0]) & (hh < BADGE_HUE[1])
-            hue = int(np.median(inner[..., 0][sat])) if sat.any() else -1
-            bonds.append(bond_colour(hue, fill))
-            fills.append(fill)
-            break
+            bar = _bar(hsv, top)
+            if bar is not None:
+                fill, hue = bar
+                bonds.append(bond_colour(hue, fill))
+                fills.append(fill)
+                break
+        else:
+            why = _gauge_hidden(hsv, base)
+            if why is not None:
+                raise Unsure("bond", f"card {k + 1}: no gauge reads, but {why}")
     return tuple(bonds), tuple(fills)
 
 

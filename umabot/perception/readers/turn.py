@@ -81,6 +81,15 @@ NOT_YET = "?"
 MAKE_DEBUT_TURN = 12  # Junior Year Late Jun; "Run in Junior Make Debut" counts down to it (ruling in the M2 ledger)
 _MAKE_DEBUT = re.compile(r"make\s*debut", re.IGNORECASE)
 GOAL_MIN_SCORE = 0.9  # the goal line names Make Debut only when OCR reads it at least this clearly
+# URA Finale (golden round 4 fixes): master.mdb `single_mode_route_race`, scenario_group_id 701, race_type 1/2/3, the
+# same turns for every trainee. The goal line names the stage last ("Place 1st in URA Finale Qualifier"); OCR reads it
+# roughly ("Place Tst in ORA Finale Quallfier", 0.96 on dev-d), so the word after "Finale" is matched loosely.
+FINALE_STAGE_TURNS = {"qualifier": 74, "semifinal": 76, "finals": 78}
+_FINALE_STAGE = re.compile(r"finale\s+([a-z]+)\s*$", re.IGNORECASE)
+STAGE_MATCH = 0.8  # difflib ratio of the read word to its stage name (dev: 0.89 "quallfier"; the stages differ by more)
+FINALE_DATE = "Finale Underway"  # the date line during the URA Finale: no year, no month
+FINISHED = "FINISHED"  # the concert box once the Grand Concert is over (URA Finale turns)
+TEXT_MATCH = 0.8  # difflib ratio for those two fixed texts read by OCR
 # The date line: brown words with a white rim on a translucent pill, read on its max_channel. Dev (216 labelled turn
 # frames): at ink 60-80 the letters of a word are <= 2 px apart and words 5+, and every line splits into its 3 or 4
 # words; at 40 the pill's edge joins the letters (147 frames), at 100 letters break up (37). Ink 70 in the font.
@@ -105,8 +114,15 @@ _MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct",
 _DATE = re.compile(r"(junior|classic|senior)\s*year\s*(.*)", re.IGNORECASE)
 
 
+def _like(text: str, fixed: str) -> bool:
+    return difflib.SequenceMatcher(None, (text or "").strip().lower(), fixed.lower()).ratio() >= TEXT_MATCH
+
+
 def parse_date(text: str) -> tuple[Year, int | None]:
-    """('classic', 25) for "Classic Year Early Jan"; ('junior', None) for "Junior Year Pre-Debut"."""
+    """('classic', 25) for "Classic Year Early Jan"; ('junior', None) for "Junior Year Pre-Debut"; ('senior', None)
+    for "Finale Underway" (the URA Finale, after Senior Year Late Dec)."""
+    if _like(text, FINALE_DATE):
+        return "senior", None
     m = _DATE.search(text or "")
     if not m:
         raise Unsure("date", repr(text))
@@ -264,28 +280,47 @@ def energy_percent(img: np.ndarray) -> int:
     return round(float((sat > ENERGY_SATURATION).mean()) * 100)
 
 
+def goal_race_turn(text: str, score: float) -> int | None:
+    """The turn of the goal's race when it is one on a fixed turn (Make Debut 12; URA Finale Qualifier, Semifinal,
+    Finals 74, 76, 78) and OCR read the goal line clearly (score >= GOAL_MIN_SCORE); None otherwise."""
+    if score < GOAL_MIN_SCORE:
+        return None
+    if _MAKE_DEBUT.search(text or ""):
+        return MAKE_DEBUT_TURN
+    m = _FINALE_STAGE.search(text or "")
+    if not m:
+        return None
+    word = m.group(1).lower()
+    stage = max(FINALE_STAGE_TURNS, key=lambda s: difflib.SequenceMatcher(None, word, s).ratio())
+    return FINALE_STAGE_TURNS[stage] if difflib.SequenceMatcher(None, word, stage).ratio() >= STAGE_MATCH else None
+
+
 def turn_from(
     year: Year,
     date_turn: int | None,
     concert_in: int | None,
     concert_turns: tuple[int, ...],
     debut_left: int | None = None,
+    goal_race: tuple[int, int] | None = None,
 ) -> int:
-    """The turn from the date, the concert countdown and, when the date shows no month, the Make Debut goal
-    (`debut_left`: turns left until it). Every source there is must agree; none at all is Unsure."""
+    """The turn from the date, the concert countdown and, when the date shows no month, the goal race on a fixed turn
+    (`goal_race`: its turn and the turns left until it; `debut_left` is the same for Make Debut, turn 12). Every source
+    there is must agree; none at all is Unsure."""
     from_concert = None
     if concert_in is not None and date_turn is not None:
         upcoming = [c for c in concert_turns if c >= date_turn]
         from_concert = upcoming[0] - concert_in if upcoming else None
     elif concert_in is not None and year == "junior":
         from_concert = concert_turns[0] - concert_in  # Pre-Debut shows no month; the first concert ends turn 24
-    from_goal = MAKE_DEBUT_TURN - debut_left if debut_left is not None and date_turn is None else None
-    said = {"date": date_turn, "concert countdown": from_concert, "Make Debut goal": from_goal}
+    if goal_race is None and debut_left is not None:
+        goal_race = (MAKE_DEBUT_TURN, debut_left)
+    from_goal = goal_race[0] - goal_race[1] if goal_race is not None and date_turn is None else None
+    said = {"date": date_turn, "concert countdown": from_concert, "goal race": from_goal}
     known = {k: v for k, v in said.items() if v is not None}
     if len(set(known.values())) > 1:
         raise Unsure("turn", ", ".join(f"{k} says {v}" for k, v in known.items()))
     if not known:
-        raise Unsure("turn", "no month in the date, no concert countdown and no Make Debut goal")
+        raise Unsure("turn", "no month in the date, no concert countdown and no goal race on a fixed turn")
     return next(iter(known.values()))
 
 
@@ -333,15 +368,21 @@ def read_turn(
     if date_text is None:
         date_text = reads["date"][0]
     year, date_turn = parse_date(date_text)
+    finale = _like(date_text, FINALE_DATE)
+    if finale:
+        date_text = FINALE_DATE
     if not_yet:
         concert_in: int | None = None
     elif "concert_in" in texts:
         concert_in = int(texts["concert_in"])
     else:
         concert_text, concert_score = reads["concert_in"]
-        concert_in = parse_concert(concert_text) if concert_score >= 0.9 else None
-        if concert_in is None:
-            raise Unsure("concert_in", f"{concert_text!r} ({concert_score:.2f})")
+        if finale and concert_score >= 0.9 and _like(concert_text, FINISHED):
+            concert_in = None  # the Grand Concert is over: no countdown; the performance panel stays
+        else:
+            concert_in = parse_concert(concert_text) if concert_score >= 0.9 else None
+            if concert_in is None:
+                raise Unsure("concert_in", f"{concert_text!r} ({concert_score:.2f})")
     if "goal_left" in texts:
         goal_left: int | None = int(texts["goal_left"])
     else:
@@ -357,10 +398,11 @@ def read_turn(
         if stats[s] > caps[s]:
             raise Unsure(s, f"{stats[s]} above its cap {caps[s]}")
     goal_text, goal_score = reads["goal"]
-    debut = date_turn is None and goal_score >= GOAL_MIN_SCORE and _MAKE_DEBUT.search(goal_text) is not None
+    race_turn = goal_race_turn(goal_text, goal_score) if date_turn is None and goal_left is not None else None
+    goal_race = (race_turn, goal_left) if race_turn is not None and goal_left is not None else None
     return TurnState(
         year=year,
-        turn=turn_from(year, date_turn, concert_in, concert_turns, goal_left if debut else None),
+        turn=turn_from(year, date_turn, concert_in, concert_turns, goal_race=goal_race),
         date_text=date_text,
         goal_text=goal_text,
         goal_turns_left=goal_left,

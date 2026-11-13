@@ -221,6 +221,18 @@ threshold = 0.85
 search = [254, 606, 76, 76]
 # --- end of the golden round 3 block -----------------------------------------------------------------------------
 
+# --- golden round 4 fixes (golden-e, now dev): one block --------------------------------------------------------
+[concert_title]  # "Con" of "<n> Concert" on the concert live's top band, from dev-a frame 7724fe060052. The Login Bonus
+box = [490, 42, 96, 46]  # pages carry the same fast-forward button (concert_ff), so concert_live needs this too
+threshold = 0.70  # dev: concert_live 0.811-1.0 (10; sparkles cross the letters); every other labelled frame <= 0.394
+search = [420, 10, 240, 110]  # the title is centred: "1st" and "4th" put "Con" at different x
+
+[placing_tabs]  # "Attribute | Skills" tabs of the race result dimmed behind a race placing, from dev-a frame 9c3fd615ec52
+box = [760, 112, 140, 28]  # (the Uma Outing bonus shows TAP in the same place over the dimmed Home: race_placing needs
+threshold = 0.85  # both). dev: race_placing 0.989-1.0 (14); the race result itself and dialogs over it too (up to 0.999)
+search = [720, 80, 220, 90]
+# --- end of the golden round 4 block -----------------------------------------------------------------------------
+
 [next_chibi]  # "Next" on the after-race Next button that carries the trainee's chibi, from dev-d frame ccca4ff88869
 box = [521, 1014, 62, 20]  # (URA Finale races: no Watch Concert beside it); the chibi itself is left out
 threshold = 0.85  # dev: alone 1.0, beside Watch Concert 0.96-0.97; other screens <= 0.42
