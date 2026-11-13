@@ -1,0 +1,200 @@
+# Dialog registry (plan M3 Task 5; umabot/navigation/dialogs.py). Order = priority; `carat` must stay first.
+#
+# id:        the dialog's name (graph edges name it in `opens`)
+# kind:      carat | stop | error | commit | info
+# screens:   classifier guesses this dialog shows up as (dialog = has Cancel, popup = has Close, unknown = neither)
+# title:     texts of the green title band (fuzzy, lower case, ratio >= 80)
+# text:      texts of the line just above the button row (same matching)
+# template:  a template that identifies it (checked before titles and texts)
+# action:    what the bot does when it meets the dialog as an interrupt: back (Escape) | tap `button` | wait | pause |
+#            restart (the game)
+# button:    template tapped by `tap`, and by a policy's explicit confirm of a commit dialog
+# checkbox:  untick = "Do not show again" must be unticked (grey tick) before the confirm (fact D1)
+# then:      screens the action may lead to (checked against the recordings in Task 6); empty = what was under it
+# verified:  a real frame of it exists (tests/fixtures/dialogs/<id>/); unverified entries may only pause or restart
+#
+# Frames: tests/fixtures/dialogs/<id>/<session>-<frame id>.png; every labelled dev frame carries fields.dialog.
+dialogs:
+  # Escape first, then save the frame, notify and pause (Task 7, call 3). Never tapped, whatever else it shows.
+  - id: carat
+    kind: carat
+    screens: [carat_dialog, dialog, popup]
+    action: pause
+    verified: true
+
+  # --- stop: pause and notify (design §7 call 3) --------------------------------------------------------------------
+  # golden-c ba91f04f3c5c: "Returning to Title screen due to inactivity." with one "Title Screen" button.
+  - id: session_error
+    kind: stop
+    screens: [dialog, popup, unknown]
+    title: ["Session Error"]
+    action: pause
+    verified: true
+  - id: update
+    kind: stop
+    screens: [dialog, popup, unknown]
+    title: ["Update"]
+    action: pause
+    verified: false
+  - id: data_download
+    kind: stop
+    screens: [dialog, popup, unknown]
+    title: ["Data Download"]
+    action: pause
+    verified: false
+
+  # --- error: restart the game (titles from UAT's Global list; no frame yet, call 8) ---------------------------------
+  - id: connection_error
+    kind: error
+    screens: [dialog, popup, unknown]
+    title: ["Connection Error"]
+    action: restart
+    verified: false
+  - id: network_error
+    kind: error
+    screens: [dialog, popup, unknown]
+    title: ["Network Error"]
+    action: restart
+    verified: false
+  # The daily reset, mid-career: one OK, then Login Bonus pages and Home (seen live 2026-11-13, no recorded frame).
+  - id: date_changed
+    kind: error
+    screens: [dialog, popup, unknown]
+    title: ["Date Changed"]
+    action: restart
+    then: [title, loading, home]
+    verified: false
+  - id: maintenance
+    kind: error
+    screens: [dialog, popup, unknown]
+    title: ["Maintenance"]
+    action: restart
+    verified: false
+
+  # --- commit: cancelled (Escape) unless a policy opened it this run (call 7) ----------------------------------------
+  - id: rest_confirm
+    kind: commit
+    screens: [dialog]
+    title: ["Rest"]
+    action: back
+    button: ok_button
+    checkbox: untick
+    then: [event_dialogue, event_choice, career_turn, race_day]
+    verified: true
+  - id: recreation_confirm
+    kind: commit
+    screens: [dialog]
+    title: ["Recreation"]
+    action: back
+    button: ok_button
+    checkbox: untick
+    then: [event_dialogue, event_choice, career_turn, race_day]
+    verified: true
+  - id: infirmary_confirm
+    kind: commit
+    screens: [dialog]
+    title: ["Infirmary"]
+    action: back
+    button: ok_button
+    checkbox: untick
+    then: [event_dialogue, event_choice, career_turn, race_day]
+    verified: true
+  - id: rest_recreation_confirm  # summer camp; no checkbox
+    kind: commit
+    screens: [dialog]
+    title: ["Rest & Recreation"]
+    action: back
+    button: ok_button
+    then: [event_dialogue, event_choice, career_turn, race_day]
+    verified: true
+  - id: race_entry
+    kind: commit
+    screens: [dialog]
+    text: ["Enter race?"]
+    action: back
+    button: race_button
+    then: [loading, paddock, race_list]
+    verified: true
+  # Every concert, the Grand Concert finale too (that one adds a "Skip the Grand Concert cutscene" box, left as is).
+  - id: concert_start
+    kind: commit
+    screens: [dialog]
+    text: ["Ready to start the concert?"]
+    action: back
+    button: start_button
+    then: [loading, concert_live, concert]
+    verified: true
+  # The red line above the buttons is on every lesson (technique and song); "Attribute gains over 1,200 will be
+  # halved." is not (Group Lesson Basics, Relaxing Body Massage and the other energy and hint lessons lack it).
+  - id: lesson_confirm
+    kind: commit
+    screens: [dialog]
+    text: ["Your trainee won't be able to learn the other 2 options."]
+    action: back
+    button: learn_button
+    then: [lessons, career_turn]
+    verified: true
+  - id: skill_confirm
+    kind: commit
+    screens: [dialog]
+    text: ["Learn the above skills?"]
+    action: back
+    button: learn_button
+    then: [popup]
+    verified: true
+
+  # --- info ------------------------------------------------------------------------------------------------------------
+  - id: career_menu  # never Give Up
+    kind: info
+    screens: [popup]
+    title: ["Menu"]
+    action: back
+    verified: true
+  - id: bonuses_updated
+    kind: info
+    screens: [popup]
+    text: ["Concert bonuses updated!"]
+    action: tap
+    button: close_button
+    then: [career_turn, popup]
+    verified: true
+  - id: bonus_effects
+    kind: info
+    screens: [popup]
+    title: ["Active Concert Bonuses"]
+    action: tap
+    button: close_button
+    then: [career_turn]
+    verified: true
+  - id: skills_learned
+    kind: info
+    screens: [popup]
+    title: ["Skills Learned"]
+    action: tap
+    button: close_button
+    then: [skill_list, race_day, career_turn]
+    verified: true
+  - id: race_prediction
+    kind: info
+    screens: [popup]
+    title: ["Predictions"]
+    action: tap
+    button: close_button
+    then: [race_list, dialog]
+    verified: true
+  # r-m2-data: Escape closes it without saving a choice.
+  - id: race_recommendations
+    kind: info
+    screens: [unknown, dialog]
+    title: ["Race Recommendations"]
+    action: back
+    then: [race_list]
+    verified: true
+  - id: inspiration_go
+    kind: info
+    screens: [unknown]
+    template: go_button
+    action: tap
+    button: go_button
+    then: [event_dialogue]
+    verified: true

@@ -70,6 +70,14 @@ EXPECTED = {
     "trainee_event": {"event_choice", "event_dialogue"},
     "view_results": {"paddock"},
     "watch_concert": {"result"},  # Grand Concert race result: Watch Concert beside Next
+    # M3 Task 5, dialog registry: buttons and the checkbox. The race entry, concert, lesson and skill confirms have no
+    # screen fixture; tests/navigation/test_dialogs.py finds each button on its tests/fixtures/dialogs/ frame.
+    "ok_button": {"dialog"},  # the Rest and Recreation confirms
+    "race_button": set(),
+    "start_button": set(),
+    "learn_button": set(),
+    "go_button": {"unknown"},  # the Inspiration GO! screen
+    "checkbox": {"dialog", "unknown"},  # Rest/Recreation "Do not show again"; the Race Recommendations dialog's box
 }
 TRANSITION = "transition"
 

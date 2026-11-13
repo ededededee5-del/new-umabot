@@ -1,0 +1,425 @@
+"""The dialog registry (plan M3, Task 5). Frames: tests/fixtures/dialogs/<dialog id>/ (one per verified entry)."""
+
+import json
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+
+from umabot.core.geometry import Rect, Viewport
+from umabot.device.fake import FakeDevice
+from umabot.device.port import Frame
+from umabot.navigation.actor import Actor
+from umabot.navigation.carat_guard import CaratBlocked
+from umabot.navigation.dialogs import (
+    DialogRegistry,
+    RegistryError,
+    checkbox_ticked,
+    ensure_unticked,
+    prompt_box,
+    title_band,
+)
+from umabot.perception.classify.screens import (
+    Screen,
+    ScreenGuess,
+    classify,
+    load_feature_thresholds,
+    load_rules,
+)
+from umabot.perception.match.templates import TemplateLibrary
+
+ROOT = Path(__file__).resolve().parents[2]
+DLG = ROOT / "tests" / "fixtures" / "dialogs"
+LIB = TemplateLibrary(ROOT / "assets" / "templates")
+RULES = load_rules(ROOT / "config" / "screens.yaml")
+FEATS = load_feature_thresholds(ROOT / "config" / "screens.yaml")
+CONFIG = ROOT / "config" / "dialogs.yaml"
+REG = DialogRegistry.load(CONFIG, LIB.names(), log=lambda s: None)
+VP = Viewport(client=Rect(left=0, top=0, width=1920, height=1080), game=Rect(left=0, top=0, width=1920, height=1080))
+CARAT_FIX = ROOT / "tests" / "fixtures" / "screens" / "carat_dialog" / "20261112-163559-023.png"
+
+
+def img(path: Path) -> np.ndarray:
+    out = cv2.imread(str(path))
+    assert out is not None, path
+    return out
+
+
+def frame(path: Path) -> Frame:
+    return Frame(image=img(path), t=1.0, viewport=VP)
+
+
+def fx(rel: str) -> Frame:
+    return frame(DLG / rel)
+
+
+def guess(f: Frame) -> ScreenGuess:
+    return classify(f, LIB, RULES, FEATS)
+
+
+class FakeOcr:
+    """Answers the title band with `title` and every other box (the prompt line) with `prompt`."""
+
+    def __init__(self, title: str = "", prompt: str = "") -> None:
+        self.title = title
+        self.prompt = prompt
+        self.boxes: list[tuple[int, int, int, int] | None] = []
+
+    def read_text(self, img: np.ndarray, box: tuple[int, int, int, int] | None = None, multiline: bool = False) -> str:
+        self.boxes.append(box)
+        return self.title if box is not None and box == title_band(img) else self.prompt
+
+
+FIXTURE_DIALOGS = [(p.parent.name, p) for p in sorted(DLG.glob("*/*.png"))]
+
+
+def test_every_verified_entry_has_a_fixture() -> None:
+    have = {d for d, _ in FIXTURE_DIALOGS}
+    assert {s.id for s in REG.specs if s.verified} == have
+    assert len(list((DLG / "rest_confirm").glob("*.png"))) == 2  # ticked and unticked (fact D1)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(("dialog_id", "path"), FIXTURE_DIALOGS, ids=[f"{d}-{p.stem}" for d, p in FIXTURE_DIALOGS])
+def test_each_fixture_dialog_identified(dialog_id: str, path: Path) -> None:
+    from umabot.perception.ocr.rapid import Ocr
+
+    f = frame(path)
+    spec = REG.identify(f, classify(f, LIB, RULES, FEATS), Ocr(), LIB)
+    assert spec is not None and spec.id == dialog_id
+
+
+DATASETS = ROOT / "datasets"
+# Labelled dev frames the registry can't name yet, with why (2026-11-13). The navigator only acts on still frames.
+KNOWN_MISSES = {
+    "ee5b9c3abc43": "lesson confirm fading in",
+    "5e212eefc84e": "race entry fading in",
+    "b5b8913a449c": "race entry fading out",
+    "425199c3fae5": "race entry, Race being pressed: its sparkles cut the prompt line",
+    "b6aa9758f979": "race entry, Race being pressed",
+    "8e3da718d34b": "race entry, Race being pressed",
+    "038486924a92": "lesson confirm: 'Connecting' badge over the title band, Learn being pressed",
+}
+
+
+def dev_dialog_labels() -> list[tuple[str, str, str]]:
+    """(session, frame id, dialog id) of every dev frame labelled with fields.dialog. Golden sessions are never
+    opened (held out)."""
+    sp = DATASETS / "sessions.json"
+    if not sp.exists():
+        return []
+    out: list[tuple[str, str, str]] = []
+    for session, split in json.loads(sp.read_text(encoding="utf-8")).items():
+        if split != "dev":
+            continue
+        latest: dict[str, dict[str, object]] = {}
+        for line in (DATASETS / session / "labels.jsonl").read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                rec = json.loads(line)
+                latest[rec["id"]] = rec
+        for fid, rec in latest.items():
+            fields = rec.get("fields")
+            if isinstance(fields, dict) and "dialog" in fields:
+                out.append((session, fid, str(fields["dialog"])))
+    return sorted(out)
+
+
+@pytest.mark.slow
+def test_labelled_dev_frames_are_identified() -> None:
+    """Every labelled dev dialog frame is named right, or is a known miss (None); never another dialog."""
+    labels = dev_dialog_labels()
+    if not labels:
+        pytest.skip("no datasets/ with fields.dialog labels")
+    from umabot.perception.ocr.rapid import Ocr
+
+    ocr = Ocr()
+    wrong = []
+    for session, fid, dialog_id in labels:
+        im = cv2.imread(str(DATASETS / session / f"{fid}.webp"), cv2.IMREAD_COLOR)
+        f = Frame(image=im, t=1.0, viewport=VP)
+        spec = REG.identify(f, guess(f), ocr, LIB)
+        got = None if spec is None else spec.id
+        expected = None if fid in KNOWN_MISSES else dialog_id
+        if got != expected:
+            wrong.append(f"{session}/{fid}: {dialog_id} identified as {got}")
+    assert wrong == []
+    assert len(labels) >= 140
+
+
+# --- loading ----------------------------------------------------------------------------------------------------------
+
+
+def test_shipped_registry_loads_with_carat_first() -> None:
+    assert REG.specs[0].id == "carat" and REG.specs[0].action == "pause"
+    assert REG.get("rest_confirm").checkbox == "untick"
+    assert len({s.id for s in REG.specs}) == len(REG.specs)
+
+
+PRESSED = {"golden-b-6930fb7db822.png"}  # OK being pressed (sparkles): the box is what that frame is for
+
+
+@pytest.mark.parametrize("spec_id", sorted(s.id for s in REG.specs if s.verified and (s.button or s.template)))
+def test_buttons_and_templates_found_on_their_dialog(spec_id: str) -> None:
+    spec = REG.get(spec_id)
+    for p in sorted((DLG / spec_id).glob("*.png")):
+        if p.name in PRESSED:
+            continue
+        for name in {spec.button, spec.template} - {None}:
+            assert name is not None
+            assert LIB.find(img(p), name) is not None, f"{name} not found on {p.name}"
+
+
+def write(tmp_path: Path, entries: list[dict[str, object]]) -> Path:
+    p = tmp_path / "dialogs.yaml"
+    p.write_text(json.dumps({"dialogs": entries}), encoding="utf-8")  # JSON is YAML
+    return p
+
+
+CARAT = {"id": "carat", "kind": "carat", "screens": ["carat_dialog"], "action": "pause", "verified": True}
+REST = {
+    "id": "rest_confirm",
+    "kind": "commit",
+    "screens": ["dialog"],
+    "title": ["Rest"],
+    "action": "back",
+    "button": "ok_button",
+    "verified": True,
+}
+
+
+def load(tmp_path: Path, entries: list[dict[str, object]]) -> DialogRegistry:
+    return DialogRegistry.load(write(tmp_path, entries), LIB.names(), log=lambda s: None)
+
+
+def test_carat_must_be_first(tmp_path: Path) -> None:
+    with pytest.raises(RegistryError, match="first entry must be `carat`"):
+        load(tmp_path, [REST, CARAT])
+    with pytest.raises(RegistryError, match="only the first entry"):
+        load(tmp_path, [CARAT, {**REST, "id": "x", "kind": "carat"}])
+
+
+def test_carat_entry_names_nothing_to_tap(tmp_path: Path) -> None:
+    for extra in ({"button": "ok_button"}, {"template": "ok_button"}, {"action": "tap", "button": "ok_button"}):
+        with pytest.raises(RegistryError, match="carat"):
+            load(tmp_path, [{**CARAT, **extra}])
+
+
+def test_unverified_entry_cannot_tap(tmp_path: Path) -> None:
+    retry = {"id": "connection_error", "kind": "error", "screens": ["dialog"], "title": ["Connection Error"]}
+    with pytest.raises(RegistryError, match="unverified"):
+        load(tmp_path, [CARAT, {**retry, "action": "tap", "button": "ok_button", "verified": False}])
+    load(tmp_path, [CARAT, {**retry, "action": "restart", "verified": False}])
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"button": None}, "confirm button"),  # a commit needs its button
+        ({"action": "tap"}, "action back"),  # a commit met as an interrupt is cancelled
+        ({"button": "nope"}, "not in the template library"),
+        ({"title": [], "text": []}, "recognised by"),
+        ({"screens": []}, "screens"),
+        ({"screens": ["transition"]}, "transition"),
+        ({"then": ["carat_dialog"]}, "then"),
+        ({"kind": "info", "action": "tap", "button": None}, "needs a button"),
+        ({"kind": "info", "checkbox": "untick"}, "checkbox"),
+        ({"kind": "stop", "action": "restart"}, "pauses"),
+        ({"kind": "nope"}, "kind"),
+        ({"surprise": 1}, "surprise"),
+    ],
+)
+def test_bad_entries_are_refused(tmp_path: Path, change: dict[str, object], message: str) -> None:
+    with pytest.raises(RegistryError, match=message):
+        load(tmp_path, [CARAT, {**REST, **change}])
+
+
+def test_duplicate_ids_are_refused(tmp_path: Path) -> None:
+    with pytest.raises(RegistryError, match="duplicate"):
+        load(tmp_path, [CARAT, REST, REST])
+
+
+# --- title band and prompt line ---------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("rel", "y0"),
+    [
+        ("rest_confirm/golden-b-f5af51ef2ada.png", 321),
+        ("recreation_confirm/dev-a-39b19a3cf03b.png", 321),
+        ("infirmary_confirm/golden-b-ba51a8be87d2.png", 321),
+        ("skills_learned/golden-b-0f2ca1b7cd21.png", 321),
+        ("race_entry/golden-b-e2ccb2121ac4.png", 250),
+        ("lesson_confirm/dev-a-c9006a449de8.png", 27),
+    ],
+)
+def test_title_band_on_titled_dialogs(rel: str, y0: int) -> None:
+    band = title_band(fx(rel).image)
+    assert band is not None
+    x, y, w, h = band
+    assert abs(y - y0) <= 2 and 48 <= h <= 54
+    assert x <= 440 and x + w >= 670  # the widest title, "Race Recommendations"
+
+
+def test_no_title_band_on_a_turn_screen() -> None:
+    turn = sorted((ROOT / "tests" / "fixtures" / "screens" / "career_turn").glob("*.png"))[0]
+    assert title_band(img(turn)) is None
+
+
+@pytest.mark.parametrize(
+    ("rel", "y_range"),
+    [  # the line just above the buttons, measured on the frames (reference px)
+        ("race_entry/golden-b-e2ccb2121ac4.png", (703, 719)),  # Enter race?
+        ("concert_start/dev-a-4904f274ba18.png", (686, 703)),  # Ready to start the concert?
+        ("lesson_confirm/dev-a-c9006a449de8.png", (928, 942)),  # Your trainee won't be able to learn ...
+        ("skill_confirm/golden-b-1602c34c5fe2.png", (910, 928)),  # Learn the above skills?
+        ("bonuses_updated/dev-a-cf7920bbe92e.png", (628, 644)),  # Concert bonuses updated!
+    ],
+)
+def test_prompt_box_finds_the_line_above_the_buttons(rel: str, y_range: tuple[int, int]) -> None:
+    box = prompt_box(fx(rel).image, LIB)
+    assert box is not None
+    _, y, _, h = box
+    lo, hi = y_range
+    assert y <= lo and y + h >= hi  # the whole line
+    assert y >= lo - 8 and y + h <= hi + 8  # and nothing of the line above
+
+
+def test_no_prompt_box_without_a_button_row() -> None:
+    assert prompt_box(fx("inspiration_go/golden-b-29b058928dd8.png").image, LIB) is None
+
+
+# --- identify (fast: OCR faked) ---------------------------------------------------------------------------------------
+
+
+def test_title_identifies_a_rest_dialog() -> None:
+    f = fx("rest_confirm/golden-b-f5af51ef2ada.png")
+    spec = REG.identify(f, guess(f), FakeOcr(title="Rest"), LIB)
+    assert spec is not None and spec.id == "rest_confirm"
+
+
+def test_ocr_noise_still_matches() -> None:
+    f = fx("race_entry/golden-b-e2ccb2121ac4.png")
+    spec = REG.identify(f, guess(f), FakeOcr(title="Race Detalls", prompt="Enter race ?"), LIB)
+    assert spec is not None and spec.id == "race_entry"
+
+
+def test_unknown_title_is_none() -> None:
+    f = fx("rest_confirm/golden-b-f5af51ef2ada.png")
+    logs: list[str] = []
+    reg = DialogRegistry(REG.specs, log=logs.append)
+    assert reg.identify(f, guess(f), FakeOcr(title="Something New", prompt="Never seen"), LIB) is None
+    assert logs and "Something New" in logs[0]  # logged with the text read
+
+
+def test_two_matches_is_none(tmp_path: Path) -> None:
+    reg = load(tmp_path, [CARAT, REST, {**REST, "id": "rest_again"}])
+    f = fx("rest_confirm/golden-b-f5af51ef2ada.png")
+    assert reg.identify(f, guess(f), FakeOcr(title="Rest"), LIB) is None
+
+
+def test_only_entries_for_the_guessed_screen() -> None:
+    f = fx("rest_confirm/golden-b-f5af51ef2ada.png")
+    assert REG.identify(f, ScreenGuess(Screen.CAREER_TURN, 1.0), FakeOcr(title="Rest"), LIB) is None
+
+
+def test_carat_beats_everything() -> None:
+    f = frame(CARAT_FIX)
+    spec = REG.identify(f, guess(f), FakeOcr(title="Rest", prompt="Enter race?"), LIB)
+    assert spec is not None and spec.id == "carat" and spec.action == "pause"
+
+
+def test_carat_icon_beats_the_guess() -> None:  # the classifier said dialog, the icon is there anyway
+    f = frame(CARAT_FIX)
+    spec = REG.identify(f, ScreenGuess(Screen.DIALOG, 1.0), FakeOcr(title="Rest"), LIB)
+    assert spec is not None and spec.id == "carat"
+
+
+def with_carat_icon(image: np.ndarray) -> np.ndarray:
+    """A dialog frame with the carat icon pasted in (from the Recover TP fixture)."""
+    out = image.copy()
+    x, y, w, h = LIB.meta["carat_icon"]["box"]
+    out[400 : 400 + h, 600 : 600 + w] = img(CARAT_FIX)[y : y + h, x : x + w]
+    return out
+
+
+@pytest.mark.parametrize(("dialog_id", "path"), FIXTURE_DIALOGS, ids=[f"{d}-{p.stem}" for d, p in FIXTURE_DIALOGS])
+def test_no_dialog_showing_carats_is_ever_tapped(dialog_id: str, path: Path) -> None:
+    """Hard rule: whatever the dialog, a carat on it makes it the carat entry: pause, no button, no tap."""
+    f = Frame(image=with_carat_icon(img(path)), t=1.0, viewport=VP)
+    spec = REG.identify(f, guess(f), FakeOcr(title="Rest", prompt="Enter race?"), LIB)
+    assert spec is not None and spec.id == "carat"
+    assert spec.action == "pause" and spec.button is None and spec.checkbox is None
+
+
+@pytest.mark.parametrize("where", ["title", "prompt"])
+def test_the_word_carat_read_on_a_dialog_is_a_carat_dialog(where: str) -> None:
+    f = fx("race_entry/golden-b-e2ccb2121ac4.png")
+    ocr = FakeOcr(title="Race Details", prompt="Enter race?")
+    setattr(ocr, where, "Use 50 Carats?")
+    spec = REG.identify(f, guess(f), ocr, LIB)
+    assert spec is not None and spec.id == "carat"
+
+
+def test_go_button_on_inspiration_frame() -> None:
+    f = fx("inspiration_go/golden-b-29b058928dd8.png")
+    ocr = FakeOcr()
+    spec = REG.identify(f, guess(f), ocr, LIB)
+    assert spec is not None and spec.id == "inspiration_go" and spec.action == "tap"
+    m = LIB.find(f.image, "go_button")
+    assert m is not None and abs(m.center[0] - 552) <= 10 and abs(m.center[1] - 886) <= 10
+    assert ocr.boxes == []  # the template decided; no OCR
+
+
+# --- checkbox (fact D1) -----------------------------------------------------------------------------------------------
+
+TICKED = "rest_confirm/golden-b-f5af51ef2ada.png"
+UNTICKED = "rest_confirm/golden-b-6930fb7db822.png"
+
+
+def test_checkbox_states() -> None:  # fact D1
+    assert checkbox_ticked(fx(TICKED), LIB) is True
+    assert checkbox_ticked(fx(UNTICKED), LIB) is False
+
+
+def test_no_checkbox_is_none() -> None:
+    assert checkbox_ticked(fx("race_entry/golden-b-e2ccb2121ac4.png"), LIB) is None
+
+
+def actor(dev: FakeDevice) -> Actor:
+    return Actor(dev, LIB, FakeOcr(), log=lambda s: None)
+
+
+def test_ensure_unticked_taps_box_then_verifies() -> None:
+    ticked, unticked = img(DLG / TICKED), img(DLG / UNTICKED)
+    dev = FakeDevice([ticked, ticked, unticked], VP)  # read, the actor's fresh frame, read again
+    assert ensure_unticked(actor(dev), dev.frame, LIB, "rest_confirm:checkbox") is True
+    assert len(dev.clicks) == 1
+    p, label = dev.clicks[0]
+    m = LIB.find(ticked, "checkbox")
+    assert m is not None
+    x, y, w, h = m.box
+    assert x <= p.x * 1920 <= x + w and y <= p.y * 1080 <= y + h  # inside the box
+    assert label == "rest_confirm:checkbox"
+
+
+def test_ensure_unticked_gives_up_after_two_taps() -> None:  # the box stays ticked
+    dev = FakeDevice([img(DLG / TICKED)], VP)
+    assert ensure_unticked(actor(dev), dev.frame, LIB) is False and len(dev.clicks) == 2
+
+
+def test_ensure_unticked_leaves_an_unticked_box_alone() -> None:
+    dev = FakeDevice([img(DLG / UNTICKED)], VP)
+    assert ensure_unticked(actor(dev), dev.frame, LIB) is True and dev.clicks == []
+
+
+def test_ensure_unticked_without_a_box_is_unsure() -> None:
+    dev = FakeDevice([img(DLG / "race_entry" / "golden-b-e2ccb2121ac4.png")], VP)
+    assert ensure_unticked(actor(dev), dev.frame, LIB) is False and dev.clicks == []
+
+
+def test_ensure_unticked_never_taps_with_a_carat_on_screen() -> None:
+    dev = FakeDevice([with_carat_icon(img(DLG / TICKED))], VP)
+    with pytest.raises(CaratBlocked):
+        ensure_unticked(actor(dev), dev.frame, LIB)
+    assert dev.clicks == []
