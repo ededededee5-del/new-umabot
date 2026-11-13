@@ -1,0 +1,69 @@
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from umabot.perception.dataset import Dataset
+
+
+def img(seed: int) -> np.ndarray:
+    return np.random.default_rng(seed).integers(0, 255, (108, 192, 3), dtype=np.uint8)
+
+
+def test_round_trip_is_lossless(tmp_path: Path) -> None:
+    ds = Dataset(tmp_path)
+    a = img(1)
+    rec = ds.add(a, session="dev-a", split="dev", t=1.0)
+    assert rec is not None
+    assert np.array_equal(ds.image(rec.id), a)
+    assert (tmp_path / "dev-a" / f"{rec.id}.webp").exists()
+
+
+def test_same_pixels_stored_once(tmp_path: Path) -> None:
+    ds = Dataset(tmp_path)
+    assert ds.add(img(1), session="dev-a", split="dev", t=1.0) is not None
+    assert ds.add(img(1), session="dev-a", split="dev", t=2.0) is None
+    assert len(ds.frames()) == 1
+
+
+def test_label_overrides_prediction(tmp_path: Path) -> None:
+    ds = Dataset(tmp_path)
+    rec = ds.add(img(1), session="dev-a", split="dev", t=1.0, screen_pred="home", confidence=0.9, pred={"sp": 191})
+    assert rec is not None and rec.screen is None and rec.verified is False
+    out = ds.label(rec.id, screen="career_turn", fields={"sp": 190})
+    assert out.screen == "career_turn" and out.fields == {"sp": 190} and out.verified and out.screen_pred == "home"
+    again = Dataset(tmp_path).frames()[0]  # reloaded from disk: the last line per id wins
+    assert again.screen == "career_turn" and again.fields == {"sp": 190}
+
+
+def test_frames_filter_by_split_screen_session(tmp_path: Path) -> None:
+    ds = Dataset(tmp_path)
+    a = ds.add(img(1), session="dev-a", split="dev", t=1.0, screen_pred="home")
+    b = ds.add(img(2), session="golden-b", split="golden", t=2.0, screen_pred="home")
+    assert a and b
+    ds.label(b.id, screen="career_turn")
+    assert [r.id for r in ds.frames(split="golden")] == [b.id]
+    assert [r.id for r in ds.frames(session="dev-a")] == [a.id]
+    assert [r.id for r in ds.frames(screen="career_turn")] == [b.id]
+    assert ds.sessions() == {"dev-a": "dev", "golden-b": "golden"}
+
+
+def test_session_split_is_fixed(tmp_path: Path) -> None:
+    ds = Dataset(tmp_path)
+    ds.add(img(1), session="dev-a", split="dev", t=1.0)
+    with pytest.raises(ValueError, match="dev-a"):
+        ds.add(img(2), session="dev-a", split="golden", t=2.0)
+
+
+def test_dev_never_returns_golden(tmp_path: Path) -> None:  # Review Focus 5
+    ds = Dataset(tmp_path)
+    for i in range(3):
+        ds.add(img(i), session="golden-b", split="golden", t=float(i))
+    ds.add(img(9), session="dev-a", split="dev", t=9.0)
+    assert all(r.split == "dev" for r in ds.frames(split="dev"))
+    assert len(ds.frames(split="dev")) == 1
+
+
+def test_bad_split_rejected(tmp_path: Path) -> None:
+    with pytest.raises(ValueError):
+        Dataset(tmp_path).add(img(1), session="x", split="train", t=1.0)

@@ -13,3 +13,4 @@ umabot/app/web/icon.ico
 config/app_settings.json
 umabot/app/web/user/
 *.egg-info/
+datasets/
