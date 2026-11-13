@@ -125,7 +125,7 @@ class Capturer:
         self.cfg = cfg
         self.clock = clock
         self.log = log
-        self._viewport: Viewport | None = None
+        self.viewport: Viewport | None = None  # where the last frame sat on screen
 
     def _usable(self, src: FrameSource, client: Rect, name: str) -> tuple[np.ndarray, float] | None:
         try:
@@ -150,7 +150,7 @@ class Capturer:
         if got is None:
             raise GameUnavailable("no fresh frame from either capture method")
         img, t = got
-        if self._viewport is None or self._viewport.client != client:
-            self._viewport = detect_viewport(img, client)
-        g = self._viewport.game
-        return Frame(image=img[g.top : g.top + g.height, g.left : g.left + g.width], t=t, viewport=self._viewport)
+        if self.viewport is None or self.viewport.client != client:
+            self.viewport = detect_viewport(img, client)
+        g = self.viewport.game
+        return Frame(image=img[g.top : g.top + g.height, g.left : g.left + g.width], t=t, viewport=self.viewport)

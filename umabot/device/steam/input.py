@@ -1,0 +1,157 @@
+"""Mouse input on Steam (ADR 0005). Ported from the first build (umabot/platform/input.py).
+
+Before every click: stop/pause keys, the corner failsafe, owner activity (the cursor moved since the bot's own last
+click), the game in front, and the click point belonging to the game. Any failure clicks nothing.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import math
+import random
+import time
+from collections.abc import Callable
+from ctypes import wintypes
+from typing import Protocol
+
+from umabot.core.config import InputConfig, SafetyConfig
+from umabot.device.port import OwnerActivity, StopRequested
+
+_INPUT_MOUSE = 0
+_MOVE, _LEFTDOWN, _LEFTUP, _ABSOLUTE, _VIRTUALDESK = 0x0001, 0x0002, 0x0004, 0x8000, 0x4000
+
+
+class _MOUSEINPUT(ctypes.Structure):
+    _fields_ = [
+        ("dx", wintypes.LONG),
+        ("dy", wintypes.LONG),
+        ("mouseData", wintypes.DWORD),
+        ("dwFlags", wintypes.DWORD),
+        ("time", wintypes.DWORD),
+        ("dwExtraInfo", ctypes.c_size_t),
+    ]
+
+
+class _INPUT(ctypes.Structure):
+    class _U(ctypes.Union):
+        _fields_ = [("mi", _MOUSEINPUT), ("_pad", ctypes.c_byte * 32)]
+
+    _anonymous_ = ("u",)
+    _fields_ = [("type", wintypes.DWORD), ("u", _U)]
+
+
+class Sender(Protocol):
+    def cursor_pos(self) -> tuple[int, int]: ...
+    def screen_size(self) -> tuple[int, int]: ...
+    def click(self, x: int, y: int) -> None: ...
+
+
+class ClickWindow(Protocol):
+    def focus(self, settle_s: float = 0.0) -> bool: ...
+    def owns_point(self, x: int, y: int) -> bool: ...
+
+
+class Checks(Protocol):
+    def check(self) -> None: ...
+
+
+class SendInputSender:
+    """Real mouse via Win32 SendInput (moves the actual cursor)."""
+
+    def __init__(self) -> None:
+        self.user32 = ctypes.windll.user32
+
+    def cursor_pos(self) -> tuple[int, int]:
+        pt = wintypes.POINT()
+        self.user32.GetCursorPos(ctypes.byref(pt))
+        return pt.x, pt.y
+
+    def screen_size(self) -> tuple[int, int]:
+        return int(self.user32.GetSystemMetrics(0)), int(self.user32.GetSystemMetrics(1))
+
+    def _send(self, x: int, y: int, flags: int) -> None:
+        vx, vy = self.user32.GetSystemMetrics(76), self.user32.GetSystemMetrics(77)
+        vw, vh = self.user32.GetSystemMetrics(78), self.user32.GetSystemMetrics(79)
+        nx = round((x - vx) * 65535 / max(vw - 1, 1))
+        ny = round((y - vy) * 65535 / max(vh - 1, 1))
+        inp = _INPUT(type=_INPUT_MOUSE)
+        inp.mi = _MOUSEINPUT(nx, ny, 0, flags | _ABSOLUTE | _VIRTUALDESK, 0, 0)
+        self.user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(_INPUT))
+
+    def click(self, x: int, y: int) -> None:
+        self._send(x, y, _MOVE)
+        time.sleep(0.03)
+        self._send(x, y, _MOVE | _LEFTDOWN)
+        time.sleep(0.05)
+        self._send(x, y, _MOVE | _LEFTUP)
+
+
+class SendInputMouse:
+    def __init__(
+        self,
+        window: ClickWindow,
+        safety: SafetyConfig,
+        input_cfg: InputConfig,
+        controls: Checks,
+        sender: Sender | None = None,
+        rng: random.Random | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        log: Callable[[str], None] = print,
+    ) -> None:
+        self.window = window
+        self.safety = safety
+        self.input_cfg = input_cfg
+        self.controls = controls
+        self.sender = sender or SendInputSender()
+        self.rng = rng or random.Random()
+        self.sleep = sleep
+        self.log = log
+        self.gate: Callable[[], bool] | None = None  # False = drop the click (e.g. the app switched to dry run)
+        self._last_cursor: tuple[int, int] | None = None
+
+    def reset_owner_reference(self) -> None:
+        """Forget where the bot left the cursor (call after the owner resumes the bot)."""
+        self._last_cursor = None
+
+    def _check_failsafe(self, x: int, y: int) -> None:
+        w, h = self.sender.screen_size()
+        m = self.safety.failsafe_corner_px
+        if (x <= m or x >= w - 1 - m) and (y <= m or y >= h - 1 - m):
+            raise StopRequested("failsafe corner")
+
+    def _check_owner(self, x: int, y: int) -> None:
+        if self._last_cursor is None:
+            return
+        lx, ly = self._last_cursor
+        if math.hypot(x - lx, y - ly) > self.safety.owner_move_px:
+            raise OwnerActivity(f"the mouse moved from {lx},{ly} to {x},{y}: you are using it, so the bot paused")
+
+    def click(self, screen_xy: tuple[int, int], label: str) -> None:
+        self.controls.check()
+        cx, cy = self.sender.cursor_pos()
+        self._check_failsafe(cx, cy)
+        self._check_owner(cx, cy)
+        if not self.window.focus(settle_s=self.input_cfg.focus_settle_s):
+            raise StopRequested("the game window could not be brought to the front")
+        x, y = screen_xy
+        if not self.window.owns_point(x, y):
+            raise StopRequested(f"the game is covered by another window at {x},{y}")
+        if self.gate is not None and not self.gate():
+            self.log(f"click {label} dropped: switched to dry run")
+            return
+        self.log(f"click {label} at {x},{y}")
+        self.sender.click(x, y)
+        self._last_cursor = (x, y)
+        self.sleep(self.rng.uniform(self.input_cfg.min_delay_s, self.input_cfg.max_delay_s))
+
+
+class DryRunMouse:
+    """Records what would be clicked; never sends input."""
+
+    def __init__(self, log: Callable[[str], None] = lambda s: None) -> None:
+        self.clicks: list[tuple[tuple[int, int], str]] = []
+        self.log = log
+
+    def click(self, screen_xy: tuple[int, int], label: str) -> None:
+        self.clicks.append((screen_xy, label))
+        self.log(f"dry click {label} at {screen_xy[0]},{screen_xy[1]}")
