@@ -17,6 +17,7 @@ LIB = ROOT / "assets" / "templates"
 # never a failure; list `transition` only for an anchor that exists to recognise one (a splash used as a forbid).
 EXPECTED = {
     "back_button": {"lessons", "race_list", "skill_list", "training_preview"},
+    "bond_max": {"training_preview"},  # only frames with a maxed card in the first slot
     "cancel_button": {"continue_career", "dialog"},
     "carat_icon": {"carat_dialog"},
     "choices_title": {"event_choice"},

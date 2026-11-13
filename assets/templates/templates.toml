@@ -167,3 +167,8 @@ search = [255, 495, 240, 105]
 box = [347, 930, 100, 60]
 threshold = 0.85
 search = [310, 900, 180, 120]
+
+[bond_max]  # gold "MAX" plate that replaces a card's bond gauge when the bond is maxed, golden-b 7266da (dev)
+box = [866, 228, 50, 18]
+threshold = 0.75  # dev: MAX cards 0.915-1.0, every other card slot <= 0.37
+search = [846, 218, 90, 40]  # first card slot; readers pass one slot at a time (pitch 97 px)
