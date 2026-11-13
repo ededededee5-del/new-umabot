@@ -104,3 +104,17 @@ def test_game_not_found_is_a_clear_error(monkeypatch: pytest.MonkeyPatch, tmp_pa
 
 def test_rss_reading_is_real() -> None:
     assert 10 < cli._rss_mb() < 4096  # this Python process uses tens of MB
+
+
+def test_record_saves_frames_to_the_dataset(
+    fake: dict[str, object], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", tmp_path / "ds")
+    args = ["record", "dev-x", "--split", "dev", "--minutes", "0.01", "--config", cfg_file(tmp_path, True)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 0, result.output
+    from umabot.perception.dataset import Dataset
+
+    recs = Dataset(tmp_path / "ds").frames(session="dev-x")
+    assert len(recs) == 1 and recs[0].screen_pred == "career_turn"
+    assert "saved 1 frame" in result.output

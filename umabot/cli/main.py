@@ -27,6 +27,7 @@ app = typer.Typer(no_args_is_help=True, add_completion=False, help="Umabot: Umam
 ConfigOpt = Annotated[Path, typer.Option("--config", help="Path to umabot.yaml")]
 DEFAULT_CONFIG = ROOT / "config" / "umabot.yaml"
 RUNS_DIR_OVERRIDE: Path | None = None  # tests point run folders somewhere temporary
+DATASETS_DIR_OVERRIDE: Path | None = None  # and the frame dataset
 LIVE_REFUSED = "Live clicks are off (safety.dry_run is true in config/umabot.yaml)."
 
 
@@ -39,6 +40,7 @@ class Session:
     device: Device
     actor: Actor
     close: Callable[[], None]
+    stopped: Callable[[], bool] = lambda: False  # the stop key was pressed
 
 
 def open_session(cfg: UmabotConfig, live: bool) -> Session:
@@ -83,7 +85,7 @@ def open_session(cfg: UmabotConfig, live: bool) -> Session:
 
     if wgc is not None:
         time.sleep(0.3)  # let the first WGC frame arrive
-    return Session(device=device, actor=actor, close=close)
+    return Session(device=device, actor=actor, close=close, stopped=lambda: controls.stopped)
 
 
 def _load(path: Path) -> UmabotConfig:
@@ -235,3 +237,33 @@ def capture(
                 time.sleep(every)
     finally:
         s.close()
+
+
+@app.command()
+def record(
+    session: str,
+    split: Annotated[str, typer.Option(help="dev or golden (fixed per session)")] = "dev",
+    minutes: float = 60.0,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Save a frame to the dataset whenever the screen changes, with the classifier's guess. Never clicks."""
+    from umabot.perception.classify.screens import classify, load_rules
+    from umabot.perception.dataset import Dataset
+    from umabot.perception.match.templates import TemplateLibrary
+    from umabot.perception.recorder import Recorder
+
+    cfg = _load(config)
+    templates = cfg.paths.templates_dir if cfg.paths.templates_dir.is_absolute() else ROOT / cfg.paths.templates_dir
+    lib = TemplateLibrary(templates)
+    rules = load_rules(ROOT / "config" / "screens.yaml")
+    ds = Dataset(DATASETS_DIR_OVERRIDE or ROOT / "datasets")
+    s = _session(cfg, live=False)
+    try:
+        rec = Recorder(s.device, ds, session, split, lambda f: classify(f, lib, rules), log=typer.echo)
+        n = rec.run(minutes, stop=s.stopped)
+    except ValueError as e:
+        typer.echo(str(e))
+        raise typer.Exit(1) from e
+    finally:
+        s.close()
+    typer.echo(f"saved {n} frame{'s' if n != 1 else ''} to session {session} ({split})")
