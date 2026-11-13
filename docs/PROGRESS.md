@@ -28,6 +28,7 @@ Milestones from [the restart design](superpowers/specs/2026-11-12-restart-design
 
 Owner decisions, 2026-11-13:
 - **M4 targets Our Grand Concert, not URA.** It's the owner's main scenario, and all perception data is Grand Concert.
+- **What "good" means:** consistent S (rating ≥ 14,500) and S+ (≥ 15,900) on Grand Concert careers. This is M4 and M6's success measure: median final rating over a benchmark set of careers.
 - **URA, Unity Cup, Make a New Track and Grand Masters (M8) reuse other bots' code from uma_ref.** The owner calls
   them lower priority ("get us lower rank umas"). The CLAUDE.md licence rule still applies: MIT code may be copied
   with attribution; GPL and unlicensed code is ideas only.
