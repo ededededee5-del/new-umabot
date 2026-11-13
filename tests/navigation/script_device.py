@@ -3,7 +3,8 @@
 `ScriptDevice` shows named states as images (fixture frames, or a list of images it cycles through: an animation).
 An input moves the game to another state when `moves` has `(state, input label)` for it (a key also matches
 `(state, "escape")`); otherwise it changes nothing. `ignore` makes the game drop an input label a number of times.
-`lead_in` shows changing frames for some seconds before a state appears; `after` moves a state on by itself (loading).
+`lead_in` shows changing frames for some seconds before a state appears; `after` moves a state on by itself after
+some seconds (loading), `after_frames` after it has shown some frames (a panel sliding in right after a look).
 Every input is recorded: `clicks`, `keys`, `labels` (every label in order) and `input_times` (label -> clock time of
 its latest input).
 
@@ -56,6 +57,7 @@ class ScriptDevice:
         start_lead_in_s: float = 0.0,
         ignore: Mapping[str, int] | None = None,
         after: Mapping[str, tuple[float, str]] | None = None,
+        after_frames: Mapping[str, tuple[int, str]] | None = None,
         viewport: Viewport = VP,
     ) -> None:
         self.states = {k: [v] if isinstance(v, np.ndarray) else list(v) for k, v in states.items()}
@@ -64,6 +66,7 @@ class ScriptDevice:
         self.lead_in = dict(lead_in or {})
         self.ignore = dict(ignore or {})
         self.after = dict(after or {})
+        self.after_frames = dict(after_frames or {})
         self.viewport = viewport
         self.clicks: list[tuple[NormPoint, str]] = []
         self.keys: list[tuple[str, str]] = []
@@ -74,6 +77,8 @@ class ScriptDevice:
         self._entered = self.clock.now()
         self._lead_until = self._entered + start_lead_in_s
         self._i = 0
+        self._served = 0  # frames shown since the current state was entered
+        self.frames_served = 0  # frames shown in all
         self._ids = {id(img): name for name, imgs in self.states.items() for img in imgs}
 
     def frame(self) -> Frame:
@@ -82,17 +87,24 @@ class ScriptDevice:
             secs, nxt = self.after[self.state]
             if now >= self._entered + secs:
                 self._go(nxt, self._entered + secs)
+        if self.state in self.after_frames:
+            count, nxt = self.after_frames[self.state]
+            if self._served >= count:
+                self._go(nxt, now)
         if now < self._lead_until:
             pool: Sequence[np.ndarray] = changing_frames()
         else:
             pool = self.states[self.state]
         img = pool[self._i % len(pool)]
         self._i += 1
+        self._served += 1
+        self.frames_served += 1
         return Frame(image=img, t=now, viewport=self.viewport)
 
     def _go(self, state: str, t: float) -> None:
         self.state = state
         self._entered = t
+        self._served = 0
         self._lead_until = t + self.lead_in.get(state, 0.0)
 
     def force(self, state: str) -> None:

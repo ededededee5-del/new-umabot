@@ -353,6 +353,32 @@ def test_change_edge_arrives_on_a_new_frame(tmp_path: Path) -> None:
     assert r.dev.clicks == [(ref_to_norm(555, 880), "advance_event")]
 
 
+def test_advance_tap_only_on_a_still_event_dialogue(tmp_path: Path) -> None:
+    # Live, golden-f: an advance tap on the text box landed on a choice row when the choice panel slid in under it.
+    r = rig(tmp_path, "event", {("event", "advance_event"): "event2"}, start_lead_in_s=1.0)
+    r.nav.run("advance_event")
+    assert r.dev.clicks == [(ref_to_norm(555, 880), "advance_event")]
+    assert r.dev.input_times["advance_event"] >= 1.0 + CFG.still_s  # never within still_s of the screen changing
+
+
+def test_no_advance_tap_when_the_choices_slide_in_before_it(tmp_path: Path) -> None:
+    probe = rig(tmp_path, "event")
+    probe.nav.observe()
+    looked = probe.dev.frames_served  # frames the navigator needs before it decides
+    # The choice panel arrives on the very next frame, between the look and the tap.
+    r = rig(tmp_path, "event", {("event", "advance_event"): "event2"}, after_frames={"event": (looked, "choice")})
+    with pytest.raises(NavError, match="no_path"):
+        r.nav.run("advance_event")
+    assert no_input(r.dev)
+
+
+def test_no_advance_tap_on_event_choice(tmp_path: Path) -> None:
+    r = rig(tmp_path, "choice", {("choice", "advance_event"): "turn"})
+    with pytest.raises(NavError, match="no_path"):
+        r.nav.run("advance_event")
+    assert no_input(r.dev)
+
+
 def test_change_edge_needs_a_new_frame(tmp_path: Path) -> None:  # src is in dst: the same frame isn't arrival
     r = rig(tmp_path, "event", ignore={"advance_event": 99})
     with pytest.raises(NavError, match="no_effect"):
