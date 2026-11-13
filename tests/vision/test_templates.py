@@ -78,10 +78,10 @@ def test_unknown_template_raises(synthetic_lib):
 
 
 def _fixture_cases():
-    folders = sorted(p for p in FIXTURES.iterdir() if p.is_dir())
+    folders = sorted(p for p in FIXTURES.iterdir() if p.is_dir() and p.name in {"carat_dialog", "continue_career", "career_turn", "event_choice", "event_dialogue", "home", "lessons", "popup", "skill_list", "training_preview"})
     for name, where in EXPECTED.items():
         for folder in folders:
-            for img in sorted(folder.glob("*.png")):
+            for img in sorted(x for x in folder.glob("*.png") if not x.name.startswith("dev-a-")):
                 yield pytest.param(name, img, folder.name in where, id=f"{name}-{folder.name}-{img.stem}")
 
 

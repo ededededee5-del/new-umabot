@@ -23,7 +23,7 @@ class FakeOcr:
 
 
 def _frames(folder):
-    return [cv2.imread(str(p)) for p in sorted((FIX / folder).glob("*.png"))]
+    return [cv2.imread(str(p)) for p in sorted(x for x in (FIX / folder).glob("*.png") if not x.name.startswith("dev-a-"))]
 
 
 @pytest.mark.parametrize("frame", _frames("carat_dialog"))

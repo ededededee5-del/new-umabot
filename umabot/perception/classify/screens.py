@@ -11,10 +11,11 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
+import numpy as np
 import yaml
 
 from umabot.device.port import Frame
-from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.match.templates import TemplateLibrary, to_reference
 
 
 class Screen(StrEnum):
@@ -27,7 +28,14 @@ class Screen(StrEnum):
     SKILL_LIST = "skill_list"
     LESSONS = "lessons"
     CAREER_TURN = "career_turn"
+    RACE_DAY = "race_day"
     RACE_LIST = "race_list"
+    PADDOCK = "paddock"
+    RACE_PLACING = "race_placing"  # the big 1st/2nd splash; tap when TAP shows
+    RESULT = "result"  # any screen whose way on is a big "Next" button (race results, goals, concert results)
+    DIALOG = "dialog"  # a modal with Cancel (Rest, Recreation, Race Details, Lessons and concert confirmations)
+    CONCERT = "concert"
+    CONCERT_LIVE = "concert_live"
     HOME = "home"
     TITLE = "title"
     LOADING = "loading"
@@ -43,11 +51,27 @@ class ScreenRule:
     overlaps: tuple[Screen, ...] = ()
 
 
+def dialogue_box_score(img: np.ndarray) -> float:
+    """Share of near-white pixels in a strip just inside the left edge of the event text box (0..1).
+    Measured on dev-a fixtures: event text 0.76-0.77; every other Career-header screen <= 0.47."""
+    strip = to_reference(img)[800:940, 272:300]
+    return float((strip.min(axis=2) >= 225).mean())
+
+
+# Named colour features usable in rules like templates: name -> scoring function (0..1).
+FEATURES = {"dialogue_box": dialogue_box_score}
+
+
 @dataclass(frozen=True)
 class ScreenGuess:
     screen: Screen
     confidence: float
     scores: dict[str, float] = field(default_factory=dict)  # anchor -> score, plus "ambiguous_with:<screen>" entries
+
+
+def load_feature_thresholds(path: Path) -> dict[str, float]:
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return {k: float(v) for k, v in (data.get("features") or {}).items()}
 
 
 def load_rules(path: Path) -> list[ScreenRule]:
@@ -66,13 +90,24 @@ def load_rules(path: Path) -> list[ScreenRule]:
     return rules
 
 
-def classify(frame: Frame, lib: TemplateLibrary, rules: list[ScreenRule]) -> ScreenGuess:
+def classify(
+    frame: Frame, lib: TemplateLibrary, rules: list[ScreenRule], features: dict[str, float] | None = None
+) -> ScreenGuess:
+    """`features` maps a FEATURES name to its threshold (from screens.yaml); defaults to 0.65 each."""
+    feats = features if features is not None else dict.fromkeys(FEATURES, 0.65)
     scores: dict[str, float | None] = {}
+
+    def threshold(name: str) -> float:
+        return feats[name] if name in FEATURES else float(lib.meta[name]["threshold"])
 
     def score(name: str) -> float | None:
         if name not in scores:
-            m = lib.find(frame.image, name)
-            scores[name] = None if m is None else m.score
+            if name in FEATURES:
+                s = FEATURES[name](frame.image)
+                scores[name] = s if s >= feats.get(name, 0.65) else None
+            else:
+                m = lib.find(frame.image, name)
+                scores[name] = None if m is None else m.score
         return scores[name]
 
     def matches(rule: ScreenRule) -> bool:
@@ -83,7 +118,7 @@ def classify(frame: Frame, lib: TemplateLibrary, rules: list[ScreenRule]) -> Scr
             continue
         margins = []
         for n in rule.need:
-            thr = float(lib.meta[n]["threshold"])
+            thr = threshold(n)
             s = score(n)
             assert s is not None
             margins.append((s - thr) / (1.0 - thr))

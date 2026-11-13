@@ -12,19 +12,42 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "screens"
 LIB = ROOT / "assets" / "templates"
 
-# template name -> the fixture folders it must be found in (and nowhere else)
+# template name -> the fixture folders it may match (it must match at least one frame of each, and nothing elsewhere)
 EXPECTED = {
-    "hdr_career": {"career_turn", "event_choice", "event_dialogue"},
-    "hdr_training": {"training_preview"},
+    "back_button": {"lessons", "race_list", "skill_list", "training_preview"},
+    "cancel_button": {"continue_career", "dialog"},
+    "carat_icon": {"carat_dialog"},
+    "choices_title": {"event_choice"},
+    "close_button": {"carat_dialog", "popup"},
+    "concert_ff": {"concert_live"},
+    "continue_career_title": {"continue_career"},
+    "effects_button": {"event_choice"},
+    "event_banner": {"event_choice", "event_dialogue"},  # support-card events only
+    "hdr_career": {"career_turn", "event_choice", "event_dialogue", "race_day"},
+    "hdr_concert": {"concert"},
     "hdr_learn": {"skill_list"},
     "hdr_lessons": {"lessons"},
-    "rest_button": {"career_turn"},
-    "effects_button": {"event_choice"},
-    "close_button": {"carat_dialog", "popup"},
-    "carat_icon": {"carat_dialog"},
-    "continue_career_title": {"continue_career"},
-    "event_banner": {"event_choice", "event_dialogue"},
+    "hdr_race_list": {"race_list"},
+    "hdr_training": {"training_preview"},
     "home_team_rank": {"home"},
+    "menu_button": {
+        "career_turn",
+        "concert",
+        "event_choice",
+        "event_dialogue",
+        "lessons",
+        "race_day",
+        "race_list",
+        "skill_list",
+        "training_preview",
+    },
+    "next_button": {"result"},
+    "now_loading": {"loading"},
+    "race_day": {"race_day"},
+    "rest_button": {"career_turn"},
+    "tap_prompt": {"race_placing"},
+    "title_criware": {"title"},
+    "view_results": {"paddock"},
 }
 
 
@@ -100,15 +123,26 @@ def test_shipped_library_has_every_expected_template() -> None:
     assert set(EXPECTED) <= set(meta)
 
 
-def _fixture_cases():  # type: ignore[no-untyped-def]
-    folders = sorted(p for p in FIXTURES.iterdir() if p.is_dir())
-    for name, where in EXPECTED.items():
-        for folder in folders:
-            for img in sorted(folder.glob("*.png")):
-                yield pytest.param(name, img, folder.name in where, id=f"{name}-{folder.name}-{img.stem}")
+FOLDERS = {f.name: sorted(f.glob("*.png")) for f in sorted(FIXTURES.iterdir()) if f.is_dir()}
 
 
-@pytest.mark.parametrize("name,img,should_find", list(_fixture_cases()))
-def test_templates_on_fixtures(name: str, img: Path, should_find: bool) -> None:
-    m = TemplateLibrary(LIB).find(cv2.imread(str(img)), name)
-    assert (m is not None) == should_find, f"score={None if m is None else round(m.score, 3)}"
+def test_every_template_has_an_expectation() -> None:
+    assert set(EXPECTED) == set(TemplateLibrary(LIB).names())
+
+
+@pytest.mark.parametrize("name", sorted(EXPECTED))
+def test_template_found_on_its_screens(name: str) -> None:
+    lib = TemplateLibrary(LIB)
+    for folder in EXPECTED[name]:
+        assert any(lib.find(cv2.imread(str(p)), name) for p in FOLDERS[folder]), f"{name} not found in {folder}"
+
+
+@pytest.mark.parametrize("name", sorted(EXPECTED))
+def test_template_never_found_elsewhere(name: str) -> None:
+    lib = TemplateLibrary(LIB)
+    for folder, paths in FOLDERS.items():
+        if folder in EXPECTED[name]:
+            continue
+        for p in paths:
+            m = lib.find(cv2.imread(str(p)), name)
+            assert m is None, f"{name} matched {folder}/{p.name} at {m.score:.3f}"

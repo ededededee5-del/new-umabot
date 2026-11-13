@@ -52,3 +52,68 @@ search = [236, 0, 174, 86]
 box = [290, 800, 120, 80]
 threshold = 0.85
 search = [250, 760, 200, 160]
+
+[choices_title]  # from dev-a frame 13e50cbd826e
+box = [1300, 38, 115, 36]
+threshold = 0.85
+search = [1080, 0, 560, 120]
+
+[menu_button]  # from dev-a frame ae41db68271e
+box = [862, 1015, 62, 52]
+threshold = 0.85
+search = [830, 985, 130, 95]
+
+[race_day]  # from dev-a frame 015a79d9a230; 0.75: the banner glows (real race-day frames scored 0.76-0.83)
+box = [500, 820, 150, 50]
+threshold = 0.75
+search = [460, 780, 230, 130]
+
+[cancel_button]  # from dev-a frame 2f7ee819c449
+box = [370, 688, 100, 30]
+threshold = 0.85
+search = [150, 0, 810, 1080]
+
+[hdr_race_list]  # from dev-a frame 864c3dbbe5eb
+box = [152, 4, 95, 24]
+threshold = 0.85
+search = [112, 0, 175, 68]
+
+[view_results]  # from dev-a frame 44f31707739c
+box = [395, 968, 130, 42]
+threshold = 0.85
+search = [355, 930, 210, 120]
+
+[next_button]  # from dev-a frame b06c1656781b
+box = [515, 925, 80, 32]
+threshold = 0.85
+search = [430, 880, 250, 150]
+
+[hdr_concert]  # from dev-a frame d70ff2017956
+box = [152, 4, 95, 24]
+threshold = 0.85
+search = [112, 0, 175, 68]
+
+[concert_ff]  # from dev-a frame 7724fe060052
+box = [870, 1000, 60, 55]
+threshold = 0.85
+search = [830, 960, 130, 120]
+
+[title_criware]  # from dev-a frame b87ddb7f7fb5
+box = [48, 960, 90, 92]
+threshold = 0.85
+search = [10, 920, 170, 160]
+
+[now_loading]  # from dev-a frame 46e9ab28d5f6
+box = [700, 1020, 200, 50]
+threshold = 0.85
+search = [620, 980, 340, 100]
+
+[tap_prompt]  # from dev-a frame 9c3fd615ec52; blinks, so only some placing frames show it
+box = [500, 876, 92, 34]
+threshold = 0.85
+search = [440, 840, 220, 100]
+
+[back_button]  # from dev-a frame 53c188f95348 (training screen)
+box = [180, 1020, 86, 36]
+threshold = 0.85
+search = [140, 980, 170, 100]

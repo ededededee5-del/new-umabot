@@ -1,16 +1,30 @@
 # Screen identification rules (ADR 0006), checked top to bottom; the first rule whose anchors are all present wins.
-# need:     templates that must all match (names from assets/templates/templates.toml)
-# forbid:   templates that must not match
+# need:     anchors that must all match (template names from assets/templates/templates.toml, or a feature below)
+# forbid:   anchors that must not match
 # overlaps: later rules that are expected to match too (they don't lower confidence)
 # carat_dialog must stay first: the carat guard depends on it.
+features:
+  dialogue_box: 0.65   # share of white pixels inside the event text box's left edge (events 0.76+, others <= 0.47)
 rules:
-  - {screen: carat_dialog, need: [carat_icon], overlaps: [popup]}
-  - {screen: continue_career, need: [continue_career_title], overlaps: [popup]}
+  - {screen: carat_dialog, need: [carat_icon], overlaps: [popup, dialog]}
+  - {screen: continue_career, need: [continue_career_title], overlaps: [popup, dialog]}
   - {screen: popup, need: [close_button]}
+  - {screen: dialog, need: [cancel_button]}
+  - {screen: title, need: [title_criware]}
+  - {screen: loading, need: [now_loading]}
+  - {screen: event_choice, need: [choices_title], overlaps: [event_choice, event_dialogue]}
   - {screen: event_choice, need: [hdr_career, effects_button], overlaps: [event_dialogue]}
-  - {screen: training_preview, need: [hdr_training]}
+  - {screen: event_dialogue, need: [hdr_training, dialogue_box], overlaps: [training_preview]}
+  - {screen: training_preview, need: [hdr_training, back_button]}  # animations keep the header, not Back
   - {screen: skill_list, need: [hdr_learn]}
   - {screen: lessons, need: [hdr_lessons]}
+  - {screen: race_list, need: [hdr_race_list]}
+  - {screen: concert_live, need: [concert_ff]}
+  - {screen: concert, need: [hdr_concert]}
+  - {screen: paddock, need: [view_results]}
+  - {screen: race_placing, need: [tap_prompt]}
+  - {screen: result, need: [next_button]}
+  - {screen: race_day, need: [hdr_career, race_day]}
   - {screen: career_turn, need: [hdr_career, rest_button]}
-  - {screen: event_dialogue, need: [hdr_career, event_banner], forbid: [rest_button, effects_button]}
+  - {screen: event_dialogue, need: [hdr_career, dialogue_box], forbid: [rest_button, race_day]}
   - {screen: home, need: [home_team_rank]}
