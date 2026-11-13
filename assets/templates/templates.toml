@@ -117,3 +117,8 @@ search = [440, 840, 220, 100]
 box = [180, 1020, 86, 36]
 threshold = 0.85
 search = [140, 980, 170, 100]
+
+[infirmary_off]  # greyed Infirmary button (no condition), from fs-20261112-195119-792
+box = [300, 930, 100, 60]
+threshold = 0.85
+search = [270, 900, 160, 120]

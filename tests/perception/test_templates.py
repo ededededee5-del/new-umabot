@@ -29,6 +29,7 @@ EXPECTED = {
     "hdr_lessons": {"lessons"},
     "hdr_race_list": {"race_list"},
     "hdr_training": {"training_preview"},
+    "infirmary_off": {"career_turn"},
     "home_team_rank": {"home"},
     "menu_button": {
         "career_turn",

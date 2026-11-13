@@ -1,0 +1,146 @@
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+
+from umabot.core.geometry import Rect, Viewport
+from umabot.core.state import Mood
+from umabot.device.port import Frame
+from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.ocr.rapid import Ocr
+from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.turn import energy_percent, parse_date, parse_mood, read_turn, turn_from
+
+ROOT = Path(__file__).resolve().parents[2]
+FS_TURN = ROOT / "tests" / "fixtures" / "screens" / "career_turn" / "fs-20261112-195119-792.png"
+LIB = TemplateLibrary(ROOT / "assets" / "templates")
+VP = Viewport(client=Rect(left=0, top=0, width=1920, height=1080), game=Rect(left=0, top=0, width=1920, height=1080))
+
+
+def frame(img: np.ndarray) -> Frame:
+    return Frame(image=img, t=1.0, viewport=VP)
+
+
+def test_parse_date() -> None:
+    assert parse_date("Classic Year Late Jun") == ("classic", 36)
+    assert parse_date("Classic Year Early Jan") == ("classic", 25)
+    assert parse_date("Junior Year Pre-Debut") == ("junior", None)
+    with pytest.raises(Unsure):
+        parse_date("Classic Year Jun")
+
+
+@pytest.mark.parametrize(
+    "text,mood",
+    [
+        ("GOOD", Mood.GOOD),
+        ("G00D", Mood.GOOD),
+        ("GREAT", Mood.GREAT),
+        ("NORMAL", Mood.NORMAL),
+        ("BAD", Mood.BAD),
+        ("AWFUL", Mood.AWFUL),
+    ],
+)
+def test_parse_mood(text: str, mood: Mood) -> None:
+    assert parse_mood(text) is mood
+
+
+def test_parse_mood_rejects_noise() -> None:
+    assert parse_mood("Xq") is None
+
+
+def test_turn_from_concert_countdown_in_pre_debut() -> None:
+    assert turn_from("junior", None, 16, (24, 36, 48, 60, 72)) == 8
+
+
+def test_turn_sources_must_agree() -> None:
+    assert turn_from("classic", 25, 11, (24, 36, 48, 60, 72)) == 25
+    with pytest.raises(Unsure, match="turn"):
+        turn_from("classic", 25, 9, (24, 36, 48, 60, 72))
+
+
+def test_energy_full_and_half() -> None:
+    img = cv2.imread(str(FS_TURN))
+    assert energy_percent(img) >= 95
+    half = img.copy()
+    half[124:150, 562:680] = 120  # grey out the right half of the bar
+    assert 45 <= energy_percent(half) <= 55
+
+
+@pytest.fixture(scope="module")
+def ocr() -> Ocr:
+    return Ocr()
+
+
+@pytest.mark.slow
+def test_reads_full_screen_turn(ocr: Ocr) -> None:
+    s = read_turn(frame(cv2.imread(str(FS_TURN))), ocr, LIB)
+    assert s.year == "junior" and s.turn == 8
+    assert s.goal_text == "Run in Junior Make Debut" and s.goal_turns_left == 4
+    assert s.stats == {"speed": 233, "stamina": 74, "power": 126, "guts": 132, "wit": 173}
+    assert s.caps == {"speed": 1624, "stamina": 1300, "power": 1304, "guts": 1504, "wit": 1309}
+    assert s.skill_pts == 191 and s.mood is Mood.GOOD and s.energy >= 95
+    assert s.concert_in == 16 and s.performance == {"da": 10, "pa": 19, "vo": 23, "vi": 10, "co": 19}
+    assert s.infirmary_active is False
+
+
+@pytest.mark.slow
+def test_painted_stat_is_unsure(ocr: Ocr) -> None:
+    img = cv2.imread(str(FS_TURN)).copy()
+    img[722:748, 305:363] = 255
+    with pytest.raises(Unsure, match="speed"):
+        read_turn(frame(img), ocr, LIB)
+
+
+@pytest.mark.slow
+def test_missing_greyed_infirmary_is_unsure(ocr: Ocr) -> None:
+    img = cv2.imread(str(FS_TURN)).copy()
+    img[930:990, 300:400] = (40, 180, 240)  # an active-looking button
+    with pytest.raises(Unsure, match="infirmary"):
+        read_turn(frame(img), ocr, LIB)
+
+
+@pytest.mark.parametrize(
+    "text,n", [("16 turn(s)", 16), ("7 turn(s)", 7), ("after this turn", 0), ("afer this turn", 0)]
+)
+def test_parse_concert_line(text: str, n: int) -> None:
+    from umabot.perception.readers.turn import parse_concert
+
+    assert parse_concert(text) == n
+
+
+@pytest.mark.parametrize("text", ["turn(s)", "", "7a turn(s)"])
+def test_parse_concert_line_rejects(text: str) -> None:  # the count is mid-animation: unsure, not 0
+    from umabot.perception.readers.turn import parse_concert
+
+    assert parse_concert(text) is None
+
+
+DATASETS = ROOT / "datasets"
+TURN_FIELDS = ("speed", "stamina", "power", "guts", "wit", "sp", "turn", "concert_in", "goal_left", "mood")
+
+
+def _labelled_turns():  # type: ignore[no-untyped-def]
+    if not (DATASETS / "sessions.json").exists():
+        return []
+    from umabot.perception.dataset import Dataset
+
+    ds = Dataset(DATASETS)
+    return [r for r in ds.frames(split="dev", screen="career_turn") if "speed" in r.fields]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("rec", _labelled_turns(), ids=lambda r: r.id[:12])
+def test_dev_turn_frames_match_their_labels(ocr: Ocr, rec) -> None:  # type: ignore[no-untyped-def]
+    from umabot.perception.dataset import Dataset
+
+    s = read_turn(frame(Dataset(DATASETS).image(rec.id)), ocr, LIB)
+    got = {
+        **s.stats,
+        "sp": s.skill_pts,
+        "turn": s.turn,
+        "concert_in": s.concert_in,
+        "goal_left": s.goal_turns_left,
+        "mood": s.mood.name,
+    }
+    assert {k: got[k] for k in TURN_FIELDS} == {k: rec.fields[k] for k in TURN_FIELDS}
