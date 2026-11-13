@@ -1,7 +1,13 @@
 """OCR on reference-frame crops (RapidOCR: PaddleOCR models on ONNX Runtime, ADR 0007).
 Ported from the first build (umabot/vision/ocr.py).
 
-- single line (default): recognition only, ~40 ms per crop. For numbers and labels in known boxes.
+- single line (default): recognition only, ~30-40 ms per crop. For numbers and labels in known boxes.
+- batch (`read_texts`, `read_texts_scored`): the same single-line reads for many boxes with one recognition call
+  (`RapidOCR.recognize_txt`) per padded width. RapidOCR pads every line to 48 x 320 at least, and a batch to its
+  widest line; a narrow crop batched with a wide one would be padded differently than when read alone, which moves
+  its score (seen: 0.95 -> 0.996). So all crops padded to 320 go in one call and each wider width gets its own;
+  the result is the same strings and scores as one `read_scored` per box (test_batch_matches_single). Batching saves
+  the per-call overhead, not the model time, which grows with the number of crops (~30 ms per crop on this laptop).
 - multiline: text detection + recognition, seconds per crop. For panels with several lines.
 
 Numbers are checked against a range; anything unreadable or out of range is None, never a guess.
@@ -11,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Sequence
 from typing import Any
 
 import cv2
@@ -23,6 +30,9 @@ Box = tuple[int, int, int, int]
 
 # Single-line crops are upscaled by this factor before recognition (small UI digits read better).
 SINGLE_LINE_UPSCALE = 2
+# RapidOCR's recognition input (config.yaml Rec.rec_img_shape): lines are scaled to this height and padded to at
+# least this width.
+REC_HEIGHT, REC_MIN_WIDTH = 48, 320
 
 
 def digits_in_range(text: str, lo: int, hi: int) -> int | None:
@@ -47,11 +57,42 @@ def parse_number(text: str, lo: int, hi: int) -> int | None:
     return value if lo <= value <= hi else None
 
 
+def number_from(
+    text: str, score: float, lo: int, hi: int, field: str, min_score: float = MIN_NUMBER_SCORE
+) -> Read[int]:
+    """A scored single-line read as a number in lo..hi, or Unsure(field). Never a guess."""
+    if score < min_score:
+        raise Unsure(field, f"read {text!r} with score {score:.2f}")
+    value = parse_number(text, lo, hi)
+    if value is None:
+        raise Unsure(field, f"{text!r} is not a number in {lo}..{hi}")
+    return Read(value, score)
+
+
 def _crop(img: np.ndarray, box: Box | None) -> np.ndarray:
     if box is None:
         return img
     x, y, w, h = box
     return to_reference(img)[y : y + h, x : x + w]
+
+
+def _line_image(crop: np.ndarray) -> np.ndarray:
+    """What single-line recognition sees: the crop upscaled, in grey (as 3 channels)."""
+    k = SINGLE_LINE_UPSCALE
+    big = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+    gray = cv2.cvtColor(big, cv2.COLOR_BGR2GRAY) if big.ndim == 3 else big
+    return cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+
+
+def _padded_width(line: np.ndarray) -> int:
+    """The width RapidOCR pads `line` to when it is recognised alone (ch_ppocr_rec resize_norm_img)."""
+    h, w = line.shape[:2]
+    return int(REC_HEIGHT * max(REC_MIN_WIDTH / REC_HEIGHT, w / h))
+
+
+def _text_score(txts: Sequence[str], scores: Sequence[float]) -> tuple[str, float]:
+    text = " ".join(t.strip() for t in txts if t and t.strip())
+    return text, float(min(scores)) if scores and text else 0.0
 
 
 class Ocr:
@@ -71,26 +112,37 @@ class Ocr:
         crop = _crop(img, box)
         if crop.size == 0:
             return "", 0.0
-        k = SINGLE_LINE_UPSCALE
-        big = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
-        gray = cv2.cvtColor(big, cv2.COLOR_BGR2GRAY) if big.ndim == 3 else big
-        result = self._eng()(cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), use_det=False, use_cls=False)
-        txts = getattr(result, "txts", None) or ()
-        scores = getattr(result, "scores", None) or ()
-        text = " ".join(t.strip() for t in txts if t and t.strip())
-        return text, float(min(scores)) if scores and text else 0.0
+        result = self._eng()(_line_image(crop), use_det=False, use_cls=False)
+        return _text_score(getattr(result, "txts", None) or (), getattr(result, "scores", None) or ())
+
+    def read_texts_scored(self, img: np.ndarray, boxes: Sequence[Box]) -> list[tuple[str, float]]:
+        """`read_scored` for every box, in order, with one recognition call over all the crops."""
+        out: list[tuple[str, float]] = [("", 0.0)] * len(boxes)
+        crops = [(i, _crop(img, b)) for i, b in enumerate(boxes)]
+        crops = [(i, c) for i, c in crops if c.size]
+        if not crops:
+            return out
+        eng = self._eng()
+        # What RapidOCR.__call__ does for an ndarray with use_det/use_cls off: preprocess_img, then recognition.
+        groups: dict[int, list[tuple[int, np.ndarray]]] = {}
+        for i, c in crops:
+            line = eng.preprocess_img(_line_image(c))[0]
+            groups.setdefault(_padded_width(line), []).append((i, line))
+        for group in groups.values():
+            result = eng.recognize_txt([line for _, line in group])
+            for (i, _), txt, score in zip(group, result.txts, result.scores, strict=True):
+                out[i] = _text_score((txt,), (score,))
+        return out
+
+    def read_texts(self, img: np.ndarray, boxes: Sequence[Box]) -> list[str]:
+        """Single-line text of every box, in order, with one recognition call."""
+        return [t for t, _ in self.read_texts_scored(img, boxes)]
 
     def read_number(
         self, img: np.ndarray, box: Box, lo: int, hi: int, field: str, min_score: float = MIN_NUMBER_SCORE
     ) -> Read[int]:
         """A number in a known box, or Unsure(field). Never a guess."""
-        text, score = self.read_scored(img, box)
-        if score < min_score:
-            raise Unsure(field, f"read {text!r} with score {score:.2f}")
-        value = parse_number(text, lo, hi)
-        if value is None:
-            raise Unsure(field, f"{text!r} is not a number in {lo}..{hi}")
-        return Read(value, score)
+        return number_from(*self.read_scored(img, box), lo, hi, field, min_score)
 
     def read_text(self, img: np.ndarray, box: Box | None = None, multiline: bool = False) -> str:
         crop = _crop(img, box)
@@ -100,10 +152,7 @@ class Ocr:
             # Flags must be explicit: RapidOCR keeps use_det/use_cls from the previous call.
             result = self._eng()(crop, use_det=True, use_cls=True, use_rec=True)
         else:
-            k = SINGLE_LINE_UPSCALE
-            big = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
-            gray = cv2.cvtColor(big, cv2.COLOR_BGR2GRAY) if big.ndim == 3 else big
-            result = self._eng()(cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), use_det=False, use_cls=False)
+            result = self._eng()(_line_image(crop), use_det=False, use_cls=False)
         txts = getattr(result, "txts", None) or ()
         return " ".join(t.strip() for t in txts if t and t.strip())
 

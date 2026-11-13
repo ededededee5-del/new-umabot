@@ -14,7 +14,7 @@ import numpy as np
 from umabot.core.state import PERF, STATS, Mood, TurnState, Year
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary, to_reference
-from umabot.perception.ocr.rapid import Ocr
+from umabot.perception.ocr.rapid import Ocr, number_from
 from umabot.perception.readers.base import Unsure
 
 Box = tuple[int, int, int, int]
@@ -96,39 +96,42 @@ def turn_from(year: Year, date_turn: int | None, concert_in: int | None, concert
 def read_turn(
     frame: Frame, ocr: Ocr, lib: TemplateLibrary, concert_turns: tuple[int, ...] = (24, 36, 48, 60, 72)
 ) -> TurnState:
-    img = frame.image
-    num = ocr.read_number
-    year, date_turn = parse_date(ocr.read_text(img, TURN_BOXES["date"]))
-    concert_text, concert_score = ocr.read_scored(img, TURN_BOXES["concert_in"])
+    img = to_reference(frame.image)
+    # Every box in one OCR batch (one recognition call per padded width), then parsed in the old order.
+    reads = dict(zip(TURN_BOXES, ocr.read_texts_scored(img, list(TURN_BOXES.values())), strict=True))
+
+    def num(key: str, lo: int, hi: int, field: str | None = None) -> int:
+        return number_from(*reads[key], lo, hi, field or key).value
+
+    date_text = reads["date"][0]
+    year, date_turn = parse_date(date_text)
+    concert_text, concert_score = reads["concert_in"]
     concert_in = parse_concert(concert_text) if concert_score >= 0.9 else None
     if concert_in is None:
         raise Unsure("concert_in", f"{concert_text!r} ({concert_score:.2f})")
-    goal_left_text, _ = ocr.read_scored(img, TURN_BOXES["goal_left"])
-    goal_left = (
-        None if "GOAL" in goal_left_text.upper() else num(img, TURN_BOXES["goal_left"], 0, 72, "goal_left").value
-    )
-    mood = parse_mood(ocr.read_text(img, TURN_BOXES["mood"]))
+    goal_left = None if "GOAL" in reads["goal_left"][0].upper() else num("goal_left", 0, 72)
+    mood = parse_mood(reads["mood"][0])
     if mood is None:
         raise Unsure("mood")
     if lib.find(img, "infirmary_off") is None:
         raise Unsure("infirmary", "the greyed Infirmary button isn't there (active button not catalogued yet)")
-    stats = {s: num(img, TURN_BOXES[s], 1, 2500, s).value for s in STATS}
-    caps = {s: num(img, TURN_BOXES[f"{s}_cap"], 1000, 2500, f"{s}_cap").value for s in STATS}
+    stats = {s: num(s, 1, 2500) for s in STATS}
+    caps = {s: num(f"{s}_cap", 1000, 2500) for s in STATS}
     for s in STATS:
         if stats[s] > caps[s]:
             raise Unsure(s, f"{stats[s]} above its cap {caps[s]}")
     return TurnState(
         year=year,
         turn=turn_from(year, date_turn, concert_in, concert_turns),
-        date_text=ocr.read_text(img, TURN_BOXES["date"]),
-        goal_text=ocr.read_text(img, TURN_BOXES["goal"]),
+        date_text=date_text,
+        goal_text=reads["goal"][0],
         goal_turns_left=goal_left,
         energy=energy_percent(img),
         mood=mood,
         stats=stats,
         caps=caps,
-        skill_pts=num(img, TURN_BOXES["sp"], 0, 9999, "skill_pts").value,
+        skill_pts=num("sp", 0, 9999, "skill_pts"),
         infirmary_active=False,
         concert_in=concert_in,
-        performance={p: num(img, TURN_BOXES[p], 0, 400, p).value for p in PERF},
+        performance={p: num(p, 0, 400) for p in PERF},
     )

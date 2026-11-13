@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from pathlib import Path
 
 import cv2
@@ -8,7 +9,7 @@ from umabot.core.geometry import Rect, Viewport
 from umabot.core.state import Mood
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary
-from umabot.perception.ocr.rapid import Ocr
+from umabot.perception.ocr.rapid import Box, Ocr
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.turn import energy_percent, parse_date, parse_mood, read_turn, turn_from
 
@@ -82,6 +83,31 @@ def test_reads_full_screen_turn(ocr: Ocr) -> None:
     assert s.skill_pts == 191 and s.mood is Mood.GOOD and s.energy >= 95
     assert s.concert_in == 16 and s.performance == {"da": 10, "pa": 19, "vo": 23, "vi": 10, "co": 19}
     assert s.infirmary_active is False
+
+
+class _OneBatchOcr(Ocr):
+    """Real OCR that counts batch reads and refuses single-box reads (each is a separate engine call)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.batches = 0
+
+    def read_texts_scored(self, img: np.ndarray, boxes: Sequence[Box]) -> list[tuple[str, float]]:
+        self.batches += 1
+        return super().read_texts_scored(img, boxes)
+
+    def read_scored(self, img: np.ndarray, box: Box | None) -> tuple[str, float]:
+        raise AssertionError("single-box OCR call in a reader")
+
+    def read_text(self, img: np.ndarray, box: Box | None = None, multiline: bool = False) -> str:
+        raise AssertionError("single-box OCR call in a reader")
+
+
+@pytest.mark.slow
+def test_turn_read_is_one_ocr_batch() -> None:
+    o = _OneBatchOcr()
+    s = read_turn(frame(cv2.imread(str(FS_TURN))), o, LIB)
+    assert o.batches == 1 and s.stats["speed"] == 233
 
 
 @pytest.mark.slow
