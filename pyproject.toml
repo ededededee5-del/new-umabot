@@ -1,0 +1,16 @@
+[project]
+name = "umabot"
+version = "0.1.0"
+description = "Screen-reading Career bot for Umamusume: Pretty Derby (Steam, Global)"
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+include = ["umabot*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not live and not slow' -p no:cacheprovider"
+markers = [
+    "live: needs the real game window (run with -m live)",
+    "slow: loads the OCR model (run with -m slow)",
+]
