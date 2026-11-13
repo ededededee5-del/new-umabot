@@ -36,17 +36,45 @@
      check: the most ink in an accepted glyph's box off its mask must stay under `residual` (the most on dev + 20).
      Without it, a digit blended at 50 % over another one still read as the original in 18 of 1,229 grid cases on the
      failure font (residual ≥ 128 there, ≤ 80 on every true dev glyph). The banner must split into "<word> Lvl <n>".
+     Boosted gains (golden round 2): a gain can be drawn in gold behind a chevron ("︽+37"). The `gain` font carries
+     the chevron as a glyph (char `^`, placed relative to the '+') and gold variants of the '+' and the digits dev has
+     shown in gold. The chevron is present when it passes accept and max_diff, absent below `prefix_absent` (the most
+     it scored before any of the 1,049 plain dev gains, 0.317, + 0.05), Unsure in between. It is part of the number:
+     the column-centre check measures from the chevron, so a lost chevron or a lost last digit leaves the number off
+     centre (Unsure), as before. The cutter tells a boosted sample by its gold '+' (25th-percentile fill hue 19 on the
+     4 gold dev samples, ≤ 11 on 1,441 orange ones) and labels it "^+N"; its group must split into chevron, '+' and
+     digits. Before this, the orange glyphs read the gold digits at 0.90-0.91 (pixel difference 18-21 against a
+     max_diff of 23): on the edge of accept, and off centre by the chevron's width.
   4. **Who decides a number**:
-     - Training gains: glyphs, cross-checked by one OCR line holding every glyph-read gain side by side. Clean OCR that
-       agrees → the value; clean OCR that disagrees → Unsure; OCR not clean (score < 0.9 or not one "+N" per gain) → the
-       glyph value (OCR stumbling on these digits is the round-1 failure; on dev, a 70 px OCR box read "+7" as a clean
-       "+77"); glyphs unsure → Unsure whatever OCR says. A stat gain off its column's centre (a lost digit) is Unsure.
+     - Training gains: glyphs. A *confident* glyph read (every glyph ≥ 0.95, every digit ≥ 0.15 ahead of its
+       runner-up) is taken as it is; the others are cross-checked by one OCR line holding them side by side. Clean OCR
+       that agrees → the value; clean OCR that disagrees → Unsure; OCR not clean (score < 0.9 or not one "+N" per gain)
+       → the glyph value (OCR stumbling on these digits is the round-1 failure; on dev, a 70 px OCR box read "+7" as a
+       clean "+77"); glyphs unsure → Unsure whatever OCR says. A stat gain off its column's centre (a lost digit, a
+       lost chevron) is Unsure.
+       *Ruling (golden round 2, for latency):* until then every glyph-read gain went to the OCR line. On all dev data
+       (337 settled frames, 1,445 glyph-read gains) a clean OCR line agreed 1,435 times, was not clean twice and never
+       disagreed: the second vote never changed a value. The confident bar sits where the glyphs' own failure modes
+       are: a digit half blended with another one scores 0.85-0.88 as the original (refused at 0.90 anyway), and 1,444
+       of the 1,445 dev reads score ≥ 0.95; a faint second digit shows as a short lead instead (an 8 blended at 25 %
+       over a 6: the 6 still scores 0.98 but leads by 0.128), and the closest true dev pairs (3/8, 5/6 in some
+       placements, 26 reads) lead by 0.134-0.15, so they keep OCR's vote. 316 of the 337 dev frames need no OCR line.
+       OCR also only ever saw the "+N" span the glyphs found, so it could not catch a digit they missed beyond it; the
+       centre check does that. Cost if wrong: a confident misread becomes one training choice made on a wrong gain;
+       nothing on dev or in the swap/blend grids (which stay exhaustive) reads a wrong value at all.
      - Turn numbers (stats, caps, skill points, performance points): glyphs; OCR reads only the ones the glyphs refuse
-       (a char not cut yet, e.g. an 8 in a cap; a glyph cut by its box). OCR is the fallback here, not a second vote:
-       reading all 16 boxes costs ~400 ms, and OCR had no wrong and no unsure read on these boxes on the 96 dev frames.
+       (a char not cut yet; a glyph cut by its box). OCR is the fallback here, not a second vote: reading all 16
+       boxes costs ~400 ms, and OCR had no wrong and no unsure read on these boxes on the 96 dev frames.
      - Failure %, the banner: glyphs, OCR only for what they refuse (as for turn numbers): a char dev has not shown
-       yet (failure digits 5, 7, 9; level digits are all cut), a sparkle over the bubble, a bubble caught bouncing.
-     - Date, goal, mood, turns left, concert countdown: OCR, strict parse, score ≥ 0.9.
+       yet, a sparkle over the bubble, a bubble caught bouncing.
+     - Turns left, mood, concert countdown (golden round 2, for latency): glyphs, OCR only for what they refuse, as for
+       turn numbers. `turn_goal` (lavender digits on white, with the residual check: without it a '1' blended at 50 %
+       over the '4' still read 4), `turn_mood` (one light glyph per word, the bouncing icon left out: a mood dev has
+       not shown, NORMAL, BAD or AWFUL, goes to OCR), `concert_digit` and `concert_word` (the line must group as
+       "<digits> turn(s)" with the word matching, or be the one "after this turn" glyph). Dev: 143 / 143 / 142 of 143
+       exact, 0 wrong (one mood refused: a stray blob at the box edge). OCR on these boxes had no wrong read on dev
+       either, which is why it stays the fallback rather than a vote.
+     - Date, goal text: OCR, strict parse, score ≥ 0.9.
 - Measurements (this laptop, 2026-11-13):
   - OpenVINO, in throwaway virtualenvs under `%TEMP%` (never the project venv), the same PP-OCRv6 recogniser on 210 real
     RapidOCR inputs (the 21 turn boxes of 10 dev frames), interleaved rounds on a quiet machine. Every backend gave the
@@ -64,7 +92,10 @@
 
     RapidOCR 3.10's onnxruntime engine never picks the OpenVINO EP itself (its provider list is CPU, CUDA, DirectML,
     CANN, CoreML), so adopting it would also mean wiring our own session. The GPU compiles each new line width (first
-    warm-up 46 s). Threads: ONNX Runtime's default (all cores) beat 1, 2, 4, 6 and 8 intra-op threads.
+    warm-up 46 s). Threads: ONNX Runtime's default (all cores) beat 1, 2, 4, 6 and 8 intra-op threads (quiet
+    machine). With the game running, spinning off beats spinning on (third pass below), so the recogniser runs with
+    `session.intra_op.allow_spinning = 0` (`rapid._no_spinning`); 2 and 4 threads were slower there too (a
+    round-robin comparison in one process, so only indicative).
   - Batched vs single OCR (`tools/bench_ocr.py --frames 20 --repeat 2`, the 21 turn boxes of 20 dev frames): one
     `read_scored` per box p50 792 / p95 852 ms per frame, one batch p50 765 / p95 810 ms, same strings; one 48×320 line
     31 ms. Batching saves the per-call overhead only: the readers got fast by reading fewer boxes with OCR (glyphs).
@@ -123,10 +154,50 @@
     Glyphs on dev: banner 211/211, failure 209/211 (a sparkle over "2%", a bubble caught 3 px low: both read by the
     OCR fallback), 0 wrong; held out (cut from dev-a, read on golden-b): banner 40 exact / 73 unsure, failure 85 / 28,
     0 wrong (the refusals are level and failure digits dev-a never showed).
+  - Third pass (golden round 2 fixes, 2026-11-13 08:15-10:31; dev is now dev-a + golden-b + golden-c + dev-d, 1,746
+    frames). The round-2 misses: boosted gains and "+30" (glyphs above), four-digit stats (the turn fonts re-cut:
+    golden-c's 4-digit placements, the cap '8'; the performance boxes widened for 3-digit points). Latency, profiled
+    with the game running: on a facility read, `bank_scores` took 31 ms a call (25 of 36 s profiled) for products of
+    ~2 MFLOP, 0.7 ms alone: OpenBLAS's thread team stalls whenever one thread is descheduled, which the game and ONNX
+    Runtime's spinning threads ensure (11 calls: 100-1,337 ms with the default threads, 5-50 ms with one). Fixes: one
+    BLAS thread for the process (umabot/__init__.py), the OCR cross-check only for unconfident gains (ruling above),
+    turns left / mood / concert countdown by glyphs, and ONNX Runtime spinning off. Spinning on its own, the turn
+    screen's five OCR boxes in one batch, one session setting per process, alternating, game running: spinning
+    p50/p95 255/693 and 271/547 ms, not spinning 193/259 and 227/277 ms, same strings.
+    `bench-perception --split dev`, before (d70d310's code and glyphs, run from an extracted copy with OpenBLAS's
+    default threads) and after, interleaved before/after twice with the game open on its turn screen (CPU ~85 % during
+    a run; the first pair also overlapped another agent's full test run):
+
+    | | Before (d70d310), 2 runs | After (175cec9), 2 runs | Target |
+    |---|---|---|---|
+    | Turn reader, every field (143 labelled frames) | 143 exact | 143 exact | ≥ 99 % |
+    | Training, every field (337 settled) | 330 exact, 7 unsure, 0 wrong | 337 exact, 0 wrong | ≥ 99 % |
+    | Mid-animation training frames read | 0 of 34 | 0 of 34 | 0 |
+    | Turn read p50 / p95 | 480 / 1047, 303 / 601 ms | 154 / 262, 164 / 305 ms | p95 ≤ 300 |
+    | Facility read p50 / p95 | 171 / 457, 114 / 289 ms | 59 / 110, 59 / 109 ms | p95 ≤ 200 |
+    | Recognition runs, turn read | 3 (+1 if a number is refused) | 2 (date, goal) | |
+    | Recognition runs, facility read | 1 (the gains line) | 0 on 316 of 337 dev frames | |
+
+    Then ONNX Runtime spinning off (243efa8), measured on its own first (175cec9 with spinning patched back on,
+    against 243efa8, alternating, game only): turn read 126 / 267, 118 / 154 ms spinning, 107 / 142, 109 / 149 ms
+    not; facility read 43 / 81, 40 / 77 ms against 33 / 67, 34 / 67 ms. Finally before against the final code, again
+    interleaved twice, with only the game running (10:17-10:31):
+
+    | | Before (d70d310), 2 runs | After (243efa8), 2 runs | Target |
+    |---|---|---|---|
+    | Turn read p50 / p95 | 210 / 522, 228 / 480 ms | 113 / 145, 116 / 164 ms | p95 ≤ 300 |
+    | Facility read p50 / p95 | 89 / 209, 92 / 230 ms | 35 / 72, 35 / 67 ms | p95 ≤ 200 |
+    | Turn, training fields | as above | 143 / 143, 337 / 337 exact; 0 misses | |
+
+    Absolute times move with the load (compare the two tables' before columns); the pairs give the change.
 - Consequences: No new dependency. The glyph fonts refuse what they have not seen (a char or a sub-pixel placement not in
   dev yet), so a new career can raise refusals until `tools/cut_glyphs.py` is re-run on its dev frames; for turn numbers
   the refusal costs an OCR read, for gains an Unsure. The fonts must be re-cut if the game's UI or the reference frame
-  changes. Remaining latency: a facility read is one recognition run (the gains line, ~30-45 ms), glyphs ~15 ms, bond
-  bars and hint templates ~25 ms; a turn read is the date, goal and three short text boxes (~180 ms) plus ~25 ms of
-  glyphs; classify is ~20 ms of coarse-to-fine anchors plus ~25 small template searches at 0.3-1 ms each (plus ~3 ms for
-  choices_title). Re-cut the fonts after each golden round (failure digits 5, 7, 9 are not cut yet).
+  changes. Remaining latency (after the third pass): a facility read needs no recognition run unless a gain is not
+  confident (21 of the 337 settled dev frames) or the banner or failure glyphs refuse; glyphs, bond bars and hint
+  templates are the rest. A turn read is two recognition runs (the date and the goal, ~90 ms on a quiet machine) plus
+  glyphs; the next step for it is the date by glyphs (words: year, half, month), leaving only the goal text to OCR.
+  Classify is ~20 ms of coarse-to-fine anchors plus ~25 small template searches at 0.3-1 ms each (plus ~3 ms for
+  choices_title). The process runs one BLAS thread (umabot/__init__.py) and a non-spinning recogniser (rapid.py).
+  Re-cut the fonts after each golden round (the failure font has not been re-cut since golden-b: its digits 5, 7, 9
+  still go to OCR; turn_mood has GOOD and GREAT only).

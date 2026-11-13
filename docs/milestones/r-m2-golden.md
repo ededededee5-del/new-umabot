@@ -82,3 +82,30 @@ Misses (all refusals):
    passed 1,000 in this session) which the glyph boxes don't cover yet.
 
 golden-c is now dev; fixes go on dev; round 3 needs a new golden session.
+
+## Perception fixes after round 2 (dev only)
+
+Made on dev (dev-a, golden-b, golden-c) before golden-d was looked at; details and evidence in ADR 0007.
+
+1. Boosted gains ("︽+37", gold behind a chevron): the `gain` font has the chevron and gold variants; the chevron
+   counts as the start of the number for the column-centre check (a lost digit or chevron stays Unsure).
+2. Performance "+30": `gain` and `gain_small` re-cut from all dev sessions; the 3 frames read.
+3. Four-digit stats: the turn fonts re-cut (golden-c's placements of 4-digit numbers, the cap '8'); performance
+   boxes widened for three-digit points (100-188 in golden-c). No number on a dev turn frame goes to OCR.
+4. Latency: one BLAS thread for the process (its small matrix products stalled behind the game and ONNX Runtime);
+   a confident glyph-read gain skips the OCR cross-check (ruling in ADR 0007); turns left, mood and the concert
+   countdown read by glyphs (a turn read is two recognition runs: the date and the goal); ONNX Runtime's spinning
+   off.
+
+`umabot bench-perception --split dev` (1,746 frames), the round-2 code (d70d310) against these fixes (243efa8),
+interleaved twice with only the game running:
+
+| Measure | d70d310 | 243efa8 | Target |
+|---|---|---|---|
+| Turn reader, every field (143 frames) | 143 exact | 143 exact | ≥ 99 % |
+| Training, every field (337 settled) | 330 exact, 7 unsure, 0 wrong | 337 exact, 0 wrong | ≥ 99 % |
+| Mid-animation training frames read | 0 / 34 | 0 / 34 | 0 |
+| Turn read p50 / p95 | 210 / 522, 228 / 480 ms | 113 / 145, 116 / 164 ms | p95 ≤ 300 |
+| Facility read p50 / p95 | 89 / 209, 92 / 230 ms | 35 / 72, 35 / 67 ms | p95 ≤ 200 |
+
+On dev only: the golden numbers come from round 3 (golden-d).
