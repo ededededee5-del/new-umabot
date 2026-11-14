@@ -206,3 +206,55 @@ class FinalResult(_Frozen):
     stats: dict[str, int]  # the last turn screen's five stats
     stat_score: int  # RatingTables.stat_score(stats)
     residual: int  # rating - stat_score
+
+
+# --- Grand Concert lessons (R2) ---------------------------------------------------------------------------------------
+LessonKind = Literal["stat", "hint", "energy", "song"]  # master.mdb's square_type (scenarios/grand_concert/facts.py)
+
+
+class LessonCard(_Frozen):
+    """One card on the Lessons screen, matched to master.mdb's lesson table by its title and its cost row."""
+
+    index: int = Field(ge=1, le=3)  # 1 = the top card
+    name: str  # the lesson's name as master.mdb has it (not the OCR text)
+    kind: LessonKind
+    effect: str  # a technique's effect line(s) as read; a song's mastery bonus from master.mdb
+    cost: dict[str, int]  # every PERF type, 0 where the card costs none
+    learnable: bool  # the game's "Learnable!" tag (it agrees with cost <= points, or the read is refused)
+
+    @model_validator(mode="after")
+    def _check(self) -> LessonCard:
+        _keys_exactly(self.cost, PERF, "cost")
+        if any(v < 0 for v in self.cost.values()) or not any(self.cost.values()):
+            raise ValueError(f"a lesson costs something and nothing below 0: {self.cost}")
+        return self
+
+    @property
+    def song(self) -> bool:
+        return self.kind == "song"
+
+
+class LessonsRead(_Frozen):
+    """The Lessons screen: the five performance point totals and the three cards, top to bottom."""
+
+    points: dict[str, int]
+    cards: tuple[LessonCard, ...]
+
+    @model_validator(mode="after")
+    def _check(self) -> LessonsRead:
+        _keys_exactly(self.points, PERF, "points")
+        if [c.index for c in self.cards] != [1, 2, 3]:
+            raise ValueError(f"the Lessons screen has cards 1, 2 and 3, got {[c.index for c in self.cards]}")
+        return self
+
+
+class LessonConfirmRead(_Frozen):
+    """The Learn confirm: the lesson's title as read (OCR text) and its "Points Left Over" row."""
+
+    name: str
+    points_left: dict[str, int]
+
+    @model_validator(mode="after")
+    def _check(self) -> LessonConfirmRead:
+        _keys_exactly(self.points_left, PERF, "points_left")
+        return self

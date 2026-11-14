@@ -1,6 +1,7 @@
 """The end of the career (M4.1 Task 12, E3/E4): Career complete, its Finish confirm, and the Career Rank screen.
 
-M4.1 spends nothing here (GC-END-03's skills and lessons come in M4.2-M4.3): `career_complete` taps Complete Career,
+`career_complete` first opens Lessons once (M4.2: the points left are lost at Finish; LessonsFlow spends them and
+backs out here), then taps Complete Career (skills are still left unbought: M4.3),
 the Finish confirm is confirmed, and on the Career Rank screen the flow reads the rating and rank, writes the result
 to memory, ends the career row and returns `Done`. The Sparks screen after it, and its "Reroll Sparks" button, are
 left to whoever starts the next career (ruling 5); the Epithet dialog's "Do not show again" box is never reached.
@@ -20,6 +21,7 @@ from umabot.policy.flows.train_scan import rating_tables
 from umabot.supervisor.bot import Confirm, Do, Done, Hold, Step
 
 END_RULE = "GC-END-03"
+LESSONS_BUTTON = "end_lessons_button"  # Lessons on the Career complete screen (graph edge career_complete_lessons)
 MAX_UNSURE = 3  # Career Rank reads refused in a row (held) before the flow pauses
 UNSURE_WAIT_S = 1.0  # the screen is still animating in
 
@@ -34,15 +36,22 @@ class EndFlow:
         return self._complete(obs, fx)
 
     def _complete(self, obs: Observation, fx: FlowContext) -> Step:
+        state = fx.store.memory.last_state
+        turn = state.turn if state is not None else fx.scratch.turn
+        if "end" not in fx.scratch.lessons_opened and fx.readers.has(obs.frame, LESSONS_BUTTON):
+            # Points left at Finish are lost (the confirm says so): spend them first, once (M4.2; dev-d: 22 Learns)
+            fx.scratch.lessons_opened.add("end")
+            fx.decisions.write(turn, obs.screen.value, layer="gate", chosen="lessons", rules=(END_RULE,), inputs={})
+            return Do("career_complete_lessons")
         if not fx.scratch.end_logged:
-            state = fx.store.memory.last_state
+            lessons = "visited" if "end" in fx.scratch.lessons_opened else f"no {LESSONS_BUTTON} on screen"
             fx.decisions.write(
-                state.turn if state is not None else fx.scratch.turn,
+                turn,
                 obs.screen.value,
                 layer="gate",
                 chosen="complete_career",
                 rules=(END_RULE,),
-                inputs={"skills": "skipped (M4.2-M4.3)", "lessons": "skipped (M4.2-M4.3)"},
+                inputs={"skills": "skipped (M4.3)", "lessons": lessons},
             )
             fx.scratch.end_logged = True
         return Do("complete_career")

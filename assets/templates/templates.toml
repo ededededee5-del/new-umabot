@@ -380,6 +380,11 @@ box = [282, 368, 126, 22]
 threshold = 0.80  # dev: 0.817-1.0 (61/64; misses: cards fading in or out); behind the lesson confirm 1.0; every other
 search = [250, 150, 200, 800]  # frame <= 0.64
 
+[lesson_learnable]  # the gold "Learnable!" tag over a lesson card's top right, from fs-20261112-195207-831 (card 1)
+box = [720, 181, 88, 17]  # it shimmers: 0.50-1.00 where drawn, <= 0.23 where not (74 dev lessons frames, per card);
+threshold = 0.40  # the reader searches each card's own tag area and checks the tag against the points
+search = [700, 168, 128, 45]
+
 [connecting]  # the "Connecting" badge (R17), from golden-c frame 038486924a92 (a lesson confirm), top right of the game view
 box = [765, 50, 180, 36]
 threshold = 0.70  # the badge on other backgrounds scores 0.755-0.903 (9 fixture frames); every frame without it <= 0.52

@@ -19,6 +19,7 @@ from umabot.policy.flows.base import Flow, FlowContext, TurnScratch, pause_at
 from umabot.policy.flows.concert import ConcertFlow, ResultFlow
 from umabot.policy.flows.end import EndFlow
 from umabot.policy.flows.event import EventFlow
+from umabot.policy.flows.lessons import LessonsFlow
 from umabot.policy.flows.nav import BackFlow, NavFlow
 from umabot.policy.flows.race import RaceFlow
 from umabot.policy.flows.train_scan import TrainScanFlow
@@ -41,6 +42,7 @@ def default_flows() -> dict[Screen, Flow]:
     race = RaceFlow()
     event = EventFlow()
     concert = ConcertFlow()
+    lessons = LessonsFlow()
     return {
         Screen.CONCERT: concert,
         Screen.CONCERT_LIVE: concert,
@@ -59,7 +61,7 @@ def default_flows() -> dict[Screen, Flow]:
         Screen.CONTINUE_CAREER: nav,
         Screen.LOADING: nav,
         Screen.SKILL_LIST: BackFlow(),
-        Screen.LESSONS: BackFlow(),
+        Screen.LESSONS: lessons,
     }
 
 
@@ -70,6 +72,7 @@ def default_dialog_flows() -> dict[str, Flow]:
         "race_entry": RaceFlow(),
         "concert_start": ConcertFlow(),
         "complete_career_confirm": EndFlow(),
+        "lesson_confirm": LessonsFlow(),
     }
 
 

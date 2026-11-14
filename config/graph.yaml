@@ -191,9 +191,23 @@ edges:
     tap: {template: back_button}
     to: [career_turn, concert, career_complete, loading]
     timeout_s: 15
-  - id: pick_lesson  # a lesson card opens its confirm; top = the first card (a policy chooses in M4)
+  # The n-th card from the top opens its Learn confirm (M4.2: LessonsFlow picks a learnable card). `lesson_cost` marks
+  # all three cards on every settled frame, greyed ones too (74 dev frames), so n is the card's place.
+  - id: pick_lesson_1
     from: lessons
-    tap: {template: lesson_cost, pick: top}
+    tap: {template: lesson_cost, index: 1}
+    to: [dialog]
+    timeout_s: 15
+    opens: lesson_confirm
+  - id: pick_lesson_2
+    from: lessons
+    tap: {template: lesson_cost, index: 2}
+    to: [dialog]
+    timeout_s: 15
+    opens: lesson_confirm
+  - id: pick_lesson_3
+    from: lessons
+    tap: {template: lesson_cost, index: 3}
     to: [dialog]
     timeout_s: 15
     opens: lesson_confirm

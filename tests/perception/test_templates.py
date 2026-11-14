@@ -109,6 +109,7 @@ EXPECTED = {
     "skills_confirm": {"skill_list"},
     "choice_row": {"event_choice"},
     "lesson_cost": {"lessons"},
+    "lesson_learnable": {"lessons"},  # the gold "Learnable!" over a lesson card (M4.2, R2)
     # Golden round 3 (golden-d, now dev). The career-setup pages (unknown: not catalogued) have their own Back button,
     # bottom left; it keeps them from being called home or result.
     "setup_back": {"unknown"},

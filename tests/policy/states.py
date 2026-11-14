@@ -24,7 +24,9 @@ def turn_state(**kw: object) -> TurnState:
         "skill_pts": 100,
         "infirmary_active": False,
         "concert_in": nxt - turn if lessons and nxt is not None else None,
-        "performance": dict.fromkeys(PERF, 10) if lessons else None,
+        # no points: the turn screen's lesson step (M4.2) only opens Lessons when a lesson is affordable; a test that
+        # wants it passes its own `performance`
+        "performance": dict.fromkeys(PERF, 0) if lessons else None,
     }
     base.update(kw)
     return TurnState.model_validate(base)

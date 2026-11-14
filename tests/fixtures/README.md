@@ -76,6 +76,19 @@ is the Career Rank screen (A, rating 11,416); it is also in `screens/result/` (i
 Two plain SUCCESS concert banners (golden-c `2c571e23b288`, golden-d `856fac7df25a`) are in `screens/result/`; no recorded
 frame shows GREAT SUCCESS, so the great-success template is not cut yet.
 
+## Grand Concert lessons (M4.2, R2)
+
+`readers/lessons/`: PNG copies of 11 of the 74 labelled dev Lessons frames. dev-d `54bb0aba32e1` -> (Learn, the
+confirm `readers/lesson_confirm/dev-d-eadb6e7e45e8.png`) -> `c8b3def58c13` is one recorded purchase at the end of the
+owner's Maruzensky career (Composure Training Advanced Class, 24 Composure); dev-d `e0c13fcd235d` has two greyed cards;
+dev-a `198d8963160d` three songs none affordable; golden-b `0223f81048b4` two learnable songs; golden-b `74ecd6027777`
+every "Learnable!" mid-shimmer; golden-b `6cc3fa789449` an unaffordable card that is not greyed; golden-c `b858f11c1b22`
+Precious Treasure Box. Three the reader must refuse: cards fading in (dev-a `adf16619b1a8`), cards dimmed under an
+incoming confirm (golden-c `9b9c5feb83ad`), a confirm fading out (golden-c `49ad37f2e61d`).
+`readers/lesson_confirm/`: a technique, a song (dev-a `4aa9a49f7f93`), an energy lesson (golden-b `ca5197fb0567`) and a
+confirm still sliding in (dev-a `ee5b9c3abc43`, refused). Not recorded yet: the "Schedule this song?" dialog (the bot
+taps only Learnable cards, so it should never open it) and a GREAT SUCCESS banner.
+
 
 ## menu_events/
 

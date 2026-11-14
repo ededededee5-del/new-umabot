@@ -10,7 +10,18 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import NoReturn
 
-from umabot.core.state import CareerRank, ConcertTurn, EventRead, FacilityRead, Goal, RaceListRead, SkipQuick, TurnState
+from umabot.core.state import (
+    CareerRank,
+    ConcertTurn,
+    EventRead,
+    FacilityRead,
+    Goal,
+    LessonConfirmRead,
+    LessonsRead,
+    RaceListRead,
+    SkipQuick,
+    TurnState,
+)
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
@@ -19,6 +30,7 @@ from umabot.perception.readers.career_rank import read_career_rank
 from umabot.perception.readers.concert import read_concert_result
 from umabot.perception.readers.event import read_choice_labels, read_event, read_skip_quick
 from umabot.perception.readers.goal import parse_goal
+from umabot.perception.readers.lessons import read_lesson_confirm, read_lessons
 from umabot.perception.readers.race_list import read_race_list
 from umabot.perception.readers.training import read_facility
 from umabot.perception.readers.turn import read_turn
@@ -52,6 +64,9 @@ class CareerReaders:
     concert_turn: Callable[[Frame], ConcertTurn] = field(default_factory=lambda: not_built("concert_turn"))
     concert_result: Callable[[Frame], str] = field(default_factory=lambda: not_built("concert_result"))
     career_rank: Callable[[Frame], CareerRank] = field(default_factory=lambda: not_built("career_rank"))
+    # M4.2: the Lessons screen (points and three cards) and its Learn confirm (title and points left over)
+    lessons: Callable[[Frame], LessonsRead] = field(default_factory=lambda: not_built("lessons"))
+    lesson_confirm: Callable[[Frame], LessonConfirmRead] = field(default_factory=lambda: not_built("lesson_confirm"))
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
@@ -103,6 +118,18 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         except ValueError as e:
             raise Unsure("career_rank", f"the rank screen read failed its checks: {e}") from e
 
+    def lessons(frame: Frame) -> LessonsRead:
+        try:
+            return read_lessons(frame, ocr, lib)
+        except ValueError as e:
+            raise Unsure("lessons", f"the Lessons read failed its checks: {e}") from e
+
+    def lesson_confirm(frame: Frame) -> LessonConfirmRead:
+        try:
+            return read_lesson_confirm(frame, ocr, lib)
+        except ValueError as e:
+            raise Unsure("lesson_confirm", f"the Learn confirm read failed its checks: {e}") from e
+
     return CareerReaders(
         turn_state=turn_state,
         facility=facility,
@@ -114,4 +141,6 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         concert_turn=concert_turn,
         concert_result=concert_result,
         career_rank=career_rank,
+        lessons=lessons,
+        lesson_confirm=lesson_confirm,
     )

@@ -36,6 +36,9 @@ class CareerMemory(BaseModel):
     # M4.1 Task 12: the end of the career
     final: FinalResult | None = None  # the Career Rank screen's result, once read
     great_successes: int = 0  # concerts whose result banner read GREAT SUCCESS (a measurement, never a decision input)
+    # M4.2: Grand Concert lessons (measurements: Learns confirmed, and how many of them were songs)
+    lessons_learned: int = 0
+    songs_learned: int = 0
 
 
 class MemoryMismatch(ValueError):

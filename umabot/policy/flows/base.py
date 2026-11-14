@@ -50,6 +50,23 @@ class TurnScratch:
     concert_counted: bool = False  # that banner has been read and counted
     end_logged: bool = False  # the Career complete gate decision is written
     rank_unsure: int = 0  # Career Rank reads refused in a row
+    # M4.2: Grand Concert lessons
+    lessons_opened: set[str] = field(default_factory=set)  # where Lessons was opened this turn: turn, concert, end
+    lesson_pick: PendingLesson | None = None  # the card tapped, until its Learn confirm is answered
+    lesson_learning: PendingLesson | None = None  # the card confirmed: the next Lessons screen must show its `left`
+    lesson_abort: str | None = None  # a Learn confirm was cancelled for this: pause on the next look
+    lessons_learned: int = 0  # Learns confirmed this turn
+    lesson_unsure: int = 0  # Lessons reads refused (or totals not yet as expected) in a row
+
+
+@dataclass(frozen=True)
+class PendingLesson:
+    """The card LessonsFlow tapped: its confirm must name it and show these points left over."""
+
+    index: int
+    name: str
+    song: bool
+    left: dict[str, int]
 
 
 @dataclass
