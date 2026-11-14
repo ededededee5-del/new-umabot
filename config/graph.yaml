@@ -312,7 +312,7 @@ edges:
   - id: choose_top  # the policy's choice (M4); top = the first option
     from: event_choice
     tap: {template: choice_row, pick: top}
-    to: [event_dialogue, career_turn]
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
@@ -320,28 +320,28 @@ edges:
   - id: choose_2
     from: event_choice
     tap: {template: choice_row, index: 2}
-    to: [event_dialogue, career_turn]
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
   - id: choose_3
     from: event_choice
     tap: {template: choice_row, index: 3}
-    to: [event_dialogue, career_turn]
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
   - id: choose_4
     from: event_choice
     tap: {template: choice_row, index: 4}
-    to: [event_dialogue, career_turn]
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
   - id: choose_5
     from: event_choice
     tap: {template: choice_row, index: 5}
-    to: [event_dialogue, career_turn]
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
@@ -350,7 +350,7 @@ edges:
   - id: choose_last
     from: event_choice
     tap: {template: choice_row, pick: bottom}
-    to: [event_dialogue, career_turn]
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
