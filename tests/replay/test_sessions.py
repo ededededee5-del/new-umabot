@@ -30,25 +30,9 @@ pytestmark = [
     pytest.mark.skipif(not (DATASETS / "sessions.json").exists(), reason="datasets/ not present"),
 ]
 
-# Known failures, each with its cause; strict, so a fix turns them into errors until the mark goes.
-INFIRMARY = (
-    "templates: infirmary_off scores 0.99 on golden-b's active Infirmary button (7711fcbd06e4), so the "
-    "infirmary_active guard refuses the recorded Infirmary visit and the bot pauses (perception's to fix)"
-)
 
-
-TURN_GAP = (
-    "bot/rundb: the game restarts during a goal-race turn (dev-a turns 12 and 23 show race_day, never career_turn), "
-    "the run DB's last turn is the one before, and reconcile() pauses on the +2 jump ('turn mismatch'); Task 4 "
-    "ruling 27 accepted that pause, gate item 7 forbids it. Needs a Task 10/4 decision (record race-day turns)."
-)
-KNOWN = {("frozen", 4), ("frozen", 5), ("unknown", 5), ("closed", 4), ("closed", 5), ("mixed", 1)}
-
-
-def known(kind: str, seed: int) -> list[pytest.MarkDecorator]:
-    return [pytest.mark.xfail(strict=True, reason=TURN_GAP)] if (kind, seed) in KNOWN else []
-
-
+# No known failures. The race-day turn gap (reconcile counts logged race days, 13549ac and its by-turn follow-up) and
+# the greyed-Infirmary template on the active button (max_mean, 87fff31) were the last ones (2026-11-13).
 @cache
 def data() -> ReplayData:
     return ReplayData.load(DATASETS, ["dev-a", "golden-b"])
@@ -71,24 +55,20 @@ def replay(
     return r
 
 
-@pytest.mark.parametrize(
-    "session", ["dev-a", pytest.param("golden-b", marks=pytest.mark.xfail(strict=True, reason=INFIRMARY))]
-)
+@pytest.mark.parametrize("session", ["dev-a", "golden-b"])
 def test_whole_session_clean(session: str, tmp_path: Path) -> None:
     r = replay(session, tmp_path, slice_beats=None)
     assert gate(r) == [] and r.finished and r.recoveries == {}
 
 
-@pytest.mark.parametrize(
-    ("kind", "seed"), [pytest.param(k, s, marks=known(k, s), id=f"{k}-{s}") for k in FAULT_KINDS for s in SEEDS]
-)
+@pytest.mark.parametrize(("kind", "seed"), [pytest.param(k, s, id=f"{k}-{s}") for k in FAULT_KINDS for s in SEEDS])
 def test_each_fault_kind_on_dev_a_slices(kind: FaultKind, seed: int, tmp_path: Path) -> None:
     r = replay("dev-a", tmp_path, seed=seed, kinds=(kind,), count=1)
     assert r.fault_starts[0] is not None, "the fault never started"
     assert gate(r) == []
 
 
-@pytest.mark.parametrize("seed", [pytest.param(s, marks=known("mixed", s), id=f"mixed-{s}") for s in SEEDS])
+@pytest.mark.parametrize("seed", [pytest.param(s, id=f"mixed-{s}") for s in SEEDS])
 def test_mixed_faults_on_dev_a_slices(seed: int, tmp_path: Path) -> None:
     r = replay("dev-a", tmp_path, seed=seed, kinds=FAULT_KINDS, count=3)
     assert r.fault_starts[0] is not None

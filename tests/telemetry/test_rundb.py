@@ -78,17 +78,27 @@ def test_reconcile_allows_one_turn_per_race_day_in_between() -> None:
         reconcile(last, 10, race_days=1)
 
 
-def test_race_days_are_counted_per_career_after_a_time(tmp_path: Path) -> None:
-    clock = Clock()
-    db = RunDb(tmp_path / "umabot.sqlite", clock=clock.now)
+def test_race_days_are_counted_per_career_after_a_turn(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "umabot.sqlite", clock=Clock().now)
     db.event("r1", "race_day", {"career": "c1", "after_turn": 11})
-    t = clock.t
-    db.event("r1", "race_day", {"career": "c1", "after_turn": 11})
+    db.event("r1", "race_day", {"career": "c1", "after_turn": 11})  # two goal races in a row
+    db.event("r1", "race_day", {"career": "c1", "after_turn": 9})
     db.event("r1", "race_day", {"career": "c2", "after_turn": 11})
-    db.event("r1", "restart", {"career": "c1"})
-    assert db.race_days_since("c1", 0.0) == 2
-    assert db.race_days_since("c1", t) == 1
-    assert db.race_days_since("c3", 0.0) == 0
+    db.event("r1", "race_day", {"career": "c1", "after_turn": None})  # before any turn was read: never counted
+    assert db.race_days_after("c1", 11) == 2 and db.race_days_after("c1", 9) == 1 and db.race_days_after("c3", 11) == 0
+
+
+def test_a_row_written_on_the_race_day_does_not_hide_it(tmp_path: Path) -> None:
+    # Replay gate: on race day the bot records the race entry under the last turn it read (11), after the race_day
+    # event; counting by time from the last row found 0 race days and reconcile paused. Counting is by turn.
+    db = RunDb(tmp_path / "umabot.sqlite", clock=Clock().now)
+    c = db.open_career()
+    db.seen(c, 11, None, "career_turn")
+    db.event("r1", "race_day", {"career": c, "after_turn": 11})
+    db.intend(c, 11, "enter_race")
+    db.done(c, 11, "enter_race")
+    last = db.last(c)
+    assert last is not None and reconcile(last, 13, db.race_days_after(c, last.turn)) == "next_turn"
 
 
 def test_open_career_ids_are_12_hex(tmp_path: Path) -> None:

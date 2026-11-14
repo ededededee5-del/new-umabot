@@ -630,7 +630,7 @@ class Bot:
         last = self.db.last(self.career)
         if self._reconcile:
             try:
-                race_days = 0 if last is None else self.db.race_days_since(self.career, last.t)
+                race_days = 0 if last is None else self.db.race_days_after(self.career, last.turn)
                 kind = reconcile(last, turn, race_days)
             except Unsure as e:
                 self._pause_now(f"turn mismatch: {e} (run DB career {self.career}; nothing written)", obs)

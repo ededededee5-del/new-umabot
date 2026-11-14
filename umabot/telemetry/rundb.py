@@ -154,9 +154,12 @@ class RunDb:
             "INSERT INTO events VALUES (?, ?, ?, ?)", (run_id, self.clock(), kind, json.dumps(dict(data), default=str))
         )
 
-    def race_days_since(self, career_id: str, t: float) -> int:
-        """Race-day screens the bot logged for this career after time `t` (strictly)."""
-        return sum(1 for e in self.events(RACE_DAY, since_t=t) if e.t > t and e.data.get("career") == career_id)
+    def race_days_after(self, career_id: str, turn: int) -> int:
+        """Race days the bot logged for this career after turn `turn` (the last turn it had read). By turn, not time:
+        on race day the bot still records rows under that turn (the race entry), after the race_day event."""
+        return sum(
+            1 for e in self.events(RACE_DAY) if e.data.get("career") == career_id and e.data.get("after_turn") == turn
+        )
 
     def events(
         self, kind: str | None = None, since_t: float | None = None, within_s: float | None = None
