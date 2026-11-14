@@ -59,3 +59,9 @@ gauge. In `readers/turn`, `dev-d-57e0f4c3b94e`, `dev-d-ecb9de25aad7` and `dev-d-
 ("Finale Underway", FINISHED; Qualifier, Semifinal, Finals) from the owner's Maruzensky career.
 
 `overlays/connecting`: golden-c 038486924a92 (lesson confirm with the Connecting badge), the template's source (M4 Task 7).
+
+`readers/race_list` (M4.1 Task 11): the race list reader's frames, 12 of the 50 labelled in the dataset (`fans`, `race`, `grade`, `rows`, `goal`,
+`locked`; the Kyoto list, golden-b 51f5615aca40, stays in `screens/race_list`, with dev-a 864c3dbbe5eb and cc43e16e06dd). They cover a Goal
+ribbon with the other row greyed (dev-a bb57f3f73eda), the URA Finale (dev-d, golden-f 7e19e770a6d9), a dirt row, a long race, a second row selected
+(golden-d 3782439cfc25) and three frames the reader must refuse: an "Enter race?" dialog fading in (golden-b b9a1debc061d, `settled: 0`), a list fading in
+(golden-c ff17396b50dc, `settled: 0`) and confetti over a fan count (golden-b 560c30ef610b).

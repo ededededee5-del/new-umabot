@@ -1,0 +1,145 @@
+"""The goal planner (M4.1 Task 11): goal races by name or Goal ribbon, fan goals, which race earns the fans."""
+
+from __future__ import annotations
+
+import pytest
+
+from tests.policy.states import turn_state
+from umabot.core.state import Goal, RaceListRead, RaceRow
+from umabot.perception.readers.goal import goal_label
+from umabot.policy.memory import CareerMemory
+from umabot.policy.planner.races import FALLBACK_RULE, FAN_RULE, GoalPlanner
+from umabot.policy.scenarios.grand_concert.config import GCConfig
+from umabot.policy.trainees.plan import load_plans
+
+KITASAN = next(p for p in load_plans() if "Kitasan Black" in p.card and p.use)
+WEIGHTS = GCConfig.load().races
+
+
+def planner() -> GoalPlanner:
+    return GoalPlanner(KITASAN, WEIGHTS)
+
+
+def row(grade: str = "G2", surface: str = "turf", metres: int = 2200, fans: int = 5400, **kw: object) -> RaceRow:
+    from umabot.core.state import distance_class
+
+    base: dict[str, object] = {
+        "grade": grade,
+        "surface": surface,
+        "distance_m": metres,
+        "distance": distance_class(metres),
+        "fans_reward": fans,
+        "selected": False,
+        "y": 660,
+    }
+    base.update(kw)
+    return RaceRow.model_validate(base)
+
+
+def lst(*rows: RaceRow, fans: int = 1200, name: str = "") -> RaceListRead:
+    return RaceListRead(fans=fans, selected_name=name, rows=rows)
+
+
+def race_goal(race: str, place: int | None = 5) -> Goal:
+    return Goal(kind="race", race=race, place=place, fans=None)
+
+
+def fans_goal(n: int) -> Goal:
+    return Goal(kind="fans", race=None, place=None, fans=n)
+
+
+def mem(**kw: object) -> CareerMemory:
+    return CareerMemory(career_id="c", trainee=KITASAN.card, scenario="grand_concert", **kw)  # type: ignore[arg-type]
+
+
+# --- the goal race ----------------------------------------------------------------------------------------------------
+
+
+def test_name_matches_fuzzily() -> None:
+    read = lst(row(selected=True), name="Kyoto Shimbun Hai")
+    assert planner().name_matches(race_goal("Kyoto Shimbun Hai"), read)
+    assert planner().name_matches(race_goal("kyoto shimbun hai"), read)  # lower case
+    assert planner().name_matches(race_goal("Kyoto Shimbun Hal"), read)  # an OCR slip in the goal line
+    assert not planner().name_matches(race_goal("Japanese Derby"), read)
+    assert not planner().name_matches(fans_goal(5000), read)
+
+
+def test_goal_ribbon_vouches_for_the_selected_row() -> None:
+    # the banner name is stylised art text and not read on the bot's path; the game's own Goal ribbon says which race
+    # the goal wants (dev frames: ribbon on the goal race on all 37 goal turns, never elsewhere)
+    ribbon = lst(row(selected=True, goal=True))
+    assert planner().name_matches(race_goal("Asahi Hai F.S."), ribbon)
+    assert not planner().name_matches(race_goal("Asahi Hai F.S."), lst(row(selected=True)))
+
+
+def test_ribbon_on_another_row_is_not_the_selected_race() -> None:
+    read = lst(row(selected=True), row(goal=True, y=789))
+    assert not planner().name_matches(race_goal("Japanese Derby"), read)
+
+
+# --- fan goals --------------------------------------------------------------------------------------------------------
+
+
+def test_needs_fan_check_only_near_the_deadline_and_until_met() -> None:
+    p = planner()
+    g = fans_goal(5000)
+    near = turn_state(goal_turns_left=WEIGHTS.fan_check_turns)
+    far = turn_state(goal_turns_left=WEIGHTS.fan_check_turns + 1)
+    assert p.needs_fan_check(g, near, mem())
+    assert not p.needs_fan_check(g, far, mem())
+    assert not p.needs_fan_check(g, turn_state(goal_turns_left=None), mem())
+    assert not p.needs_fan_check(g, near, mem(goal_met=goal_label(g)))  # met already
+    assert p.needs_fan_check(g, near, mem(goal_met="fans:3000"))  # an earlier goal's flag
+    assert not p.needs_fan_check(race_goal("Arima Kinen"), near, mem())
+    assert not p.needs_fan_check(None, near, mem())
+
+
+def test_fans_met_needs_no_race() -> None:
+    read = lst(row(selected=True), fans=5000)
+    assert planner().fan_race(fans_goal(5000), read) is None
+    assert planner().fan_race(fans_goal(4000), read) is None
+
+
+def test_fan_race_respects_aptitude() -> None:  # Kitasan: Mile C, Medium A
+    assert KITASAN.aptitude("Mile") == "C" and KITASAN.aptitude("Medium") == "A"
+    g1_mile = row("G1", metres=1600, fans=10500, selected=True)
+    g3_medium = row("G3", metres=2000, fans=3100, y=789)
+    assert planner().fan_race(fans_goal(5000), lst(g1_mile, g3_medium)) == g3_medium
+
+
+def test_fan_race_takes_the_highest_grade_then_the_most_fans() -> None:
+    a = row("G3", metres=2000, fans=3100, selected=True)
+    b = row("G2", metres=2200, fans=5400, y=789)
+    assert planner().fan_race(fans_goal(9000), lst(a, b)) == b
+    c = row("G2", metres=2400, fans=6200, selected=True)
+    assert planner().fan_race(fans_goal(9000), lst(b.model_copy(update={"selected": False}), c)) == c
+
+
+def test_surface_aptitude_counts_too() -> None:
+    dirt = KITASAN.aptitude("Dirt")
+    assert dirt not in ("S", "A", "B")  # a turf trainee: dirt races are not "fit"
+    dirt_g1 = row("G1", surface="dirt", metres=2000, fans=9000, selected=True)
+    turf_op = row("OP", metres=2000, fans=1600, y=789)
+    assert planner().fan_race(fans_goal(5000), lst(dirt_g1, turf_op)) == turf_op
+
+
+def test_fallback_rule_logged() -> None:
+    only_bad = lst(row("G1", metres=1600, fans=10500, selected=True), row("G2", metres=1200, fans=5900, y=789))
+    pick = planner().fan_choice(fans_goal(30000), only_bad)
+    assert pick is not None
+    assert pick.rule == FALLBACK_RULE
+    assert pick.row.fans_reward == 10500  # the most fans among the unfit
+    fit = lst(row("G3", metres=2000, fans=3100, selected=True))
+    pick = planner().fan_choice(fans_goal(30000), fit)
+    assert pick is not None and pick.rule == FAN_RULE
+    assert planner().fan_choice(fans_goal(100), lst(row(selected=True), fans=500)) is None
+
+
+@pytest.mark.parametrize("n", [1, 2])
+def test_fan_choice_names_the_row_to_tap(n: int) -> None:
+    rows = (
+        row("G3", metres=2000, fans=3100, selected=(n == 1)),
+        row("G2", metres=2200, fans=5400, selected=(n == 2), y=789),
+    )
+    pick = planner().fan_choice(fans_goal(9000), lst(*rows))
+    assert pick is not None and pick.index == 2  # the G2 is always the second row

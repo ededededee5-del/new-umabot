@@ -209,6 +209,20 @@ edges:
     to: [dialog]
     timeout_s: 15
     opens: race_entry
+  # The n-th pickable row from the top (M4.1 Task 11): its fans icon, the row's own template. A greyed goal-only row has
+  # no match, so n counts the rows the player can pick. Selecting a row changes the list (its brackets), never commits.
+  - id: race_row_1
+    from: race_list
+    tap: {template: race_row, index: 1}
+    to: [race_list]
+    timeout_s: 15
+    change: true
+  - id: race_row_2
+    from: race_list
+    tap: {template: race_row, index: 2}
+    to: [race_list]
+    timeout_s: 15
+    change: true
   - id: open_predictions
     from: race_list
     tap: {template: predictions}

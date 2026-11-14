@@ -39,11 +39,27 @@ class ScorerWeights(Protocol):
     def tie_margin(self) -> float: ...  # rating points; closer candidates are a tie
 
 
+class RaceWeights(Protocol):
+    """The race planner's thresholds (a scenario's `config.yaml` section `races`)."""
+
+    @property
+    def fan_check_turns(self) -> int: ...  # turns before a fan goal's deadline when the race list is checked
+
+    @property
+    def name_match_min(self) -> int: ...  # rapidfuzz ratio of a goal race name to the banner title
+
+    @property
+    def min_aptitude(self) -> str: ...  # a fan race's surface and distance aptitude must be at least this grade
+
+
 class ScenarioPolicy(Protocol):
     name: str
 
     @property
     def scorer(self) -> ScorerWeights: ...
+
+    @property
+    def races(self) -> RaceWeights: ...
 
     def phase(self, turn: int) -> str: ...
 

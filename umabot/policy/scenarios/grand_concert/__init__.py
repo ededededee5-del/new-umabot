@@ -25,6 +25,7 @@ class GrandConcert:
         self.facts = facts or load_facts()
         self.cfg = cfg or GCConfig.load()
         self.scorer = self.cfg.scorer
+        self.races = self.cfg.races
 
     def phase(self, turn: int) -> str:
         if turn < self.facts.lessons_from():
