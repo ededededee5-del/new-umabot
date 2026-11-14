@@ -42,7 +42,7 @@ build-backend = "setuptools.build_meta"
 include = ["umabot*"]
 
 [tool.setuptools.package-data]
-"umabot.policy.scenarios.*" = ["data/*"]
+"umabot.policy.scenarios.*" = ["data/*", "config.yaml"]
 
 [tool.uv]
 package = true

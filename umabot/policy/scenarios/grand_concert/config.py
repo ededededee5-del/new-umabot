@@ -1,0 +1,51 @@
+"""Grand Concert config.yaml, validated. Unknown keys are refused."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, ConfigDict, field_validator
+
+from umabot.core.state import Mood
+
+CONFIG_YAML = Path(__file__).parent / "config.yaml"
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class ScorerConfig(_Frozen):
+    sp_rating: float
+    fail_cost: float
+    halve_above: int
+    tie_margin: float
+    weak_turn: dict[str, float]
+
+
+class GatesConfig(_Frozen):
+    failure_max: int
+    failure_ratio: float
+    camp_prep_turns: tuple[int, ...]
+    camp_energy_min: int
+    recreation_mood_max: Mood
+
+    @field_validator("recreation_mood_max", mode="before")
+    @classmethod
+    def _mood_by_name(cls, v: object) -> object:
+        if isinstance(v, str):
+            try:
+                return Mood[v.upper()]
+            except KeyError:
+                raise ValueError(f"unknown mood {v!r}") from None
+        return v
+
+
+class GCConfig(_Frozen):
+    scorer: ScorerConfig
+    gates: GatesConfig
+
+    @classmethod
+    def load(cls, path: Path = CONFIG_YAML) -> GCConfig:
+        return cls.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))

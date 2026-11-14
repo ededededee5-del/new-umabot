@@ -1,0 +1,20 @@
+# Grand Concert weights and thresholds. Units in comments. Loaded by config.py (unknown keys are refused).
+scorer:
+  sp_rating: 2.0      # rating points per skill point (GK03 section 3)
+  fail_cost: 10.0     # rating points lost per failure percent
+  halve_above: 1200   # stat value above which a gain counts half (C-01 default)
+  tie_margin: 1.0     # rating points; candidates closer than this are a tie
+  weak_turn:          # rating points; a best candidate below this is a weak turn (M4.3 tier suite resets these)
+    pre_debut: 0
+    junior: 30
+    classic_1: 60
+    classic_2: 80
+    senior_1: 100
+    senior_2: 120
+    finale: 0
+gates:
+  failure_max: 40            # percent; GC-TRAIN-10 removes a training at or above this
+  failure_ratio: 2.0         # GC-TRAIN-10 removes a training whose stat gains sum to less than ratio x failure percent
+  camp_prep_turns: [35, 59]  # turns; energy is prepared before camp (GC-ENERGY-03)
+  camp_energy_min: 80        # percent energy wanted at those turns
+  recreation_mood_max: BAD   # mood at or below this takes Recreation (GC-ENERGY-04, GC-ENERGY-06)
