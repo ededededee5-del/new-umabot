@@ -201,3 +201,23 @@ def test_button_templates_keep_the_template_rule_on_every_dev_frame(dev: Session
     for name in TEMPLATE_SCREENS:
         assert best[name] >= LIB.meta[name]["threshold"], name
         assert worst_elsewhere[name][0] <= ELSEWHERE_MAX, (name, worst_elsewhere[name])
+
+
+# Where "CAREER" is written on Home's Career button, in reference pixels (x0, y0, x1, y1), per look seen live:
+# a career in progress (Maruzensky, golden-c fixture; Kitasan, dev-m3 fixture, whose chibi covers the "C") and no
+# career (the plain button, dev-m3 idle fixture). A template can't cover them all: the art behind the letters changes
+# with the trainee (live 2026-11-13, career_button scored 0.69 on Kitasan's Home).
+CAREER_TEXT = {
+    "golden-c-5e5d4b1b3318.png": (688, 913, 822, 943),
+    "dev-m3-home-kitasan.png": (691, 913, 825, 943),
+    "dev-m3-home-idle.png": (650, 918, 770, 950),
+}
+
+
+def test_open_career_taps_a_fixed_point_on_every_career_button_look() -> None:
+    edge = GRAPH.edge("open_career")
+    assert isinstance(edge.action, Tap) and edge.action.at is not None, "a template tap misses some trainees' buttons"
+    assert edge.guard == "career_in_progress"  # the idle look is refused before the tap
+    x, y = edge.action.at
+    for name, (x0, y0, x1, y1) in CAREER_TEXT.items():
+        assert x0 <= x <= x1 and y0 <= y <= y1, f"{name}: ({x}, {y}) is off the CAREER text"

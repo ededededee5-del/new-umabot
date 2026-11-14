@@ -29,7 +29,8 @@ edges:
     timeout_s: 120
   - id: open_career  # Home's CAREER button while a career is in progress
     from: home
-    tap: {template: career_button}
+    tap: {at: [745, 925]}  # on "CAREER" in every look seen (tests/navigation/test_graph_catalogue.py); the art behind
+    # the letters changes with the trainee, so a template missed Kitasan's button (live 2026-11-13)
     to: [continue_career]
     timeout_s: 15
     guard: career_in_progress  # the plain CAREER button (career_idle) = no career: stop, never start one

@@ -76,7 +76,7 @@ EXTRA_EDGES = """
     guard: infirmary_active
   - id: open_career
     from: home
-    tap: {template: career_button}
+    tap: {at: [745, 925]}
     to: [continue_career]
     timeout_s: 15
     guard: career_in_progress
@@ -480,6 +480,20 @@ def test_open_career_taps_while_a_career_is_in_progress(tmp_path: Path) -> None:
         {("home", "open_career"): "cont"},
         extra=CONTINUE,
         screens={"cont": Screen.CONTINUE_CAREER},
+    )
+    assert r.nav.run("open_career").screen is Screen.CONTINUE_CAREER and len(r.dev.clicks) == 1
+
+
+def test_open_career_taps_whoever_the_trainee_is(tmp_path: Path) -> None:
+    # Live 2026-11-13: Kitasan's chibi covers the "C" of CAREER and the art behind the letters differs per trainee;
+    # the career_button template scored 0.69 and the bot couldn't continue the career. The tap is a fixed point.
+    kit = {"home_kit": image("screens/home/dev-m3-home-kitasan.png"), **CONTINUE}
+    r = rig(
+        tmp_path,
+        "home_kit",
+        {("home_kit", "open_career"): "cont"},
+        extra=kit,
+        screens={"home_kit": Screen.HOME, "cont": Screen.CONTINUE_CAREER},
     )
     assert r.nav.run("open_career").screen is Screen.CONTINUE_CAREER and len(r.dev.clicks) == 1
 
