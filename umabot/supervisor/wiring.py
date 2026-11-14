@@ -121,6 +121,7 @@ def build_bot(
         launch_timeout_s=cfg.game.launch_timeout_s,
         log=log,
         in_front=session.device.is_foreground,
+        policy_screens=graph.needs_policy,
     )
     if policy_for is not None:
         policy = policy_for(db)

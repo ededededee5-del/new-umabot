@@ -1120,6 +1120,69 @@ def test_go_gives_up_after_max_edges(tmp_path: Path) -> None:
     assert r.dev.labels == ["back_training"]
 
 
+# Race day (live 2026-11-14, turn 47): the race list's Back leads to the turn screen or to the race day, depending on
+# where the list was opened from, so path() from a race day to the turn screen goes through the race list, and on a
+# race day the Back always comes back to the race day. go() ran race_day / back_races six times (12 edges).
+BOUNCE_GRAPH = """
+edges:
+  - {id: race_day, from: race_day, tap: {at: [546, 933]}, to: [race_list], timeout_s: 15}
+  - {id: back_races, from: race_list, tap: {at: [223, 1037]}, to: [career_turn, race_day], timeout_s: 15}
+  - {id: open_skills, from: career_turn, tap: {at: [555, 960]}, to: [skill_list], timeout_s: 10}
+  - {id: back_skills, from: skill_list, back: {}, to: [career_turn], timeout_s: 10}
+"""
+BOUNCE_MOVES = {("raceday", "race_day"): "racelist", ("racelist", "back_races"): "raceday"}
+
+
+def bounce_rig(tmp_path: Path, start: str) -> Rig:
+    p = tmp_path / "race_graph.yaml"
+    p.write_text(BOUNCE_GRAPH, encoding="utf-8")
+    graph = ScreenGraph.load(p, screens=(Screen.RACE_DAY, Screen.RACE_LIST, Screen.CAREER_TURN, Screen.SKILL_LIST))
+    return rig(
+        tmp_path,
+        start,
+        BOUNCE_MOVES,
+        graph=graph,
+        extra={
+            "raceday": image("screens/race_day/dev-a-015a79d9a230.png"),
+            "racelist": image("screens/race_list/dev-a-864c3dbbe5eb.png"),
+        },
+        screens={"raceday": Screen.RACE_DAY, "racelist": Screen.RACE_LIST},
+    )
+
+
+def test_go_fails_fast_when_two_screens_bounce(tmp_path: Path) -> None:
+    r = bounce_rig(tmp_path, "raceday")
+    with pytest.raises(NavError, match="no_path") as e:
+        r.nav.go(Screen.CAREER_TURN)
+    assert "back and forth" in str(e.value) and e.value.obs is not None
+    assert r.dev.labels == ["race_day", "back_races"]  # one round trip, then no second one (was 12 edges)
+
+
+def test_go_stops_on_a_screen_it_was_told_to_stop_at(tmp_path: Path) -> None:
+    r = bounce_rig(tmp_path, "raceday")
+    assert r.nav.go(Screen.CAREER_TURN, stop={Screen.RACE_DAY}).screen is Screen.RACE_DAY and no_input(r.dev)
+    r = bounce_rig(tmp_path, "racelist")
+    assert r.nav.go(Screen.CAREER_TURN, stop={Screen.RACE_DAY}).screen is Screen.RACE_DAY
+    assert r.dev.labels == ["back_races"]
+
+
+def test_go_event_pages_in_a_row_are_not_a_bounce(tmp_path: Path) -> None:
+    # The same edge from the same screen again (an event's next page) is progress, not a bounce.
+    r = rig(
+        tmp_path,
+        "event",
+        {
+            ("event", "advance_event"): "event2",
+            ("event2", "advance_event"): "event3",
+            ("event3", "advance_event"): "turn",
+        },
+        extra={"event3": image("screens/event_dialogue/dev-a-6155f19652a8.png").copy()},
+        screens={"event3": Screen.EVENT_DIALOGUE},
+    )
+    assert r.nav.go(Screen.CAREER_TURN).screen is Screen.CAREER_TURN
+    assert r.dev.labels == ["advance_event"] * 3
+
+
 def test_go_cancels_our_own_open_dialog_first(tmp_path: Path) -> None:
     r = rig(
         tmp_path,

@@ -494,6 +494,7 @@ def play(
         clock=clock.now,
         sleep=clock.sleep,
         log=log,
+        policy_screens=script.graph.needs_policy,
     )
     starts: list[float] = []
     inner = recovery.recover

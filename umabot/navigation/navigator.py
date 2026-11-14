@@ -37,7 +37,7 @@ shows again.
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
@@ -232,15 +232,22 @@ class Navigator:
         edge = self.graph.edge(edge_id)
         return self._run(edge, self.observe())
 
-    def go(self, target: Screen) -> Observation:
-        """Walk the graph to `target` over non-commit edges, re-planning when a step lands elsewhere."""
+    def go(self, target: Screen, stop: Collection[Screen] = ()) -> Observation:
+        """Walk the graph to `target` over non-commit edges, re-planning when a step lands elsewhere. Stops early on
+        any screen in `stop` (no dialog): recovery's in-career screens, where the policy goes on.
+
+        A walk that comes back to a screen it left, by edges that each arrived where they said, and would leave it by
+        the same edge again is a bounce: the graph's way out doesn't work in this state, so it fails at once
+        (`no_path`) instead of running max_edges_per_go edges. Live 2026-11-14, turn 47: race day -> race list ->
+        Back -> race day, six times, because the list's Back returns to wherever it was opened from."""
         obs = self.observe()
         ran = 0
+        steps: list[tuple[Screen, str]] = []  # (screen, edge) of each arrived edge since the last re-plan
         while True:
             if obs.dialog is not None:  # only a dialog this run opened gets here: go() never confirms, it closes
                 obs = self.cancel(obs)
                 continue
-            if obs.screen == target:
+            if obs.screen == target or obs.screen in stop:
                 return obs
             plan = self.graph.path(obs.screen, target)
             if not plan:
@@ -248,6 +255,12 @@ class Navigator:
             edge = plan[0]
             if edge.commit:  # path() never returns one; a second lock on call 7
                 raise self._fail("no_path", obs, f"path step {edge.id} is a commit edge", save=False)
+            step = (obs.screen, edge.id)
+            if step in steps and steps[-1][0] != obs.screen:  # a self-loop (an event's next page) is progress
+                loop = " -> ".join(f"{s.value} ({e})" for s, e in steps[steps.index(step) :])
+                raise self._fail(
+                    "no_path", obs, f"{target.value} not reached: back and forth: {loop} -> {obs.screen.value}"
+                )
             if ran >= self.cfg.max_edges_per_go:
                 raise self._fail("no_path", obs, f"{target.value} not reached in {ran} edges", save=False)
             ran += 1
@@ -256,9 +269,11 @@ class Navigator:
             except NavError as e:
                 if e.kind == "timeout" and e.obs is not None and self._known_obs(e.obs) and e.obs.dialog is None:
                     self.log(f"nav: {edge.id} ended on {e.obs.screen.value}; re-planning")
+                    steps.clear()  # an arrival the graph didn't expect: the next try is not a repeat
                     obs = self.observe()
                     continue
                 raise
+            steps.append(step)
 
     def confirm(self, obs: Observation) -> Observation:
         """Confirm a commit dialog this run opened: untick "Do not show again", tap its button (Actor.confirm), wait
