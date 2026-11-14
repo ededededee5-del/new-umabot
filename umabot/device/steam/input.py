@@ -166,7 +166,9 @@ class SendInputMouse:
                 "so the bot paused instead of taking it back"
             )
         if not self.window.focus(settle_s=self.input_cfg.focus_settle_s):
-            raise StopRequested("the game window could not be brought to the front")
+            raise StopRequested(
+                f"the game window could not be brought to the front ({self.window.foreground_owner()} is)"
+            )
         return cx, cy
 
     def click(self, screen_xy: tuple[int, int], label: str) -> None:

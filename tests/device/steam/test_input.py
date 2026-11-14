@@ -80,7 +80,8 @@ def test_bottom_right_corner_also_stops() -> None:
 
 def test_click_refused_when_game_cannot_be_focused() -> None:
     sender = FakeSender()
-    with pytest.raises(StopRequested, match="front"):
+    # Live 2026-11-13: after a relaunch the new game window couldn't be brought to the front; say what was there.
+    with pytest.raises(StopRequested, match=r"front \('Claude' \(claude\.exe\) is\)"):
         mouse(sender, FakeWindow(can_focus=False)).click((960, 540), "x")
     assert sender.clicks == []
 
