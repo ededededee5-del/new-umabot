@@ -330,7 +330,9 @@ def _bot_command(
         try:
             policy = make_policy(log) if make_policy is not None else None
             policy_for = (
-                None if trainee is None else _career_policy_for(cfg, run, trainee, session, live_ok, log, config_file)
+                None
+                if trainee is None
+                else _career_policy_for(cfg, run, trainee, session, live_ok, log, config_file, resume)
             )
 
             bot = wiring.build_bot(
@@ -356,13 +358,26 @@ def _career_policy_for(
     live_ok: bool,
     log: Callable[[str], None],
     config_file: Path | None,
+    resume: bool = False,
 ) -> Callable[[RunDb], Policy]:
-    """The career policy for `build_bot`, which builds it once the run DB is open. Without live input it is shadow."""
+    """The career policy for `build_bot`, which builds it once the run DB is open. Without live input it is shadow.
+    On `--resume` the first commit goes through `career.confirm_commits` without a pause: resuming is the approval."""
     ocr = session.actor.ocr if isinstance(session.actor.ocr, Ocr) else Ocr()
 
     def build(db: RunDb) -> Policy:
         extra = {} if config_file is None else {"config_file": config_file}
-        return wiring.career_policy(cfg, db, run, trainee, session.actor.lib, ocr, shadow=not live_ok, log=log, **extra)
+        return wiring.career_policy(
+            cfg,
+            db,
+            run,
+            trainee,
+            session.actor.lib,
+            ocr,
+            shadow=not live_ok,
+            approved_commits=int(resume),
+            log=log,
+            **extra,
+        )
 
     return build
 

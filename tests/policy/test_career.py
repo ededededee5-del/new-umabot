@@ -244,6 +244,20 @@ def test_confirm_commits_pauses_before_a_commit_edge(tmp_path: Path, db: RunDb) 
         p.next(turn_obs(), ctx(career, 8, STATE_8))
 
 
+def test_confirm_commits_lets_the_approved_commit_through_once(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-14 (Task 13): `--resume` after a confirm_commits pause re-paused at the same commit, forever. A
+    # resumed run is the owner's approval of the commit it stopped at: that one goes through, the next pauses again.
+    career = db.open_career()
+    commit_edge = next(e.id for e in GRAPH.edges if e.commit)
+    p = CareerPolicy(
+        load_scenario("grand_concert"), CRANE, readers(), db, CareerConfig(confirm_commits=True), GRAPH,
+        tmp_path / "run", flows={Screen.CAREER_TURN: Always(Do(commit_edge))}, approved_commits=1, log=lambda s: None,
+    )  # fmt: skip
+    assert p.next(turn_obs(), ctx(career, 8, STATE_8)) == Do(commit_edge)
+    with pytest.raises(PauseRequested, match=commit_edge):
+        p.next(turn_obs(), ctx(career, 9, STATE_8))
+
+
 def test_confirm_commits_names_the_last_decision(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
     state = STATE_8.model_copy(update={"infirmary_active": True})

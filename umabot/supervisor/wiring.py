@@ -165,6 +165,7 @@ def career_policy(
     ocr: Ocr,
     *,
     shadow: bool,
+    approved_commits: int = 0,
     log: Callable[[str], None] = print,
     config_file: Path = DEFAULT_PATH,
 ) -> CareerPolicy:
@@ -190,5 +191,6 @@ def career_policy(
         shadow=shadow,
         config_hash=config_hash([p for p in stamped if p.exists()]),
         playbook_commit=playbook_commit(),
+        approved_commits=approved_commits,
         log=log,
     )

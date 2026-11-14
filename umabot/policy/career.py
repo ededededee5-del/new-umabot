@@ -86,6 +86,7 @@ class CareerPolicy:
         dialog_flows: Mapping[str, Flow] | None = None,
         config_hash: str = "unknown",
         playbook_commit: str = "unknown",
+        approved_commits: int = 0,
         log: Callable[[str], None] = print,
     ) -> None:
         self.scenario = scenario
@@ -101,6 +102,9 @@ class CareerPolicy:
         self.config_hash = config_hash
         self.playbook_commit = playbook_commit
         self.log = log
+        # confirm_commits: commits allowed through without a pause. `--resume` after a confirm_commits pause is the
+        # owner's approval of the commit the run stopped at (live 2026-11-14: without it a resume re-paused forever).
+        self._approved = approved_commits
         self._store: MemoryStore | None = None
         self._decisions: DecisionLog | None = None
         self._scratch: TurnScratch | None = None
@@ -177,6 +181,10 @@ class CareerPolicy:
         elif isinstance(step, Do) and self.graph.edge(step.edge_id).commit:
             what = step.edge_id
         else:
+            return
+        if self._approved > 0:
+            self._approved -= 1
+            self.log(f"confirm_commits: {what} approved (the run was resumed)")
             return
         last = fx.decisions.last
         decided = "no decision yet" if last is None else f"{last.chosen} ({last.layer}, rules {', '.join(last.rules)})"
