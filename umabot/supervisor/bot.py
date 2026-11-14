@@ -640,7 +640,9 @@ class Bot:
         A visit to the race list and back is the same race day; a turn screen or a race result re-arms it."""
         if obs.dialog is not None:
             return
-        if obs.screen is Screen.RACE_DAY:
+        # The paddock counts too: it is only ever reached to race, and a restart can come back past the race-day
+        # screen (live 2026-11-14 turn 48: back on the race list, the race run, then "turn mismatch").
+        if obs.screen in (Screen.RACE_DAY, Screen.PADDOCK):
             if self._race_armed:
                 self.db.event(self.run_id, RACE_DAY, {"career": self.career, "after_turn": self.turn})
                 self._race_armed = False

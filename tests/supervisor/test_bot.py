@@ -146,6 +146,7 @@ def states() -> dict[str, np.ndarray]:
         "turn12": turn.copy(),  # a turn screen that reads 12
         "turn10": turn.copy(),  # a turn screen that reads 10
         "raceday": image("screens/race_day/dev-a-015a79d9a230.png"),
+        "paddock": image("screens/paddock/dev-a-2c307c2ba2c0.png"),
         "turn_locked": image("screens/career_turn/dev-m3-turn-locked.png"),  # Races and lessons padlocked
         "turn_m1": image("screens/career_turn/fs-20261112-195119-792.png"),  # the M1 turn fixture (reads turn 8)
         "turnx": turn.copy(),  # a turn screen whose turn can't be read
@@ -176,6 +177,7 @@ SCREENS = {
     "turn12": Screen.CAREER_TURN,
     "turn10": Screen.CAREER_TURN,
     "raceday": Screen.RACE_DAY,
+    "paddock": Screen.PADDOCK,
     "turn_locked": Screen.CAREER_TURN,
     "turnx": Screen.CAREER_TURN,
     "training": Screen.TRAINING_PREVIEW,
@@ -819,6 +821,17 @@ def test_a_restart_after_a_race_day_resumes_on_the_turn_after_it(tmp_path: Path)
     assert len(r.db.events("race_day")) == 1  # held on the race day for several looks: logged once
     (career,) = r.careers()
     assert [(t, p) for t, p, _, _ in r.rows(career)] == [(8, "seen"), (10, "seen")]
+
+
+def test_a_race_reached_without_its_race_day_screen_still_counts(tmp_path: Path) -> None:
+    # live 2026-11-14 turn 48: a restart came back on the race list, so the race-day screen was never seen; the race
+    # was run (paddock) and the next start read turn 49 against a stored 47: "turn mismatch". The paddock counts too.
+    r = rig(tmp_path, "turn", lifecycle="script", after={"turn": (3.0, "paddock"), "loading2": (2.0, "turn10")})
+    r.stop_at = 200.0
+    b = r.bot(HoldAnywhere(), fault=LiveFault("closed", 10.0))
+    assert b.run(resume=False) == ExitCode.STOPPED, b.pause_reason
+    assert [e.data["kind"] for e in r.db.events("resume")] == ["fresh", "next_turn"]
+    assert len(r.db.events("race_day")) == 1
 
 
 def test_a_restart_two_turns_on_without_a_race_day_still_pauses(tmp_path: Path) -> None:

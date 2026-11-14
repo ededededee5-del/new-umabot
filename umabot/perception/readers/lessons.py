@@ -56,6 +56,10 @@ CONFIRM_Y = 983  # the Learn button's y on a settled confirm
 MAX_POINTS = 400  # the token cap of the last period (facts EXPECTED_TOKEN_CAPS)
 MAX_COST = 99  # master.mdb's dearest lesson costs 42 of one type
 MIN_SCORE = 0.85  # OCR score for a title or an effect line
+# Points left on the Learn confirm: the flow checks each one against the totals minus the card's cost and cancels on any
+# mismatch, so a misread can't buy anything; the number bar can be lower (live 2026-11-14: 'Vi' read '11' at 0.84,
+# the confirm was cancelled and the run paused).
+CONFIRM_NUMBER_SCORE = 0.6
 MIN_NAME_RATIO = 0.85  # difflib ratio of the title read to a known name (letters and digits only)
 NAME_MARGIN = 0.03  # the best known name must beat any other by this
 INK = 130  # grey level below which an effect box pixel is text (the brown letters are ~60, the box ~250)
@@ -208,7 +212,7 @@ def read_lesson_confirm(frame: Frame, ocr: Ocr, lib: TemplateLibrary) -> LessonC
     if score < MIN_SCORE or not norm(title):
         raise Unsure("lesson_confirm", f"title read {title!r} with score {score:.2f}")
     points_left = {
-        t: number_from(text, s, 0, MAX_POINTS, f"points left {t}").value
+        t: number_from(text, s, 0, MAX_POINTS, f"points left {t}", CONFIRM_NUMBER_SCORE).value
         for t, (text, s) in zip(PERF, left, strict=True)
     }
     return LessonConfirmRead(name=title.strip(), points_left=points_left)

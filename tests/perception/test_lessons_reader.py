@@ -297,3 +297,18 @@ def test_lessons_reader_refuses_a_blank_frame() -> None:
 def test_confirm_reader_refuses_a_frame_without_its_learn_button() -> None:
     with pytest.raises(Unsure, match="not settled"):
         read_lesson_confirm(fx(LESSONS / "dev-d-54bb0aba32e1.png"), FakeOcr("0"), LIB)  # type: ignore[arg-type]
+
+
+class _LowNumberScores(Ocr):
+    """Real OCR, but every number comes back with score 0.84 (live 2026-11-14: points left 'Vi' read '11' at 0.84)."""
+
+    def read_texts_scored(self, img, boxes):  # type: ignore[no-untyped-def]
+        return [(t, min(s, 0.84) if t.strip().isdigit() else s) for t, s in super().read_texts_scored(img, boxes)]
+
+
+@pytest.mark.slow
+def test_points_left_read_below_the_number_bar_still_counts() -> None:
+    # the flow checks every points-left value against totals minus the card's cost, so a lower bar here is safe
+    _title, left = CONFIRMS["golden-b-ca5197fb0567.png"]
+    read = read_lesson_confirm(fx(CONFIRM / "golden-b-ca5197fb0567.png"), _LowNumberScores(), LIB)
+    assert read.points_left == left
