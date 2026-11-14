@@ -182,6 +182,7 @@ TEMPLATE_SCREENS = {
     "grand_concert_button": ({"concert"}, BEHIND),
     "concert_lessons": ({"concert"}, BEHIND),
     "skills_confirm": ({"skill_list"}, BEHIND),
+    "skill_plus": ({"skill_list"}, BEHIND),  # M4.3 skill_plus_<n>: elsewhere <= 0.66 (2026-11-14, all dev sessions)
     "choice_row": ({"event_choice"}, set()),
     "lesson_cost": ({"lessons"}, BEHIND),
     # M4 Task 12: the end of the career
