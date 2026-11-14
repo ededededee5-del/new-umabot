@@ -43,7 +43,7 @@ class TurnScratch:
     effects_shown: bool = False  # the event's Effects button was tapped this turn (Task 10)
     skip_tapped: bool = False  # the Skip / Quick toggles were tapped this turn (Task 10)
     quick_tapped: bool = False
-    default_choices: int = 0  # event choices taken by default this turn (a repeat takes the last row)
+    default_choices: int = 0  # event choices taken by default this turn (repeats alternate top and last row)
     steps: int = 0  # policy steps this turn (too many = stuck: MAX_STEPS_PER_TURN)
     # M4.1 Task 12: concerts and the end of the career
     concert: bool = False  # a concert was started this turn: the next result screen may be its banner

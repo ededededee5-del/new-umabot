@@ -79,4 +79,4 @@ frame shows GREAT SUCCESS, so the great-success template is not cut yet.
 
 ## menu_events/
 
-Main-scenario menu events (no Effects button, no event banner), kept out of `screens/event_choice` so the per-screen template checks do not expect those. `dev-m4a-tutorial-menu.png`: the Grand Concert tutorial menu (live 2026-11-14); its last row ends the event.
+Main-scenario menu events (no Effects button, no event banner), kept out of `screens/event_choice` so the per-screen template checks do not expect those. `dev-m4a-tutorial-menu.png`: the Grand Concert tutorial menu (live 2026-11-14); its last row, "That's all", leads to `dev-m4a-tutorial-are-you-sure.png`, where the top row ("Yep!") ends the event.

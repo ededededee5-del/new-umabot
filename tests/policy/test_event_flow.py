@@ -205,8 +205,10 @@ def test_a_repeated_unread_choice_takes_the_last_option(tmp_path: Path, db: RunD
     # you.") that comes back after each topic. The top default replayed a topic for 5 hours; the last row ends it.
     career = db.open_career()
     p = make(tmp_path, db, event=raises(Unsure("panel")), present=frozenset())  # type: ignore[arg-type]
-    steps = [p.next(obs(Screen.EVENT_CHOICE), ctx(career, 8)) for _ in range(3)]
-    assert steps == [Do("choose_top"), Do("choose_last"), Do("choose_last")]
+    # Then "Are you sure?" with "Yep!" on top and "On second thought..." last (live: the last row looped again), so
+    # repeats alternate: a topic, "That's all", "Yep!".
+    steps = [p.next(obs(Screen.EVENT_CHOICE), ctx(career, 8)) for _ in range(4)]
+    assert steps == [Do("choose_top"), Do("choose_last"), Do("choose_top"), Do("choose_last")]
     assert db.decisions(career)[-1].chosen == "choice:last"
     assert p.next(obs(Screen.EVENT_CHOICE), ctx(career, 9)) == Do("choose_top")  # a new turn starts over
 

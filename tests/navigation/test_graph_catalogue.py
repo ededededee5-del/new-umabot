@@ -314,3 +314,9 @@ def test_choice_row_marks_the_tutorial_menu() -> None:
     img = cv2.imread(str(FIXTURES / "menu_events" / "dev-m4a-tutorial-menu.png"))
     tops = sorted(h.box[1] for h in LIB.find_all(img, "choice_row"))
     assert len(tops) == 4 and 700 < tops[-1] < 800
+
+
+def test_choice_row_marks_the_tutorial_are_you_sure() -> None:
+    # live 2026-11-14: "Yep!" on top ends the tutorial, "On second thought..." (last) goes back to the menu
+    img = cv2.imread(str(FIXTURES / "menu_events" / "dev-m4a-tutorial-are-you-sure.png"))
+    assert len(LIB.find_all(img, "choice_row")) == 2

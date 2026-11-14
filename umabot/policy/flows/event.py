@@ -53,14 +53,16 @@ class EventFlow:
                 return Do("show_effects")
             why = f"unsure: {e}"
         pick = self._get_chooser(fx).choose(ev, fx.store.memory.last_state)
-        last = pick.layer == "default" and fx.scratch.default_choices > 0
+        last = pick.layer == "default" and fx.scratch.default_choices % 2 == 1
         self._log(pick, ev, why, obs, fx, last)
         if pick.layer == "default":
             fx.scratch.default_choices += 1
             fx.store.bump("event_defaults")
             save_anomaly(fx.run_dir, obs.frame, "event_default")
-        # A second unread choice on one turn is most likely a menu event come back (the Grand Concert tutorial: the
-        # top row replayed a topic for 5 hours, live 2026-11-14). Its last row is the way out.
+        # Unread choices repeating on one turn are most likely a menu event come back, so repeats alternate top and
+        # last. The Grand Concert tutorial (live 2026-11-14): the top row replayed a topic for 5 hours; the last
+        # ("That's all, thank you.") then asks "Are you sure?", where the last row ("On second thought...") loops
+        # back and the top ("Yep!") ends it. Anything longer stops at MAX_STEPS_PER_TURN.
         return Do("choose_last") if last else Do(CHOICE_EDGES[pick.index - 1])
 
     def _get_chooser(self, fx: FlowContext) -> EventChooser:
