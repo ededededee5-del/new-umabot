@@ -556,9 +556,85 @@ def test_fault_is_not_injected_again_on_resume(bot_session: dict[str, object], t
     assert any("not injected" in s for s in logs) and not any(s.startswith("fault:") for s in logs)
 
 
-@pytest.mark.parametrize("command", ["run", "nav", "tour", "watch", "record", "notify", "bench-perception"])
+@pytest.mark.parametrize("command", ["run", "nav", "tour", "watch", "record", "notify", "bench-perception", "replay"])
 def test_every_command_help_renders(command: str) -> None:
     # Live session 2026-11-13: `umabot run --help` crashed because rich read "[/R]" in the --fault help as markup.
     result = CliRunner().invoke(app, [command, "--help"])
     assert result.exit_code == 0, result.output
     assert "Usage" in result.output
+
+
+# --- replay (plan M3 Task 11) ---------------------------------------------------------------------------------------
+
+MINI = [  # (fixture frame, screen, turn): turn -> Training -> turn -> Skills -> turn, on the real graph
+    ("screens/career_turn/fs-20261112-195119-792.png", "career_turn", 10),
+    ("screens/training_preview/fs-20261112-195143-760.png", "training_preview", None),
+    ("screens/career_turn/20261112-163350-423.png", "career_turn", 10),
+    ("screens/skill_list/fs-20261112-195157-368.png", "skill_list", None),
+    ("screens/career_turn/20261112-163351-090.png", "career_turn", 10),
+]
+
+
+@pytest.fixture(scope="module")
+def mini_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A one-session dataset ("mini") made of fixture frames, laid out as datasets/ is (written once per module; lossy
+    WebP, because lossless takes ~4 s a frame: the frame ids are only names here)."""
+    from umabot.perception.dataset import FrameRecord, pixel_id
+
+    root = tmp_path_factory.mktemp("datasets")
+    (root / "mini").mkdir()
+    (root / "sessions.json").write_text(json.dumps({"mini": "dev"}), encoding="utf-8")
+    lines = []
+    for i, (rel, screen, turn) in enumerate(MINI):
+        img = cv2.imread(str(FIX / rel))
+        fid = pixel_id(img)
+        cv2.imwrite(str(root / "mini" / f"{fid}.webp"), img, [cv2.IMWRITE_WEBP_QUALITY, 95])
+        fields: dict[str, int | str | None] = {"turn": turn} if turn is not None else {}
+        rec = FrameRecord(id=fid, session="mini", split="dev", t=3.0 * i, screen=screen, fields=fields, verified=True)
+        lines.append(rec.model_dump_json())
+    (root / "mini" / "labels.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return root
+
+
+def mini_dataset(base: Path, root: Path, split: str = "dev") -> Path:
+    """A copy of the mini dataset with its session marked `split`."""
+    import shutil
+
+    shutil.copytree(base, root)
+    (root / "sessions.json").write_text(json.dumps({"mini": split}), encoding="utf-8")
+    return root
+
+
+def test_replay_command_writes_report(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, mini_root: Path) -> None:
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", mini_dataset(mini_root, tmp_path / "datasets"))
+    result = CliRunner().invoke(app, ["replay", "mini", "--runs", "2", "--config", cfg_file(tmp_path, True)])
+    assert result.exit_code == 0, result.output
+    assert "gate: PASS (2/2)" in result.output
+    (report,) = (tmp_path / "runs").glob("*/replay.json")
+    data = json.loads(report.read_text(encoding="utf-8"))
+    assert data["verdict"] == "PASS" and [r["gate"] for r in data["runs"]] == [[], []]
+    assert [r["result"]["seed"] for r in data["runs"]] == [1, 2] and data["runs"][0]["result"]["finished"]
+
+
+def test_replay_command_fails_when_a_run_fails_the_gate(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, mini_root: Path
+) -> None:
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", mini_dataset(mini_root, tmp_path / "datasets"))
+    monkeypatch.setattr("umabot.supervisor.replay_run.gate", lambda r: ["7: made up"])
+    result = CliRunner().invoke(app, ["replay", "mini", "--config", cfg_file(tmp_path, True)])
+    assert result.exit_code == 1 and "gate: FAIL (0/1)" in result.output
+
+
+def test_replay_command_refuses_a_golden_session(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, mini_root: Path
+) -> None:
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", mini_dataset(mini_root, tmp_path / "datasets", split="golden"))
+    result = CliRunner().invoke(app, ["replay", "mini", "--config", cfg_file(tmp_path, True)])
+    assert result.exit_code == 1 and "not dev" in result.output and not (tmp_path / "runs").exists()
+
+
+def test_replay_command_refuses_an_unknown_fault_kind(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", tmp_path / "no-datasets")  # refused before any is read
+    args = ["replay", "mini", "--faults", "frozen,meteor", "--config", cfg_file(tmp_path, True)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1 and "meteor" in result.output

@@ -5,7 +5,8 @@ recorded frames on a simulated clock and moves on only when the bot's input is o
 is also a check that the screen graph and the dialog registry cover what the recordings did. Faults
 (`device/faults.py`) are injected on the same clock.
 
-Frames. Entering a beat shows its lead-in (frames labelled `transition`) evenly over min(recorded gap, 4 s), then the
+Frames. Entering a beat shows its lead-in (frames labelled `transition`, each flickering by 3 grey levels every 0.1 s
+so a held one never looks still, as no real animation does) evenly over min(recorded gap, 4 s), then the
 beat's frames one per max(0.2, (t1 - t0)/n) s, then holds the last. Rulings on top of that (measured on dev-a and
 golden-b, 2026-11-13), for beats left by a click on a template:
 - the recorder often caught the leaving input's own button being pressed as a beat's last frame (11/59 input beats of
@@ -30,7 +31,9 @@ explains it (`expected()` lists them):
 - the beat is a registered dialog: commit dialogs advance on `<id>:<button>` when the next screen is in the spec's
   `then`, and on Escape when it is not (the recording cancelled it) or when it is a screen whose edge opens the dialog
   (the recording may have cancelled back to it); info dialogs on their action (`<id>:<button>`, Escape, or by
-  themselves for `wait`); carat, stop and error dialogs never advance (the bot pauses or restarts);
+  themselves for `wait`), and a tapped one on Escape too (Close and Escape both close those popups, Task 5; the
+  navigator closes a popup this run opened with Escape); carat, stop and error dialogs never advance (the bot pauses
+  or restarts);
 - the next beat is "on the way" (a screen nothing names, an unregistered dialog, or a registered dialog no edge from
   here opens: an interrupt): the input is the one that leads to the first beat after it that is not on the way, and it
   advances to the next beat (the screen that appeared on the way); a dialog appearing with no known input, and a beat
@@ -83,8 +86,12 @@ LEAD_IN_MAX_S = 4.0  # a lead-in is shown over min(recorded gap, this), seconds
 LEAD_FRAME_MIN_S = 0.1  # each lead-in frame shows at least this long, seconds
 FRAME_MIN_S = 0.2  # each beat frame shows at least this long, seconds
 AUTO_MAX_S = 8.0  # a beat that moves on by itself does so after its recorded duration, at most this, seconds
+# ... and at least this: a screen the recorder caught once (a loading screen between an event and the paddock, golden-b
+# 3681f462e22c, recorded for 0 s) was on screen for seconds, long enough for the bot's still look (Task 11), seconds
+AUTO_MIN_S = 1.5
 PRESS_FRAME_S = 0.2  # a frame of the leaving input's button being pressed, shown after the input, seconds
 SPIN_PERIOD_S = 0.5  # the slow fault's loading spinner changes this often, seconds
+FLICKER_S = 0.1  # a held transition frame changes this often (never still, as a real animation), seconds
 ESCAPE_CLEARS_UNKNOWN = 0.5  # chance that one Escape clears an unknown-screen fault
 BORROW_BEATS = 30  # how far (in beats) to look for a frame showing a button the beat was only caught pressing
 LABEL_MEMORY = 256  # images whose label is remembered by identity (the oracle asks about the frames just served)
@@ -352,6 +359,7 @@ class ReplayGame:
         self._rule = _Rule((), False, "")
         self._override: tuple[np.ndarray, FrameLabel] | None = None
         self._finds: dict[tuple[int, str, str], tuple[int, int] | None] = {}
+        self._flicks: dict[int, tuple[np.ndarray, np.ndarray]] = {}  # transition frame -> its flicker copy (this beat)
         self._enter(0, self._t0, [])
 
     # --- Device ------------------------------------------------------------------------------------------------------
@@ -576,6 +584,7 @@ class ReplayGame:
         self._te = t
         self._override = None
         self._finds = {}
+        self._flicks = {}
         self._slow_d = 0.0
         if main is not None and idx == self._n_boot and self._n_boot > 0:
             self._free_t = max(self._free_t, t)  # the boot is over
@@ -601,7 +610,7 @@ class ReplayGame:
         self._lead = lead
         self._lead_s = sum(d for _, _, d in lead)
         self._dt = max(FRAME_MIN_S, (beat.t1 - beat.t0) / len(self._frames))
-        self._auto_s = min(AUTO_MAX_S, self._dt * len(self._frames))
+        self._auto_s = min(AUTO_MAX_S, max(AUTO_MIN_S, self._dt * len(self._frames)))
         self.beat_log.append((t, self._pos(), self._is_booting()))
 
     def _gap(self, idx: int) -> float:
@@ -710,8 +719,8 @@ class ReplayGame:
             else None
         )
         if spec.kind == "info":
-            if spec.action == "tap" and button is not None:
-                return _Rule((button,), False, f"info {sid}: tap {spec.button}")
+            if spec.action == "tap" and button is not None:  # Escape closes these popups too (Task 5, Task 11)
+                return _Rule((button, ESCAPE), False, f"info {sid}: tap {spec.button} or Escape")
             if spec.action == "back":
                 return _Rule((ESCAPE,), False, f"info {sid}: Escape")
             if spec.action == "wait":
@@ -926,9 +935,21 @@ class ReplayGame:
         off -= self._slow_d
         for img, lab, d in self._lead:
             if off < d:
-                return img, lab
+                return self._flicker(img, lab, t)
             off -= d
-        return self._lead[-1][0], self._lead[-1][1]
+        return self._flicker(self._lead[-1][0], self._lead[-1][1], t)
+
+    def _flicker(self, img: np.ndarray, lab: FrameLabel, t: float) -> tuple[np.ndarray, FrameLabel]:
+        """A transition frame, every other FLICKER_S shown 3 grey levels off: a screen caught mid-animation is never
+        still in the game, so a held recording of one must not look still to the navigator either."""
+        if lab.screen is not Screen.TRANSITION or int(t / FLICKER_S) % 2 == 0:
+            return img, lab
+        alt = self._flicks.get(id(img))
+        if alt is None or alt[0] is not img:
+            out = np.where(img > 250, img - 3, img + 3).astype(np.uint8)
+            alt = (img, out)
+            self._flicks[id(img)] = alt
+        return alt[1], lab
 
     def _beat_frame(self, t: float) -> tuple[np.ndarray, FrameLabel]:
         """The beat's own frame at time t (what shows once its lead-in is over)."""
