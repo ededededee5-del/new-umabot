@@ -388,3 +388,23 @@ def test_classify_is_the_same_with_the_exact_search(img: Path, expected: str) ->
     fast, exact = classify(f, LIB, RULES, FEATS), classify(f, EXACT, RULES, FEATS)
     assert fast.screen == exact.screen
     assert fast.confidence == pytest.approx(exact.confidence, abs=0.02)
+
+
+def test_career_complete_classified() -> None:  # M4 Task 12: dev-d a46490c89878 (skill points left) and eddeaf7e0af5
+    for name in ("dev-d-a46490c89878", "dev-d-eddeaf7e0af5"):
+        g = classify(frame(fixture("career_complete", name)), LIB, RULES, FEATS)
+        assert g.screen is Screen.CAREER_COMPLETE and g.confidence > 0.3, name
+
+
+def test_career_complete_needs_its_button_and_not_the_dimmed_screen_behind_a_dialog() -> None:
+    turn = fixture("career_complete", "dev-d-a46490c89878")
+    turn[790:960, 270:830] = 200  # the three buttons not drawn yet
+    assert screen_of(turn) is Screen.UNKNOWN
+    confirm = cv2.imread(
+        str(ROOT / "tests" / "fixtures" / "dialogs" / "complete_career_confirm" / "dev-d-ccb81a3eb878.png")
+    )
+    assert screen_of(confirm) is Screen.DIALOG  # the dimmed screen behind the Finish dialog is not Career complete
+
+
+def test_the_career_rank_screen_is_a_result() -> None:  # the Next button: the policy reads the rank, then is done
+    assert screen_of(fixture("result", "dev-d-494168f9d1fc")) is Screen.RESULT

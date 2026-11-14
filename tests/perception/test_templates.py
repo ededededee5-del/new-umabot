@@ -20,12 +20,19 @@ EXPECTED = {
     "bond_max": {"training_preview"},  # only frames with a maxed card in the first slot
     "cancel_button": {"continue_career", "dialog"},
     "carat_icon": {"carat_dialog"},
+    "career_rank_header": {"result"},  # the Career Rank screen (M4 Task 12)
     "choices_title": {"event_choice"},
     "close_button": {"carat_dialog", "popup"},
+    "complete_career_button": {"career_complete"},
     "concert_ff": {"concert_live", "unknown"},  # unknown: the Login Bonus pages (same fast-forward button)
+    "concert_success": {"result"},  # a concert result banner (plain SUCCESS)
     "concert_in": {"transition"},  # the "Concert in N turns" splash over a turn or race-day screen
+    "connecting": set(),  # the "Connecting" badge: found only on tests/fixtures/overlays (M4 Task 7; was missing here)
     "continue_career_title": {"continue_career"},
     "effects_button": {"event_choice"},
+    "end_lessons_button": {"career_complete"},
+    "end_skills_button": {"career_complete"},
+    "finish_button": set(),  # only on the Complete Career confirm (tests/fixtures/dialogs)
     "event_banner": {"event_choice", "event_dialogue"},  # support-card events only
     "gain_plus": {"training_preview"},
     # The same red '!' marks a facility with a hint and a turn-screen button when something is new (race_day fixture,
@@ -240,7 +247,12 @@ def test_template_found_on_its_screens(name: str) -> None:
 # Matches outside a template's screens that no caller ever searches for, with the reason (template -> fixture names).
 # hint_card: in the landscape loading screen the crown logo falls inside the default card-column box (0.76); the
 # training reader only searches one card slot at a time, on a training screen.
-OUTSIDE_ITS_USE = {"hint_card": {"golden-c-5593cb2e04c1.png"}}
+# hint_badge: the red "!" on the Career complete screen's Skills and Lessons buttons looks like it (0.88); the
+# reader only searches a card slot on a training screen.
+OUTSIDE_ITS_USE = {
+    "hint_card": {"golden-c-5593cb2e04c1.png"},
+    "hint_badge": {"dev-d-a46490c89878.png", "dev-d-eddeaf7e0af5.png"},
+}
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))

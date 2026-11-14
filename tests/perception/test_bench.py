@@ -272,7 +272,11 @@ def test_default_targets_follow_the_plan() -> None:
         "turn": 300.0,
         "concert_turn": 300.0,
         "training": 200.0,
+        "career_rank": 300.0,
+        "concert_result": 100.0,
     }
+    assert t.fields_if_labelled["career_rank"] == ("rating", "rank")
+    assert t.fields_if_labelled["concert_result"] == ("outcome",)
     assert t.max_moving_reads == 0
 
 

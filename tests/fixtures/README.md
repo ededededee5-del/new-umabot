@@ -59,3 +59,14 @@ gauge. In `readers/turn`, `dev-d-57e0f4c3b94e`, `dev-d-ecb9de25aad7` and `dev-d-
 ("Finale Underway", FINISHED; Qualifier, Semifinal, Finals) from the owner's Maruzensky career.
 
 `overlays/connecting`: golden-c 038486924a92 (lesson confirm with the Connecting badge), the template's source (M4 Task 7).
+
+## End of the career and concert results (M4.1 Task 12)
+
+All from the owner's Maruzensky career (dev-d) unless noted. `screens/career_complete/`: dev-d `a46490c89878` (Skill Pts 197)
+and `eddeaf7e0af5` (Skill Pts 37, after the skills were bought), the Career complete screen: Skills, Complete Career
+and Lessons under the Career Profile. `dialogs/complete_career_confirm/dev-d-ccb81a3eb878.png` is its Finish confirm
+("Finish this Career playthrough?", Cancel and Finish, no checkbox, no carat). `readers/career_rank/dev-d-494168f9d1fc.png`
+is the Career Rank screen (A, rating 11,416); it is also in `screens/result/` (its Next button makes it a result).
+Two plain SUCCESS concert banners (golden-c `2c571e23b288`, golden-d `856fac7df25a`) are in `screens/result/`; no recorded
+frame shows GREAT SUCCESS, so the great-success template is not cut yet.
+

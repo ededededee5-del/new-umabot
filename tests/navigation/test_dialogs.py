@@ -423,3 +423,26 @@ def test_ensure_unticked_never_taps_with_a_carat_on_screen() -> None:
     with pytest.raises(CaratBlocked):
         ensure_unticked(actor(dev), dev.frame, LIB)
     assert dev.clicks == []
+
+
+# --- M4 Task 12: the Complete Career confirm ----------------------------------------------------------------------
+
+
+@pytest.mark.slow
+def test_complete_career_confirm_is_not_a_carat() -> None:  # Global Constraints: carat false positive
+    from umabot.navigation.carat_guard import carat_visible
+    from umabot.perception.ocr.rapid import Ocr
+
+    f = fx("complete_career_confirm/dev-d-ccb81a3eb878.png")
+    assert not carat_visible(f, LIB)
+    spec = REG.identify(f, guess(f), Ocr(), LIB)
+    assert spec is not None and spec.id == "complete_career_confirm"
+    pasted = Frame(image=with_carat_icon(f.image), t=1.0, viewport=VP)
+    fired = REG.identify(pasted, guess(pasted), Ocr(), LIB)
+    assert fired is not None and fired.id == "carat"  # and a carat on it still fires
+
+
+def test_complete_career_confirm_is_a_verified_commit_with_a_finish_button() -> None:
+    spec = REG.get("complete_career_confirm")
+    assert (spec.kind, spec.button, spec.verified, spec.checkbox) == ("commit", "finish_button", True, None)
+    assert set(spec.then) == {"loading", "result"}

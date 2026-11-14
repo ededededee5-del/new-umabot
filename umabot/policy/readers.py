@@ -7,14 +7,16 @@ frame instead of guessing. Later tasks add fields whose default is `not_built(..
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import NoReturn
 
-from umabot.core.state import FacilityRead, TurnState
+from umabot.core.state import CareerRank, ConcertTurn, FacilityRead, TurnState
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.career_rank import read_career_rank
+from umabot.perception.readers.concert import read_concert_result
 from umabot.perception.readers.training import read_facility
 from umabot.perception.readers.turn import read_turn
 
@@ -31,6 +33,11 @@ class CareerReaders:
     turn_state: Callable[[Frame], TurnState]
     facility: Callable[[Frame, str | None], FacilityRead]  # (frame, the facility just selected)
     has: Callable[[Frame, str], bool]  # is this template on the frame?
+    # M4.1 Task 12: concerts and the end of the career
+    # concert_turn: the concert screen's title as a turn; concert_result: "great_success" | "success" (a measurement)
+    concert_turn: Callable[[Frame], ConcertTurn] = field(default_factory=lambda: not_built("concert_turn"))
+    concert_result: Callable[[Frame], str] = field(default_factory=lambda: not_built("concert_result"))
+    career_rank: Callable[[Frame], CareerRank] = field(default_factory=lambda: not_built("career_rank"))
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
@@ -49,4 +56,26 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
     def has(frame: Frame, name: str) -> bool:
         return lib.find(frame.image, name) is not None
 
-    return CareerReaders(turn_state=turn_state, facility=facility, has=has)
+    def concert_turn(frame: Frame) -> ConcertTurn:
+        try:
+            return read_turn(frame, ocr, lib, screen="concert")
+        except ValueError as e:
+            raise Unsure("turn", f"the concert screen read failed its checks: {e}") from e
+
+    def concert_result(frame: Frame) -> str:
+        return read_concert_result(frame, lib)
+
+    def career_rank(frame: Frame) -> CareerRank:
+        try:
+            return read_career_rank(frame, ocr, lib)
+        except ValueError as e:
+            raise Unsure("career_rank", f"the rank screen read failed its checks: {e}") from e
+
+    return CareerReaders(
+        turn_state=turn_state,
+        facility=facility,
+        has=has,
+        concert_turn=concert_turn,
+        concert_result=concert_result,
+        career_rank=career_rank,
+    )

@@ -40,6 +40,11 @@ class TurnScratch:
     no_recreation: bool = False
     expect: str | None = None  # the facility just selected (the reader checks the banner says so)
     unsure: int = 0  # facility reads refused in a row
+    # M4.1 Task 12: concerts and the end of the career
+    concert: bool = False  # a concert was started this turn: the next result screen may be its banner
+    concert_counted: bool = False  # that banner has been read and counted
+    end_logged: bool = False  # the Career complete gate decision is written
+    rank_unsure: int = 0  # Career Rank reads refused in a row
 
 
 @dataclass

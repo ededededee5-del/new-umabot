@@ -16,6 +16,8 @@ from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
 from umabot.policy.decisions import DecisionLog
 from umabot.policy.flows.base import Flow, FlowContext, TurnScratch, pause_at
+from umabot.policy.flows.concert import ConcertFlow, ResultFlow
+from umabot.policy.flows.end import EndFlow
 from umabot.policy.flows.nav import NavFlow
 from umabot.policy.flows.train_scan import TrainScanFlow
 from umabot.policy.flows.turn import DIALOG_ACTION, ConfirmFlow, TurnFlow
@@ -31,7 +33,12 @@ MAX_RECOVERIES_PER_EDGE = 1  # the same edge recovered more often than this in o
 
 def default_flows() -> dict[Screen, Flow]:
     nav = NavFlow()
+    concert = ConcertFlow()
     return {
+        Screen.CONCERT: concert,
+        Screen.CONCERT_LIVE: concert,
+        Screen.CAREER_COMPLETE: EndFlow(),
+        Screen.RESULT: ResultFlow(EndFlow()),
         Screen.CAREER_TURN: TurnFlow(),
         Screen.TRAINING_PREVIEW: TrainScanFlow(),
         Screen.TITLE: nav,
@@ -43,7 +50,11 @@ def default_flows() -> dict[Screen, Flow]:
 
 def default_dialog_flows() -> dict[str, Flow]:
     confirm = ConfirmFlow()
-    return dict.fromkeys(DIALOG_ACTION, confirm)
+    return {
+        **dict.fromkeys(DIALOG_ACTION, confirm),
+        "concert_start": ConcertFlow(),
+        "complete_career_confirm": EndFlow(),
+    }
 
 
 class CareerPolicy:
