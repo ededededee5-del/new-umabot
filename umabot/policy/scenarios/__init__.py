@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 
 from umabot.policy.scenarios.base import ScenarioPolicy
+
+SCENARIOS_DIR = Path(__file__).parent  # one folder per scenario: config.yaml, data/
 
 
 def _grand_concert() -> ScenarioPolicy:

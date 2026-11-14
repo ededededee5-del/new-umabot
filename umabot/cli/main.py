@@ -24,10 +24,13 @@ from umabot.navigation.actor import Actor
 from umabot.navigation.graph import LABEL_ONLY, REGISTRY_SCREENS
 from umabot.perception.classify.screens import Screen
 from umabot.perception.dataset import Dataset
+from umabot.perception.ocr.rapid import Ocr
+from umabot.policy.trainees.plan import TraineeError, TraineePlan, find_plan, load_plans
 from umabot.supervisor import wiring
 from umabot.supervisor.bot import GoPolicy, HoldPolicy, LiveFault, Policy, TourPolicy
 from umabot.supervisor.heartbeat import Heartbeat, rss_mb
 from umabot.telemetry.log import RunContext, new_run
+from umabot.telemetry.rundb import RunDb
 
 if TYPE_CHECKING:
     from umabot.device.steam.device import SteamDevice
@@ -299,7 +302,7 @@ def _wait_until_drawing(session: Session, cfg: UmabotConfig, heartbeat: Heartbea
 
 
 def _bot_command(
-    make_policy: Callable[[Callable[[str], None]], Policy],
+    make_policy: Callable[[Callable[[str], None]], Policy] | None,
     *,
     cfg: UmabotConfig,
     live: bool,
@@ -307,6 +310,8 @@ def _bot_command(
     heartbeat: Path | None,
     fault: LiveFault | None,
     note: str,
+    trainee: TraineePlan | None = None,
+    config_file: Path | None = None,
 ) -> NoReturn:
     """Run one bot command and exit with its `ExitCode` (call 6: the watchdog restarts none of OK, PAUSED, OWNER,
     STOPPED). Refusals happen before this (exit 1, nothing opened). Everything is logged to `<run>/log.jsonl`."""
@@ -323,10 +328,15 @@ def _bot_command(
         if launched:
             _wait_until_drawing(session, cfg, hb, log)
         try:
-            policy = make_policy(log)
-            bot = wiring.build_bot(
-                cfg, session, policy, run, resume, fault, heartbeat=hb, db_path=_run_db(cfg), log=log, note=note
+            policy = make_policy(log) if make_policy is not None else None
+            policy_for = (
+                None if trainee is None else _career_policy_for(cfg, run, trainee, session, live_ok, log, config_file)
             )
+
+            bot = wiring.build_bot(
+                cfg, session, policy, run, resume, fault, heartbeat=hb, db_path=_run_db(cfg), log=log, note=note,
+                policy_for=policy_for,
+            )  # fmt: skip
             try:
                 code = bot.run(resume)
             finally:
@@ -336,6 +346,25 @@ def _bot_command(
     finally:
         hb.stop()
     raise typer.Exit(int(code))
+
+
+def _career_policy_for(
+    cfg: UmabotConfig,
+    run: RunContext,
+    trainee: TraineePlan,
+    session: Session,
+    live_ok: bool,
+    log: Callable[[str], None],
+    config_file: Path | None,
+) -> Callable[[RunDb], Policy]:
+    """The career policy for `build_bot`, which builds it once the run DB is open. Without live input it is shadow."""
+    ocr = session.actor.ocr if isinstance(session.actor.ocr, Ocr) else Ocr()
+
+    def build(db: RunDb) -> Policy:
+        extra = {} if config_file is None else {"config_file": config_file}
+        return wiring.career_policy(cfg, db, run, trainee, session.actor.lib, ocr, shadow=not live_ok, log=log, **extra)
+
+    return build
 
 
 def _refuse(msg: str) -> NoReturn:
@@ -492,16 +521,34 @@ def notify(text: str, config: ConfigOpt = DEFAULT_CONFIG) -> None:
 
 @app.command("run")
 def run_cmd(
+    trainee: Annotated[
+        str | None, typer.Option("--trainee", help="Play the career policy for this trainee card (default: hold)")
+    ] = None,
     live: LiveOpt = False,
     resume: ResumeOpt = False,
     heartbeat: HeartbeatOpt = None,
     fault: FaultOpt = None,
     config: ConfigOpt = DEFAULT_CONFIG,
 ) -> None:
-    """Play: in M3, go to the Career turn screen and hold there, recording the turn. Exit codes: 0 done, 3 paused (the
-    owner is notified; continue with --resume), 4 the owner moved the mouse, 5 the stop key, 1 refused or crashed."""
+    """Play. Without --trainee (M3): go to the Career turn screen and hold there, recording the turn. With --trainee
+    CARD: the career policy plays that trainee's career (--live; without it shadow mode, not built yet). An unknown,
+    unused or ambiguous card is refused before anything opens. Exit codes: 0 done, 3 paused (the owner is notified;
+    continue with --resume), 4 the owner moved the mouse, 5 the stop key, 1 refused or crashed."""
     cfg, lf = _bot_options(config, live, fault)
-    _bot_command(lambda log: HoldPolicy(), cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=lf, note="run")
+    if trainee is None:
+        _bot_command(
+            lambda log: HoldPolicy(), cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=lf, note="run"
+        )
+    try:
+        plan = find_plan(load_plans(), trainee)
+    except (TraineeError, OSError, ValueError) as e:
+        _refuse(f"can't play {trainee!r}: {e}")
+    if not live:
+        _refuse("shadow mode (--trainee without --live) is not built yet; add --live to play the career")
+    _bot_command(
+        None, cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=lf, note="run", trainee=plan,
+        config_file=config,
+    )  # fmt: skip
 
 
 @app.command()

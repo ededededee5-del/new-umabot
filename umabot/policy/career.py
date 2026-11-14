@@ -1,0 +1,152 @@
+"""The career policy (M4 spec 4.1): dispatch each look to the flow for its screen or dialog.
+
+It holds no game logic. The scenario plugin decides what a turn needs; the flows turn that into steps; this class
+opens the memory, starts a fresh scratch for each turn, counts recoveries, and (when asked) stops before every commit.
+Anything it cannot place pauses with the frame saved: there is no default flow.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from pathlib import Path
+
+from umabot.core.config import CareerConfig
+from umabot.navigation.graph import ScreenGraph
+from umabot.navigation.navigator import Observation
+from umabot.perception.classify.screens import Screen
+from umabot.policy.decisions import DecisionLog
+from umabot.policy.flows.base import Flow, FlowContext, TurnScratch, pause_at
+from umabot.policy.flows.nav import NavFlow
+from umabot.policy.flows.turn import TurnFlow
+from umabot.policy.memory import MemoryMismatch, MemoryStore
+from umabot.policy.readers import CareerReaders
+from umabot.policy.scenarios.base import ScenarioPolicy
+from umabot.policy.trainees.plan import TraineePlan
+from umabot.supervisor.bot import BotContext, Confirm, Do, Step
+from umabot.telemetry.rundb import RunDb
+
+MAX_RECOVERIES_PER_EDGE = 1  # the same edge recovered more often than this in one turn pauses
+
+
+def default_flows() -> dict[Screen, Flow]:
+    nav = NavFlow()
+    return {
+        Screen.CAREER_TURN: TurnFlow(),
+        Screen.TITLE: nav,
+        Screen.HOME: nav,
+        Screen.CONTINUE_CAREER: nav,
+        Screen.LOADING: nav,
+    }
+
+
+class CareerPolicy:
+    def __init__(
+        self,
+        scenario: ScenarioPolicy,
+        plan: TraineePlan,
+        readers: CareerReaders,
+        db: RunDb,
+        cfg: CareerConfig,
+        graph: ScreenGraph,
+        run_dir: Path,
+        *,
+        shadow: bool = False,
+        flows: Mapping[Screen, Flow] | None = None,
+        dialog_flows: Mapping[str, Flow] | None = None,
+        config_hash: str = "unknown",
+        playbook_commit: str = "unknown",
+        log: Callable[[str], None] = print,
+    ) -> None:
+        self.scenario = scenario
+        self.plan = plan
+        self.readers = readers
+        self.db = db
+        self.cfg = cfg
+        self.graph = graph
+        self.run_dir = Path(run_dir)
+        self.shadow = shadow
+        self.flows: Mapping[Screen, Flow] = default_flows() if flows is None else flows
+        self.dialog_flows: Mapping[str, Flow] = {} if dialog_flows is None else dialog_flows
+        self.config_hash = config_hash
+        self.playbook_commit = playbook_commit
+        self.log = log
+        self._store: MemoryStore | None = None
+        self._decisions: DecisionLog | None = None
+        self._scratch: TurnScratch | None = None
+
+    def next(self, obs: Observation, ctx: BotContext) -> Step:
+        store = self._open(obs, ctx)
+        assert self._decisions is not None
+        scratch = self._scratch_for(ctx)
+        fx = FlowContext(
+            ctx=ctx,
+            store=store,
+            scratch=scratch,
+            readers=self.readers,
+            decisions=self._decisions,
+            plan=self.plan,
+            scenario=self.scenario,
+            cfg=self.cfg,
+            graph=self.graph,
+            run_dir=self.run_dir,
+            log=self.log,
+        )
+        self._count_recovery(obs, ctx, scratch)
+        if obs.dialog is not None:
+            flow = self.dialog_flows.get(obs.dialog.id)
+            if flow is None:
+                pause_at(self.run_dir, obs, f"no flow for dialog {obs.dialog.id}")
+        else:
+            flow = self.flows.get(obs.screen)
+            if flow is None:
+                pause_at(self.run_dir, obs, f"no flow for {obs.screen.value}")
+        step = flow.step(obs, fx)
+        self._check_commit(step, obs, fx)
+        return step
+
+    # --- the pieces --------------------------------------------------------------------------------------------------
+
+    def _open(self, obs: Observation, ctx: BotContext) -> MemoryStore:
+        """The first call opens the career's memory: another trainee or scenario in it pauses before any input."""
+        if self._store is None:
+            store = MemoryStore(self.db, ctx.career_id)
+            try:
+                store.open(self.plan.card, self.scenario.name)
+            except MemoryMismatch as e:
+                pause_at(self.run_dir, obs, f"career memory is for another trainee or scenario: {e}")
+            self._store = store
+            self._decisions = DecisionLog(self.db, ctx.career_id, self.config_hash, self.playbook_commit, self.shadow)
+            self.log(f"career: {self.plan.card} / {self.scenario.name}, career {ctx.career_id}")
+        return self._store
+
+    def _scratch_for(self, ctx: BotContext) -> TurnScratch:
+        turn = ctx.turn if ctx.turn is not None else 0
+        if self._scratch is None or self._scratch.turn != turn:
+            self._scratch = TurnScratch(turn=turn)
+        return self._scratch
+
+    def _count_recovery(self, obs: Observation, ctx: BotContext, scratch: TurnScratch) -> None:
+        if ctx.recovered is None:
+            return
+        edge = ctx.recovered.split(":", 1)[1] if ":" in ctx.recovered else ctx.recovered
+        scratch.failures[edge] += 1
+        if scratch.failures[edge] > MAX_RECOVERIES_PER_EDGE:
+            pause_at(
+                self.run_dir,
+                obs,
+                f"{edge} ended in recovery {scratch.failures[edge]} times on turn {ctx.turn} ({ctx.recovered})",
+            )
+
+    def _check_commit(self, step: Step, obs: Observation, fx: FlowContext) -> None:
+        """`confirm_commits`: stop before every commit, with the last decision in the reason."""
+        if not self.cfg.confirm_commits:
+            return
+        if isinstance(step, Confirm):
+            what = "confirm"
+        elif isinstance(step, Do) and self.graph.edge(step.edge_id).commit:
+            what = step.edge_id
+        else:
+            return
+        last = fx.decisions.last
+        decided = "no decision yet" if last is None else f"{last.chosen} ({last.layer}, rules {', '.join(last.rules)})"
+        pause_at(self.run_dir, obs, f"confirm_commits: about to {what} on turn {fx.ctx.turn}; last decision: {decided}")

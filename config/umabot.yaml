@@ -72,3 +72,8 @@ recovery:                 # when the bot is stuck: back (Escape) -> home -> rest
   beat_every_s: 5.0       # seconds: longest wait without a heartbeat while recovering (the watchdog's hang_s is 90)
   repeat_window_s: 300.0  # seconds: a recovery this soon after the last one, at the same first rung, starts a rung higher
   changed_diff: 1.5       # grey levels (0..255, 64x36 thumbnail): a step counts only if the screen changed more than this
+
+career:                   # `umabot run --trainee CARD`: the career policy (the scenario plugin decides, the policy only dispatches)
+  scenario: grand_concert # which scenario plugin plays the career
+  confirm_commits: false  # true = pause before every commit with the decision in the reason (to watch the bot's choices)
+  use_alarm_clocks: true  # alarm clocks may be spent to retry a failed goal race; carats never are

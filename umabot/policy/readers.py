@@ -1,0 +1,52 @@
+"""The readers the career policy uses (plan M4 Task 5), kept apart from the navigator's `Perception`.
+
+A reader that isn't built yet is `not_built(name)`: it raises `Unsure`, so a flow that reaches it pauses with the
+frame instead of guessing. Later tasks add fields whose default is `not_built(...)`, always at the end.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import NoReturn
+
+from umabot.core.state import FacilityRead, TurnState
+from umabot.device.port import Frame
+from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.ocr.rapid import Ocr
+from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.training import read_facility
+from umabot.perception.readers.turn import read_turn
+
+
+def not_built(name: str) -> Callable[..., NoReturn]:
+    def reader(*args: object, **kwargs: object) -> NoReturn:
+        raise Unsure(name, "reader not built yet")
+
+    return reader
+
+
+@dataclass(frozen=True)
+class CareerReaders:
+    turn_state: Callable[[Frame], TurnState]
+    facility: Callable[[Frame, str | None], FacilityRead]  # (frame, the facility just selected)
+    has: Callable[[Frame, str], bool]  # is this template on the frame?
+
+
+def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
+    def turn_state(frame: Frame) -> TurnState:
+        try:
+            return read_turn(frame, ocr, lib)
+        except ValueError as e:  # pydantic's ValidationError: the read values are impossible together
+            raise Unsure("turn", f"the turn screen read failed its checks: {e}") from e
+
+    def facility(frame: Frame, expect: str | None) -> FacilityRead:
+        try:
+            return read_facility(frame, ocr, lib, expect)
+        except ValueError as e:
+            raise Unsure("facility", f"the training read failed its checks: {e}") from e
+
+    def has(frame: Frame, name: str) -> bool:
+        return lib.find(frame.image, name) is not None
+
+    return CareerReaders(turn_state=turn_state, facility=facility, has=has)

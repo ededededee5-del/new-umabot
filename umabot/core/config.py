@@ -151,6 +151,14 @@ class PathsConfig(_Section):
     run_db: Path = Path("runs/umabot.sqlite")  # careers, per-turn records and events, shared by every run
 
 
+class CareerConfig(_Section):
+    """The career policy (M4, plan Task 5)."""
+
+    scenario: Literal["grand_concert"] = "grand_concert"  # which scenario plugin plays the career
+    confirm_commits: bool = False  # true = pause before every commit, the decision in the reason (a watch-it mode)
+    use_alarm_clocks: bool = True  # alarm clocks may be spent on a retry (carats never are)
+
+
 class UmabotConfig(_Section):
     safety: SafetyConfig = SafetyConfig()
     input: InputConfig = InputConfig()
@@ -161,6 +169,7 @@ class UmabotConfig(_Section):
     watchdog: WatchdogConfig = WatchdogConfig()
     nav: NavConfig = NavConfig()
     recovery: RecoveryConfig = RecoveryConfig()
+    career: CareerConfig = CareerConfig()
 
 
 def load_config(path: Path = DEFAULT_PATH) -> UmabotConfig:

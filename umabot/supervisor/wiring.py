@@ -12,7 +12,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from umabot.core.config import ROOT, UmabotConfig
+from umabot.core.config import DEFAULT_PATH, ROOT, UmabotConfig
+from umabot.core.state import TurnState
 from umabot.device.port import Frame, GameUnavailable
 from umabot.navigation.dialogs import DialogRegistry, DialogSpec
 from umabot.navigation.graph import ScreenGraph
@@ -23,6 +24,11 @@ from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.training import read_selected
 from umabot.perception.readers.turn import read_turn
+from umabot.policy.career import CareerPolicy
+from umabot.policy.decisions import config_hash, playbook_commit
+from umabot.policy.readers import real_readers
+from umabot.policy.scenarios import SCENARIOS_DIR, load_scenario
+from umabot.policy.trainees.plan import TraineePlan
 from umabot.supervisor.bot import Beats, Bot, LiveFault, Policy
 from umabot.supervisor.heartbeat import Heartbeat
 from umabot.supervisor.notify import build_notifiers
@@ -53,13 +59,16 @@ def real_perception(cfg: UmabotConfig, lib: TemplateLibrary, registry: DialogReg
     def selected(frame: Frame) -> str:
         return read_selected(frame, ocr)[0]
 
-    def turn(frame: Frame) -> int:
+    def turn_state(frame: Frame) -> TurnState:
         try:
-            return read_turn(frame, ocr, lib).turn
+            return read_turn(frame, ocr, lib)
         except ValueError as e:  # pydantic's ValidationError: the read values are impossible together
             raise Unsure("turn", f"the turn screen read failed its checks: {e}") from e
 
-    return Perception(classify=classify_fn, identify=identify, selected=selected, turn=turn)
+    def turn(frame: Frame) -> int:
+        return turn_state(frame).turn
+
+    return Perception(classify=classify_fn, identify=identify, selected=selected, turn=turn, turn_state=turn_state)
 
 
 def _no_reconnect() -> None:
@@ -69,7 +78,7 @@ def _no_reconnect() -> None:
 def build_bot(
     cfg: UmabotConfig,
     session: Session,
-    policy: Policy,
+    policy: Policy | None,
     run: RunContext,
     resume: bool,
     fault: LiveFault | None,
@@ -78,10 +87,12 @@ def build_bot(
     db_path: Path | None = None,
     log: Callable[[str], None] = print,
     note: str = "",
+    policy_for: Callable[[RunDb], Policy] | None = None,
 ) -> Bot:
     """The bot for one command run. A live fault is not injected again on `--resume`: the watchdog restarts a bot with
     its original options plus `--resume`, and the fault that made it restart must not fire a second time. The caller
-    closes `bot.db` when the run ends."""
+    closes `bot.db` when the run ends. A policy that needs the run DB (the career policy) comes as `policy_for`, built
+    once the DB is open; then `policy` may be None."""
     if session.lifecycle is None:
         raise ValueError("a bot session needs the game lifecycle")
     lib = session.actor.lib
@@ -106,6 +117,10 @@ def build_bot(
         log=log,
         in_front=session.device.is_foreground,
     )
+    if policy_for is not None:
+        policy = policy_for(db)
+    if policy is None:
+        raise ValueError("build_bot needs a policy or a policy_for")
     if fault is not None and resume:
         log(f"bot: --fault {fault.kind} is not injected on --resume (it must not repeat after a watchdog restart)")
         fault = None
@@ -134,3 +149,36 @@ def build_bot(
 def _run_db(cfg: UmabotConfig) -> Path:
     p = cfg.paths.run_db
     return p if p.is_absolute() else ROOT / p
+
+
+def career_policy(
+    cfg: UmabotConfig,
+    db: RunDb,
+    run: RunContext,
+    trainee: TraineePlan,
+    lib: TemplateLibrary,
+    ocr: Ocr,
+    *,
+    shadow: bool,
+    log: Callable[[str], None] = print,
+    config_file: Path = DEFAULT_PATH,
+) -> CareerPolicy:
+    """The career policy for `trainee` (M4): the scenario plugin the config names, the real readers, the graph. Every
+    decision row it writes carries the hash of `config_file` plus the scenario's own config and playbook files, and
+    the playbook's git commit."""
+    scenario = load_scenario(cfg.career.scenario)
+    scenario_dir = SCENARIOS_DIR / scenario.name
+    stamped = [config_file, scenario_dir / "config.yaml", scenario_dir / "data" / "playbook.yaml"]
+    return CareerPolicy(
+        scenario,
+        trainee,
+        real_readers(lib, ocr),
+        db,
+        cfg.career,
+        ScreenGraph.load(GRAPH_YAML, lib.names()),
+        run.dir,
+        shadow=shadow,
+        config_hash=config_hash([p for p in stamped if p.exists()]),
+        playbook_commit=playbook_commit(),
+        log=log,
+    )

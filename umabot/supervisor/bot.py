@@ -37,6 +37,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, NoReturn, Protocol, assert_never
 
+from umabot.core.state import TurnState
 from umabot.device.port import Frame, GameLifecycle, GameUnavailable, OwnerActivity, StopRequested
 from umabot.navigation.carat_guard import CaratBlocked
 from umabot.navigation.dialogs import checkbox_ticked, ensure_unticked
@@ -108,6 +109,8 @@ class BotContext:
     turn: int | None  # the last turn read (None before the first)
     resume: ResumeKind | None  # how the first turn reconciled with the run DB (None before it was read)
     opened: str | None  # the dialog this run opened and hasn't closed (the navigator's `opened`)
+    state: TurnState | None = None  # the turn screen read on this observation's frame (None: not a turn screen)
+    recovered: str | None = None  # "<NavError kind>:<edge id or step>" when the previous step ended in recovery
 
 
 class Policy(Protocol):
@@ -313,6 +316,8 @@ class Bot:
         self._reconcile = True  # the next turn read goes through reconcile (start, game restart)
         self._race_armed = True  # the next race-day screen is a new race day (re-armed by a turn or race result)
         self._unsure = 0
+        self._state: TurnState | None = None  # the turn screen read on the current observation
+        self._recovered: str | None = None  # how the last step ended in recovery, for the next policy call
         self._intent: tuple[int, str] | None = None  # (turn, action) written `intended`, not yet done or cancelled
         self._screen = ""
         self._beat_t: float | None = None
@@ -408,7 +413,9 @@ class Bot:
             if not self._record(obs):
                 obs = None  # the turn couldn't be read: look again
                 continue
-            step = self.policy.next(obs, BotContext(self.career, self.turn, self.resume, self.nav.opened))
+            recovered, self._recovered = self._recovered, None  # said once: to the policy that sent the step
+            ctx = BotContext(self.career, self.turn, self.resume, self.nav.opened, self._state, recovered)
+            step = self.policy.next(obs, ctx)
             if isinstance(step, Done):
                 self.log("bot: the policy is done")
                 return
@@ -441,9 +448,9 @@ class Bot:
                 self.log(f"bot: {e}; the policy is told")
                 locked(target)
                 return None
-            return self._recover(e)
+            return self._recover(e, f"go_{target.value}")
         except GameUnavailable as e:
-            return self._recover(e)
+            return self._recover(e, f"go_{target.value}")
 
     def _arrived(self, obs: Observation) -> Observation:
         self.log(f"bot: on {_where(obs)}")
@@ -453,9 +460,11 @@ class Bot:
         try:
             return fn()
         except (NavError, GameUnavailable) as e:
-            return self._recover(e)
+            return self._recover(e, "observe")
 
-    def _recover(self, err: NavError | GameUnavailable) -> Observation:
+    def _recover(self, err: NavError | GameUnavailable, where: str) -> Observation:
+        """Recovery's answer to a failed step. `where` (the edge id, or the step) is kept for the policy's next look."""
+        self._recovered = f"{err.kind if isinstance(err, NavError) else 'game_unavailable'}:{where}"
         self._recovering = True
         try:
             obs = self.recovery.recover(err)
@@ -501,7 +510,7 @@ class Bot:
         try:
             out = self.nav.run(edge_id)
         except (NavError, GameUnavailable) as e:
-            return self._recover(e)
+            return self._recover(e, edge_id)
         self.log(f"bot: {edge_id} arrived on {_where(out)}")
         if edge.commit:
             self._mark_done()
@@ -514,7 +523,7 @@ class Bot:
         try:
             out = self.nav.confirm(obs)
         except (NavError, GameUnavailable) as e:
-            return self._recover(e)
+            return self._recover(e, "confirm")
         self.log(f"bot: confirmed; on {_where(out)}")
         self._mark_done()
         return out
@@ -523,7 +532,7 @@ class Bot:
         try:
             out = self.nav.cancel(obs)
         except (NavError, GameUnavailable) as e:
-            return self._recover(e)
+            return self._recover(e, "cancel")
         if self._intent is not None:
             turn, action = self._intent
             self.log(f"bot: turn {turn}: {action} cancelled; the turn is seen afresh")
@@ -558,7 +567,7 @@ class Bot:
         except CaratBlocked:
             self._carat(spec.id)
         except (NavError, GameUnavailable) as e:
-            return self._recover(e)
+            return self._recover(e, f"{spec.id}:checkbox")
         if not ok:
             self._checkbox_pause(spec.id)
         self.log(f"bot: {spec.id}: 'Do not show again' unticked")
@@ -593,12 +602,19 @@ class Bot:
     # --- turns -------------------------------------------------------------------------------------------------------
 
     def _record(self, obs: Observation) -> bool:
-        """On the Career turn screen: read the turn and keep the run DB. False when it couldn't be read."""
+        """On the Career turn screen: read the turn (the whole `TurnState` when the perception reads it) and keep the
+        run DB. False when it couldn't be read."""
+        self._state = None
         if obs.dialog is not None or obs.screen is not Screen.CAREER_TURN:
             return True
         lo, hi = TURN_RANGE
+        state: TurnState | None = None
         try:
-            turn = self.perception.turn(obs.frame)
+            if self.perception.turn_state is not None:
+                state = self.perception.turn_state(obs.frame)
+                turn = state.turn
+            else:
+                turn = self.perception.turn(obs.frame)
             if not lo <= turn <= hi:
                 raise Unsure("turn", f"read {turn}, outside {lo}..{hi}")
             if not self._reconcile and self._seen_turn is not None and turn < self._seen_turn:
@@ -610,7 +626,8 @@ class Bot:
                 self._pause_now(f"turn unreadable: {e}", obs)
             return False
         self._unsure = 0
-        self._note_turn(turn, obs)
+        self._note_turn(turn, obs, state)
+        self._state = state
         return True
 
     def _note_race_day(self, obs: Observation) -> None:
@@ -626,7 +643,7 @@ class Bot:
         elif obs.screen in (Screen.CAREER_TURN, Screen.RACE_PLACING, Screen.RESULT):
             self._race_armed = True
 
-    def _note_turn(self, turn: int, obs: Observation) -> None:
+    def _note_turn(self, turn: int, obs: Observation, state: TurnState | None) -> None:
         last = self.db.last(self.career)
         if self._reconcile:
             try:
@@ -648,7 +665,7 @@ class Bot:
             if self._intent == (last.turn, last.action):
                 self._intent = None
         if turn != self._seen_turn or self._reseen:
-            self.db.seen(self.career, turn, None, obs.screen.value)
+            self.db.seen(self.career, turn, state, obs.screen.value)
             self._seen_turn = turn
             self._reseen = False
             self.log(f"bot: turn {turn} seen")
