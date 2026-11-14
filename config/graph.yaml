@@ -10,7 +10,8 @@
 # start a race, a concert or a turn 30 s, waits 120 s. Template taps hit the template's centre (templates.toml).
 # Commit edges spend a turn or a choice: path-finding never uses them, only a policy's explicit request (call 7).
 
-needs_policy: [event_choice, concert]  # left only by a commit (or by Lessons, whose Back returns to the concert)
+needs_policy: [event_choice, concert, career_complete]  # left only by a commit (or by Lessons, whose Back returns to the concert;
+# Career complete, by Complete Career, Skills or Lessons)
 
 edges:
   # --- boot and resume --------------------------------------------------------------------------------------------
@@ -170,10 +171,10 @@ edges:
     guard: facility_selected
 
   # --- skills -------------------------------------------------------------------------------------------------------
-  - id: back_skills  # back to where the list was opened from: the turn screen or a race day
+  - id: back_skills  # back to where the list was opened from: the turn screen, a race day or Career complete
     from: skill_list
     tap: {template: back_button}
-    to: [career_turn, race_day]
+    to: [career_turn, race_day, career_complete]
     timeout_s: 15
   - id: open_skill_confirm  # Confirm, once a policy has picked skills (greyed and inert before)
     from: skill_list
@@ -188,7 +189,7 @@ edges:
   - id: back_lessons
     from: lessons
     tap: {template: back_button}
-    to: [career_turn, concert, loading]
+    to: [career_turn, concert, career_complete, loading]
     timeout_s: 15
   - id: pick_lesson  # a lesson card opens its confirm; top = the first card (a policy chooses in M4)
     from: lessons
@@ -268,11 +269,12 @@ edges:
   # (555, 905) is inside the text box on 293 of 296 dev event frames (the rest: a text line under the point, or no
   # box) and, if the tap falls through to the next screen, lands between buttons on the turn and concert screens and
   # on Race!/Next/summer Lessons at worst, never on Rest, Recreation or Infirmary. The last page leads on to the next
-  # screen: a pre-race event to the race's loading (golden-b 3f35cd640697 -> 3681f462e22c).
+  # screen: a pre-race event to the race's loading (golden-b 3f35cd640697 -> 3681f462e22c), the finale's last event to
+  # Career complete (dev-d 643b8824b3e0 -> cde8df1ade73).
   - id: advance_event
     from: event_dialogue
     tap: {at: [555, 905]}
-    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, loading]
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]
     timeout_s: 15
     change: true
     change_region: [264, 790, 580, 160]  # the text box: a new page can move the whole frame by < still_diff
@@ -359,3 +361,25 @@ edges:
     tap: {template: concert_ff}
     to: [result]
     timeout_s: 30
+
+  # --- the end of the career (M4 Task 12) ---------------------------------------------------------------------------
+  # Career complete: Skills, Complete Career and Lessons under the Career Profile (dev-d a46490c89878). Skills and
+  # Lessons come from M4.2-M4.3 and the dev-d recording (lessons -> career complete -> skills -> back -> career
+  # complete). Complete Career opens its confirm; the confirm's Finish is the registry's commit (complete_career_confirm:
+  # loading, then the Career Rank screen, which classifies as `result`: dev-d addcaef3a399 -> 494168f9d1fc).
+  - id: complete_career
+    from: career_complete
+    tap: {template: complete_career_button}
+    to: [dialog]
+    timeout_s: 15
+    opens: complete_career_confirm
+  - id: career_complete_skills
+    from: career_complete
+    tap: {template: end_skills_button}
+    to: [skill_list]
+    timeout_s: 15
+  - id: career_complete_lessons
+    from: career_complete
+    tap: {template: end_lessons_button}
+    to: [lessons]
+    timeout_s: 15

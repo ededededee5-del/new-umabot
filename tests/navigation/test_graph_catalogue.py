@@ -40,12 +40,28 @@ def test_real_graph_loads() -> None:
 
 
 def test_needs_policy_and_commit_edges() -> None:
-    assert GRAPH.needs_policy == frozenset({Screen.EVENT_CHOICE, Screen.CONCERT})
+    assert GRAPH.needs_policy == frozenset({Screen.EVENT_CHOICE, Screen.CONCERT, Screen.CAREER_COMPLETE})
     # The graph's own commits; the rest (rest, race entry, lessons, skills, concerts) commit in the registry's confirm.
     choices = {f"choose_{n}" for n in range(2, 6)}
     assert {e.id for e in GRAPH.edges if e.commit} == {"train", "choose_top"} | choices
     # Every commit click goes through Actor.confirm (umabot-dev skill: the full carat check), and nothing else does.
     assert {e.id for e in GRAPH.edges if e.confirm} == {"train", "choose_top"} | choices
+
+
+def test_the_end_of_the_career_is_reached_only_by_the_policy() -> None:  # M4 Task 12
+    complete = GRAPH.edge("complete_career")
+    assert (complete.src, complete.dst, complete.opens) == (
+        Screen.CAREER_COMPLETE,
+        (Screen.DIALOG,),
+        "complete_career_confirm",
+    )
+    assert not complete.commit  # the commit is the registry's Finish button (Actor.confirm), reached through Confirm
+    assert GRAPH.edge("career_complete_skills").dst == (Screen.SKILL_LIST,)
+    assert GRAPH.edge("career_complete_lessons").dst == (Screen.LESSONS,)
+    assert (
+        Screen.CAREER_COMPLETE in GRAPH.edge("back_skills").dst
+        and Screen.CAREER_COMPLETE in GRAPH.edge("back_lessons").dst
+    )
 
 
 def test_every_opened_dialog_is_registered_where_the_edge_lands() -> None:
@@ -168,6 +184,10 @@ TEMPLATE_SCREENS = {
     "skills_confirm": ({"skill_list"}, BEHIND),
     "choice_row": ({"event_choice"}, set()),
     "lesson_cost": ({"lessons"}, BEHIND),
+    # M4 Task 12: the end of the career
+    "complete_career_button": ({"career_complete"}, BEHIND),
+    "end_skills_button": ({"career_complete"}, BEHIND),
+    "end_lessons_button": ({"career_complete"}, BEHIND),
 }
 ELSEWHERE_MAX = 0.78
 
@@ -264,6 +284,7 @@ CONNECTING_FRAMES = {
     "screens/event_choice/golden-b-a87b16389025.png",
     "screens/transition/dev-a-c758cb3c6bb2.png",
     "screens/event_dialogue/golden-b-4d3589c67416.png",
+    "readers/event/golden-b-bbccaea4c21e.png",  # an event fixture (Task 10) with the badge up
 }
 
 

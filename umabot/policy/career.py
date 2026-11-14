@@ -16,6 +16,8 @@ from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
 from umabot.policy.decisions import DecisionLog
 from umabot.policy.flows.base import Flow, FlowContext, TurnScratch, pause_at
+from umabot.policy.flows.concert import ConcertFlow, ResultFlow
+from umabot.policy.flows.end import EndFlow
 from umabot.policy.flows.event import EventFlow
 from umabot.policy.flows.nav import NavFlow
 from umabot.policy.flows.race import RaceFlow
@@ -35,14 +37,18 @@ def default_flows() -> dict[Screen, Flow]:
     nav = NavFlow()
     race = RaceFlow()
     event = EventFlow()
+    concert = ConcertFlow()
     return {
+        Screen.CONCERT: concert,
+        Screen.CONCERT_LIVE: concert,
+        Screen.CAREER_COMPLETE: EndFlow(),
         Screen.CAREER_TURN: TurnFlow(),
         Screen.TRAINING_PREVIEW: TrainScanFlow(),
         Screen.RACE_DAY: race,
         Screen.RACE_LIST: race,
         Screen.PADDOCK: race,
         Screen.RACE_PLACING: race,
-        Screen.RESULT: race,
+        Screen.RESULT: ResultFlow(EndFlow(), fallback=race),  # the race flow's Next step for any other result
         Screen.EVENT_DIALOGUE: event,
         Screen.EVENT_CHOICE: event,
         Screen.TITLE: nav,
@@ -54,7 +60,12 @@ def default_flows() -> dict[Screen, Flow]:
 
 def default_dialog_flows() -> dict[str, Flow]:
     confirm = ConfirmFlow()
-    return {**dict.fromkeys(DIALOG_ACTION, confirm), "race_entry": RaceFlow()}
+    return {
+        **dict.fromkeys(DIALOG_ACTION, confirm),
+        "race_entry": RaceFlow(),
+        "concert_start": ConcertFlow(),
+        "complete_career_confirm": EndFlow(),
+    }
 
 
 class CareerPolicy:

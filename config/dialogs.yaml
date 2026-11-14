@@ -144,6 +144,17 @@ dialogs:
     button: learn_button
     then: [lessons, career_turn]
     verified: true
+  # The end of the career. Identified by its title: the line above the buttons is the red "You will lose any unused skill
+  # and performance points." warning, and "Finish this Career playthrough?" sits far above them. Finish ends the
+  # career for good; nothing here is ticked or skipped. Frame: dev-d ccb81a3eb878.
+  - id: complete_career_confirm
+    kind: commit
+    screens: [dialog]
+    title: ["Complete Career"]
+    action: back
+    button: finish_button
+    then: [loading, result]
+    verified: true
   - id: skill_confirm
     kind: commit
     screens: [dialog]

@@ -65,3 +65,14 @@ gauge. In `readers/turn`, `dev-d-57e0f4c3b94e`, `dev-d-ecb9de25aad7` and `dev-d-
 ribbon with the other row greyed (dev-a bb57f3f73eda), the URA Finale (dev-d, golden-f 7e19e770a6d9), a dirt row, a long race, a second row selected
 (golden-d 3782439cfc25) and three frames the reader must refuse: an "Enter race?" dialog fading in (golden-b b9a1debc061d, `settled: 0`), a list fading in
 (golden-c ff17396b50dc, `settled: 0`) and confetti over a fan count (golden-b 560c30ef610b).
+
+## End of the career and concert results (M4.1 Task 12)
+
+All from the owner's Maruzensky career (dev-d) unless noted. `screens/career_complete/`: dev-d `a46490c89878` (Skill Pts 197)
+and `eddeaf7e0af5` (Skill Pts 37, after the skills were bought), the Career complete screen: Skills, Complete Career
+and Lessons under the Career Profile. `dialogs/complete_career_confirm/dev-d-ccb81a3eb878.png` is its Finish confirm
+("Finish this Career playthrough?", Cancel and Finish, no checkbox, no carat). `readers/career_rank/dev-d-494168f9d1fc.png`
+is the Career Rank screen (A, rating 11,416); it is also in `screens/result/` (its Next button makes it a result).
+Two plain SUCCESS concert banners (golden-c `2c571e23b288`, golden-d `856fac7df25a`) are in `screens/result/`; no recorded
+frame shows GREAT SUCCESS, so the great-success template is not cut yet.
+

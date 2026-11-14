@@ -11,6 +11,7 @@ features:
 rules:
   - {screen: carat_dialog, need: [carat_icon], overlaps: [popup, dialog]}
   - {screen: continue_career, need: [continue_career_title], overlaps: [popup, dialog, home]}  # opens over Home
+  - {screen: career_complete, need: [complete_career_button], overlaps: [popup, dialog]}  # M4 Task 12: the end of the career
   - {screen: popup, need: [close_button]}
   - {screen: dialog, need: [cancel_button]}
   - {screen: title, need: [title_criware]}

@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from umabot.core.state import Goal, TurnState
+from umabot.core.state import FinalResult, Goal, TurnState
 from umabot.telemetry.rundb import RunDb
 
 
@@ -33,6 +33,9 @@ class CareerMemory(BaseModel):
     goal: Goal | None = None  # the goal the latest turn screen showed (M4.1 Task 11)
     fans: int | None = None  # the trainee's fans as the race list last showed them
     goal_met: str | None = None  # `goal_label` of the fan goal the race list showed met
+    # M4.1 Task 12: the end of the career
+    final: FinalResult | None = None  # the Career Rank screen's result, once read
+    great_successes: int = 0  # concerts whose result banner read GREAT SUCCESS (a measurement, never a decision input)
 
 
 class MemoryMismatch(ValueError):

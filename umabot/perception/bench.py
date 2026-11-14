@@ -49,6 +49,8 @@ TURN_FIELDS = (
 EVENT_FIELDS = ("title", "effects")  # effects: "1:speed+20|2:energy+10,guts+10" (readers/event.py effects_label)
 SKIP_QUICK_FIELDS = ("skip", "quick")  # 1 = on, 0 = off
 EVENT_TITLE_MATCH = 98  # a title this close (rapidfuzz ratio) to its label is exact
+CAREER_RANK_FIELDS = ("rating", "rank")  # the Career Rank screen (M4.1 Task 12): "11416" and "A"
+CONCERT_RESULT_FIELDS = ("outcome",)  # "success" | "great_success" on a concert's result banner
 TRAINING_FIELDS = (
     "facility",
     "level",
@@ -148,6 +150,8 @@ class Targets(_Frozen):
         "race_list": RACE_LIST_FIELDS,
         "event": ("title", "effects"),
         "skip_quick": ("skip", "quick"),
+        "career_rank": CAREER_RANK_FIELDS,
+        "concert_result": CONCERT_RESULT_FIELDS,
     }
     latency_p95_ms: dict[str, float] = {
         CLASSIFY: 50.0,
@@ -157,6 +161,8 @@ class Targets(_Frozen):
         "race_list": 600.0,
         "event": 1500.0,
         "skip_quick": 100.0,
+        "career_rank": 300.0,  # OCR on two boxes, only on the final screen; other results stop at the header
+        "concert_result": 100.0,  # two template searches
     }
     max_moving_reads: int = 0  # frames caught mid-animation that a reader may read anyway
 
@@ -501,6 +507,8 @@ def real_setup(templates_dir: Path, screens_yaml: Path) -> tuple[Callable[[Frame
     from umabot.perception.classify.screens import classify, load_feature_thresholds, load_rules
     from umabot.perception.match.templates import TemplateLibrary
     from umabot.perception.ocr.rapid import Ocr
+    from umabot.perception.readers.career_rank import read_career_rank
+    from umabot.perception.readers.concert import read_concert_result
     from umabot.perception.readers.event import effects_label, read_event, read_quick, read_skip, read_title
     from umabot.perception.readers.race_list import read_race_list
     from umabot.perception.readers.training import facility_fields, read_facility
@@ -559,6 +567,19 @@ def real_setup(templates_dir: Path, screens_yaml: Path) -> tuple[Callable[[Frame
                 out[key] = e
         return out
 
+    def career_rank(frame: Frame) -> Mapping[str, FieldRead]:
+        try:
+            r = read_career_rank(frame, ocr, lib)
+        except Unsure as e:
+            return dict.fromkeys(CAREER_RANK_FIELDS, e)
+        return {"rating": r.rating, "rank": r.rank}
+
+    def concert_result(frame: Frame) -> Mapping[str, FieldRead]:
+        try:
+            return {"outcome": read_concert_result(frame, lib)}
+        except Unsure as e:
+            return dict.fromkeys(CONCERT_RESULT_FIELDS, e)
+
     blank = _frame(np.zeros((1080, 1920, 3), np.uint8), 0.0)
     classify_fn(blank)
     ocr.read_text(blank.image, (0, 0, 200, 40))  # loads the OCR model
@@ -569,4 +590,6 @@ def real_setup(templates_dir: Path, screens_yaml: Path) -> tuple[Callable[[Frame
         BenchReader("race_list", Screen.RACE_LIST.value, RACE_LIST_FIELDS, race_list),
         BenchReader("event", Screen.EVENT_CHOICE.value, EVENT_FIELDS, event, fuzzy={"title": EVENT_TITLE_MATCH}),
         BenchReader("skip_quick", Screen.EVENT_DIALOGUE.value, SKIP_QUICK_FIELDS, skip_quick),
+        BenchReader("career_rank", Screen.RESULT.value, CAREER_RANK_FIELDS, career_rank),
+        BenchReader("concert_result", Screen.RESULT.value, CONCERT_RESULT_FIELDS, concert_result),
     ]

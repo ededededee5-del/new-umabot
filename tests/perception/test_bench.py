@@ -275,10 +275,14 @@ def test_default_targets_follow_the_plan() -> None:
         "race_list": 600.0,
         "event": 1500.0,
         "skip_quick": 100.0,
+        "career_rank": 300.0,
+        "concert_result": 100.0,
     }
     assert t.fields_if_labelled["race_list"] == ("fans", "grade", "rows", "goal", "locked")
     assert t.fields_if_labelled["event"] == ("title", "effects")
     assert t.fields_if_labelled["skip_quick"] == ("skip", "quick")
+    assert t.fields_if_labelled["career_rank"] == ("rating", "rank")
+    assert t.fields_if_labelled["concert_result"] == ("outcome",)
     assert t.max_moving_reads == 0
 
 

@@ -187,3 +187,21 @@ class SkipQuick(_Frozen):
 
     skip: bool
     quick: bool
+
+
+class CareerRank(_Frozen):
+    """The Career Rank screen at the end of a career (M4.1 Task 12, E4): the badge's rank and the rating beside it."""
+
+    rank: str
+    rating: int = Field(ge=0, le=100000)
+
+
+class FinalResult(_Frozen):
+    """What the career ended with: the rank screen, the last turn's stats, and the part of the rating they don't
+    explain (skills, fans and everything else the stat score leaves out: C-01 data)."""
+
+    rank: str
+    rating: int = Field(ge=0, le=100000)
+    stats: dict[str, int]  # the last turn screen's five stats
+    stat_score: int  # RatingTables.stat_score(stats)
+    residual: int  # rating - stat_score

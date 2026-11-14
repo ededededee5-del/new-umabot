@@ -43,6 +43,11 @@ class TurnScratch:
     effects_shown: bool = False  # the event's Effects button was tapped this turn (Task 10)
     skip_tapped: bool = False  # the Skip / Quick toggles were tapped this turn (Task 10)
     quick_tapped: bool = False
+    # M4.1 Task 12: concerts and the end of the career
+    concert: bool = False  # a concert was started this turn: the next result screen may be its banner
+    concert_counted: bool = False  # that banner has been read and counted
+    end_logged: bool = False  # the Career complete gate decision is written
+    rank_unsure: int = 0  # Career Rank reads refused in a row
 
 
 @dataclass

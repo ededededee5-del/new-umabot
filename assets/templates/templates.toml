@@ -404,3 +404,35 @@ search = [480, 1020, 170, 60]
 box = [672, 1041, 62, 24]
 threshold = 0.85
 search = [640, 1020, 140, 60]
+
+# --- M4 Task 12: the end of the career and concert results (scores over all 6,339 dev frames, 2026-11-14) ---------------
+
+[complete_career_button]  # "Complete Career" on the Career complete screen's pink button, from dev-d frame a46490c89878
+box = [470, 888, 165, 38]
+threshold = 0.85  # dev: the Career complete screen 0.887-1.0 (4 frames); behind the Finish dialog (dimmed) 0.682; every
+search = [400, 850, 310, 100]  # other frame <= 0.51
+
+[finish_button]  # "Finish" on the Complete Career confirm, from dev-d frame ccb81a3eb878
+box = [622, 758, 128, 34]
+threshold = 0.85  # dev: 1.0 on the dialog; every other frame <= 0.745 (OK, Learn, Start and Race buttons <= 0.654)
+search = [560, 720, 250, 120]
+
+[career_rank_header]  # the green "CAREER RANK" lettering of the final rank screen, from dev-d frame 494168f9d1fc
+box = [400, 28, 300, 135]
+threshold = 0.85  # dev: 1.0 on the screen, 0.994 one frame earlier (fading in); every other frame <= 0.28
+search = [350, 0, 400, 200]
+
+[concert_success]  # the "SUCCESS" banner and microphone on a concert result, from golden-c frame 2c571e23b288
+box = [340, 250, 455, 95]
+threshold = 0.85  # dev: all 7 concert results 0.988-1.0 (plain SUCCESS only: no GREAT SUCCESS frame exists yet); no
+search = [300, 215, 520, 170]  # race result or other frame > 0.57
+
+[end_skills_button]  # "Skills" on the Career complete screen (the turn screen's skills_button sits elsewhere), dev-d a46490c89878
+box = [322, 884, 62, 26]
+threshold = 0.85  # dev: the Career complete screen 1.0 (4 frames); every other frame <= 0.46
+search = [270, 830, 170, 120]
+
+[end_lessons_button]  # the Lessons button (microphone, disc and label) on the Career complete screen, dev-d a46490c89878
+box = [676, 846, 150, 82]  # the label alone also fits a race day's Lessons (0.974); the whole button does not (<= 0.73)
+threshold = 0.85  # dev: the Career complete screen 1.0 (4 frames); every other frame <= 0.73
+search = [660, 830, 180, 120]

@@ -42,6 +42,9 @@ class Screen(StrEnum):
     DIALOG = "dialog"  # a modal with Cancel (Rest, Recreation, Race Details, Lessons and concert confirmations)
     CONCERT = "concert"
     CONCERT_LIVE = "concert_live"
+    CAREER_COMPLETE = (
+        "career_complete"  # the end of the career: Skills / Complete Career / Lessons over the Career Profile
+    )
     HOME = "home"
     TITLE = "title"
     LOADING = "loading"
