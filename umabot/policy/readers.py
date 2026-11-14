@@ -10,11 +10,12 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import NoReturn
 
-from umabot.core.state import FacilityRead, TurnState
+from umabot.core.state import EventRead, FacilityRead, SkipQuick, TurnState
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.event import read_event, read_skip_quick
 from umabot.perception.readers.training import read_facility
 from umabot.perception.readers.turn import read_turn
 
@@ -26,11 +27,17 @@ def not_built(name: str) -> Callable[..., NoReturn]:
     return reader
 
 
+_NO_EVENT = not_built("event")
+_NO_SKIP_QUICK = not_built("skip_quick")
+
+
 @dataclass(frozen=True)
 class CareerReaders:
     turn_state: Callable[[Frame], TurnState]
     facility: Callable[[Frame, str | None], FacilityRead]  # (frame, the facility just selected)
     has: Callable[[Frame, str], bool]  # is this template on the frame?
+    event: Callable[[Frame], EventRead] = _NO_EVENT  # the event's title and each choice's effects (Task 10)
+    skip_quick: Callable[[Frame], SkipQuick] = _NO_SKIP_QUICK  # the Skip / Quick toggles (Task 10)
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
@@ -49,4 +56,13 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
     def has(frame: Frame, name: str) -> bool:
         return lib.find(frame.image, name) is not None
 
-    return CareerReaders(turn_state=turn_state, facility=facility, has=has)
+    def event(frame: Frame) -> EventRead:
+        try:
+            return read_event(frame, ocr, lib)
+        except ValueError as e:  # pydantic's ValidationError
+            raise Unsure("choices", f"the event read failed its checks: {e}") from e
+
+    def skip_quick(frame: Frame) -> SkipQuick:
+        return read_skip_quick(frame, lib)
+
+    return CareerReaders(turn_state=turn_state, facility=facility, has=has, event=event, skip_quick=skip_quick)

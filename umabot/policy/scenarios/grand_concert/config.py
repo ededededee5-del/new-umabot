@@ -42,9 +42,17 @@ class GatesConfig(_Frozen):
         return v
 
 
+class EventsConfig(_Frozen):
+    energy_value: float
+    mood_value: float
+    token_value: float
+    hint_value: float
+
+
 class GCConfig(_Frozen):
     scorer: ScorerConfig
     gates: GatesConfig
+    events: EventsConfig
 
     @classmethod
     def load(cls, path: Path = CONFIG_YAML) -> GCConfig:

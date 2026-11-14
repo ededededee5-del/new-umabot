@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from pathlib import Path
+
+import yaml
 
 from umabot.core.state import FacilityRead, TurnState
 from umabot.perception.readers.base import Unsure
+from umabot.policy.events.chooser import EventOverride, EventWeights
 from umabot.policy.memory import CareerMemory
 from umabot.policy.scenarios.base import ScenarioState
 from umabot.policy.scenarios.grand_concert.config import GCConfig
@@ -15,6 +19,7 @@ from umabot.policy.types import Candidate, Removed, TurnDecision
 
 __all__ = ["GCConfig", "GCState", "GrandConcert"]
 
+EVENTS_YAML = Path(__file__).parent / "events.yaml"
 _PHASES = ("junior", "classic_1", "classic_2", "senior_1", "senior_2")  # one per concert period
 
 
@@ -98,3 +103,18 @@ class GrandConcert:
     def camp_prep(self, state: TurnState, st: ScenarioState) -> bool:
         g = self.cfg.gates
         return state.turn in g.camp_prep_turns and state.energy < g.camp_energy_min
+
+    def event_weights(self) -> EventWeights:
+        e, sc = self.cfg.events, self.cfg.scorer
+        return EventWeights(
+            energy_value=e.energy_value,
+            mood_value=e.mood_value,
+            token_value=e.token_value,
+            hint_value=e.hint_value,
+            sp_rating=sc.sp_rating,
+            halve_above=sc.halve_above,
+        )
+
+    def event_overrides(self) -> tuple[EventOverride, ...]:
+        raw = yaml.safe_load(EVENTS_YAML.read_text(encoding="utf-8"))
+        return tuple(EventOverride.model_validate(o) for o in raw["overrides"])

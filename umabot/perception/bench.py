@@ -45,6 +45,9 @@ TURN_FIELDS = (
     "goal",  # "race:<race>:<place|run>" or "fans:<n>" (readers/goal.py goal_label)
     *PERF,
 )
+EVENT_FIELDS = ("title", "effects")  # effects: "1:speed+20|2:energy+10,guts+10" (readers/event.py effects_label)
+SKIP_QUICK_FIELDS = ("skip", "quick")  # 1 = on, 0 = off
+EVENT_TITLE_MATCH = 98  # a title this close (rapidfuzz ratio) to its label is exact
 TRAINING_FIELDS = (
     "facility",
     "level",
@@ -62,6 +65,7 @@ class BenchReader:
     screen: str  # dataset screen label it applies to
     fields: tuple[str, ...]  # label keys it is scored on
     read: Callable[[Frame], Mapping[str, FieldRead]]
+    fuzzy: Mapping[str, int] = field(default_factory=dict)  # label key -> rapidfuzz ratio at or above which it's exact
 
 
 class _Frozen(BaseModel):
@@ -136,8 +140,17 @@ class Targets(_Frozen):
     fields_if_labelled: dict[str, tuple[str, ...]] = {
         "turn": (*(f"{s}_cap" for s in STATS), "infirmary", "goal"),
         "concert_turn": ("turn", "concert_in", "infirmary"),
+        "event": ("title", "effects"),
+        "skip_quick": ("skip", "quick"),
     }
-    latency_p95_ms: dict[str, float] = {CLASSIFY: 50.0, "turn": 300.0, "concert_turn": 300.0, "training": 200.0}
+    latency_p95_ms: dict[str, float] = {
+        CLASSIFY: 50.0,
+        "turn": 300.0,
+        "concert_turn": 300.0,
+        "training": 200.0,
+        "event": 1500.0,
+        "skip_quick": 100.0,
+    }
     max_moving_reads: int = 0  # frames caught mid-animation that a reader may read anyway
 
 
@@ -288,6 +301,15 @@ def _named[T](fid: str, what: str, fn: Callable[[], T]) -> Callable[[], T]:
     return call
 
 
+def _fuzzy_equal(min_ratio: int | None, expected: FieldValue, got: FieldValue) -> bool:
+    """A text label that matches at `min_ratio` (0..100) or better counts as exact (event titles: game symbols)."""
+    if min_ratio is None or not isinstance(expected, str) or not isinstance(got, str):
+        return False
+    from rapidfuzz import fuzz
+
+    return bool(fuzz.ratio(expected.lower(), got.lower()) >= min_ratio)
+
+
 def _score(
     reader: BenchReader, run: _ReaderRun, fid: str, labels: Mapping[str, FieldValue], out: Mapping[str, FieldRead]
 ) -> list[Miss]:
@@ -313,7 +335,7 @@ def _score(
         if isinstance(v, Unsure):
             t.unsure += 1
             misses.append(Miss(frame=fid, kind="field", what=k, expected=expected, got=_unsure_text(v)))
-        elif v == expected:
+        elif v == expected or _fuzzy_equal(reader.fuzzy.get(k), expected, v):
             t.exact += 1
         else:
             t.wrong += 1
@@ -461,6 +483,7 @@ def real_setup(templates_dir: Path, screens_yaml: Path) -> tuple[Callable[[Frame
     from umabot.perception.classify.screens import classify, load_feature_thresholds, load_rules
     from umabot.perception.match.templates import TemplateLibrary
     from umabot.perception.ocr.rapid import Ocr
+    from umabot.perception.readers.event import effects_label, read_event, read_quick, read_skip, read_title
     from umabot.perception.readers.training import facility_fields, read_facility
     from umabot.perception.readers.turn import read_turn
 
@@ -490,6 +513,27 @@ def real_setup(templates_dir: Path, screens_yaml: Path) -> tuple[Callable[[Frame
         except Unsure as e:
             return dict.fromkeys(TRAINING_FIELDS, e)
 
+    def event(frame: Frame) -> Mapping[str, FieldRead]:
+        try:
+            return {"title": read_title(frame, ocr, lib), "effects": effects_label(read_event(frame, ocr, lib))}
+        except Unsure as e:
+            if e.field == "moving":  # the panel is sliding in: the whole frame is refused
+                return dict.fromkeys(EVENT_FIELDS, e)
+            # the panel not shown or not matching its rows leaves the banner readable
+            try:
+                return {"title": read_title(frame, ocr, lib), "effects": e}
+            except Unsure as t:
+                return dict.fromkeys(EVENT_FIELDS, t)
+
+    def skip_quick(frame: Frame) -> Mapping[str, FieldRead]:
+        out: dict[str, FieldRead] = {}
+        for key, read in (("skip", read_skip), ("quick", read_quick)):
+            try:
+                out[key] = int(read(frame, lib))
+            except Unsure as e:
+                out[key] = e
+        return out
+
     blank = _frame(np.zeros((1080, 1920, 3), np.uint8), 0.0)
     classify_fn(blank)
     ocr.read_text(blank.image, (0, 0, 200, 40))  # loads the OCR model
@@ -497,4 +541,6 @@ def real_setup(templates_dir: Path, screens_yaml: Path) -> tuple[Callable[[Frame
         BenchReader("turn", Screen.CAREER_TURN.value, TURN_FIELDS, turn),
         BenchReader("concert_turn", Screen.CONCERT.value, TURN_FIELDS, concert_turn),
         BenchReader("training", Screen.TRAINING_PREVIEW.value, TRAINING_FIELDS, training),
+        BenchReader("event", Screen.EVENT_CHOICE.value, EVENT_FIELDS, event, fuzzy={"title": EVENT_TITLE_MATCH}),
+        BenchReader("skip_quick", Screen.EVENT_DIALOGUE.value, SKIP_QUICK_FIELDS, skip_quick),
     ]

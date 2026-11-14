@@ -1,0 +1,95 @@
+"""Events (M4 Task 10): turn Skip and Quick on, show the effects panel, and pick a choice.
+
+On the event text the flow only advances (after tapping each toggle at most once per turn, so a toggle that does not
+change never loops). On a choice screen it reads the panel, scores the choices and taps the pick. When the panel can't
+be shown or read, or a choice isn't understood, it takes the top choice and says so: the decision is `default`, the
+career's `event_defaults` counts it and the frame is saved as `event_default` (design call 1).
+"""
+
+from __future__ import annotations
+
+from umabot.core.state import EventRead
+from umabot.navigation.navigator import Observation
+from umabot.perception.classify.screens import Screen
+from umabot.perception.readers.base import Unsure
+from umabot.policy.events.chooser import EventChooser, EventPick
+from umabot.policy.flows.base import FlowContext
+from umabot.policy.value.rating import RatingTables
+from umabot.supervisor.bot import Do, Step
+from umabot.telemetry.anomaly import save_anomaly
+
+CHOICE_EDGES = ("choose_top", "choose_2", "choose_3", "choose_4", "choose_5")  # choice n is CHOICE_EDGES[n - 1]
+
+
+class EventFlow:
+    def __init__(self) -> None:
+        self._chooser: EventChooser | None = None
+
+    def step(self, obs: Observation, fx: FlowContext) -> Step:
+        if obs.screen is Screen.EVENT_DIALOGUE:
+            return self._dialogue(obs, fx)
+        return self._choice(obs, fx)
+
+    def _dialogue(self, obs: Observation, fx: FlowContext) -> Step:
+        try:
+            toggles = fx.readers.skip_quick(obs.frame)
+        except Unsure:
+            return Do("advance_event")
+        if not toggles.skip and not fx.scratch.skip_tapped:
+            fx.scratch.skip_tapped = True
+            return Do("event_skip_on")
+        if not toggles.quick and not fx.scratch.quick_tapped:
+            fx.scratch.quick_tapped = True
+            return Do("event_quick_on")
+        return Do("advance_event")
+
+    def _choice(self, obs: Observation, fx: FlowContext) -> Step:
+        ev: EventRead | None = None
+        why = ""
+        try:
+            ev = fx.readers.event(obs.frame)
+        except Unsure as e:
+            if e.field == "panel" and not fx.scratch.effects_shown:
+                fx.scratch.effects_shown = True
+                return Do("show_effects")
+            why = f"unsure: {e}"
+        pick = self._get_chooser(fx).choose(ev, fx.store.memory.last_state)
+        self._log(pick, ev, why, obs, fx)
+        if pick.layer == "default":
+            fx.store.bump("event_defaults")
+            save_anomaly(fx.run_dir, obs.frame, "event_default")
+        return Do(CHOICE_EDGES[pick.index - 1])
+
+    def _get_chooser(self, fx: FlowContext) -> EventChooser:
+        if self._chooser is None:
+            self._chooser = EventChooser(
+                RatingTables.load(), fx.scenario.event_weights(), fx.scenario.event_overrides()
+            )
+        return self._chooser
+
+    def _log(self, pick: EventPick, ev: EventRead | None, why: str, obs: Observation, fx: FlowContext) -> None:
+        inputs: dict[str, object] = {"title": ev.title if ev else None}
+        if ev is not None:
+            inputs["choices"] = [
+                {
+                    "index": c.index,
+                    "label": c.label,
+                    "parsed": c.parsed,
+                    "effects": [f"{e.kind}:{e.key}{e.amount:+d}" for e in c.effects],
+                }
+                for c in ev.choices
+            ]
+        if pick.values:
+            inputs["values"] = list(pick.values)
+        if why:
+            inputs["why"] = why
+        elif pick.layer == "default":
+            inputs["why"] = "a choice was not understood" if ev is not None else "no read"
+        fx.decisions.write(
+            fx.ctx.turn,
+            obs.screen.value,
+            layer=pick.layer,
+            chosen=f"choice:{pick.index}",
+            rules=pick.rules,
+            inputs=inputs,
+        )

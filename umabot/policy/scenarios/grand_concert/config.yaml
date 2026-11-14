@@ -18,3 +18,8 @@ gates:
   camp_prep_turns: [35, 59]  # turns; energy is prepared before camp (GC-ENERGY-03)
   camp_energy_min: 80        # percent energy wanted at those turns
   recreation_mood_max: BAD   # mood at or below this takes Recreation (GC-ENERGY-04, GC-ENERGY-06)
+events:
+  energy_value: 4.0   # rating points per energy percent (GC-ENERGY-08: above the default)
+  mood_value: 40.0    # rating points per mood step
+  token_value: 1.0    # rating points per token (M4.2 shadow prices replace it)
+  hint_value: 15.0    # rating points per skill hint level

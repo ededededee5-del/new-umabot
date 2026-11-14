@@ -262,6 +262,22 @@ edges:
     timeout_s: 15
     change: true
     change_region: [264, 790, 580, 160]  # the text box: a new page can move the whole frame by < still_diff
+  # The Skip and Quick toggles under the event text (M4 Task 10). Each is tapped at most once a turn, and only when the
+  # reader sees it off; the button is the only thing that changes, so the change is looked for there.
+  - id: event_skip_on
+    from: event_dialogue
+    tap: {at: [562, 1053]}
+    to: [event_dialogue]
+    timeout_s: 15
+    change: true
+    change_region: [500, 1030, 135, 48]
+  - id: event_quick_on
+    from: event_dialogue
+    tap: {at: [703, 1053]}
+    to: [event_dialogue]
+    timeout_s: 15
+    change: true
+    change_region: [638, 1030, 135, 48]
   - id: choose_top  # the policy's choice (M4); top = the first option
     from: event_choice
     tap: {template: choice_row, pick: top}
