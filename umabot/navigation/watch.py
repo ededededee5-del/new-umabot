@@ -70,6 +70,17 @@ AMBIENT_CELL = 5  # grey levels (0..255); settles in 2.2 s at 0.16 s polling, 3.
 AMBIENT_MAX = 0.4  # share of the frame
 
 
+# Steady: only an idle animation moves. From the owner's old UmaBot (uma_bot/core/engine.py settle_rule, "steady";
+# settings settle_steady_diff 7.5 / settle_steady_pairs 4 at 0.2 s): the Training screen's trainee idles at 4.0 p50,
+# 6.7 max per pair, so it never passes still_diff. Every frame-to-frame difference under STEADY_DIFF for STEADY_S on
+# the same screen counts as settled, without waiting AMBIENT_WINDOW frames for the ambient mask (2.2-3.25 s).
+STEADY_DIFF = 7.5  # grey levels (0..255), the same thumbnail difference as still_diff
+STEADY_S = 0.8  # seconds (4 pairs at 0.2 s)
+# Only screens whose idling character is known to keep the pixels moving: elsewhere a fade between scenes would pass as
+# steady and get an input (the replay fault suite caught that).
+STEADY_SCREENS: frozenset[Screen] = frozenset({Screen.TRAINING_PREVIEW})
+
+
 class Stillness:
     """True once the same screen has shown with consecutive thumbnails within `still_diff` for `still_s` seconds,
     leaving out ambient motion (above). For an `ANIMATED` screen, the same screen for `still_s` is enough."""
@@ -85,6 +96,13 @@ class Stillness:
         self._last: np.ndarray | None = None
         self._moves: deque[np.ndarray] = deque(maxlen=AMBIENT_WINDOW)
         self._ambient: np.ndarray | None = None
+        self._steady_since = 0.0
+        self._steady = False
+
+    @property
+    def steady(self) -> bool:
+        """The last True came from the steady rule (idle motion under STEADY_DIFF), not from unchanged pixels."""
+        return self._steady
 
     @property
     def ambient(self) -> np.ndarray | None:
@@ -107,14 +125,21 @@ class Stillness:
         th = thumb(f.image) if th is None else th
         if screen != self._screen:
             self._moves.clear()  # another screen, another layout
+        same = self._last is not None and screen == self._screen
+        if not same or self._last is None or screen not in STEADY_SCREENS or diff(th, self._last) > STEADY_DIFF:
+            self._steady_since = f.t
         moved = self._difference(th, self._last) > self.still_diff if self._last is not None else True
-        if self._last is None or screen != self._screen or (moved and screen not in ANIMATED):
-            self._screen = screen
+        if not same or (moved and screen not in ANIMATED):
+            if not same:
+                self._screen = screen
             self._since = f.t
             self._last = th
-            return False
+            self._steady = same and f.t - self._steady_since >= STEADY_S
+            return self._steady
         self._last = th
-        return f.t - self._since >= self.still_s
+        still = f.t - self._since >= self.still_s
+        self._steady = not still and f.t - self._steady_since >= STEADY_S
+        return still or self._steady
 
 
 class Frozen:

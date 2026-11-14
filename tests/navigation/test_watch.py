@@ -135,7 +135,10 @@ def test_a_character_idling_on_an_otherwise_still_screen_settles(name: str, dt: 
     s = Stillness(still_diff=1.5, still_s=0.4)
     got = feed(s, thumbs, Screen.TRAINING_PREVIEW, dt=dt)
     assert any(got), "never still"
-    assert not any(got[:6])  # it takes the motion a moment to count as ambient
+    # the steady rule (idle motion under STEADY_DIFF) settles it after STEADY_S, not before
+    from umabot.navigation.watch import STEADY_S
+
+    assert not any(g for i, g in enumerate(got) if i * dt < STEADY_S - 1e-9)
 
 
 def bumpy(n: int, block: tuple[slice, slice], every: int = 1) -> list[np.ndarray]:
@@ -170,3 +173,25 @@ def test_a_screen_that_mostly_moves_is_never_still() -> None:
     # A video or a transition: if most of the frame keeps moving nothing is masked (at most 40 % may be ambient).
     s = Stillness(still_diff=1.5, still_s=0.4)
     assert not any(feed(s, bumpy(60, (slice(0, 30), slice(0, 50))), Screen.CAREER_TURN))
+
+
+def test_steady_idle_motion_counts_as_still_after_steady_s() -> None:
+    # the owner's old UmaBot (core/engine.py settle_rule, "steady"): the Training screen never goes still (its trainee
+    # idles at 4-6.7 per pair), so motion under STEADY_DIFF for STEADY_S counts as settled
+    from umabot.navigation.watch import STEADY_S
+
+    s = Stillness(still_diff=1.5, still_s=0.4)
+    t, v, out = 0.0, 100, []
+    while t <= STEADY_S + 0.25:
+        out.append((round(t, 2), s.update(frame(grey(v), t), Screen.TRAINING_PREVIEW)))
+        t, v = t + 0.1, (104 if v == 100 else 100)  # diff 4 every frame: never still by still_diff
+    assert all(not ok for tt, ok in out if tt < STEADY_S - 1e-9)
+    assert out[-1][1]
+
+
+def test_motion_over_steady_diff_never_settles() -> None:
+    s = Stillness(still_diff=1.5, still_s=0.4)
+    v = 100
+    for i in range(30):
+        assert not s.update(frame(grey(v), i * 0.1), Screen.TRAINING_PREVIEW)
+        v = 110 if v == 100 else 100  # diff 10: a real change every frame
