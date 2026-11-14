@@ -219,6 +219,48 @@ def test_career_complete_taps_complete_career_and_logs_the_gate(tmp_path: Path, 
     assert [(r.layer, r.rules, r.chosen) for r in rows] == [("gate", ["GC-END-03"], "complete_career")]
 
 
+END_BUTTONS = {"end_lessons_button": True, "end_skills_button": True}  # dev-d a46490c89878: both show
+
+
+def test_career_complete_spends_lessons_then_skills_then_finishes(tmp_path: Path, db: RunDb) -> None:
+    # Adapted from the old UmaBot's _career_end (uma_ref/own/umabot @ 68f5fb9, decide/dialogs.py): points left at Finish
+    # are lost, so Lessons first (techniques also give skill points), then Skills, then Complete Career.
+    s = Setup(tmp_path, db, has=END_BUTTONS)
+    assert s.step(obs(Screen.CAREER_COMPLETE), turn=78) == Do("career_complete_lessons")
+    assert s.step(obs(Screen.CAREER_COMPLETE), turn=78) == Do("career_complete_skills")  # back from Lessons
+    assert s.step(obs(Screen.CAREER_COMPLETE), turn=78) == Do("complete_career")  # back from Skills
+    assert s.step(obs(Screen.CAREER_COMPLETE), turn=78) == Do("complete_career")  # each opened once only
+    rows = db.decisions(s.career)
+    assert [(r.layer, r.chosen) for r in rows] == [("gate", "lessons"), ("gate", "skills"), ("gate", "complete_career")]
+    assert rows[-1].inputs == {"lessons": "visited", "skills": "visited"}
+
+
+def test_the_skill_list_at_the_end_backs_out_until_a_skills_flow_is_wired(tmp_path: Path, db: RunDb) -> None:
+    # The skills call site: the end flow opens Skills; the skill list's flow decides what to buy. Today that flow is
+    # BackFlow (no skills are bought yet), so the list backs straight out to Career complete (graph: back_skills).
+    s = Setup(tmp_path, db, has=END_BUTTONS)
+    s.step(obs(Screen.CAREER_COMPLETE), turn=78)
+    assert s.step(obs(Screen.CAREER_COMPLETE), turn=78) == Do("career_complete_skills")
+    assert s.step(obs(Screen.SKILL_LIST), turn=78) == Do("back_skills")
+    assert Screen.CAREER_COMPLETE in GRAPH.edge("back_skills").dst
+
+
+def test_career_complete_without_the_buttons_just_finishes(tmp_path: Path, db: RunDb) -> None:
+    s = Setup(tmp_path, db)
+    assert s.step(obs(Screen.CAREER_COMPLETE), turn=78) == Do("complete_career")
+    inputs = db.decisions(s.career)[-1].inputs
+    assert inputs == {"lessons": "no end_lessons_button on screen", "skills": "no end_skills_button on screen"}
+
+
+def test_the_end_never_rerolls_sparks(tmp_path: Path, db: RunDb) -> None:
+    # The career ends at the Career Rank screen: the Sparks screen (Reroll Sparks costs TP; Confirm keeps them) and the
+    # Epithet dialog have no detection yet, so the flow is Done before them and nothing there is ever tapped.
+    assert not any("reroll" in e.id or "spark" in e.id for e in GRAPH.edges)
+    s = Setup(tmp_path, db)
+    s.update(last_state=LAST, finished=True)
+    assert s.step(obs(Screen.RESULT), turn=78) == Done()
+
+
 def test_end_flow_reads_rank_ends_career_and_is_done(tmp_path: Path, db: RunDb) -> None:
     s = Setup(tmp_path, db)
     s.update(last_state=LAST)

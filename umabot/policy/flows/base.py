@@ -60,6 +60,8 @@ class TurnScratch:
     lesson_abort: str | None = None  # a Learn confirm was cancelled for this: pause on the next look
     lessons_learned: int = 0  # Learns confirmed this turn
     lesson_unsure: int = 0  # Lessons reads refused (or totals not yet as expected) in a row
+    # M4.3: skills
+    skills_opened: set[str] = field(default_factory=set)  # where Skills was opened this turn: end (EndFlow)
 
 
 @dataclass(frozen=True)
