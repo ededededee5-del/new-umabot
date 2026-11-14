@@ -67,6 +67,7 @@ NavErrorKind = Literal[
     "checkbox",
     "unregistered_dialog",
     "error_dialog",
+    "no_career",
 ]
 
 NO_BACK = frozenset({Screen.CAREER_TURN, Screen.HOME})  # Escape there may open the quit prompt (call 2)
@@ -559,6 +560,12 @@ class Navigator:
             names = [n for n in GREYED_INFIRMARY if n in self.lib.meta]
             if not names or any(self.lib.find(obs.frame.image, n) is not None for n in names):
                 raise self._fail("guard", obs, f"edge {edge.id}: the Infirmary button is not active", save=False)
+            return None
+        if g == "career_in_progress":
+            # Home's plain CAREER button (no trainee, no date bubble) means no career is in progress: nothing to
+            # continue, and starting one is the owner's (M5). Live 2026-11-13: without this the bot restarted the game.
+            if "career_idle" in self.lib.meta and self.lib.find(obs.frame.image, "career_idle") is not None:
+                raise self._fail("no_career", obs, f"edge {edge.id}: no career in progress (start one first)")
             return None
         raise self._fail("guard", obs, f"edge {edge.id}: unknown guard {g}", save=False)
 

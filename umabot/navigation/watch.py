@@ -33,8 +33,15 @@ def is_black(img: np.ndarray, max_mean: float = 8.0, th: np.ndarray | None = Non
     return float((thumb(img) if th is None else th).mean()) <= max_mean
 
 
+# Screens whose whole background animates, so their pixels never settle: the title plays a video behind "TAP TO
+# START" (live 2026-11-13: `nav` timed out there). A tap anywhere starts the game, so acting on a moving title is safe;
+# the same screen held for still_s is enough. Keep this list to screens where any tap position is harmless.
+ANIMATED: frozenset[Screen] = frozenset({Screen.TITLE})
+
+
 class Stillness:
-    """True once the same screen has shown with consecutive thumbnails within `still_diff` for `still_s` seconds."""
+    """True once the same screen has shown with consecutive thumbnails within `still_diff` for `still_s` seconds
+    (for an `ANIMATED` screen, the same screen for `still_s` is enough)."""
 
     def __init__(self, still_diff: float, still_s: float) -> None:
         self.still_diff = still_diff
@@ -48,7 +55,8 @@ class Stillness:
 
     def update(self, f: Frame, screen: Screen, th: np.ndarray | None = None) -> bool:
         th = thumb(f.image) if th is None else th
-        if self._last is None or screen != self._screen or diff(th, self._last) > self.still_diff:
+        moved = diff(th, self._last) > self.still_diff if self._last is not None else True
+        if self._last is None or screen != self._screen or (moved and screen not in ANIMATED):
             self._screen = screen
             self._since = f.t
             self._last = th

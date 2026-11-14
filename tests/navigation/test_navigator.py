@@ -74,6 +74,12 @@ EXTRA_EDGES = """
     timeout_s: 10
     opens: infirmary_confirm
     guard: infirmary_active
+  - id: open_career
+    from: home
+    tap: {template: career_button}
+    to: [continue_career]
+    timeout_s: 15
+    guard: career_in_progress
   - id: buy_skill
     from: skill_list
     tap: {at: [700, 990]}
@@ -269,6 +275,8 @@ def test_fixture_frames_show_the_buttons_the_tests_rely_on() -> None:
     assert lib.find(s["turn"], "rest_button") is not None  # type: ignore[arg-type]
     assert lib.find(s["turn2"], "rest_button") is None  # type: ignore[arg-type]
     assert lib.find(s["turn"], "infirmary_off") is not None  # type: ignore[arg-type]
+    assert lib.find(s["home"], "career_idle") is None  # type: ignore[arg-type]  # a career in progress
+    assert lib.find(HOME_IDLE["home_idle"], "career_idle") is not None
     assert lib.find(s["training"], "back_button") is not None  # type: ignore[arg-type]
     assert lib.find(s["bonus"], "close_button") is not None  # type: ignore[arg-type]
     assert lib.find(s["rest_off"], "ok_button") is not None  # type: ignore[arg-type]
@@ -501,6 +509,31 @@ def test_train_taps_the_selected_facility(tmp_path: Path) -> None:
     r = rig(tmp_path, "training", {("training", "train"): "turn2"}, selected=lambda f: "guts")
     obs = r.nav.run("train")
     assert r.dev.clicks == [(FACILITY_PTS["guts"], "train")] and obs.screen is Screen.CAREER_TURN
+
+
+HOME_IDLE = {"home_idle": image("screens/home/dev-m3-home-idle.png")}
+CONTINUE = {"cont": image("screens/continue_career/dev-a-5cbccb14131f.png")}
+
+
+def test_open_career_stops_when_no_career_is_in_progress(tmp_path: Path) -> None:
+    # Live 2026-11-13: the career had ended, Home showed the plain CAREER button (no trainee, no date bubble) and the
+    # bot looked for the in-progress button, then restarted the game twice. Now: a clear stop, no input.
+    r = rig(tmp_path, "home_idle", extra=HOME_IDLE, screens={"home_idle": Screen.HOME})
+    with pytest.raises(NavError) as e:
+        r.nav.run("open_career")
+    assert e.value.kind == "no_career" and "no career in progress" in str(e.value)
+    assert no_input(r.dev)
+
+
+def test_open_career_taps_while_a_career_is_in_progress(tmp_path: Path) -> None:
+    r = rig(
+        tmp_path,
+        "home",
+        {("home", "open_career"): "cont"},
+        extra=CONTINUE,
+        screens={"cont": Screen.CONTINUE_CAREER},
+    )
+    assert r.nav.run("open_career").screen is Screen.CONTINUE_CAREER and len(r.dev.clicks) == 1
 
 
 def test_infirmary_guard_refuses_a_greyed_button(tmp_path: Path) -> None:

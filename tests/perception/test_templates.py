@@ -88,6 +88,7 @@ EXPECTED = {
     "infirmary_button": {"career_turn"},  # active or greyed: the graph's infirmary edge is guarded
     "races_button": {"career_turn"},
     "career_button": {"home", "continue_career"},  # the dialog opens over Home
+    "career_idle": {"home"},  # Home with no career in progress (dev-m3 fixture)
     "resume_button": {"continue_career"},
     "race_list_race": {"race_list"},
     "race_day_race": {"race_day"},
