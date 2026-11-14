@@ -20,8 +20,9 @@ from umabot.policy.flows.concert import ConcertFlow, ResultFlow
 from umabot.policy.flows.end import EndFlow
 from umabot.policy.flows.event import EventFlow
 from umabot.policy.flows.lessons import LessonsFlow
-from umabot.policy.flows.nav import BackFlow, NavFlow
+from umabot.policy.flows.nav import NavFlow
 from umabot.policy.flows.race import RaceFlow
+from umabot.policy.flows.skills import SkillsFlow
 from umabot.policy.flows.train_scan import TrainScanFlow
 from umabot.policy.flows.turn import DIALOG_ACTION, ConfirmFlow, TurnFlow
 from umabot.policy.memory import MemoryMismatch, MemoryStore
@@ -62,7 +63,7 @@ def default_flows() -> dict[Screen, Flow]:
         Screen.HOME: nav,
         Screen.CONTINUE_CAREER: nav,
         Screen.LOADING: nav,
-        Screen.SKILL_LIST: BackFlow(),
+        Screen.SKILL_LIST: SkillsFlow(),  # M4.3 (was BackFlow: no skills bought)
         Screen.LESSONS: lessons,
     }
 
@@ -76,6 +77,8 @@ def default_dialog_flows() -> dict[str, Flow]:
         "concert_start": ConcertFlow(),
         "complete_career_confirm": EndFlow(),
         "lesson_confirm": LessonsFlow(),
+        "skill_confirm": SkillsFlow(),
+        "skills_learned": SkillsFlow(),  # the Learn's arrival: held, so the navigator's next look closes it
     }
 
 

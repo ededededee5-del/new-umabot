@@ -235,13 +235,11 @@ def test_career_complete_spends_lessons_then_skills_then_finishes(tmp_path: Path
     assert rows[-1].inputs == {"lessons": "visited", "skills": "visited"}
 
 
-def test_the_skill_list_at_the_end_backs_out_until_a_skills_flow_is_wired(tmp_path: Path, db: RunDb) -> None:
-    # The skills call site: the end flow opens Skills; the skill list's flow decides what to buy. Today that flow is
-    # BackFlow (no skills are bought yet), so the list backs straight out to Career complete (graph: back_skills).
+def test_career_complete_opens_the_skill_list_once_for_skillsflow(tmp_path: Path, db: RunDb) -> None:
+    # The end flow opens Skills once (skills_at_end); SkillsFlow buys and backs out to Career complete (back_skills).
     s = Setup(tmp_path, db, has=END_BUTTONS)
     s.step(obs(Screen.CAREER_COMPLETE), turn=78)
     assert s.step(obs(Screen.CAREER_COMPLETE), turn=78) == Do("career_complete_skills")
-    assert s.step(obs(Screen.SKILL_LIST), turn=78) == Do("back_skills")
     assert Screen.CAREER_COMPLETE in GRAPH.edge("back_skills").dst
 
 

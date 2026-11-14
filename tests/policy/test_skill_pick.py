@@ -1,0 +1,135 @@
+"""The skill buy (M4.3, GC-SKILL-01/02): the Global skill catalogue and the pure pick, ported from the owner's old
+UmaBot (uma_ref/own/umabot @ 68f5fb9, uma_bot/game/decide/skills.py: skill_plan, _skill_groups, _knapsack,
+_obtained, skills_learned). Values are rating points (docs/reference/game-knowledge/03_rating_and_rank.md §1, §9)."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+import pytest
+
+from umabot.data.skills import apt_mult, load_catalogue
+from umabot.policy.skills.pick import BUY_PRIOR, Offer, knapsack, learned_by_drop, plan_skills, skill_value
+from umabot.policy.trainees.plan import TraineePlan, load_plans
+
+CAT = load_catalogue()
+# Maruzensky (dev-d): Front Runner, Mile A, Sprint B, Turf A
+MARU = next(p for p in load_plans() if p.card == "[Hot☆Summer Night] Maruzensky")
+
+
+def plan(**kw: object) -> TraineePlan:
+    return replace(MARU, **kw)  # type: ignore[arg-type]
+
+
+def test_catalogue_knows_global_names_groups_and_conditions() -> None:
+    moxie, restless = CAT.buyable("Moxie"), CAT.buyable("Restless")
+    assert moxie is not None and restless is not None
+    assert (moxie.grade, moxie.base_cost, moxie.rarity) == (217, 180, 1)
+    assert restless.rarity == 2 and restless.group == moxie.group
+    assert moxie.styles == ("Front",) and moxie.distances == ()
+    assert [s.name for s in CAT.lower(restless)] == ["Moxie"]
+    speed_eater = CAT.buyable("Speed Eater")
+    assert speed_eater is not None and speed_eater.distances == ("Mile",)
+
+
+def test_inherited_unique_is_the_buyable_one() -> None:
+    # "Victory Cheer!" is both a unique (rarity 5, no cost) and its inherited white (base 200): the list sells the white
+    vc = CAT.buyable("Victory Cheer!")
+    assert vc is not None and vc.rarity == 1 and vc.base_cost == 200
+
+
+def test_aptitude_multiplier_style_and_distance_multiply() -> None:
+    leader = CAT.buyable("Leader's Pride")  # Front Runner
+    huge = CAT.buyable("Huge Lead")  # Sprint
+    assert leader is not None and huge is not None
+    assert apt_mult(leader, MARU.aptitudes) == pytest.approx(1.1)  # Front A
+    assert apt_mult(huge, MARU.aptitudes) == pytest.approx(0.9)  # Sprint B
+
+
+def test_value_is_rating_with_aptitude_and_a_prior_for_the_plan_list() -> None:
+    leader = CAT.buyable("Leader's Pride")
+    assert leader is not None
+    assert skill_value(leader, plan(skills_buy=(), skills_skip=()), set(), CAT) == pytest.approx(217 * 1.1)
+    listed = plan(skills_buy=("Leader's Pride",), skills_skip=())
+    assert skill_value(leader, listed, set(), CAT) == pytest.approx(217 * 1.1 + BUY_PRIOR)
+    assert skill_value(leader, plan(skills_buy=(), skills_skip=("Leader's Pride",)), set(), CAT) is None
+
+
+def test_unlisted_skill_must_match_a_or_s_aptitudes() -> None:
+    # GP "Spend everything": after the listed skills, only skills matching her A/S aptitudes
+    huge = CAT.buyable("Huge Lead")  # Sprint: Maruzensky has B
+    be_still = CAT.buyable("Be Still")  # Late Surger: G
+    triple = CAT.buyable("Triple 7s")  # no condition
+    assert huge is not None and be_still is not None and triple is not None
+    p = plan(skills_buy=(), skills_skip=())
+    assert skill_value(huge, p, set(), CAT) is None
+    assert skill_value(be_still, p, set(), CAT) is None
+    assert skill_value(triple, p, set(), CAT) == pytest.approx(217)
+    # listed: bought whatever the aptitude, at its real rating
+    assert skill_value(huge, plan(skills_buy=("Huge Lead",), skills_skip=()), set(), CAT) == pytest.approx(
+        262 * 0.9 + BUY_PRIOR
+    )
+
+
+def test_an_upgrade_is_worth_the_difference_over_the_owned_version() -> None:
+    restless = CAT.buyable("Restless")
+    assert restless is not None
+    p = plan(skills_buy=(), skills_skip=())
+    assert skill_value(restless, p, set(), CAT) == pytest.approx(508 * 1.1)
+    assert skill_value(restless, p, {"Moxie"}, CAT) == pytest.approx((508 - 217) * 1.1)
+
+
+def test_negative_skill_removal_is_worth_its_penalty() -> None:
+    bad = CAT.buyable("Corner Adept ×")
+    assert bad is not None and bad.grade < 0
+    assert skill_value(bad, plan(skills_buy=(), skills_skip=()), set(), CAT) == pytest.approx(262)
+
+
+def test_knapsack_one_per_group_best_value_then_least_spend() -> None:
+    a = (10.0, 0, Offer("A", 50))
+    b = (12.0, 1, Offer("B", 60))  # same group as A
+    c = (5.0, 2, Offer("C", 40))
+    got = knapsack([[a, b], [c]], 100)
+    assert [o.name for _, _, o in got] == ["B", "C"]  # 17 for 100 beats A+C (15)
+    assert [o.name for _, _, o in knapsack([[a, b], [c]], 59)] == ["A"]
+    assert knapsack([[a]], 0) == []
+
+
+def test_plan_spends_the_budget_on_the_best_set() -> None:
+    p = plan(skills_buy=(), skills_skip=())
+    offers = [Offer("Leader's Pride", 162), Offer("Moxie", 180), Offer("Triple 7s", 160), Offer("Speed Eater", 160)]
+    got = plan_skills(offers, set(), 502, p, CAT)
+    # three of the four fit 502; Leader's Pride (Front A, 238.7), Moxie (Front A 238.7), Speed Eater (Mile A 238.7)
+    # beat Triple 7s (217): 162 + 180 + 160 = 502
+    assert set(got) == {"Leader's Pride", "Moxie", "Speed Eater"}
+
+
+def test_plan_never_buys_two_versions_or_an_owned_one() -> None:
+    p = plan(skills_buy=(), skills_skip=())
+    offers = [Offer("Restless", 306), Offer("Moxie", 180)]
+    got = plan_skills(offers, set(), 1000, p, CAT)
+    assert list(got) == ["Restless"]  # one per group: the gold is worth more
+    assert plan_skills([Offer("Moxie", 180)], {"Moxie"}, 1000, p, CAT) == {}
+    # a lower version of something owned is owned too (buying the gold owns its white)
+    assert plan_skills([Offer("Moxie", 180)], {"Restless"}, 1000, p, CAT) == {}
+
+
+def test_plan_skips_unknown_names_and_respects_the_budget() -> None:
+    p = plan(skills_buy=(), skills_skip=())
+    assert plan_skills([Offer("No Such Skill", 10)], set(), 1000, p, CAT) == {}
+    assert plan_skills([Offer("Triple 7s", 160)], set(), 159, p, CAT) == {}
+
+
+@pytest.mark.parametrize(
+    ("ticked", "before", "now", "want"),
+    [
+        ({"Leader's Pride": 162, "Moxie": 180, "Triple 7s": 160}, 664, 162, {"Leader's Pride", "Moxie", "Triple 7s"}),
+        # live 11-08 (old UmaBot): two ticked, only one learned
+        ({"Inner Post Proficiency ○": 72, "Professor of Curvature": 270}, 1240, 970, {"Professor of Curvature"}),
+        ({"A": 100, "B": 100}, 500, 400, None),  # two sets fit: no answer
+        ({"A": 100}, 500, 500, None),  # nothing dropped yet
+        ({"A": 100}, 500, 300, None),  # more than everything ticked: a misread
+    ],
+)
+def test_learned_by_drop(ticked: dict[str, int], before: int, now: int, want: set[str] | None) -> None:
+    assert learned_by_drop(ticked, before, now) == want

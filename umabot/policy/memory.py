@@ -40,6 +40,12 @@ class CareerMemory(BaseModel):
     # M4.2: Grand Concert lessons (measurements: Learns confirmed, and how many of them were songs)
     lessons_learned: int = 0
     songs_learned: int = 0
+    # M4.3: skills. Learned this career (verified by the points' drop), the (turn, points) of the latest visit from the
+    # turn screen (once per turn and points, old UmaBot `skills_checked`), and the points of the latest visit that
+    # bought nothing (wait for 100 more before the next one, old `skills_nobuy_sp`)
+    skills_bought: tuple[str, ...] = ()
+    skills_checked: tuple[int, int] | None = None
+    skills_nobuy_sp: int | None = None
 
 
 class MemoryMismatch(ValueError):

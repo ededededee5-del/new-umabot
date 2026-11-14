@@ -16,6 +16,7 @@ class FakeDevice:
         self.viewport = viewport
         self.clicks: list[tuple[NormPoint, str]] = []
         self.keys: list[tuple[str, str]] = []
+        self.drags: list[tuple[NormPoint, NormPoint, str]] = []
         self.foreground = True
         self.last_click_t: float | None = None
         self._last_t = 0.0
@@ -33,6 +34,10 @@ class FakeDevice:
     def click(self, p: NormPoint, label: str) -> None:
         self.clicks.append((p, label))
         self.last_click_t = self._last_t + 0.5  # after the frame the caller saw, before the next one
+
+    def drag(self, start: NormPoint, end: NormPoint, label: str) -> None:
+        self.drags.append((start, end, label))
+        self.last_click_t = self._last_t + 0.5
 
     def key(self, key: Key, label: str) -> None:
         self.keys.append((key, label))

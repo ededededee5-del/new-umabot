@@ -245,6 +245,19 @@ box = [740, 900, 64, 26]
 threshold = 0.85  # dev: skill list 0.966-1.0 (75 frames); the list not drawn yet <= 0.31; other screens <= 0.66
 search = [710, 870, 124, 86]
 
+# --- M4.3: the skill list (E6, umabot/perception/readers/skills.py) -----------------------------------------------------
+# Measured 2026-11-14 on the 130 skill-list frames of dev-a, dev-d, golden-b..f and dev-m4a.
+[skill_plus]  # the bright green '+' of a row that can be bought, from dev-d frame db2e869aa7a5 (Chasing After You)
+box = [782, 618, 32, 34]
+threshold = 0.85  # dev: whole bright '+' 0.87-1.0 (mean grey 164-178); one cut by the list's top edge 0.68-0.86
+search = [770, 390, 60, 480]
+min_mean = 140  # the dimmed '+' of a row the points can't pay for scores 0.75-0.81 at mean grey 108-112 (70 under a dialog)
+
+[skill_obtained]  # the pink "Obtained" tag of a learned (or ticked) row, from dev-d frame db2e869aa7a5 (A Kiss for Courage)
+box = [712, 474, 62, 17]
+threshold = 0.85  # dev: 0.93-1.0 on every whole tag, learned or ticked; one cut by the list's top edge 0.75
+search = [690, 390, 110, 480]
+
 # --- M3 Task 5: dialog registry (config/dialogs.yaml, umabot/navigation/dialogs.py) ---------------------------------
 # Measured 2026-11-13 on every labelled dev frame (dev-a, golden-b, golden-c, dev-d, golden-d) and every fixture.
 

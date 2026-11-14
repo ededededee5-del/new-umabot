@@ -73,7 +73,7 @@ from umabot.device.faults import Fault, FaultImages, FaultKind, FaultPlan, loadi
 from umabot.device.port import Frame, GameUnavailable, Key
 from umabot.navigation.beats import HIDDEN_STEPS, Beat, unidentified
 from umabot.navigation.dialogs import GREEN_HUE, TICK_SAT_MIN, DialogRegistry, DialogSpec, checkbox_ticked
-from umabot.navigation.graph import REGISTRY_SCREENS, Back, Edge, ScreenGraph, Tap
+from umabot.navigation.graph import REGISTRY_SCREENS, Back, Edge, ScreenGraph, Tap, Wait
 from umabot.perception.classify.screens import Screen
 from umabot.perception.dataset import pixel_id
 from umabot.perception.match.templates import TemplateLibrary, to_reference
@@ -387,6 +387,14 @@ class ReplayGame:
         else:
             outcome, detail = self._script_click(img, lab, pt, label, now)
         self._log(now, "click", label, pt, beat, boot, lab, outcome, self._unsafe(lab), detail)
+
+    def drag(self, start: NormPoint, end: NormPoint, label: str) -> None:
+        """No recording explains a drag (the owner's scrolls are inside one beat): logged, never advances."""
+        now = self._input_now()
+        _, lab = self._shown(now)
+        pt = (round(start.x * REF_W), round(start.y * REF_H))
+        beat, boot = self._pos(), self._is_booting()
+        self._log(now, "click", label, pt, beat, boot, lab, "divergence", self._unsafe(lab), "a drag moves nothing on")
 
     def key(self, key: Key, label: str) -> None:
         now = self._input_now()
@@ -756,8 +764,9 @@ class ReplayGame:
                 accepts.append(Accept("click", e.id, Target(a.template, a.pick, a.at, a.facility), e.id))
             elif isinstance(a, Back):
                 accepts.append(Accept("key", None, None, e.id))
-            else:
+            elif isinstance(a, Wait):
                 auto = True
+            # a Drag (the skill list's scroll, M4.3) explains no recorded step: the recordings show no drags
         return _Rule(tuple(accepts), auto, "edges " + ", ".join(e.id for e in edges))
 
     def _facility_fits(self, e: Edge, land: Beat) -> bool:

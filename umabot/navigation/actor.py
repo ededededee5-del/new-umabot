@@ -4,6 +4,8 @@
   popup the registry named (TROPHY WON!), an icon inside its reward row only, never under the tap.
 - confirm(): any click that could commit something (Use, Confirm, OK, Buy, Train, Race). Refused when a carat icon
   or the word "carat" is on screen.
+- drag(): press, slide, release (scrolls the skill list, M4.3). Refused like a tap when a carat icon is on screen:
+  it can't buy anything, but nothing is pressed anywhere while a carat shows.
 - back(): the Escape key, the game's back/cancel. Never refused for carats: Escape only cancels or closes, so it can't
   spend anything (ADR 0002), and it is how a carat dialog is dismissed (plan M3, calls 2 and 3).
 All three look at a frame captured at least `settle_s` after the bot's previous input (click or key), so a dialog that
@@ -66,6 +68,11 @@ class Actor:
         if carat_visible(self._fresh_frame(), self.lib, allowed=carats_allowed_in):
             raise self._refuse(label)
         self.device.click(p, label)
+
+    def drag(self, start: NormPoint, end: NormPoint, label: str) -> None:
+        if carat_visible(self._fresh_frame(), self.lib):
+            raise self._refuse(label)
+        self.device.drag(start, end, label)
 
     def confirm(self, p: NormPoint, label: str) -> None:
         if carat_dialog(self._fresh_frame(), self.lib, self.ocr):

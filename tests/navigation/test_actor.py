@@ -52,6 +52,20 @@ def test_actor_uses_a_fresh_frame() -> None:
     assert dev.clicks == []
 
 
+def test_drag_refused_on_carat_dialog() -> None:  # M4.3: the skill list's scroll is guarded like a tap
+    dev = FakeDevice([CARAT], VP)
+    with pytest.raises(CaratBlocked):
+        actor(dev).drag(ref_to_norm(520, 760), ref_to_norm(520, 470), "skill_scroll_down")
+    assert dev.drags == [] and dev.clicks == []
+
+
+def test_drag_on_normal_screen() -> None:
+    dev = FakeDevice([TURN], VP)
+    a, b = ref_to_norm(520, 760), ref_to_norm(520, 470)
+    actor(dev).drag(a, b, "skill_scroll_down")
+    assert dev.drags == [(a, b, "skill_scroll_down")] and dev.clicks == []
+
+
 def test_tap_clicks_normal_screen() -> None:
     dev = FakeDevice([TURN], VP)
     p = ref_to_norm(555, 840)

@@ -27,6 +27,7 @@ from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
 from umabot.perception.readers.base import Unsure
 from umabot.policy.flows.base import FlowContext, pause
+from umabot.policy.flows.skills import skills_at_end
 from umabot.policy.flows.train_scan import rating_tables
 from umabot.supervisor.bot import Confirm, Do, Done, Hold, Step
 
@@ -58,10 +59,9 @@ class EndFlow:
         # --- SKILLS HOOK (M4.3) -------------------------------------------------------------------------------------
         # Skill points left at Finish are lost too. The skill list's flow buys; until SkillsFlow is wired to
         # Screen.SKILL_LIST it is BackFlow, which backs straight out here (nothing bought).
-        if "end" not in scratch.skills_opened and skills_due(obs, fx):
-            scratch.skills_opened.add("end")
-            fx.decisions.write(turn, obs.screen.value, layer="gate", chosen="skills", rules=(END_RULE,), inputs={})
-            return Do("career_complete_skills")
+        open_list = skills_at_end(obs, fx)  # SkillsFlow (M4.3): opens the list once; it backs out here when done
+        if open_list is not None:
+            return open_list
         if not scratch.end_logged:
             lessons = "visited" if "end" in scratch.lessons_opened else f"no {LESSONS_BUTTON} on screen"
             skills = "visited" if "end" in scratch.skills_opened else f"no {SKILLS_BUTTON} on screen"
@@ -118,9 +118,3 @@ class EndFlow:
         if not fx.decisions.shadow:  # a shadow run never ends the career row (it may be the real one)
             fx.decisions.db.end_career(fx.decisions.career_id)
         return Done()
-
-
-def skills_due(obs: Observation, fx: FlowContext) -> bool:
-    """SKILLS HOOK: whether Career complete opens Skills (once). The SkillsFlow (M4.3) puts its skill-points check here
-    (the old UmaBot opened Skills at 60+ points); until then, whenever the Skills button shows."""
-    return fx.readers.has(obs.frame, SKILLS_BUTTON)

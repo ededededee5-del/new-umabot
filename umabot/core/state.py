@@ -258,3 +258,45 @@ class LessonConfirmRead(_Frozen):
     def _check(self) -> LessonConfirmRead:
         _keys_exactly(self.points_left, PERF, "points_left")
         return self
+
+
+# --- the skill list (E6, M4.3) ----------------------------------------------------------------------------------------
+SkillRowState = Literal["buy", "ticked", "owned"]  # a bright '+'; ticked this visit (lit '-' and Obtained); learned
+
+
+class SkillRow(_Frozen):
+    """One fully visible row of the skill list. `name` is the catalogue's name (the read resolved to one Global skill),
+    `read` what the OCR saw. A `buy` row carries its shown cost, its hint level and the index of its '+' among the
+    `skill_plus` matches top to bottom (the graph's skill_plus_<n> edge); ticked and owned rows carry neither."""
+
+    name: str
+    read: str
+    state: SkillRowState
+    y: int = Field(ge=0, le=1080)  # the name line's top, reference px
+    cost: int | None = Field(default=None, ge=1, le=999)
+    hint: int | None = Field(default=None, ge=0, le=5)  # "Hint Lvl N" (0: no tag; None: a tag not read)
+    plus: int | None = Field(default=None, ge=1, le=5)
+
+    @model_validator(mode="after")
+    def _check(self) -> SkillRow:
+        if (self.state == "buy") != (self.cost is not None and self.plus is not None):
+            raise ValueError(f"{self.name}: a buy row has a cost and a '+', other rows neither")
+        return self
+
+
+class SkillListRead(_Frozen):
+    """The skill list: the skill points left, the rows in view (top to bottom), where the list is scrolled, whether
+    Confirm is lit (a row is ticked), and the rows seen but not used, with why (a cut name, an unknown skill...)."""
+
+    points: int = Field(ge=0, le=9999)
+    rows: tuple[SkillRow, ...]
+    top: bool  # the scrollbar's thumb is at the top of its track
+    bottom: bool  # ... at the bottom
+    confirm_lit: bool
+    skipped: tuple[str, ...] = ()
+
+
+class SkillConfirmRead(_Frozen):
+    """The "Learn the above skills?" confirm: the skill names it lists as read (OCR text), top to bottom."""
+
+    names: tuple[str, ...]

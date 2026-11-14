@@ -60,7 +60,7 @@ from umabot.navigation.dialogs import (
     option_selected,
     reward_area,
 )
-from umabot.navigation.graph import LABEL_ONLY, REGISTRY_SCREENS, Back, Edge, ScreenGraph, Tap, Wait
+from umabot.navigation.graph import LABEL_ONLY, REGISTRY_SCREENS, Back, Drag, Edge, ScreenGraph, Tap, Wait
 from umabot.navigation.watch import (
     ANIMATED,
     STEADY_DIFF,
@@ -715,6 +715,13 @@ class Navigator:
             assert target is not None
             self.log(f"nav: {edge.id}: tap{' (confirm)' if edge.confirm else ''}{' COMMIT' if edge.commit else ''}")
             self._tap(target, edge.id, confirm=edge.confirm)
+        elif isinstance(a, Drag):
+            self.log(f"nav: {edge.id}: drag {a.start} -> {a.end}")
+            self._id_cache = None
+            try:
+                self.actor.drag(ref_to_norm(*a.start), ref_to_norm(*a.end), edge.id)
+            except CaratBlocked:
+                self._carat(None)
         else:
             self.log(f"nav: {edge.id}: wait")
 

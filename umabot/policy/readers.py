@@ -19,6 +19,8 @@ from umabot.core.state import (
     LessonConfirmRead,
     LessonsRead,
     RaceListRead,
+    SkillConfirmRead,
+    SkillListRead,
     SkipQuick,
     TurnState,
 )
@@ -32,6 +34,7 @@ from umabot.perception.readers.event import read_choice_labels, read_event, read
 from umabot.perception.readers.goal import parse_goal
 from umabot.perception.readers.lessons import read_lesson_confirm, read_lessons
 from umabot.perception.readers.race_list import read_banner_name, read_race_list
+from umabot.perception.readers.skills import read_skill_confirm, read_skill_list
 from umabot.perception.readers.training import read_facility
 from umabot.perception.readers.turn import read_turn
 
@@ -69,6 +72,9 @@ class CareerReaders:
     # M4.2: the Lessons screen (points and three cards) and its Learn confirm (title and points left over)
     lessons: Callable[[Frame], LessonsRead] = field(default_factory=lambda: not_built("lessons"))
     lesson_confirm: Callable[[Frame], LessonConfirmRead] = field(default_factory=lambda: not_built("lesson_confirm"))
+    # M4.3: the skill list (points, rows in view, scroll ends, Confirm lit) and its "Learn the above skills?" confirm
+    skill_list: Callable[[Frame], SkillListRead] = field(default_factory=lambda: not_built("skill_list"))
+    skill_confirm: Callable[[Frame], SkillConfirmRead] = field(default_factory=lambda: not_built("skill_confirm"))
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
@@ -135,6 +141,15 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         except ValueError as e:
             raise Unsure("lesson_confirm", f"the Learn confirm read failed its checks: {e}") from e
 
+    def skill_list(frame: Frame) -> SkillListRead:
+        try:
+            return read_skill_list(frame, ocr, lib)
+        except ValueError as e:
+            raise Unsure("skill_list", f"the skill list read failed its checks: {e}") from e
+
+    def skill_confirm(frame: Frame) -> SkillConfirmRead:
+        return read_skill_confirm(frame, ocr, lib)
+
     return CareerReaders(
         turn_state=turn_state,
         facility=facility,
@@ -149,4 +164,6 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         race_name=race_name,
         lessons=lessons,
         lesson_confirm=lesson_confirm,
+        skill_list=skill_list,
+        skill_confirm=skill_confirm,
     )

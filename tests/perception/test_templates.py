@@ -73,6 +73,8 @@ EXPECTED = {
     "rest_button": {"career_turn"},
     "rest_rec_button": {"career_turn"},  # summer camp: "Rest & Recreation" replaces Rest
     "skill_reset": {"skill_list"},  # the Reset button under the skill list
+    "skill_plus": {"skill_list"},  # a row's bright '+' (M4.3)
+    "skill_obtained": {"skill_list"},  # a learned or ticked row's "Obtained" tag (M4.3)
     "tap_prompt": {"race_placing", "unknown"},  # unknown: the Uma Outing bonus shows TAP in the same place
     "title_criware": {"title"},
     "trainee_event": {"event_choice", "event_dialogue"},
@@ -244,6 +246,30 @@ def test_max_mean_refuses_a_match_brighter_than_its_cap(tmp_path: Path) -> None:
     assert (
         lib.find(bright, "dim") is None and lib.find_fast(bright, "dim") is None and lib.find_all(bright, "dim") == []
     )
+
+
+def test_min_mean_refuses_a_match_darker_than_its_floor(tmp_path: Path) -> None:
+    # The skill list's dimmed '+' (a row the points can't pay for) has the bright one's shape: `min_mean` keeps it out.
+    frame = noise(6)
+    patch = noise(7)[:30, :40]
+    frame[300:330, 500:540] = patch
+    lib_dir = tmp_path / "lib"
+    write_template(lib_dir, "lit", frame, (500, 300, 40, 30), pad=40)
+    toml = lib_dir / "templates.toml"
+    toml.write_text(toml.read_text(encoding="utf-8") + "min_mean = 100\n", encoding="utf-8")
+    lib = TemplateLibrary(lib_dir)
+    assert lib.find(frame, "lit") is not None
+    dim = frame.copy()
+    dim[300:330, 500:540] = patch // 3  # the same shapes, darker
+    assert lib.find(dim, "lit") is None and lib.find_all(dim, "lit") == []
+
+
+def test_skill_plus_finds_bright_plus_buttons_only() -> None:
+    lib = TemplateLibrary(LIB)
+    with_dim = cv2.imread(str(ROOT / "tests" / "fixtures" / "readers" / "skill_list" / "dev-d-abf92f7af2f4.png"))
+    assert lib.find_all(with_dim, "skill_plus") == []  # Pressure's '+' is dimmed: 37 points left, it costs 144
+    bright = cv2.imread(str(FIXTURES / "skill_list" / "fs-20261112-195157-368.png"))
+    assert [m.box[1] for m in sorted(lib.find_all(bright, "skill_plus"), key=lambda m: m.box[1])] == [618, 774]
 
 
 def test_greyed_infirmary_templates_never_match_the_active_button() -> None:

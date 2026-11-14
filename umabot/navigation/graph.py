@@ -11,7 +11,9 @@ Loaded from YAML (`config/graph.yaml`, Task 6):
         timeout_s: 10                        # tap/back <= 30 s, wait <= 120 s (plan M3, call 14)
         # optional: retries (0..2, default 1), commit, confirm, change, opens, guard, arg
 
-`back: {}` is the Escape key; `wait: {}` sends nothing (the game moves on by itself, e.g. loading).
+`back: {}` is the Escape key; `wait: {}` sends nothing (the game moves on by itself, e.g. loading);
+`drag: {from: [x, y], to: [x, y]}` presses, slides and releases (scrolls a list: M4.3, the skill list). A drag
+must start and end inside the game view and move far enough that the game never reads it as a tap.
 Commit edges (train, rest, race entry, event choice, ...) spend a turn or a resource: path-finding never uses them,
 only a policy's explicit request does (call 7). Dialogs, popups and carat dialogs belong to the dialog registry, not
 the graph, so no edge leaves them; `transition` and `unknown` are labels, never a place to act on or arrive at.
@@ -34,7 +36,8 @@ from umabot.perception.classify.screens import Screen
 GUARDS = frozenset({"facility_selected", "facility_not_selected", "infirmary_active", "career_in_progress", "unlocked"})
 REGISTRY_SCREENS = frozenset({Screen.DIALOG, Screen.POPUP, Screen.CARAT_DIALOG})
 LABEL_ONLY = frozenset({Screen.TRANSITION, Screen.UNKNOWN})
-MAX_TIMEOUT_S = {"tap": 30.0, "back": 30.0, "wait": 120.0}  # seconds (plan M3, call 14)
+MAX_TIMEOUT_S = {"tap": 30.0, "back": 30.0, "wait": 120.0, "drag": 30.0}  # seconds (plan M3, call 14)
+MIN_DRAG_PX = 100  # a drag shorter than this could land as a tap on whatever is under it
 MAX_RETRIES = 2
 MAX_INDEX = 5  # Tap.index: the most rows any list we tap has (event choices)
 _EDGE_KEYS = frozenset(
@@ -44,6 +47,7 @@ _EDGE_KEYS = frozenset(
         "tap",
         "back",
         "wait",
+        "drag",
         "to",
         "timeout_s",
         "retries",
@@ -104,10 +108,26 @@ class Wait(_Frozen):
     """No input: the game moves on by itself."""
 
 
+class Drag(_Frozen):
+    """Press at `start`, slide to `end`, release (reference pixels): scrolls a list, never taps anything."""
+
+    start: tuple[int, int]
+    end: tuple[int, int]
+
+    @model_validator(mode="after")
+    def _inside_and_long(self) -> Drag:
+        for x, y in (self.start, self.end):
+            if not (0 <= x < REF_W and 0 <= y < REF_H):
+                raise ValueError(f"({x}, {y}) is outside the {REF_W}x{REF_H} reference frame")
+        if abs(self.end[0] - self.start[0]) + abs(self.end[1] - self.start[1]) < MIN_DRAG_PX:
+            raise ValueError(f"a drag moves at least {MIN_DRAG_PX} px (a shorter one may land as a tap)")
+        return self
+
+
 class Edge(_Frozen):
     id: str
     src: Screen
-    action: Tap | Back | Wait
+    action: Tap | Back | Wait | Drag
     dst: tuple[Screen, ...]
     timeout_s: float  # seconds
     retries: int = 1  # re-sends while the screen is still the source and unchanged
@@ -126,10 +146,10 @@ class Edge(_Frozen):
     arg: str | None = None
 
 
-def _action(edge_id: str, raw: dict[str, Any]) -> tuple[str, Tap | Back | Wait]:
-    kinds = [k for k in ("tap", "back", "wait") if k in raw]
+def _action(edge_id: str, raw: dict[str, Any]) -> tuple[str, Tap | Back | Wait | Drag]:
+    kinds = [k for k in ("tap", "back", "wait", "drag") if k in raw]
     if len(kinds) != 1:
-        raise GraphError(f"edge {edge_id}: needs exactly one action (tap, back or wait), got {kinds or 'none'}")
+        raise GraphError(f"edge {edge_id}: needs exactly one action (tap, back, wait or drag), got {kinds or 'none'}")
     kind = kinds[0]
     body = raw[kind] if raw[kind] is not None else {}
     if not isinstance(body, dict):
@@ -137,6 +157,10 @@ def _action(edge_id: str, raw: dict[str, Any]) -> tuple[str, Tap | Back | Wait]:
     try:
         if kind == "tap":
             return kind, Tap.model_validate(body)
+        if kind == "drag":
+            if set(body) != {"from", "to"}:
+                raise GraphError(f"edge {edge_id}: a drag needs exactly from and to, got {sorted(body)}")
+            return kind, Drag.model_validate({"start": body["from"], "end": body["to"]})
         return kind, (Back if kind == "back" else Wait).model_validate(body)
     except ValidationError as e:
         raise GraphError(f"edge {edge_id}: bad {kind}: {_first_error(e)}") from e

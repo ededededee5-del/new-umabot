@@ -74,6 +74,15 @@ list `race_lineup` (`lineup_race`, 522, 975, 64, 26: `start_race`); the portrait
 728, 1008, 42, 50; `race_skip` 806, 1016, 38, 36 tapped until the result, hidden while the gate opens); TROPHY WON!
 (`trophy_won` 470, 236, 210, 52), a reward popup that GIVES carats: registry kind `reward`, Close only.
 
+The skill list (M4.3, `umabot/perception/readers/skills.py`, `SkillsFlow`): `skill_plus` (782, 618, 32, 34; `min_mean`
+140 leaves out the dimmed '+' of a row the points can't pay for) is tapped by `skill_plus_1..4` (n-th from the top,
+a '+' cut by the list's top edge counts); `skill_obtained` (712, 474, 62, 17) marks learned and ticked rows (ticked:
+the '-' beside it is lit). Rows are 156 px apart; name line 42 px above the '+' box, cost (712, +0, 64, 34), "Hint
+Lvl N" (692, -42 from the name, 105, 19). Skill Points (690, 336, 140, 38). Scrollbar thumb x 838-842 on a track
+y 404-866 (top: thumb starts at 404; bottom: it ends at >= 853). Confirm label (508, 898, 92, 30) mean grey: dim 113,
+lit 180+. `skill_scroll_down` / `skill_scroll_up` are drags (520, 760) <-> (520, 470), ~2 rows. The confirm lists the
+ticked skills on slots 153 px apart from y 116 (Learn button at y 983).
+
 Older templates the graph also taps: `rest_button`, `rest_rec_button`, `menu_button`, `back_button` (training, skills,
 lessons, race list), `predictions`, `view_results`, `tap_prompt`, `next_button` and `next_chibi` (two Next buttons on
 `result`), `concert_ff`. Fixed points: the title (555, 700); event text (555, 905), inside the text box on 293/296 dev

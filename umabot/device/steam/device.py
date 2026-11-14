@@ -24,6 +24,7 @@ class FrameCapturer(Protocol):
 
 class ScreenMouse(Protocol):
     def click(self, screen_xy: tuple[int, int], label: str) -> None: ...
+    def drag(self, start_xy: tuple[int, int], end_xy: tuple[int, int], label: str) -> None: ...
     def press(self, key: str, label: str) -> None: ...
 
 
@@ -66,6 +67,19 @@ class SteamDevice:
         x = min(max(x, c.left + g.left), c.left + g.left + g.width - 1)
         y = min(max(y, c.top + g.top), c.top + g.top + g.height - 1)
         self.mouse.click((x, y), label)
+        self.last_click_t = time.monotonic()
+
+    def drag(self, start: NormPoint, end: NormPoint, label: str) -> None:
+        """No jitter: both ends are where the graph put them, inside the list."""
+        vp = self._current_viewport()
+        g, c = vp.game, vp.client
+
+        def inside(p: NormPoint) -> tuple[int, int]:
+            x, y = vp.to_screen(p)
+            x = min(max(x, c.left + g.left), c.left + g.left + g.width - 1)
+            return x, min(max(y, c.top + g.top), c.top + g.top + g.height - 1)
+
+        self.mouse.drag(inside(start), inside(end), label)
         self.last_click_t = time.monotonic()
 
     def key(self, key: Key, label: str) -> None:
