@@ -272,7 +272,9 @@ def test_default_targets_follow_the_plan() -> None:
         "turn": 300.0,
         "concert_turn": 300.0,
         "training": 200.0,
+        "race_list": 600.0,
     }
+    assert t.fields_if_labelled["race_list"] == ("fans", "grade", "rows", "goal", "locked")
     assert t.max_moving_reads == 0
 
 

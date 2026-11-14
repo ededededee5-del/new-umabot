@@ -191,18 +191,18 @@ def test_different_edges_recovered_once_each_do_not_pause(tmp_path: Path, db: Ru
 
 def test_no_flow_for_screen_pauses_with_frame(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
-    with pytest.raises(PauseRequested, match="no flow for race_list") as e:
-        make_policy(tmp_path, db).next(obs(Screen.RACE_LIST), ctx(career, 8))
+    with pytest.raises(PauseRequested, match="no flow for skill_list") as e:
+        make_policy(tmp_path, db).next(obs(Screen.SKILL_LIST), ctx(career, 8))
     assert e.value.frame is not None and e.value.frame.exists()
 
 
 def test_unknown_dialog_without_flow_pauses(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
-    race_entry = DialogRegistry.load(ROOT / "config" / "dialogs.yaml", LIB.names(), log=lambda s: None).get(
-        "race_entry"
+    predictions = DialogRegistry.load(ROOT / "config" / "dialogs.yaml", LIB.names(), log=lambda s: None).get(
+        "race_prediction"
     )
-    with pytest.raises(PauseRequested, match="no flow for dialog race_entry"):  # Task 11 gives it a flow
-        make_policy(tmp_path, db).next(obs(Screen.DIALOG, race_entry), ctx(career, 8, opened="race_entry"))
+    with pytest.raises(PauseRequested, match="no flow for dialog race_prediction"):  # race_entry has one since Task 11
+        make_policy(tmp_path, db).next(obs(Screen.DIALOG, predictions), ctx(career, 8, opened="race_prediction"))
 
 
 def test_dialog_goes_to_its_flow(tmp_path: Path, db: RunDb) -> None:

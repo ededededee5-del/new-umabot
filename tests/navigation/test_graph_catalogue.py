@@ -256,6 +256,7 @@ def test_no_escape_after_a_race_screen_the_bot_has_not_seen() -> None:
 CONNECTING_FRAMES = {
     "overlays/connecting/golden-c-038486924a92.png",
     "readers/training/golden-b-2bd1364e28d2.png",
+    "readers/race_list/golden-d-3782439cfc25.png",  # row 2 selected, the badge up (Task 11)
     "screens/event_dialogue/golden-f-98ce0a96bcce.png",
     "screens/event_dialogue/golden-b-d7ead313e1ea.png",
     "screens/event_dialogue/golden-e-d7023aa8e967.png",

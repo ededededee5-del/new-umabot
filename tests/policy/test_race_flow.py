@@ -1,0 +1,282 @@
+"""Races and goals through the career policy (M4.1 Task 11): the goal is parsed into memory, a fan goal sends the bot to
+the race list, goal races are entered only when the list's selected race is the goal, and the race's screens are
+walked. The unit tests drive `CareerPolicy` with fake readers (as test_turn_flow does) and the real graph."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+from tests.policy.states import turn_state
+from tests.policy.test_turn_flow import GRAPH, PLAN, READS, dialog, obs
+from tests.supervisor.test_bot import WALL0
+from umabot.core.config import CareerConfig
+from umabot.core.state import Goal, RaceListRead, RaceRow, TurnState, distance_class
+from umabot.device.port import Frame
+from umabot.navigation.navigator import PauseRequested
+from umabot.perception.classify.screens import Screen
+from umabot.perception.readers.base import Unsure
+from umabot.policy.career import CareerPolicy
+from umabot.policy.flows.base import TurnScratch
+from umabot.policy.memory import CareerMemory, MemoryStore
+from umabot.policy.readers import CareerReaders
+from umabot.policy.scenarios import load_scenario
+from umabot.supervisor.bot import BotContext, Cancel, Confirm, Do, Go, Hold
+from umabot.telemetry.rundb import RunDb
+
+DERBY = Goal(kind="race", race="Japanese Derby", place=5, fans=None)
+
+
+@pytest.fixture
+def db(tmp_path: Path) -> RunDb:
+    return RunDb(tmp_path / "umabot.sqlite", clock=lambda: WALL0)
+
+
+def row(grade: str = "G2", metres: int = 2200, fans: int = 5400, **kw: object) -> RaceRow:
+    base: dict[str, object] = {
+        "grade": grade,
+        "surface": "turf",
+        "distance_m": metres,
+        "distance": distance_class(metres),
+        "fans_reward": fans,
+        "selected": False,
+        "y": 660,
+    }
+    base.update(kw)
+    return RaceRow.model_validate(base)
+
+
+def lst(*rows: RaceRow, fans: int = 1200, name: str = "") -> RaceListRead:
+    return RaceListRead(fans=fans, selected_name=name, rows=rows)
+
+
+# golden-b 51f5615aca40: the Kyoto Shimbun Hai selected, the NHK Mile Cup under it
+KYOTO = lst(row(selected=True), row("G1", 1600, 10500, y=789), fans=33639, name="Kyoto Shimbun Hai")
+G1_MILE = row("G1", 1600, 10500, selected=True)  # Kitasan: Mile C, not fit
+G3_MEDIUM = row("G3", 2000, 3100, y=789)  # Medium A, fit
+
+
+def unsure_list(f: Frame) -> RaceListRead:
+    raise Unsure("race_list", "unreadable")
+
+
+def policy(
+    tmp_path: Path,
+    db: RunDb,
+    race_list: Callable[[Frame], RaceListRead] = unsure_list,
+    has: Callable[[Frame, str], bool] = lambda f, n: False,
+    state: TurnState | None = None,
+    goal: Callable[[str], Goal] | None = None,
+) -> CareerPolicy:
+    readers = CareerReaders(
+        turn_state=lambda f: state or turn_state(),
+        facility=lambda f, expect: READS[expect or "speed"],
+        has=has,
+        race_list=race_list,
+        **({"goal": goal} if goal is not None else {}),  # type: ignore[arg-type]
+    )
+    return CareerPolicy(
+        load_scenario("grand_concert"), PLAN, readers, db, CareerConfig(), GRAPH, tmp_path / "run", log=lambda s: None
+    )
+
+
+def remember(db: RunDb, career: str, **changes: object) -> None:
+    store = MemoryStore(db, career)
+    store.open(PLAN.card, "grand_concert")
+    store.update(**changes)
+
+
+def memory(db: RunDb, career: str) -> CareerMemory:
+    return MemoryStore(db, career).open(PLAN.card, "grand_concert")
+
+
+def ctx(career: str, turn: int | None = 8, state: TurnState | None = None, opened: str | None = None) -> BotContext:
+    return BotContext(career, turn, None, opened, state=state)
+
+
+def fans_state(n: int = 5000, left: int = 4) -> TurnState:
+    return turn_state(goal_text=f"Earn {n} fans", goal_turns_left=left)
+
+
+# --- the goal on the turn screen ----------------------------------------------------------------------------------
+
+
+def test_goal_parsed_into_memory(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    s = turn_state(goal_text="Place top 5 in Japanese Derby", goal_turns_left=30)
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, s)) == Do("open_training")
+    assert memory(db, career).goal == DERBY
+
+
+def test_unknown_goal_text_pauses(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    with pytest.raises(PauseRequested, match="goal"):
+        p.next(obs(Screen.CAREER_TURN), ctx(career, 8, turn_state(goal_text="Collect 3 shiny horseshoes")))
+    assert memory(db, career).goal is None
+
+
+def test_fan_check_once_per_turn(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    s = fans_state(5000, left=4)
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, s)) == Go(Screen.RACE_LIST)
+    last = db.decisions(career)[-1]
+    assert (last.chosen, last.layer, last.rules) == ("fan_check", "gate", ["GC-RACE-02"])
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, s)) == Do(
+        "open_training"
+    )  # back from the list: scan as usual
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 9, fans_state(5000, left=3))) == Go(
+        Screen.RACE_LIST
+    )  # a new turn
+
+
+def test_no_fan_check_far_from_the_deadline_or_once_met(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, fans_state(5000, left=20))) == Do("open_training")
+    remember(db, career, goal_met="fans:5000")
+    p2 = policy(tmp_path, db)
+    assert p2.next(obs(Screen.CAREER_TURN), ctx(career, 9, fans_state(5000, left=3))) == Do("open_training")
+
+
+# --- the race list: goal races ---------------------------------------------------------------------------------------
+
+
+def test_goal_race_mismatch_pauses_without_entering(tmp_path: Path, db: RunDb) -> None:  # Review Focus 3
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    p = policy(tmp_path, db, race_list=lambda f: KYOTO)
+    with pytest.raises(PauseRequested, match="not the goal"):
+        p.next(obs(Screen.RACE_LIST), ctx(career))
+    assert db.decisions(career) == []  # nothing decided, nothing sent
+
+
+def test_goal_race_with_the_ribbon_is_entered(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    read = lst(row("G1", 2400, 20000, selected=True, goal=True), fans=40942)
+    p = policy(tmp_path, db, race_list=lambda f: read)
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("enter_race")
+    assert db.decisions(career)[-1].chosen == "race"
+
+
+def test_goal_race_with_the_name_is_entered(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="race", race="Kyoto Shimbun Hai", place=3, fans=None))
+    p = policy(tmp_path, db, race_list=lambda f: KYOTO)
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("enter_race")
+
+
+def test_race_list_after_confirmed_entry_waits_not_reenters(tmp_path: Path, db: RunDb) -> None:  # Review Focus 1
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    p = policy(tmp_path, db, race_list=unsure_list)  # the list is not even read
+    p._scratch = TurnScratch(turn=8, race_entered=True)
+    assert p.next(obs(Screen.RACE_LIST), ctx(career, 8)) == Do("race_start_wait")
+
+
+def test_no_goal_known_pauses(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = policy(tmp_path, db, race_list=lambda f: KYOTO)
+    with pytest.raises(PauseRequested, match="goal"):
+        p.next(obs(Screen.RACE_LIST), ctx(career))
+
+
+def test_unreadable_list_waits_then_pauses(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    p = policy(tmp_path, db)
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Hold(0.5)
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Hold(0.5)
+    with pytest.raises(PauseRequested, match="race list"):
+        p.next(obs(Screen.RACE_LIST), ctx(career))
+
+
+# --- the race list: fan goals -----------------------------------------------------------------------------------------
+
+
+def test_fans_met_needs_no_race(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="fans", race=None, place=None, fans=5000))
+    p = policy(tmp_path, db, race_list=lambda f: lst(G1_MILE, fans=5200))
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("back_races")
+    m = memory(db, career)
+    assert (m.fans, m.goal_met) == (5200, "fans:5000")
+    assert db.decisions(career)[-1].rules == ["GC-RACE-02"]
+
+
+def test_fan_race_is_selected_then_entered(tmp_path: Path, db: RunDb) -> None:  # Kitasan: Mile C, Medium A
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="fans", race=None, place=None, fans=5000))
+    p = policy(tmp_path, db, race_list=lambda f: lst(G1_MILE, G3_MEDIUM, fans=1200))
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("race_row_2")  # the G3 on row 2, not the selected G1
+    assert db.decisions(career)[-1].rules == ["GC-RACE-02"]
+    fit = lst(
+        G1_MILE.model_copy(update={"selected": False}), G3_MEDIUM.model_copy(update={"selected": True}), fans=1200
+    )
+    p2 = policy(tmp_path, db, race_list=lambda f: fit)
+    assert p2.next(obs(Screen.RACE_LIST), ctx(career)) == Do("enter_race")
+    assert memory(db, career).fans == 1200
+
+
+def test_fan_race_fallback_rule_is_logged(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="fans", race=None, place=None, fans=30000))
+    p = policy(tmp_path, db, race_list=lambda f: lst(G1_MILE, fans=1200))  # nothing fits: the G1 anyway
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("enter_race")
+    assert db.decisions(career)[-1].rules == ["GC-RACE-02-fallback"]
+
+
+def test_a_row_tap_that_does_not_select_pauses(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="fans", race=None, place=None, fans=5000))
+    p = policy(tmp_path, db, race_list=lambda f: lst(G1_MILE, G3_MEDIUM, fans=1200))
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("race_row_2")
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("race_row_2")
+    with pytest.raises(PauseRequested, match="race_row_2"):
+        p.next(obs(Screen.RACE_LIST), ctx(career))
+
+
+# --- the entry dialog and the race's screens --------------------------------------------------------------------------
+
+
+def test_race_entry_confirms_only_the_entry_it_opened(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    assert p.next(obs(Screen.DIALOG, dialog("race_entry")), ctx(career, 8)) == Cancel()  # nobody asked for it
+    assert memory(db, career).races_run == 0
+    assert p.next(obs(Screen.DIALOG, dialog("race_entry")), ctx(career, 8, opened="race_entry")) == Confirm()
+    assert memory(db, career).races_run == 1
+    assert p._scratch is not None and p._scratch.race_entered
+    assert p.next(obs(Screen.DIALOG, dialog("race_entry")), ctx(career, 8, opened="race_entry")) == Confirm()
+    assert memory(db, career).races_run == 1  # a repeated confirm doesn't count the race twice
+
+
+def test_race_screens(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    assert p.next(obs(Screen.RACE_DAY), ctx(career)) == Do("race_day")
+    assert p.next(obs(Screen.PADDOCK), ctx(career)) == Do("view_results")
+    assert p.next(obs(Screen.RACE_PLACING), ctx(career)) == Do("tap_placing")
+
+
+def test_result_next_picks_the_present_button(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    chibi = policy(tmp_path, db, has=lambda f, n: n == "next_chibi")
+    assert chibi.next(obs(Screen.RESULT), ctx(career)) == Do("result_next_chibi")
+    plain = policy(tmp_path, db, has=lambda f, n: n == "next_button")
+    assert plain.next(obs(Screen.RESULT), ctx(career)) == Do("result_next")
+    with pytest.raises(PauseRequested, match="none of"):
+        policy(tmp_path, db).next(obs(Screen.RESULT), ctx(career))
+
+
+def test_race_day_after_an_entry_pauses(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    p._scratch = TurnScratch(turn=8, race_entered=True)
+    with pytest.raises(PauseRequested, match="race day"):  # a race day after an entry: the entry did not start the race
+        p.next(obs(Screen.RACE_DAY), ctx(career, 8))

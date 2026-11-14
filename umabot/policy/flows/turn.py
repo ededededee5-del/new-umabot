@@ -10,11 +10,14 @@ from __future__ import annotations
 
 from umabot.core.state import TurnState
 from umabot.navigation.navigator import Observation
+from umabot.perception.classify.screens import Screen
 from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.goal import goal_label
 from umabot.policy.flows.base import FlowContext, pause
+from umabot.policy.planner.races import FAN_RULE, GoalPlanner
 from umabot.policy.scenarios.base import ScenarioState
 from umabot.policy.types import Candidate, TurnDecision
-from umabot.supervisor.bot import Cancel, Confirm, Do, Step
+from umabot.supervisor.bot import Cancel, Confirm, Do, Go, Step
 
 GATE_EDGES = ("rest", "recreation", "rest_recreation", "infirmary")  # a gate's action kind is its graph edge's id
 NO_RECREATION_RULE = "M4-NO-RECREATION"  # Recreation opened a dialog nobody knows (plan ruling 6): Rest instead
@@ -49,7 +52,22 @@ class TurnFlow:
         inputs = _inputs(state, st)
         if fx.ctx.recovered == UNREGISTERED_RECREATION:
             fx.scratch.no_recreation = True
+        try:
+            goal = fx.readers.goal(state.goal_text)
+        except Unsure as e:
+            pause(fx, obs, f"turn {state.turn}: the goal line {state.goal_text!r} is not understood: {e}")
+        if fx.store.memory.goal != goal:
+            fx.store.update(goal=goal)
         decision = fx.scratch.decision
+        if decision is None and not fx.scratch.fan_checked:
+            planner = GoalPlanner(fx.plan, fx.scenario.races)
+            if planner.needs_fan_check(goal, state, fx.store.memory):
+                fx.scratch.fan_checked = True  # once a turn: the list is looked at, then the turn goes on as usual
+                check = {**inputs, "goal": goal_label(goal), "turns_left": state.goal_turns_left}
+                fx.decisions.write(
+                    state.turn, obs.screen.value, layer="gate", chosen="fan_check", rules=(FAN_RULE,), inputs=check
+                )
+                return Go(Screen.RACE_LIST)
         if decision is None:
             decision = fx.scenario.gates(state, st, fx.store.memory)
             if decision is None:

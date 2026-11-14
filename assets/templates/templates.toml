@@ -384,3 +384,8 @@ search = [250, 150, 200, 800]  # frame <= 0.64
 box = [765, 50, 180, 36]
 threshold = 0.70  # the badge on other backgrounds scores 0.755-0.903 (9 fixture frames); every frame without it <= 0.52
 search = [715, 20, 270, 100]
+
+[race_row]  # the pink fans icon on a race list row (rows 129 px apart), from golden-b frame 51f5615aca40; find_all gives each
+box = [498, 660, 18, 24]  # row, the graph taps the n-th from the top
+threshold = 0.85
+search = [480, 640, 60, 260]

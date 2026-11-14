@@ -104,3 +104,59 @@ class ConcertTurn(_Frozen):
     turn: int = Field(ge=1, le=78)
     concert_in: int = Field(default=0, ge=0, le=0)
     infirmary_active: bool = False
+
+
+# --- the race list (M4.1 Task 11) -------------------------------------------------------------------------------------
+Grade = Literal["G1", "G2", "G3", "OP", "Pre-OP", "Debut", "Maiden", "EX"]  # EX: the URA Finale's races (dev-d frames)
+Surface = Literal["turf", "dirt"]
+DistanceClass = Literal["sprint", "mile", "medium", "long"]
+# The game's own classes by metres (dev frames: 1400 Sprint, 1600 and 1800 Mile, 2000 to 2400 Med, 2500 and 3600 Long).
+DISTANCE_CLASS_MAX: dict[DistanceClass, int] = {"sprint": 1400, "mile": 1800, "medium": 2400, "long": 3600}
+DISTANCE_MIN, DISTANCE_MAX = 1000, 3600
+FANS_MAX = 2_000_000
+
+
+def distance_class(metres: int) -> DistanceClass:
+    if not DISTANCE_MIN <= metres <= DISTANCE_MAX:
+        raise ValueError(f"distance {metres} m outside {DISTANCE_MIN}..{DISTANCE_MAX}")
+    for name, top in DISTANCE_CLASS_MAX.items():
+        if metres <= top:
+            return name
+    raise AssertionError("unreachable")
+
+
+class RaceRow(_Frozen):
+    """One race on the list: grade badge, course line and the fans it pays. `y` is the row's icon top (reference px)."""
+
+    grade: Grade
+    surface: Surface
+    distance_m: int
+    distance: DistanceClass
+    fans_reward: int = Field(ge=0, le=FANS_MAX)
+    selected: bool
+    y: int
+    goal: bool = False  # the red "Goal" ribbon over the thumbnail: this is the race the current goal asks for
+
+    @model_validator(mode="after")
+    def _check(self) -> RaceRow:
+        if distance_class(self.distance_m) != self.distance:
+            raise ValueError(f"distance {self.distance_m} m is not {self.distance}")
+        return self
+
+
+class RaceListRead(_Frozen):
+    fans: int = Field(ge=0, le=FANS_MAX)  # the trainee's fans (left panel)
+    selected_name: str  # the banner title; "" when the name was not read (it is slow: see read_race_list)
+    rows: tuple[RaceRow, ...]  # the rows the player can pick, top to bottom; greyed goal-only rows are left out
+    locked_rows: int = 0  # greyed rows "You can only compete in the goal race"
+
+    @model_validator(mode="after")
+    def _check(self) -> RaceListRead:
+        n = sum(r.selected for r in self.rows)
+        if n != 1:
+            raise ValueError(f"exactly one row must be selected, {n} are")
+        return self
+
+    @property
+    def selected_row(self) -> RaceRow:
+        return next(r for r in self.rows if r.selected)

@@ -93,6 +93,7 @@ EXPECTED = {
     "lock_lessons": {"career_turn"},  # padlock on the Grand Concert "?" button before lessons open (turn 5)
     "resume_button": {"continue_career"},
     "race_list_race": {"race_list"},
+    "race_row": {"race_list"},  # the fans icon of each pickable row
     "race_day_race": {"race_day"},
     "concert_button": {"concert"},
     "grand_concert_button": set(),

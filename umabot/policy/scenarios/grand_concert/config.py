@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from umabot.core.state import Mood
 
@@ -42,9 +42,23 @@ class GatesConfig(_Frozen):
         return v
 
 
+class RacesConfig(_Frozen):
+    fan_check_turns: int = Field(ge=1, le=72)  # turns before a fan goal's deadline when the race list is checked
+    name_match_min: int = Field(ge=1, le=100)  # rapidfuzz ratio of a goal race name to the banner title
+    min_aptitude: str  # a fan race's surface and distance aptitudes must be at least this grade
+
+    @field_validator("min_aptitude")
+    @classmethod
+    def _grade(cls, v: str) -> str:
+        if v not in tuple("SABCDEFG"):
+            raise ValueError(f"unknown aptitude grade {v!r}")
+        return v
+
+
 class GCConfig(_Frozen):
     scorer: ScorerConfig
     gates: GatesConfig
+    races: RacesConfig
 
     @classmethod
     def load(cls, path: Path = CONFIG_YAML) -> GCConfig:

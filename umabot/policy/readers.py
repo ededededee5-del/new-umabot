@@ -7,14 +7,16 @@ frame instead of guessing. Later tasks add fields whose default is `not_built(..
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import NoReturn
 
-from umabot.core.state import FacilityRead, TurnState
+from umabot.core.state import FacilityRead, Goal, RaceListRead, TurnState
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.goal import parse_goal
+from umabot.perception.readers.race_list import read_race_list
 from umabot.perception.readers.training import read_facility
 from umabot.perception.readers.turn import read_turn
 
@@ -31,6 +33,9 @@ class CareerReaders:
     turn_state: Callable[[Frame], TurnState]
     facility: Callable[[Frame, str | None], FacilityRead]  # (frame, the facility just selected)
     has: Callable[[Frame, str], bool]  # is this template on the frame?
+    # --- M4.1 Task 11 ---
+    race_list: Callable[[Frame], RaceListRead] = field(default_factory=lambda: not_built("race_list"))
+    goal: Callable[[str], Goal] = parse_goal  # the turn screen's goal line (raises Unsure("goal"))
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
@@ -49,4 +54,10 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
     def has(frame: Frame, name: str) -> bool:
         return lib.find(frame.image, name) is not None
 
-    return CareerReaders(turn_state=turn_state, facility=facility, has=has)
+    def race_list(frame: Frame) -> RaceListRead:
+        try:
+            return read_race_list(frame, ocr, lib)
+        except ValueError as e:
+            raise Unsure("race_list", f"the race list read failed its checks: {e}") from e
+
+    return CareerReaders(turn_state=turn_state, facility=facility, has=has, race_list=race_list)

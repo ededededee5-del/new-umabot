@@ -17,6 +17,7 @@ from umabot.perception.classify.screens import Screen
 from umabot.policy.decisions import DecisionLog
 from umabot.policy.flows.base import Flow, FlowContext, TurnScratch, pause_at
 from umabot.policy.flows.nav import NavFlow
+from umabot.policy.flows.race import RaceFlow
 from umabot.policy.flows.train_scan import TrainScanFlow
 from umabot.policy.flows.turn import DIALOG_ACTION, ConfirmFlow, TurnFlow
 from umabot.policy.memory import MemoryMismatch, MemoryStore
@@ -31,9 +32,15 @@ MAX_RECOVERIES_PER_EDGE = 1  # the same edge recovered more often than this in o
 
 def default_flows() -> dict[Screen, Flow]:
     nav = NavFlow()
+    race = RaceFlow()
     return {
         Screen.CAREER_TURN: TurnFlow(),
         Screen.TRAINING_PREVIEW: TrainScanFlow(),
+        Screen.RACE_DAY: race,
+        Screen.RACE_LIST: race,
+        Screen.PADDOCK: race,
+        Screen.RACE_PLACING: race,
+        Screen.RESULT: race,
         Screen.TITLE: nav,
         Screen.HOME: nav,
         Screen.CONTINUE_CAREER: nav,
@@ -43,7 +50,7 @@ def default_flows() -> dict[Screen, Flow]:
 
 def default_dialog_flows() -> dict[str, Flow]:
     confirm = ConfirmFlow()
-    return dict.fromkeys(DIALOG_ACTION, confirm)
+    return {**dict.fromkeys(DIALOG_ACTION, confirm), "race_entry": RaceFlow()}
 
 
 class CareerPolicy:

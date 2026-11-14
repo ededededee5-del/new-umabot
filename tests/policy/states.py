@@ -15,7 +15,7 @@ def turn_state(**kw: object) -> TurnState:
         "year": "junior",
         "turn": turn,
         "date_text": "Junior Year Early Jul",
-        "goal_text": "Win",
+        "goal_text": "Run in Junior Make Debut",  # one the policy parses
         "goal_turns_left": 4,
         "energy": 70,
         "mood": Mood.GOOD,

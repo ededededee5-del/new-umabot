@@ -23,12 +23,13 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict
 
 from umabot.core.geometry import Rect, Viewport
-from umabot.core.state import PERF, STATS, ConcertTurn, TurnState
+from umabot.core.state import PERF, STATS, ConcertTurn, RaceListRead, TurnState
 from umabot.device.port import Frame
 from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.perception.dataset import Dataset, FieldValue
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.goal import goal_label, parse_goal
+from umabot.perception.readers.race_list import rows_label
 
 FieldRead = FieldValue | Unsure  # an Unsure instance means the reader refused that field
 CLASSIFY = "classify"
@@ -54,6 +55,10 @@ TRAINING_FIELDS = (
     "bonds",
     "hints",
 )
+# The race list (plan Task 11). `race` (the banner title) is labelled for people but not scored: it is the one slow
+# read and the bot never decides on it (readers/race_list.py). `goal` is 1 when the selected row wears the Goal ribbon,
+# `locked` counts the greyed goal-only rows.
+RACE_LIST_FIELDS = ("fans", "grade", "rows", "goal", "locked")
 
 
 @dataclass(frozen=True)
@@ -136,8 +141,15 @@ class Targets(_Frozen):
     fields_if_labelled: dict[str, tuple[str, ...]] = {
         "turn": (*(f"{s}_cap" for s in STATS), "infirmary", "goal"),
         "concert_turn": ("turn", "concert_in", "infirmary"),
+        "race_list": RACE_LIST_FIELDS,
     }
-    latency_p95_ms: dict[str, float] = {CLASSIFY: 50.0, "turn": 300.0, "concert_turn": 300.0, "training": 200.0}
+    latency_p95_ms: dict[str, float] = {
+        CLASSIFY: 50.0,
+        "turn": 300.0,
+        "concert_turn": 300.0,
+        "training": 200.0,
+        "race_list": 600.0,
+    }
     max_moving_reads: int = 0  # frames caught mid-animation that a reader may read anyway
 
 
@@ -456,11 +468,23 @@ def turn_fields(s: TurnState | ConcertTurn) -> dict[str, FieldRead]:
     }
 
 
+def race_list_fields(r: RaceListRead) -> dict[str, FieldRead]:
+    """A RaceListRead as dataset label keys (RACE_LIST_FIELDS)."""
+    return {
+        "fans": r.fans,
+        "grade": r.selected_row.grade,
+        "rows": rows_label(r.rows),
+        "goal": int(r.selected_row.goal),
+        "locked": r.locked_rows,
+    }
+
+
 def real_setup(templates_dir: Path, screens_yaml: Path) -> tuple[Callable[[Frame], ScreenGuess], list[BenchReader]]:
     """The screen classifier and the turn and training readers, warmed up so the first timed call isn't a load."""
     from umabot.perception.classify.screens import classify, load_feature_thresholds, load_rules
     from umabot.perception.match.templates import TemplateLibrary
     from umabot.perception.ocr.rapid import Ocr
+    from umabot.perception.readers.race_list import read_race_list
     from umabot.perception.readers.training import facility_fields, read_facility
     from umabot.perception.readers.turn import read_turn
 
@@ -490,6 +514,12 @@ def real_setup(templates_dir: Path, screens_yaml: Path) -> tuple[Callable[[Frame
         except Unsure as e:
             return dict.fromkeys(TRAINING_FIELDS, e)
 
+    def race_list(frame: Frame) -> Mapping[str, FieldRead]:
+        try:
+            return race_list_fields(read_race_list(frame, ocr, lib))
+        except Unsure as e:
+            return dict.fromkeys(RACE_LIST_FIELDS, e)
+
     blank = _frame(np.zeros((1080, 1920, 3), np.uint8), 0.0)
     classify_fn(blank)
     ocr.read_text(blank.image, (0, 0, 200, 40))  # loads the OCR model
@@ -497,4 +527,5 @@ def real_setup(templates_dir: Path, screens_yaml: Path) -> tuple[Callable[[Frame
         BenchReader("turn", Screen.CAREER_TURN.value, TURN_FIELDS, turn),
         BenchReader("concert_turn", Screen.CONCERT.value, TURN_FIELDS, concert_turn),
         BenchReader("training", Screen.TRAINING_PREVIEW.value, TRAINING_FIELDS, training),
+        BenchReader("race_list", Screen.RACE_LIST.value, RACE_LIST_FIELDS, race_list),
     ]

@@ -42,6 +42,15 @@ dialogs:
     title: ["Data Download"]
     action: pause
     verified: false
+  # A lost goal race (M4.1 Task 11, plan ruling 4): the game offers a retry (an alarm clock) in place of Next. No frame
+  # of it exists yet, so the titles are guesses; until the first real frame (Task 14) the navigator's `on_unknown: pause`
+  # on view_results and tap_placing is what actually stops the bot. Never confirmed, never Escaped: pause and look.
+  - id: goal_failed
+    kind: stop
+    screens: [dialog, popup, unknown]
+    title: ["Goal Failed", "Try Again"]
+    action: pause
+    verified: false
 
   # --- error: restart the game (titles from UAT's Global list; no frame yet, call 8) ---------------------------------
   - id: connection_error
