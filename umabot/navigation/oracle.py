@@ -24,6 +24,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from umabot.core.state import TurnState
 from umabot.device.port import Frame
 from umabot.device.replay import FrameLabel, ReplayGame
 from umabot.navigation.beats import Records
@@ -59,8 +60,14 @@ def labels_from_dataset(ds: Records, session: str) -> dict[str, FrameLabel]:
     return out
 
 
-def oracle_perception(game: ReplayGame, registry: DialogRegistry) -> Perception:
-    """Perception that answers from the labels of the frames `game` shows (module notes)."""
+def oracle_perception(
+    game: ReplayGame,
+    registry: DialogRegistry,
+    turn_state: Callable[[Frame], TurnState] | None = None,
+) -> Perception:
+    """Perception that answers from the labels of the frames `game` shows (module notes). The labels hold no whole
+    turn read: a replay that runs the career policy (M4) passes the real `turn_state` reader here, and the bot then
+    hands the policy a `TurnState` as it does live. Left out, the bot reads the turn from the label as before."""
     specs = {s.id: s for s in registry.specs}
 
     def classify(f: Frame) -> ScreenGuess:
@@ -85,7 +92,7 @@ def oracle_perception(game: ReplayGame, registry: DialogRegistry) -> Perception:
             raise Unsure("turn", "the frame's label has no turn")
         return t
 
-    return Perception(classify=classify, identify=identify, selected=selected, turn=turn)
+    return Perception(classify=classify, identify=identify, selected=selected, turn=turn, turn_state=turn_state)
 
 
 class _Memo:
@@ -140,7 +147,20 @@ def CachedPerception(inner: Perception, size: int = 512) -> Perception:
     def turn(f: Frame) -> int:
         return memos["turn"].get(pid(f.image), lambda: inner.turn(f))
 
-    return Perception(classify=classify, identify=identify, selected=selected, turn=turn)
+    inner_state = inner.turn_state
+    memos["turn_state"] = _Memo(size)
+
+    def turn_state(f: Frame) -> TurnState:
+        assert inner_state is not None
+        return memos["turn_state"].get(pid(f.image), lambda: inner_state(f))
+
+    return Perception(
+        classify=classify,
+        identify=identify,
+        selected=selected,
+        turn=turn,
+        turn_state=turn_state if inner_state is not None else None,
+    )
 
 
 def dev_images(root: Path, sessions: Sequence[str], max_mb: float = 1024.0) -> Callable[[str], np.ndarray]:
