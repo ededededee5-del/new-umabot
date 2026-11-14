@@ -8,6 +8,7 @@ from umabot.core.geometry import Rect, Viewport
 from umabot.device.port import Frame
 from umabot.perception.classify.screens import (
     Screen,
+    advance_arrow_score,
     classify,
     inspiration_bg_score,
     load_feature_thresholds,
@@ -175,6 +176,8 @@ def test_trainee_event_without_header_text_is_event_dialogue() -> None:
     img = fixture("event_dialogue", "golden-b-4d3589c67416")
     assert screen_of(img) is Screen.EVENT_DIALOGUE
     img[160:210, 220:380] = 230  # the "Trainee Event" banner label
+    assert screen_of(img) is Screen.EVENT_DIALOGUE  # the line waits for its tap: the advance arrow (round 5)
+    img[935:1000, 735:810] = 245
     assert screen_of(img) is Screen.UNKNOWN
 
 
@@ -208,6 +211,8 @@ def test_support_event_before_the_header_is_drawn_is_event_dialogue() -> None:  
     img = fixture("event_dialogue", "golden-c-2ea49810e686")
     assert screen_of(img) is Screen.EVENT_DIALOGUE
     img[165:200, 240:410] = 120  # the "Support Card Event" banner label
+    assert screen_of(img) is Screen.EVENT_DIALOGUE  # the line waits for its tap: the advance arrow (round 5)
+    img[935:1000, 735:810] = 245
     assert screen_of(img) is Screen.UNKNOWN
 
 
@@ -292,6 +297,48 @@ def test_race_placing_needs_the_race_result_behind_it() -> None:  # the dimmed r
     assert screen_of(img) is Screen.RACE_PLACING
     img[105:150, 750:910] = img[105:150, 749:750]
     assert screen_of(img) is Screen.UNKNOWN
+
+
+# --- after golden round 5 (golden-f, now dev): the event-frame convention -------------------------------------------
+# The advance arrow under the text box's right end is the game's own "tap to go on": a still, opaque text box with
+# its line drawn and the arrow is event_dialogue whatever the header and banner are doing (they fade in over the first
+# line, and an Inspiration's chrome hides before its statue line). Lessons' LEARNED splashes have no arrow and go back
+# to Lessons by themselves; a dimmed scene with a greyed box is mid-animation. Both stay transition (not a screen).
+
+ARROW_EVENTS = [
+    "golden-f-98ce0a96bcce",  # pre-race event: no Career header yet, banner without its "Trainee Event" label
+    "golden-e-06ad310a34dd",  # practice-review line: no header, no banner
+    "golden-e-d7023aa8e967",  # pre-race event, label faded; the green arrow over green grass
+    "golden-b-43f8e5452d84",  # Inspiration statue line, chrome fading out; orange arrow
+]
+
+
+@pytest.mark.parametrize("name", ARROW_EVENTS)
+def test_event_line_waiting_for_its_tap_is_event_dialogue(name: str) -> None:
+    img = fixture("event_dialogue", name)
+    assert advance_arrow_score(img) >= FEATS["advance_arrow"]
+    assert screen_of(img) is Screen.EVENT_DIALOGUE
+
+
+@pytest.mark.parametrize("name", ARROW_EVENTS)
+def test_without_its_arrow_the_line_is_not_a_screen(name: str) -> None:  # the arrow is the positive anchor
+    img = fixture("event_dialogue", name)
+    img[935:1000, 735:810] = 245  # the arrow painted out with the box's white
+    assert advance_arrow_score(img) == 0.0
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+@pytest.mark.parametrize("name", ["golden-e-febd44dd7e45", "golden-f-ed8c85c22ec8"])
+def test_lessons_splash_and_dimmed_line_are_not_a_screen(name: str) -> None:  # SONG LEARNED; greyed box after a choice
+    assert screen_of(fixture("transition", name)) is Screen.UNKNOWN
+
+
+def test_advance_arrow_is_not_found_off_event_screens() -> None:
+    for folder in sorted(p for p in FIX.iterdir() if p.is_dir()):
+        if folder.name in ("event_dialogue", "event_choice", "transition", "unknown"):
+            continue
+        for p in sorted(folder.glob("*.png")):
+            assert advance_arrow_score(cv2.imread(str(p))) < 0.3, p.name
 
 
 def test_two_rules_for_the_same_screen_do_not_halve_confidence() -> None:

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "screens"
 LIB = ROOT / "assets" / "templates"
 # Frames copied from recording sessions (restart M2) are for the new classifier; this build never saw them.
-RECORDED = ("dev-a-", "golden-b-", "golden-c-", "dev-d-", "golden-d-", "golden-e-", "dev-m3-")
+RECORDED = ("dev-a-", "golden-b-", "golden-c-", "dev-d-", "golden-d-", "golden-e-", "golden-f-", "dev-m3-")
 
 # template name -> the fixture folders it must be found in (and nowhere else)
 EXPECTED = {

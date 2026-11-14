@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
+import cv2
 import numpy as np
 import yaml
 
@@ -74,8 +75,46 @@ def inspiration_bg_score(img: np.ndarray) -> float:
     return float((np.abs(region - INSPIRATION_BGR).max(axis=2) <= 12).mean())
 
 
+ARROW_BOX = (735, 930, 70, 80)  # x, y, w, h around the advance arrow under the text box's right end (it bobs)
+# The arrow's fill: (hue lo, hue hi, saturation min, value min). Its rim is darker than the fill, so a bright fill
+# separates it from a background of the same hue (golden-e d7023a: green arrow over green grass).
+ARROW_FILLS = ((40, 62, 110, 222), (0, 16, 110, 232))  # green (most events), orange (trainee and Inspiration lines)
+_ARROW_KERNEL = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+
+
+def advance_arrow_score(img: np.ndarray) -> float:
+    """How much the bright green or orange blob under the text box's right end looks like the advance arrow (0..1).
+
+    The arrow is the game's "tap to go on" mark: drawn once a line is fully shown. Score = overlap (IoU) of the blob
+    with the downward triangle of its own bounding box; 0 if no blob of arrow size sits there. An opening drops the
+    box's thin coloured border, which touches the arrow. Measured on dev (3,264 labelled frames): 0.68-0.84 on the
+    arrows of 159 event_dialogue frames; 0 on every frame of every other screen but one Home frame (0.48)."""
+    x0, y0, w0, h0 = ARROW_BOX
+    hsv = cv2.cvtColor(to_reference(img)[y0 : y0 + h0, x0 : x0 + w0], cv2.COLOR_BGR2HSV)
+    h, s, v = cv2.split(hsv)
+    best = 0.0
+    for lo, hi, smin, vmin in ARROW_FILLS:
+        fill = ((h >= lo) & (h <= hi) & (s >= smin) & (v >= vmin)).astype(np.uint8)
+        opened = cv2.morphologyEx(fill, cv2.MORPH_OPEN, _ARROW_KERNEL)
+        n, lab, stats, _ = cv2.connectedComponentsWithStats(opened, connectivity=8)
+        for i in range(1, n):
+            x, y, w, hh, _ = stats[i]
+            inside = x > 0 and y > 0 and x + w < w0 and y + hh < h0  # a blob cut by the box edge is something else
+            if not (inside and 18 <= w <= 30 and 15 <= hh <= 27):
+                continue
+            ideal = np.zeros((hh, w), np.uint8)
+            cv2.fillConvexPoly(ideal, np.array([[0, 0], [w - 1, 0], [(w - 1) // 2, hh - 1]], np.int32), 1)
+            blob = (lab[y : y + hh, x : x + w] == i).astype(np.uint8)
+            best = max(best, float((blob & ideal).sum() / max(1, (blob | ideal).sum())))
+    return best
+
+
 # Named colour features usable in rules like templates: name -> scoring function (0..1).
-FEATURES = {"dialogue_box": dialogue_box_score, "inspiration_bg": inspiration_bg_score}
+FEATURES = {
+    "dialogue_box": dialogue_box_score,
+    "inspiration_bg": inspiration_bg_score,
+    "advance_arrow": advance_arrow_score,
+}
 
 
 @dataclass(frozen=True)

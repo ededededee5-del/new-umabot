@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "tests" / "fixtures" / "screens"
 LIB = TemplateLibrary(ROOT / "assets" / "templates")
 # Frames copied from recording sessions (restart M2) are for the new classifier; this build never saw them.
-RECORDED = ("dev-a-", "golden-b-", "golden-c-", "dev-d-", "golden-d-", "golden-e-", "dev-m3-")
+RECORDED = ("dev-a-", "golden-b-", "golden-c-", "dev-d-", "golden-d-", "golden-e-", "golden-f-", "dev-m3-")
 
 FOLDER_TO_ID = {
     "carat_dialog": ScreenId.CARAT_DIALOG,
