@@ -191,8 +191,8 @@ def test_different_edges_recovered_once_each_do_not_pause(tmp_path: Path, db: Ru
 
 def test_no_flow_for_screen_pauses_with_frame(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
-    with pytest.raises(PauseRequested, match="no flow for skill_list") as e:
-        make_policy(tmp_path, db).next(obs(Screen.SKILL_LIST), ctx(career, 8))
+    with pytest.raises(PauseRequested, match="no flow for transition") as e:
+        make_policy(tmp_path, db).next(obs(Screen.TRANSITION), ctx(career, 8))
     assert e.value.frame is not None and e.value.frame.exists()
 
 
@@ -287,3 +287,11 @@ def test_first_present_takes_the_first_edge_whose_template_shows(tmp_path: Path,
 def test_not_built_reader_is_unsure() -> None:
     with pytest.raises(Unsure, match="race_list"):
         not_built("race_list")(1, 2)
+
+
+@pytest.mark.parametrize(("screen", "edge"), [(Screen.SKILL_LIST, "back_skills"), (Screen.LESSONS, "back_lessons")])
+def test_skills_and_lessons_back_out(tmp_path: Path, db: RunDb, screen: Screen, edge: str) -> None:
+    # live 2026-11-14 (Task 13): a run started on the skill list paused "no flow for skill_list". M4.1 buys no skills
+    # and takes no lessons, so either screen backs out to where it was opened from.
+    p = make_policy(tmp_path, db, GILDED)
+    assert p.next(obs(screen), ctx("c1", None)) == Do(edge)

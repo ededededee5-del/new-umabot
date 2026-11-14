@@ -19,7 +19,7 @@ from umabot.policy.flows.base import Flow, FlowContext, TurnScratch, pause_at
 from umabot.policy.flows.concert import ConcertFlow, ResultFlow
 from umabot.policy.flows.end import EndFlow
 from umabot.policy.flows.event import EventFlow
-from umabot.policy.flows.nav import NavFlow
+from umabot.policy.flows.nav import BackFlow, NavFlow
 from umabot.policy.flows.race import RaceFlow
 from umabot.policy.flows.train_scan import TrainScanFlow
 from umabot.policy.flows.turn import DIALOG_ACTION, ConfirmFlow, TurnFlow
@@ -55,6 +55,8 @@ def default_flows() -> dict[Screen, Flow]:
         Screen.HOME: nav,
         Screen.CONTINUE_CAREER: nav,
         Screen.LOADING: nav,
+        Screen.SKILL_LIST: BackFlow(),
+        Screen.LESSONS: BackFlow(),
     }
 
 
