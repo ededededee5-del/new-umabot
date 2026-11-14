@@ -77,6 +77,39 @@ def test_ribbon_on_another_row_is_not_the_selected_race() -> None:
     assert not planner().name_matches(race_goal("Japanese Derby"), read)
 
 
+# --- goal_choice: which row is the goal race (old UmaBot choose_race: tag, goal-line name, finale) --------------------
+
+
+def test_goal_choice_takes_the_ribboned_row_even_unselected() -> None:
+    read = lst(row(selected=True), row("G1", metres=2400, goal=True, y=789))
+    pick = planner().goal_choice(race_goal("Japanese Derby"), read)
+    assert pick is not None and (pick.index, pick.how) == (2, "ribbon") and not pick.row.selected
+
+
+def test_goal_choice_by_banner_name_when_no_ribbon_is_read() -> None:
+    read = lst(row(selected=True), row("G1", metres=1600, y=789), name="Kyoto Shimbun Hai")
+    pick = planner().goal_choice(race_goal("Kyoto Shimbun Hai", 3), read)
+    assert pick is not None and (pick.index, pick.how) == (1, "name")
+    assert planner().goal_choice(race_goal("Japanese Derby"), read) is None  # the name says another race
+    assert planner().goal_choice(race_goal("Japanese Derby"), lst(row(selected=True))) is None  # no name, no ribbon
+    assert planner().goal_choice(fans_goal(5000), read) is None
+
+
+def test_goal_choice_finale_by_its_ex_badge() -> None:
+    # URA Finale races are the only EX races (dev-d e2fdcafbbcfb); the old bot ran them untagged (finale fallback)
+    ex = row("EX", metres=1600, fans=7000, selected=True)
+    pick = planner().goal_choice(race_goal("URA Finale Qualifier", 1), lst(ex))
+    assert pick is not None and (pick.index, pick.how) == (1, "finale")
+    assert planner().goal_choice(race_goal("Arima Kinen", 1), lst(ex)) is None  # EX is no evidence for other goals
+    two = lst(ex, ex.model_copy(update={"selected": False, "y": 789}))
+    assert planner().goal_choice(race_goal("URA Finale Qualifier", 1), two) is None  # two EX rows: which?
+
+
+def test_goal_choice_refuses_two_ribbons() -> None:
+    read = lst(row(selected=True, goal=True), row(goal=True, y=789), name="Japanese Derby")
+    assert planner().goal_choice(race_goal("Japanese Derby"), read) is None
+
+
 # --- fan goals --------------------------------------------------------------------------------------------------------
 
 

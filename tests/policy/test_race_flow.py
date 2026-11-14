@@ -69,13 +69,19 @@ def policy(
     has: Callable[[Frame, str], bool] = lambda f, n: False,
     state: TurnState | None = None,
     goal: Callable[[str], Goal] | None = None,
+    race_name: Callable[[Frame], str] | None = None,
 ) -> CareerPolicy:
+    extra: dict[str, object] = {}
+    if goal is not None:
+        extra["goal"] = goal
+    if race_name is not None:
+        extra["race_name"] = race_name
     readers = CareerReaders(
         turn_state=lambda f: state or turn_state(),
         facility=lambda f, expect: READS[expect or "speed"],
         has=has,
         race_list=race_list,
-        **({"goal": goal} if goal is not None else {}),  # type: ignore[arg-type]
+        **extra,  # type: ignore[arg-type]
     )
     return CareerPolicy(
         load_scenario("grand_concert"), PLAN, readers, db, CareerConfig(), GRAPH, tmp_path / "run", log=lambda s: None
@@ -149,10 +155,105 @@ def test_no_fan_check_far_from_the_deadline_or_once_met(tmp_path: Path, db: RunD
 def test_goal_race_mismatch_pauses_without_entering(tmp_path: Path, db: RunDb) -> None:  # Review Focus 3
     career = db.open_career()
     remember(db, career, goal=DERBY)
-    p = policy(tmp_path, db, race_list=lambda f: KYOTO)
-    with pytest.raises(PauseRequested, match="not the goal"):
+    one = lst(row(selected=True), fans=33639, name="Kyoto Shimbun Hai")  # one row, and it is not the Derby
+    p = policy(tmp_path, db, race_list=lambda f: one)
+    with pytest.raises(PauseRequested, match="not on the race list"):
         p.next(obs(Screen.RACE_LIST), ctx(career))
     assert db.decisions(career) == []  # nothing decided, nothing sent
+
+
+NHK = lst(row(), row("G1", 1600, 10500, selected=True, y=789), fans=33639, name="NHK Mile Cup")  # KYOTO, row 2 tapped
+
+
+def test_goal_race_looked_for_by_name_on_the_other_row(tmp_path: Path, db: RunDb) -> None:
+    # old UmaBot choose_race: the goal race by the goal line's name. Rows carry no name here, so the other row is
+    # selected and its banner read; still not the goal -> pause, never enter (Review Focus 3)
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    reads = iter([KYOTO, NHK])
+    p = policy(tmp_path, db, race_list=lambda f: next(reads))
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("race_row_2")
+    last = db.decisions(career)[-1]
+    assert (last.chosen, last.layer, last.rules) == ("race_row_2", "gate", ["M4-GOAL-RACE"])
+    with pytest.raises(PauseRequested, match="not on the race list"):
+        p.next(obs(Screen.RACE_LIST), ctx(career))
+    assert all(d.chosen != "race" for d in db.decisions(career))
+
+
+def test_goal_race_found_by_name_on_the_other_row_is_entered(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="race", race="NHK Mile Cup", place=3, fans=None))
+    reads = iter([KYOTO, NHK])
+    p = policy(tmp_path, db, race_list=lambda f: next(reads))
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("race_row_2")
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("enter_race")
+    last = db.decisions(career)[-1]
+    assert (last.chosen, last.rules) == ("race", ["M4-GOAL-RACE"])
+    assert last.inputs["match"] == "name"
+
+
+def test_goal_race_name_read_from_the_banner_when_no_ribbon(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="race", race="Kyoto Shimbun Hai", place=3, fans=None))
+    calls: list[int] = []
+
+    def banner(f: Frame) -> str:
+        calls.append(1)
+        return "Kyoto Shimbun Hai"
+
+    unnamed = lst(row(selected=True), fans=33639)  # the bot's reader leaves the (slow) banner unread
+    p = policy(tmp_path, db, race_list=lambda f: unnamed, race_name=banner)
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("enter_race")
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("enter_race")  # a repeat frame: the name is remembered
+    assert len(calls) == 1
+
+
+def test_unreadable_banner_waits_then_pauses(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+
+    def banner(f: Frame) -> str:
+        raise Unsure("race", "no title text found on the banner")
+
+    p = policy(tmp_path, db, race_list=lambda f: lst(row(selected=True)), race_name=banner)
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Hold(0.5)
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Hold(0.5)
+    with pytest.raises(PauseRequested, match="banner"):
+        p.next(obs(Screen.RACE_LIST), ctx(career))
+    assert db.decisions(career) == []
+
+
+def test_goal_ribbon_on_the_other_row_is_selected_then_entered(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    reads = iter(
+        [
+            lst(row(selected=True), row("G1", 2400, 20000, goal=True, y=789)),
+            lst(row(), row("G1", 2400, 20000, goal=True, selected=True, y=789)),
+        ]
+    )
+    p = policy(tmp_path, db, race_list=lambda f: next(reads))
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("race_row_2")
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("enter_race")
+    assert db.decisions(career)[-1].inputs["match"] == "ribbon"
+
+
+def test_two_goal_ribbons_pause(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    both = lst(row(selected=True, goal=True), row("G1", 2400, 20000, goal=True, y=789))
+    p = policy(tmp_path, db, race_list=lambda f: both)
+    with pytest.raises(PauseRequested, match="Goal ribbon"):
+        p.next(obs(Screen.RACE_LIST), ctx(career))
+    assert db.decisions(career) == []
+
+
+def test_finale_race_entered_by_its_ex_badge(tmp_path: Path, db: RunDb) -> None:  # dev-d e2fdcafbbcfb
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="race", race="URA Finale Qualifier", place=1, fans=None))
+    p = policy(tmp_path, db, race_list=lambda f: lst(row("EX", 1600, 7000, selected=True), fans=153567))
+    assert p.next(obs(Screen.RACE_LIST), ctx(career)) == Do("enter_race")
+    assert db.decisions(career)[-1].inputs["match"] == "finale"
 
 
 def test_goal_race_with_the_ribbon_is_entered(tmp_path: Path, db: RunDb) -> None:
@@ -279,4 +380,28 @@ def test_race_day_after_an_entry_pauses(tmp_path: Path, db: RunDb) -> None:
     p = policy(tmp_path, db)
     p._scratch = TurnScratch(turn=8, race_entered=True)
     with pytest.raises(PauseRequested, match="race day"):  # a race day after an entry: the entry did not start the race
+        p.next(obs(Screen.RACE_DAY), ctx(career, 8))
+
+
+# --- the back-out loop guard (old UmaBot home.py race_backouts) -------------------------------------------------------
+
+
+def test_race_list_backed_out_twice_in_a_turn_pauses(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="fans", race=None, place=None, fans=5000))
+    p = policy(tmp_path, db, race_list=lambda f: lst(G1_MILE, fans=5200))
+    assert p.next(obs(Screen.RACE_LIST), ctx(career, 8)) == Do("back_races")
+    with pytest.raises(PauseRequested, match="backed out"):
+        p.next(obs(Screen.RACE_LIST), ctx(career, 8))
+    assert p.next(obs(Screen.RACE_LIST), ctx(career, 9)) == Do("back_races")  # a new turn starts afresh
+
+
+def test_race_day_after_backing_out_pauses(tmp_path: Path, db: RunDb) -> None:
+    # a race day's race is mandatory: Back from its list lands on the race day again, which opens the list again
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="fans", race=None, place=None, fans=5000))
+    p = policy(tmp_path, db, race_list=lambda f: lst(G1_MILE, fans=5200))
+    assert p.next(obs(Screen.RACE_DAY), ctx(career, 8)) == Do("race_day")
+    assert p.next(obs(Screen.RACE_LIST), ctx(career, 8)) == Do("back_races")
+    with pytest.raises(PauseRequested, match="race day"):
         p.next(obs(Screen.RACE_DAY), ctx(career, 8))

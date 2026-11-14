@@ -1,7 +1,9 @@
 """Goal races and fan goals (M4.1 Task 11; rule GC-RACE-02, plan ruling 1).
 
-`GoalPlanner` answers three questions from what the screens showed:
+`GoalPlanner` answers four questions from what the screens showed:
 - is the selected race on the list the goal's race (`name_matches`);
+- which row on the list is the goal's race, and how that is known (`goal_choice`: the Goal ribbon, the banner name,
+  or the URA Finale's EX badge);
 - is it time to look at the race list for a fan goal (`needs_fan_check`);
 - which race, if any, earns the missing fans (`fan_race`, `fan_choice`).
 
@@ -12,6 +14,7 @@ grades' order and the trainee's aptitudes from the trainee plan.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
 from rapidfuzz import fuzz
 
@@ -28,6 +31,16 @@ APTITUDE_ORDER = "SABCDEFG"  # best first
 GRADE_RANK: dict[Grade, int] = {"EX": 7, "G1": 6, "G2": 5, "G3": 4, "OP": 3, "Pre-OP": 2, "Debut": 1, "Maiden": 0}
 SURFACE_KEY = {"turf": "Turf", "dirt": "Dirt"}
 DISTANCE_KEY = {"sprint": "Sprint", "mile": "Mile", "medium": "Medium", "long": "Long"}
+
+
+GoalHow = Literal["ribbon", "name", "finale"]
+
+
+@dataclass(frozen=True)
+class GoalPick:
+    row: RaceRow
+    index: int  # 1-based position among the pickable rows: the graph's `race_row_<index>`
+    how: GoalHow  # what on the screen says this row is the goal's race
 
 
 @dataclass(frozen=True)
@@ -49,9 +62,40 @@ class GoalPlanner:
             return False
         if read.selected_row.goal:
             return True
-        if not read.selected_name:
+        return self._same_race(goal.race, read.selected_name)
+
+    def goal_choice(self, goal: Goal, read: RaceListRead) -> GoalPick | None:
+        """The row that is the goal's race, or None when nothing on the screen says which.
+
+        Adapted from the owner's old UmaBot (uma_ref/own/umabot @ 68f5fb9) uma_bot/game/decide/races.py `choose_race`,
+        lines 44-55: the goal race by its tag; else by the goal line's race name (here the banner title, as rows carry
+        no name); else, for a finale goal, the finale's race. The old bot took any race from turn 73 on; here only a
+        single EX row counts (EX is the URA Finale's own grade) and only when the goal line names a Finale.
+        Two Goal ribbons is a misread (the game draws one): None, so the flow pauses rather than picks one."""
+        if goal.kind != "race" or goal.race is None:
+            return None
+        rows = list(enumerate(read.rows, start=1))
+        ribbons = [(i, r) for i, r in rows if r.goal]
+        if len(ribbons) > 1:
+            return None
+        if ribbons:
+            i, r = ribbons[0]
+            return GoalPick(r, i, "ribbon")
+        if "finale" in goal.race.lower():
+            ex = [(i, r) for i, r in rows if r.grade == "EX"]
+            if len(ex) == 1:
+                i, r = ex[0]
+                return GoalPick(r, i, "finale")
+        if self._same_race(goal.race, read.selected_name):
+            i, r = next((i, r) for i, r in rows if r.selected)
+            return GoalPick(r, i, "name")
+        return None
+
+    def _same_race(self, goal_race: str, name: str) -> bool:
+        """The goal line's race and a banner title name the same race (lower case, rapidfuzz ratio)."""
+        if not name:
             return False
-        return fuzz.ratio(goal.race.lower(), read.selected_name.lower()) >= self.weights.name_match_min
+        return fuzz.ratio(goal_race.lower(), name.lower()) >= self.weights.name_match_min
 
     def needs_fan_check(self, goal: Goal | None, state: TurnState, memory: CareerMemory) -> bool:
         """A fan goal not yet seen met, with at most `fan_check_turns` turns left to its deadline."""

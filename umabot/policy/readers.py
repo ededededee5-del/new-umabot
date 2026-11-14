@@ -19,7 +19,7 @@ from umabot.perception.readers.career_rank import read_career_rank
 from umabot.perception.readers.concert import read_concert_result
 from umabot.perception.readers.event import read_choice_labels, read_event, read_skip_quick
 from umabot.perception.readers.goal import parse_goal
-from umabot.perception.readers.race_list import read_race_list
+from umabot.perception.readers.race_list import read_banner_name, read_race_list
 from umabot.perception.readers.training import read_facility
 from umabot.perception.readers.turn import read_turn
 
@@ -52,6 +52,8 @@ class CareerReaders:
     concert_turn: Callable[[Frame], ConcertTurn] = field(default_factory=lambda: not_built("concert_turn"))
     concert_result: Callable[[Frame], str] = field(default_factory=lambda: not_built("concert_result"))
     career_rank: Callable[[Frame], CareerRank] = field(default_factory=lambda: not_built("career_rank"))
+    # the race list's banner title (multi-line OCR, 3-6 s): read only when no Goal ribbon names the goal race
+    race_name: Callable[[Frame], str] = field(default_factory=lambda: not_built("race_name"))
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
@@ -103,6 +105,9 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         except ValueError as e:
             raise Unsure("career_rank", f"the rank screen read failed its checks: {e}") from e
 
+    def race_name(frame: Frame) -> str:
+        return read_banner_name(frame, ocr)
+
     return CareerReaders(
         turn_state=turn_state,
         facility=facility,
@@ -114,4 +119,5 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         concert_turn=concert_turn,
         concert_result=concert_result,
         career_rank=career_rank,
+        race_name=race_name,
     )

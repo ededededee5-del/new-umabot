@@ -37,6 +37,9 @@ class TurnScratch:
     failures: Counter[str] = field(default_factory=Counter)  # recoveries per edge this turn
     race_entered: bool = False
     fan_checked: bool = False
+    race_backouts: int = 0  # Back taps on the race list this turn (a second one would loop: the flow pauses)
+    race_names: dict[int, str] = field(default_factory=dict)  # race row (1-based) -> its banner title, as read
+    name_unsure: int = 0  # banner title reads refused in a row
     no_recreation: bool = False
     expect: str | None = None  # the facility just selected (the reader checks the banner says so)
     unsure: int = 0  # facility reads refused in a row
