@@ -531,9 +531,11 @@ def run_cmd(
     config: ConfigOpt = DEFAULT_CONFIG,
 ) -> None:
     """Play. Without --trainee (M3): go to the Career turn screen and hold there, recording the turn. With --trainee
-    CARD: the career policy plays that trainee's career (--live; without it shadow mode, not built yet). An unknown,
-    unused or ambiguous card is refused before anything opens. Exit codes: 0 done, 3 paused (the owner is notified;
-    continue with --resume), 4 the owner moved the mouse, 5 the stop key, 1 refused or crashed."""
+    CARD: the career policy plays that trainee's career (--live); without --live it is shadow mode: the policy decides
+    on the live window and logs what it would do (decisions with shadow = 1), and sends no input at all. An unknown,
+    unused or ambiguous card is refused before anything opens. Exit codes: 0 done (shadow: stopped with the stop key),
+    3 paused (the owner is notified; continue with --resume), 4 the owner moved the mouse, 5 the stop key, 1 refused
+    or crashed."""
     cfg, lf = _bot_options(config, live, fault)
     if trainee is None:
         _bot_command(
@@ -544,11 +546,111 @@ def run_cmd(
     except (TraineeError, OSError, ValueError) as e:
         _refuse(f"can't play {trainee!r}: {e}")
     if not live:
-        _refuse("shadow mode (--trainee without --live) is not built yet; add --live to play the career")
+        _shadow_live(cfg, plan, config)
     _bot_command(
         None, cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=lf, note="run", trainee=plan,
         config_file=config,
     )  # fmt: skip
+
+
+def _templates_dir(cfg: UmabotConfig) -> Path:
+    return cfg.paths.templates_dir if cfg.paths.templates_dir.is_absolute() else ROOT / cfg.paths.templates_dir
+
+
+def _shadow_live(cfg: UmabotConfig, plan: TraineePlan, config_file: Path) -> NoReturn:
+    """`run --trainee CARD` without --live: the career policy decides on the live window and sends nothing (the
+    session is opened without input; the loop only reads frames). Its decisions go to the main run DB with shadow = 1,
+    on a career row noted `shadow` that is ended when the run stops, so a later `--resume` never picks it up."""
+    from umabot.navigation.dialogs import DialogRegistry
+    from umabot.policy.shadow import ShadowLoop
+
+    run = new_run(_runs_dir(cfg))
+    log = _run_log(run)
+    log(f"umabot run: run {run.run_id} (SHADOW: no input is sent) for {plan.card}")
+    _ensure_game(cfg, False, Heartbeat(run.dir / "heartbeat.json", log=log), log)  # a shadow run never launches it
+    session = _session(cfg, live=False)
+    try:
+        lib = session.actor.lib
+        ocr = session.actor.ocr if isinstance(session.actor.ocr, Ocr) else Ocr()
+        registry = DialogRegistry.load(wiring.DIALOGS_YAML, lib.names(), log=log)
+        perception = wiring.real_perception(cfg, lib, registry, ocr)
+        db = RunDb(_run_db(cfg))
+        try:
+            career = db.open_career("shadow")
+            try:
+                policy = wiring.career_policy(
+                    cfg, db, run, plan, lib, ocr, shadow=True, log=log, config_file=config_file
+                )
+                loop = ShadowLoop(
+                    session.device,
+                    perception,
+                    policy,
+                    career,
+                    cfg.nav,
+                    time.monotonic,
+                    time.sleep,
+                    session.stopped,
+                    log,
+                )
+                n = loop.run()
+            finally:
+                db.end_career(career)
+        finally:
+            db.close()
+    finally:
+        session.close()
+    log(f"shadow: {n} decision{'s' if n != 1 else ''} logged; stopped")
+    raise typer.Exit(0)
+
+
+@app.command()
+def shadow(
+    session: Annotated[str, typer.Argument(help="A dev session in datasets/ (golden sessions are refused)")],
+    trainee: Annotated[str, typer.Option("--trainee", help="The trainee card the career policy plays")],
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Run the career policy over a recorded session, in shadow mode: one decision per beat, on the verified labels
+    and the real turn reader, nothing sent. Decisions go to <run>/shadow.sqlite, never the main run DB. Prints one
+    line per beat and `turn beats N, decided N, refused N` (Career turn beats only). Exits 0 only when every Career
+    turn beat has a decision row."""
+    from umabot.navigation.beats import read_dev_sessions
+    from umabot.navigation.dialogs import DialogRegistry
+    from umabot.navigation.oracle import dev_images
+    from umabot.perception.match.templates import TemplateLibrary
+    from umabot.policy.shadow import shadow_session
+
+    cfg = _load(config)
+    try:
+        plan = find_plan(load_plans(), trainee)
+    except (TraineeError, OSError, ValueError) as e:
+        _refuse(f"can't play {trainee!r}: {e}")
+    root = DATASETS_DIR_OVERRIDE or ROOT / "datasets"
+    try:  # both refuse a session that isn't dev, before any label or frame is read
+        records = read_dev_sessions(root, [session])
+        image = dev_images(root, [session])
+    except (OSError, ValueError) as e:
+        _refuse(f"can't shadow {session}: {e}")
+    lib = TemplateLibrary(_templates_dir(cfg))
+    ocr = Ocr()
+    registry = DialogRegistry.load(wiring.DIALOGS_YAML, lib.names(), log=typer.echo)
+    run = new_run(_runs_dir(cfg))
+    log = _run_log(run)
+    db = RunDb(run.dir / "shadow.sqlite")
+    try:
+        career = db.open_career("shadow")
+        policy = wiring.career_policy(cfg, db, run, plan, lib, ocr, shadow=True, log=log, config_file=config)
+        steps = shadow_session(records, session, image, policy, policy.readers, registry, career)
+    finally:
+        db.close()
+    for s in steps:
+        where = s.screen if s.dialog is None else f"{s.screen}/{s.dialog}"
+        what = s.step if s.refused is None else f"refused: {s.refused}"
+        typer.echo(f"{s.frame} {where} turn {s.turn}: {what}")
+    turn_beats = [s for s in steps if s.screen == Screen.CAREER_TURN.value and s.dialog is None]
+    decided = sum(s.decision_seq is not None for s in turn_beats)
+    refused = sum(s.refused is not None for s in turn_beats)
+    typer.echo(f"{session}: turn beats {len(turn_beats)}, decided {decided}, refused {refused}; db {db.path}")
+    raise typer.Exit(0 if decided == len(turn_beats) else 1)
 
 
 @app.command()

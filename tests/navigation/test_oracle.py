@@ -12,6 +12,7 @@ import pytest
 from tests.device import replay_script as rs
 from tests.device.replay_script import game, settle
 from umabot.core.geometry import Rect, Viewport
+from umabot.core.state import TurnState
 from umabot.device.port import Frame
 from umabot.device.replay import FrameLabel, ReplayGame
 from umabot.navigation.navigator import Perception
@@ -78,6 +79,30 @@ def test_oracle_names_no_dialog_the_registry_lacks() -> None:
     p = oracle_perception(g, reg)
     f = g.frame()
     assert p.classify(f) == ScreenGuess(S.DIALOG, 1.0) and p.identify(f, p.classify(f)) is None
+
+
+def test_oracle_hands_on_a_turn_state_reader_when_given_one() -> None:
+    """M4 shadow/replay runs: the policy needs the whole TurnState, which the labels can't give."""
+    from tests.policy.states import turn_state
+
+    g = game(start="turn1")
+    reg = rs.registry(rs._tmp())
+    assert oracle_perception(g, reg).turn_state is None
+    p = oracle_perception(g, reg, turn_state=lambda f: turn_state(turn=10))
+    settle(g)
+    assert p.turn_state is not None and p.turn_state(g.frame()).turn == 10
+    calls: list[int] = []
+
+    def reader(f: Frame) -> TurnState:
+        calls.append(1)
+        return turn_state(turn=10)
+
+    cached = CachedPerception(oracle_perception(g, reg, turn_state=reader))
+    assert cached.turn_state is not None
+    cached.turn_state(g.frame())
+    cached.turn_state(g.frame())
+    assert len(calls) == 1
+    assert CachedPerception(oracle_perception(g, reg)).turn_state is None
 
 
 # --- labels from the dataset -----------------------------------------------------------------------------------------
