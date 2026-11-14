@@ -166,6 +166,33 @@ def test_find_searches_a_given_box_instead_of_the_default(synthetic: tuple[Templ
     assert lib.find(frame, "patch", search=(100, 100, 140, 110)) is None
 
 
+def test_max_mean_refuses_a_match_brighter_than_its_cap(tmp_path: Path) -> None:
+    # A greyed button and its active twin have the same shapes; normalised matching scores both ~0.99. `max_mean`
+    # caps the matched box's mean grey level (0..255).
+    frame = noise(6) // 2  # dim
+    patch = (noise(7)[:30, :40] // 2).astype(np.uint8)
+    frame[300:330, 500:540] = patch
+    lib_dir = tmp_path / "lib"
+    write_template(lib_dir, "dim", frame, (500, 300, 40, 30), pad=40)
+    toml = lib_dir / "templates.toml"
+    toml.write_text(toml.read_text(encoding="utf-8") + "max_mean = 100\n", encoding="utf-8")
+    lib = TemplateLibrary(lib_dir)
+    assert lib.find(frame, "dim") is not None and lib.find_fast(frame, "dim") is not None
+    bright = frame.copy()
+    bright[300:330, 500:540] = patch + 120  # the same shapes, brighter
+    assert (
+        lib.find(bright, "dim") is None and lib.find_fast(bright, "dim") is None and lib.find_all(bright, "dim") == []
+    )
+
+
+def test_greyed_infirmary_templates_never_match_the_active_button() -> None:
+    lib = TemplateLibrary(LIB)
+    active = cv2.imread(str(ROOT / "tests" / "fixtures" / "infirmary" / "golden-b-7711fcbd06e4-active.png"))
+    greyed = cv2.imread(str(FIXTURES / "career_turn" / "fs-20261112-195119-792.png"))
+    assert lib.find(active, "infirmary_off") is None and lib.find(active, "infirmary_off_summer") is None
+    assert lib.find(greyed, "infirmary_off") is not None
+
+
 def test_find_returns_none_when_absent(synthetic: tuple[TemplateLibrary, np.ndarray]) -> None:
     lib, _ = synthetic
     assert lib.find(noise(4), "patch") is None

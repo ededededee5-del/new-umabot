@@ -115,7 +115,18 @@ class TemplateLibrary:
         if best < self.meta[name]["threshold"]:
             return None
         h, w = self._image(name).shape
-        return Match(name, float(best), (sx + x, sy + y, w, h))
+        box = (sx + x, sy + y, w, h)
+        return Match(name, float(best), box) if self._bright_ok(frame, name, box) else None
+
+    def _bright_ok(self, frame: np.ndarray, name: str, box: tuple[int, int, int, int]) -> bool:
+        """A template's optional `max_mean`: the matched box's mean grey level (0..255) must not be above it. Matching
+        is brightness-normalised, so a greyed button and its active twin both score ~0.99 (the Infirmary button,
+        replay gate 2026-11-13); brightness tells them apart."""
+        cap = self.meta[name].get("max_mean")
+        if cap is None:
+            return True
+        x, y, w, h = box
+        return float(_gray(to_reference(frame))[y : y + h, x : x + w].mean()) <= float(cap)
 
     def find_fast(self, frame: np.ndarray, name: str) -> Match | None:
         """`find` in the template's own search box; coarse-to-fine for a template with a `coarse` entry (module
@@ -156,7 +167,8 @@ class TemplateLibrary:
         score, ny, nx = best
         if score < self.meta[name]["threshold"]:
             return None
-        return Match(name, score, (sx - nx, sy - ny, w, h))
+        box = (sx - nx, sy - ny, w, h)
+        return Match(name, score, box) if self._bright_ok(frame, name, box) else None
 
     def find_all(self, frame: np.ndarray, name: str, max_hits: int = 10) -> list[Match]:
         scores, sx, sy = self._scores(frame, name)
@@ -168,7 +180,7 @@ class TemplateLibrary:
         hits: list[Match] = []
         for i in order:
             box = (sx + int(xs[i]), sy + int(ys[i]), w, h)
-            if all(_iou(box, m.box) <= DUPLICATE_IOU for m in hits):
+            if all(_iou(box, m.box) <= DUPLICATE_IOU for m in hits) and self._bright_ok(frame, name, box):
                 hits.append(Match(name, float(scores[ys[i], xs[i]]), box))
                 if len(hits) >= max_hits:
                     break
