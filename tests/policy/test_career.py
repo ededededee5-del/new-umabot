@@ -198,8 +198,11 @@ def test_no_flow_for_screen_pauses_with_frame(tmp_path: Path, db: RunDb) -> None
 
 def test_unknown_dialog_without_flow_pauses(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
-    with pytest.raises(PauseRequested, match="no flow for dialog rest_confirm"):
-        make_policy(tmp_path, db).next(obs(Screen.DIALOG, REST_CONFIRM), ctx(career, 8, opened="rest_confirm"))
+    race_entry = DialogRegistry.load(ROOT / "config" / "dialogs.yaml", LIB.names(), log=lambda s: None).get(
+        "race_entry"
+    )
+    with pytest.raises(PauseRequested, match="no flow for dialog race_entry"):  # Task 11 gives it a flow
+        make_policy(tmp_path, db).next(obs(Screen.DIALOG, race_entry), ctx(career, 8, opened="race_entry"))
 
 
 def test_dialog_goes_to_its_flow(tmp_path: Path, db: RunDb) -> None:

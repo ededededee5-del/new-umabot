@@ -38,6 +38,8 @@ class TurnScratch:
     race_entered: bool = False
     fan_checked: bool = False
     no_recreation: bool = False
+    expect: str | None = None  # the facility just selected (the reader checks the banner says so)
+    unsure: int = 0  # facility reads refused in a row
 
 
 @dataclass

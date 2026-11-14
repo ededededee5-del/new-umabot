@@ -17,7 +17,8 @@ from umabot.perception.classify.screens import Screen
 from umabot.policy.decisions import DecisionLog
 from umabot.policy.flows.base import Flow, FlowContext, TurnScratch, pause_at
 from umabot.policy.flows.nav import NavFlow
-from umabot.policy.flows.turn import TurnFlow
+from umabot.policy.flows.train_scan import TrainScanFlow
+from umabot.policy.flows.turn import DIALOG_ACTION, ConfirmFlow, TurnFlow
 from umabot.policy.memory import MemoryMismatch, MemoryStore
 from umabot.policy.readers import CareerReaders
 from umabot.policy.scenarios.base import ScenarioPolicy
@@ -32,11 +33,17 @@ def default_flows() -> dict[Screen, Flow]:
     nav = NavFlow()
     return {
         Screen.CAREER_TURN: TurnFlow(),
+        Screen.TRAINING_PREVIEW: TrainScanFlow(),
         Screen.TITLE: nav,
         Screen.HOME: nav,
         Screen.CONTINUE_CAREER: nav,
         Screen.LOADING: nav,
     }
+
+
+def default_dialog_flows() -> dict[str, Flow]:
+    confirm = ConfirmFlow()
+    return dict.fromkeys(DIALOG_ACTION, confirm)
 
 
 class CareerPolicy:
@@ -66,7 +73,7 @@ class CareerPolicy:
         self.run_dir = Path(run_dir)
         self.shadow = shadow
         self.flows: Mapping[Screen, Flow] = default_flows() if flows is None else flows
-        self.dialog_flows: Mapping[str, Flow] = {} if dialog_flows is None else dialog_flows
+        self.dialog_flows: Mapping[str, Flow] = default_dialog_flows() if dialog_flows is None else dialog_flows
         self.config_hash = config_hash
         self.playbook_commit = playbook_commit
         self.log = log

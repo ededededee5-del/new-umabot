@@ -1,16 +1,37 @@
-"""The Career turn screen (M4.0 form): take a gate if one applies, otherwise open Training to scan it.
+"""The Career turn screen and the confirm dialogs of the turn's actions (M4 Task 9).
 
-Task 9 completes it: the scan, the scorer and the training itself.
+`TurnFlow` takes a gate if one applies, otherwise opens Training so `TrainScanFlow` can scan and decide. When a
+decision already exists for the turn (made in an earlier visit) it carries the decision out. It decides from the
+screen plus the scratch and memory, never from "what I sent last", so a resume or a recovery repeats nothing.
+`ConfirmFlow` answers the commit dialogs: Confirm only the one the decision asked for, Cancel any other.
 """
 
 from __future__ import annotations
 
+from umabot.core.state import TurnState
 from umabot.navigation.navigator import Observation
 from umabot.perception.readers.base import Unsure
 from umabot.policy.flows.base import FlowContext, pause
-from umabot.supervisor.bot import Do, Step
+from umabot.policy.scenarios.base import ScenarioState
+from umabot.policy.types import Candidate, TurnDecision
+from umabot.supervisor.bot import Cancel, Confirm, Do, Step
 
 GATE_EDGES = ("rest", "recreation", "rest_recreation", "infirmary")  # a gate's action kind is its graph edge's id
+NO_RECREATION_RULE = "M4-NO-RECREATION"  # Recreation opened a dialog nobody knows (plan ruling 6): Rest instead
+# the dialog each action opens -> the action it belongs to, and the memory counter a confirmed one bumps
+DIALOG_ACTION = {
+    "rest_confirm": "rest",
+    "recreation_confirm": "recreation",
+    "rest_recreation_confirm": "rest_recreation",
+    "infirmary_confirm": "infirmary",
+}
+ACTION_COUNTER = {
+    "rest": "rests_used",
+    "rest_recreation": "rests_used",  # the camp's merged button is the Rest (GC-ENERGY-04)
+    "recreation": "recreations_used",
+    "infirmary": "infirmary_used",
+}
+UNREGISTERED_RECREATION = "unregistered_dialog:recreation"
 
 
 class TurnFlow:
@@ -19,24 +40,71 @@ class TurnFlow:
         if state is None:
             pause(fx, obs, "no turn state: the turn screen was not read")
         fx.scratch.state = state
+        if fx.store.memory.last_state != state:
+            fx.store.update(last_state=state)
         try:
             st = fx.scenario.scenario_state(state)
         except Unsure as e:
             pause(fx, obs, f"turn {state.turn}: the scenario state is unsure: {e}")
-        inputs: dict[str, object] = {
-            "energy": state.energy,
-            "mood": int(state.mood),
-            "infirmary_active": state.infirmary_active,
-            "phase": st.phase,
-            "camp": st.camp,
-        }
-        decision = fx.scenario.gates(state, st, fx.store.memory)
+        inputs = _inputs(state, st)
+        if fx.ctx.recovered == UNREGISTERED_RECREATION:
+            fx.scratch.no_recreation = True
+        decision = fx.scratch.decision
         if decision is None:
-            fx.decisions.write(state.turn, obs.screen.value, layer="gate", chosen="scan", inputs=inputs)
-            return Do("open_training")
-        edge = decision.chosen.kind
-        if edge not in GATE_EDGES:
-            pause(fx, obs, f"turn {state.turn}: the gate chose {decision.chosen.key}, which this flow can't take")
-        fx.scratch.decision = decision
-        fx.decisions.write(state.turn, obs.screen.value, decision, inputs=inputs)
-        return Do(edge)
+            decision = fx.scenario.gates(state, st, fx.store.memory)
+            if decision is None:
+                fx.decisions.write(state.turn, obs.screen.value, layer="gate", chosen="scan", inputs=inputs)
+                fx.scratch.expect = None
+                return Do("open_training")
+            fx.scratch.decision = decision
+            fx.decisions.write(state.turn, obs.screen.value, decision, inputs=inputs)
+        if decision.chosen.kind == "recreation" and fx.scratch.no_recreation:
+            decision = _rest_instead(st)
+            fx.scratch.decision = decision
+            fx.decisions.write(state.turn, obs.screen.value, decision, inputs=inputs)
+        return _carry_out(decision, st, obs, fx)
+
+
+def _inputs(state: TurnState, st: ScenarioState) -> dict[str, object]:
+    return {
+        "energy": state.energy,
+        "mood": int(state.mood),
+        "infirmary_active": state.infirmary_active,
+        "phase": st.phase,
+        "camp": st.camp,
+    }
+
+
+def _rest_instead(st: ScenarioState) -> TurnDecision:
+    c = Candidate(kind="rest_recreation" if st.camp else "rest", rules=(NO_RECREATION_RULE,))
+    return TurnDecision(chosen=c, layer="gate", candidates=(c,), rules=c.rules)
+
+
+def _carry_out(decision: TurnDecision, st: ScenarioState, obs: Observation, fx: FlowContext) -> Step:
+    kind = decision.chosen.kind
+    if kind == "train":
+        fx.scratch.expect = None
+        return Do("open_training")
+    if kind == "rest":
+        return Do("rest_recreation" if st.camp else "rest")
+    if kind in GATE_EDGES:
+        return Do(kind)
+    pause(fx, obs, f"turn {fx.scratch.turn}: the decision {decision.chosen.key} can't be carried out by this flow")
+
+
+class ConfirmFlow:
+    """A commit dialog of the turn: Confirm when it is the one the decision asked for, otherwise Cancel."""
+
+    def step(self, obs: Observation, fx: FlowContext) -> Step:
+        assert obs.dialog is not None
+        action = DIALOG_ACTION.get(obs.dialog.id)
+        decision = fx.scratch.decision
+        if action is None or decision is None or not _asked_for(decision.chosen.kind, action):
+            return Cancel()
+        fx.store.bump(ACTION_COUNTER[action])
+        return Confirm()
+
+
+def _asked_for(kind: str, action: str) -> bool:
+    """A `rest` decision is taken on the camp's merged button too (`rest_recreation`)."""
+    return kind == action or (kind == "rest" and action == "rest_recreation")
