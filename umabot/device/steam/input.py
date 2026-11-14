@@ -144,7 +144,7 @@ class SendInputMouse:
         w, h = self.sender.screen_size()
         m = self.safety.failsafe_corner_px
         if (x <= m or x >= w - 1 - m) and (y <= m or y >= h - 1 - m):
-            raise StopRequested("failsafe corner")
+            raise StopRequested(f"failsafe corner (the cursor is at {x},{y})")
 
     def _check_owner(self, x: int, y: int) -> None:
         if self._last_cursor is None:

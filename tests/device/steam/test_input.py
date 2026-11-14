@@ -68,7 +68,8 @@ def test_click_sends_at_the_screen_point() -> None:
 
 def test_corner_failsafe_stops() -> None:
     sender = FakeSender(cursor=(0, 0))
-    with pytest.raises(StopRequested):
+    # Live soak 2026-11-14: a failsafe stop with the cursor found at (0, 1079) and no one at the PC; say where it was.
+    with pytest.raises(StopRequested, match=r"failsafe corner \(the cursor is at 0,0\)"):
         mouse(sender).click((960, 540), "x")
     assert sender.clicks == []
 
