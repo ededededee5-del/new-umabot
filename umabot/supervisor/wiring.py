@@ -59,7 +59,10 @@ def real_perception(cfg: UmabotConfig, lib: TemplateLibrary, registry: DialogReg
         except ValueError as e:  # pydantic's ValidationError: the read values are impossible together
             raise Unsure("turn", f"the turn screen read failed its checks: {e}") from e
 
-    return Perception(classify=classify_fn, identify=identify, selected=selected, turn=turn)
+    def busy(frame: Frame) -> bool:  # R17: the "Connecting" badge is up
+        return "connecting" in lib.meta and lib.find(frame.image, "connecting") is not None
+
+    return Perception(classify=classify_fn, identify=identify, selected=selected, turn=turn, busy=busy)
 
 
 def _no_reconnect() -> None:

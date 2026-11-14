@@ -42,9 +42,10 @@ def test_real_graph_loads() -> None:
 def test_needs_policy_and_commit_edges() -> None:
     assert GRAPH.needs_policy == frozenset({Screen.EVENT_CHOICE, Screen.CONCERT})
     # The graph's own commits; the rest (rest, race entry, lessons, skills, concerts) commit in the registry's confirm.
-    assert {e.id for e in GRAPH.edges if e.commit} == {"train", "choose_top"}
+    choices = {f"choose_{n}" for n in range(2, 6)}
+    assert {e.id for e in GRAPH.edges if e.commit} == {"train", "choose_top"} | choices
     # Every commit click goes through Actor.confirm (umabot-dev skill: the full carat check), and nothing else does.
-    assert {e.id for e in GRAPH.edges if e.confirm} == {"train", "choose_top"}
+    assert {e.id for e in GRAPH.edges if e.confirm} == {"train", "choose_top"} | choices
 
 
 def test_every_opened_dialog_is_registered_where_the_edge_lands() -> None:
@@ -230,6 +231,53 @@ def test_advance_event_watches_the_text_box() -> None:
     x, y, w, h = edge.change_region
     tap = edge.action.at if isinstance(edge.action, Tap) else None
     assert tap is not None and x <= tap[0] <= x + w and y <= tap[1] <= y + h  # the tap lands in the box it watches
+
+
+def test_event_choices_and_the_effects_button() -> None:  # Task 7 (M4.1)
+    top = GRAPH.edge("choose_top")
+    for n in range(2, 6):
+        e = GRAPH.edge(f"choose_{n}")
+        assert e.action == Tap(template="choice_row", index=n)
+        assert (e.src, e.dst, e.timeout_s) == (top.src, top.dst, top.timeout_s)
+        assert e.commit and e.confirm and e.guard is None
+    show = GRAPH.edge("show_effects")
+    assert show.src is Screen.EVENT_CHOICE and show.dst == (Screen.EVENT_CHOICE,)
+    assert show.action == Tap(template="effects_button") and show.change and not show.commit and not show.confirm
+    assert not GRAPH.path(Screen.EVENT_CHOICE, Screen.CAREER_TURN)  # a choice is still the policy's call
+
+
+def test_no_escape_after_a_race_screen_the_bot_has_not_seen() -> None:
+    """Review Focus 4 / ruling 3: a lost goal race shows a screen with no frame; recovery's Escape could decline the
+    retry. These two edges pause on an uncatalogued screen instead."""
+    assert {e.id for e in GRAPH.edges if e.on_unknown == "pause"} == {"view_results", "tap_placing"}
+
+
+# Fixture frames that show the "Connecting" badge (found by the template, then checked by eye: 2026-11-14).
+CONNECTING_FRAMES = {
+    "overlays/connecting/golden-c-038486924a92.png",
+    "readers/training/golden-b-2bd1364e28d2.png",
+    "screens/event_dialogue/golden-f-98ce0a96bcce.png",
+    "screens/event_dialogue/golden-b-d7ead313e1ea.png",
+    "screens/event_dialogue/golden-e-d7023aa8e967.png",
+    "screens/event_dialogue/golden-c-2ea49810e686.png",
+    "screens/event_choice/golden-b-a87b16389025.png",
+    "screens/transition/dev-a-c758cb3c6bb2.png",
+    "screens/event_dialogue/golden-b-4d3589c67416.png",
+}
+
+
+def test_connecting_template_on_its_frames_only() -> None:  # Task 7 (M4.1), R17
+    assert "connecting" in LIB.meta
+    threshold = LIB.meta["connecting"]["threshold"]
+    for p in sorted(FIXTURES.glob("*/*/*.png")):
+        rel = p.relative_to(FIXTURES).as_posix()
+        img = cv2.imread(str(p))
+        assert img is not None, p
+        s = score(reference_gray(img), "connecting")
+        if rel in CONNECTING_FRAMES:
+            assert s >= threshold and LIB.find(img, "connecting") is not None, (rel, s)
+        else:
+            assert s <= ELSEWHERE_MAX, (rel, s)
 
 
 def test_race_and_lesson_buttons_check_for_their_padlock() -> None:

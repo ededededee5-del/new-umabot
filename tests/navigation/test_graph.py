@@ -295,3 +295,56 @@ def test_change_region_needs_a_change_edge_inside_the_frame(tmp_path: Path) -> N
 
     with pytest.raises(GraphError, match=r"open_skills.*outside"):
         ScreenGraph.load(variant(tmp_path, outside), screens=SMALL)
+
+
+# --- Task 7 (M4.1): indexed taps and on_unknown ---------------------------------------------------------------------
+
+
+def test_index_needs_a_template() -> None:
+    with pytest.raises(ValueError, match="index needs a template"):
+        Tap(at=(1, 2), index=2)
+    with pytest.raises(ValueError, match="index needs a template"):
+        Tap(facility="speed", index=2)
+    assert Tap(template="choice_row", index=2).index == 2 and Tap(template="choice_row").index is None
+
+
+def test_index_and_top_rejected() -> None:
+    with pytest.raises(ValueError, match="index"):
+        Tap(template="choice_row", pick="top", index=2)
+
+
+@pytest.mark.parametrize("bad", [0, 6, -1])
+def test_index_is_one_to_five(bad: int) -> None:
+    with pytest.raises(ValueError, match="index"):
+        Tap(template="choice_row", index=bad)
+
+
+def test_index_in_a_graph_file_names_the_edge(tmp_path: Path) -> None:
+    def bad(data: dict[str, Any]) -> None:
+        edge_of(data, "choose_top")["tap"] = {"template": "choice_row", "pick": "top", "index": 2}
+
+    with pytest.raises(GraphError, match=r"choose_top.*index"):
+        ScreenGraph.load(variant(tmp_path, bad), TEMPLATES, screens=SMALL)
+
+    def good(data: dict[str, Any]) -> None:
+        edge_of(data, "choose_top")["tap"] = {"template": "choice_row", "index": 2}
+
+    g = ScreenGraph.load(variant(tmp_path, good), TEMPLATES, screens=SMALL)
+    assert g.edge("choose_top").action == Tap(template="choice_row", index=2)
+
+
+def test_on_unknown_recover_is_default(tmp_path: Path) -> None:
+    g = small()
+    assert all(e.on_unknown == "recover" for e in g.edges)
+
+    def pause(data: dict[str, Any]) -> None:
+        edge_of(data, "open_skills")["on_unknown"] = "pause"
+
+    paused = ScreenGraph.load(variant(tmp_path, pause), TEMPLATES, screens=SMALL)
+    assert paused.edge("open_skills").on_unknown == "pause"
+
+    def bad(data: dict[str, Any]) -> None:
+        edge_of(data, "open_skills")["on_unknown"] = "ignore"
+
+    with pytest.raises(GraphError, match=r"open_skills.*on_unknown"):
+        ScreenGraph.load(variant(tmp_path, bad), TEMPLATES, screens=SMALL)

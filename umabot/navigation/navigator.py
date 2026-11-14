@@ -87,6 +87,9 @@ class Perception:
     identify: Callable[[Frame, ScreenGuess], DialogSpec | None]
     selected: Callable[[Frame], str]  # the selected training facility (speed, stamina, power, guts, wit)
     turn: Callable[[Frame], int]
+    # The game says "Connecting" (R17): the frame is never acted on, isn't still, and doesn't count toward
+    # `unknown_still_s`; the wait goes on until the badge is gone or the edge's own timeout.
+    busy: Callable[[Frame], bool] = lambda f: False
 
 
 @dataclass(frozen=True)
@@ -350,12 +353,14 @@ class Navigator:
         keep: Ours | None = None,
         keep_max_s: float = 0.0,
         frozen: Frozen | None = None,
+        pause_unknown: str | None = None,
     ) -> Observation:
         """Poll until a still observation satisfies `arrived`, handling interrupts; `_TimedOut` at `timeout_s`.
         `ours` marks extra dialogs (besides the one this run opened) that are arrivals, not interrupts. `sent` is a
         dialog input the caller just sent (cancel), so the same dialog isn't hit again too soon. A frame `keep` accepts
         starts the timeout again from that frame, up to `keep_max_s` after the wait began. `frozen` carries the frozen
-        check over from an earlier wait (an edge's re-send)."""
+        check over from an earlier wait (an edge's re-send). `pause_unknown` names an edge whose `on_unknown` is
+        "pause": an unknown or unnamed dialog frame then raises `PauseRequested` (frame saved, nothing sent)."""
         cfg = self.cfg
         begun = self.clock()
         deadline = begun + timeout_s
@@ -369,6 +374,13 @@ class Navigator:
             f = self.device.frame()
             if self._before_settle(f):  # captured before the last input could show: never decide on it
                 self.on_tick(last)
+            elif self.perception.busy(f):  # "Connecting": not still, not unknown, not frozen; the timeout bounds it
+                self._id_cache = None
+                last = None  # nothing to judge the edge by (not a still source: no re-send)
+                settle.reset()
+                stuck.reset()
+                frozen.reset()
+                self.on_tick(None)
             else:
                 guess = self.perception.classify(f)
                 obs = last = Observation(f, guess)
@@ -401,6 +413,8 @@ class Navigator:
                                 stuck.reset()
                                 frozen.reset()
                     elif guess.screen in REGISTRY_SCREENS:
+                        if pause_unknown is not None:
+                            raise self._pause(f"{pause_unknown}: uncatalogued screen (never Escape here)", obs)
                         raise self._fail("unregistered_dialog", obs, f"a {guess.screen.value} the registry can't name")
                 if known or spec is not None:
                     stuck.reset()
@@ -409,6 +423,8 @@ class Navigator:
                         if arrived(obs):
                             return self._arrive(obs)
                 elif stuck.update(f, Screen.UNKNOWN, th):
+                    if pause_unknown is not None and not black:
+                        raise self._pause(f"{pause_unknown}: uncatalogued screen (never Escape here)", obs)
                     what: NavErrorKind = "black" if black else "unknown"
                     raise self._fail(what, obs, f"{what} screen, still for {cfg.unknown_still_s:g} s")
                 if frozen.update(f, th):
@@ -482,6 +498,13 @@ class Navigator:
                 out = self._wait_arrival(edge, pre, pre_region, ours, frozen)
             except _TimedOut as t:
                 last = t.obs
+                if (
+                    edge.on_unknown == "pause"
+                    and last is not None
+                    and last.dialog is None
+                    and not self._known_obs(last)
+                ):
+                    raise self._pause(f"{edge.id}: uncatalogued screen (never Escape here)", last) from None
                 same = (
                     last is not None
                     and last.dialog is None
@@ -518,6 +541,7 @@ class Navigator:
             keep=loading,
             keep_max_s=LOADING_WAIT_S,
             frozen=frozen,
+            pause_unknown=edge.id if edge.on_unknown == "pause" else None,
         )
 
     def _arrived(self, edge: Edge, pre: np.ndarray, pre_region: np.ndarray | None, o: Observation) -> bool:
@@ -553,6 +577,15 @@ class Navigator:
         if a.pick == "top":
             hits = self.lib.find_all(obs.frame.image, a.template)
             m = min(hits, key=lambda h: h.box[1]) if hits else None
+        elif a.index is not None:
+            rows = sorted(self.lib.find_all(obs.frame.image, a.template), key=lambda h: h.box[1])
+            if len(rows) < a.index:
+                raise self._fail(
+                    "no_target",
+                    obs,
+                    f"edge {edge.id}: {len(rows)} {a.template} match(es) on {obs.screen.value}, not {a.index}",
+                )
+            m = rows[a.index - 1]
         else:
             m = self.lib.find(obs.frame.image, a.template)
         if m is None:
