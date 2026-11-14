@@ -172,6 +172,15 @@ def test_follow_script_waits_on_a_wait_edge_so_the_navigator_watches_it() -> Non
     assert FollowScript(g, g.graph).next(_obs(g, Screen.LOADING), CTX) == Do("boot_wait")
 
 
+def test_follow_script_holds_when_the_load_is_about_to_end() -> None:
+    # dev-a seed 2: a Wait edge sent 1 s before the load ended found the paddock in its first look (no_path -> HOME).
+    g = rs.game(start="load1", with_boot=False)  # recorded for 3 s
+    rs.settle(g)
+    g.clock.sleep(1.5)
+    step = FollowScript(g, g.graph).next(_obs(g, Screen.LOADING), CTX)
+    assert isinstance(step, Hold)
+
+
 def test_follow_script_holds_while_a_beat_moves_on_by_itself() -> None:
     g = rs.game(start="turn6", with_boot=False)  # a popup appears over the turn screen by itself
     rs.settle(g)

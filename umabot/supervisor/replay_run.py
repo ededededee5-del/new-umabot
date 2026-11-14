@@ -62,6 +62,7 @@ MAX_RESTARTS_PER_HOUR = 3  # plan Global Constraints
 HOUR_S = 3600.0
 HOLD_S = 0.5  # FollowScript's hold while a beat moves on by itself, seconds
 LOOK_AGAIN_S = 0.2  # FollowScript's hold when the game moved on since the bot's look, seconds
+WAIT_EDGE_AFTER_S = 2.0  # FollowScript runs a Wait edge only when the beat moves on later than this (or is overdue), s
 MAX_LOOKS_ELSEWHERE = 50  # looks in a row on one beat that see another screen before FollowScript gives up
 MAX_SIM_S = 6 * 3600.0  # a replay that runs longer than this (simulated) is stopped: something loops
 FRAMES_MB = 1024.0  # decoded frames kept in RAM per replay (plan: a 1 GB ceiling)
@@ -141,8 +142,11 @@ class FollowScript:
             here.sort(key=lambda ie: (ie[1].commit != commit_first, ie[0].kind == "click" and ie[0].point is None))
             return Do(here[0][1].id)
         if exp.auto_in_s is not None:
+            # About to move on: a Wait edge's look would find the next screen already there (no_path), so hold.
+            # Otherwise (a long load, or one overdue: frozen?) wait through the navigator, which watches for a freeze.
             wait = self._wait_edge(obs.screen)
-            return Do(wait) if wait is not None else Hold(HOLD_S)
+            soon = 0 < exp.auto_in_s <= WAIT_EDGE_AFTER_S
+            return Do(wait) if wait is not None and not soon else Hold(HOLD_S)
         if exp.fault is not None:
             return Hold(LOOK_AGAIN_S)
         raise ScriptGap(f"beat {g.pos} ({obs.screen.value}): {exp.how}")
