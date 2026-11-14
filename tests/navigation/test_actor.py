@@ -152,3 +152,47 @@ def test_back_without_a_fresh_frame_sends_nothing() -> None:
     with pytest.raises(GameUnavailable):
         a.back("back")
     assert dev.keys == [] and 3.0 <= clk.now() < 3.1  # waited on the injected clock, not real time
+
+
+# --- the TROPHY WON! popup: a reward row that shows the carat icon (live 2026-11-14, dev-m4a cbaa83e63e45) ----------
+
+TROPHY = cv2.imread(str(ROOT / "tests" / "fixtures" / "dialogs" / "trophy_won" / "dev-m4a-cbaa83e63e45.png"))
+REWARD_ROW = (250, 576, 200, 120)  # the reward icon's area (dialogs.reward_area on this frame)
+CLOSE = ref_to_norm(553, 774)
+
+
+def test_close_on_the_trophy_popup_is_refused_without_its_reward_row() -> None:
+    dev = FakeDevice([TROPHY], VP)
+    with pytest.raises(CaratBlocked):
+        actor(dev).tap(CLOSE, "trophy_won:close_button")
+    assert dev.clicks == []
+
+
+def test_close_on_the_trophy_popup_is_tapped_with_its_reward_row_allowed() -> None:
+    dev = FakeDevice([TROPHY], VP)
+    actor(dev).tap(CLOSE, "trophy_won:close_button", carats_allowed_in=REWARD_ROW)
+    assert dev.clicks == [(CLOSE, "trophy_won:close_button")]
+
+
+def test_a_tap_inside_the_allowed_area_is_refused() -> None:
+    dev = FakeDevice([TROPHY], VP)
+    with pytest.raises(CaratBlocked):
+        actor(dev).tap(ref_to_norm(327, 640), "on the reward", carats_allowed_in=REWARD_ROW)
+    assert dev.clicks == []
+
+
+def test_a_carat_outside_the_allowed_area_still_refuses() -> None:
+    img = TROPHY.copy()
+    x, y, w, h = LIB.meta["carat_icon"]["box"]
+    img[400 : 400 + h, 600 : 600 + w] = CARAT[y : y + h, x : x + w]
+    dev = FakeDevice([img], VP)
+    with pytest.raises(CaratBlocked):
+        actor(dev).tap(CLOSE, "trophy_won:close_button", carats_allowed_in=REWARD_ROW)
+    assert dev.clicks == []
+
+
+def test_an_allowed_area_on_a_real_carat_dialog_changes_nothing() -> None:  # Recover TP: its icon is elsewhere
+    dev = FakeDevice([CARAT], VP)
+    with pytest.raises(CaratBlocked):
+        actor(dev).tap(ref_to_norm(553, 642), "x", carats_allowed_in=REWARD_ROW)
+    assert dev.clicks == []

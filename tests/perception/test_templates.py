@@ -135,6 +135,16 @@ EXPECTED = {
         "training_preview",
     },
     "skip_off": {"career_turn", "event_choice", "event_dialogue", "unknown"},
+    # Watching a race whose View Results is locked (live 2026-11-14, dev-m4a): the paddock's padlock and Race button,
+    # the runner list's Race!, the race view's Photo and skip buttons, the first-win popup and the Race Playback option
+    # (those two only on their tests/fixtures/dialogs/ frames).
+    "lock_view_results": {"paddock"},
+    "paddock_race": {"paddock"},
+    "lineup_race": {"race_lineup"},
+    "race_photo": {"race_view"},
+    "race_skip": {"race_view"},
+    "trophy_won": set(),
+    "playback_portrait": set(),
     "quick_off": {
         "career_turn",
         "concert",
@@ -204,6 +214,17 @@ def test_find_searches_a_given_box_instead_of_the_default(synthetic: tuple[Templ
     m = lib.find(frame, "patch", search=(1450, 760, 140, 110))
     assert m is not None and m.box[:2] == (1500, 800)
     assert lib.find(frame, "patch", search=(100, 100, 140, 110)) is None
+
+
+def test_find_leaves_out_matches_wholly_inside_the_excluded_area(synthetic: tuple[TemplateLibrary, np.ndarray]) -> None:
+    lib, patch = synthetic
+    frame = noise(3)
+    frame[300:330, 500:540] = patch
+    assert lib.find(frame, "patch", exclude=(500, 300, 40, 30)) is None  # exactly the match's box
+    assert lib.find(frame, "patch", exclude=(450, 250, 200, 200)) is None
+    assert lib.find(frame, "patch", exclude=(505, 300, 40, 30)) is not None  # reaches out of it: still counts
+    assert lib.find(frame, "patch", exclude=(500, 301, 40, 30)) is not None
+    assert lib.find(frame, "patch", exclude=(0, 0, 100, 100)) is not None  # elsewhere
 
 
 def test_max_mean_refuses_a_match_brighter_than_its_cap(tmp_path: Path) -> None:
@@ -284,6 +305,9 @@ OUTSIDE_ITS_USE = {
     # the run started on the skill list over an event whose Skip was off (live 2026-11-14)
     "skip_off": {"dev-m4a-start-on-skills.png"},
     "hint_card": {"golden-c-5593cb2e04c1.png"},
+    # the Unlock Requirements popup opens over the paddock; its dimmed Attribute / Skills tabs show through (0.98). The
+    # race_placing rule also needs TAP, and the classifier calls the popup a popup first.
+    "placing_tabs": {"dev-m4a-0d846d81adfd.png"},
     "hint_badge": {"dev-d-a46490c89878.png", "dev-d-eddeaf7e0af5.png"},
     # the "Connecting" badge is an overlay over any screen: these screen fixtures really show it (R17; the full list is
     # CONNECTING_FRAMES in tests/navigation/test_graph_catalogue.py)

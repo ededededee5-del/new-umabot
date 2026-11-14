@@ -52,6 +52,8 @@ def default_flows() -> dict[Screen, Flow]:
         Screen.RACE_DAY: race,
         Screen.RACE_LIST: race,
         Screen.PADDOCK: race,
+        Screen.RACE_LINEUP: race,
+        Screen.RACE_VIEW: race,
         Screen.RACE_PLACING: race,
         Screen.RESULT: ResultFlow(EndFlow(), fallback=race),  # the race flow's Next step for any other result
         Screen.EVENT_DIALOGUE: event,
@@ -70,6 +72,7 @@ def default_dialog_flows() -> dict[str, Flow]:
     return {
         **dict.fromkeys(DIALOG_ACTION, confirm),
         "race_entry": RaceFlow(),
+        "race_playback": RaceFlow(),
         "concert_start": ConcertFlow(),
         "complete_career_confirm": EndFlow(),
         "lesson_confirm": LessonsFlow(),

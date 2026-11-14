@@ -26,7 +26,7 @@ edges:
   - id: boot_wait
     from: loading
     wait: {}
-    to: [home, career_turn, race_day, concert, paddock, concert_live, result, event_dialogue, title]
+    to: [home, career_turn, race_day, concert, paddock, concert_live, result, event_dialogue, title, race_lineup]
     timeout_s: 120
   - id: open_career  # Home's CAREER button while a career is in progress
     from: home
@@ -252,12 +252,42 @@ edges:
     wait: {}
     to: [loading, event_dialogue]
     timeout_s: 30
-  - id: view_results  # the race itself is never watched (that landscape view is not catalogued: unknown)
+  # View Results skips the race. It is locked (a padlock at its left) for a graded race whose trophy the account doesn't
+  # have yet; tapped, it opens "Unlock Requirements" (live 2026-11-14, turn 25, G3 Shinzan Kinen): the guard refuses
+  # that tap and the race flow watches the race instead (watch_race).
+  - id: view_results
     from: paddock
     tap: {template: view_results}
     to: [race_placing, result]
     timeout_s: 30
     on_unknown: pause  # a lost goal race shows a "Try Again" screen no frame of ours has seen: never Escape there
+    guard: unlocked
+    arg: lock_view_results
+  # Watching the race (the owner's walk, dev-m4a 15:20-15:24): Race opens Race Playback (registry: Portrait selected,
+  # "Do not show again" unticked, OK), a loading screen, the runner list, Race!, the portrait race view, skip until
+  # the result. A first win shows TROPHY WON! over the result (registry: trophy_won, Close).
+  - id: watch_race
+    from: paddock
+    tap: {template: paddock_race}
+    to: [dialog]
+    timeout_s: 15
+    opens: race_playback
+  - id: start_race  # the runner list's Race!
+    from: race_lineup
+    tap: {template: lineup_race}
+    to: [race_view]
+    timeout_s: 30
+    on_unknown: pause  # the landscape race view (Race Playback left on Landscape) is not catalogued: look, never Escape
+  # Each skip jumps a section (title card, paddock intro, gate, race, finish); the race moves, so arrival is the next
+  # race-view frame (race_view is an ANIMATED screen: umabot/navigation/watch.py). The skip hides while the gate opens:
+  # the race flow holds until it shows again.
+  - id: race_skip
+    from: race_view
+    tap: {template: race_skip}
+    to: [race_view, race_placing, result]
+    timeout_s: 30
+    change: true
+    on_unknown: pause  # after the race, like view_results: a lost goal race's screen has no frame yet
   - id: tap_placing
     from: race_placing
     tap: {template: tap_prompt}

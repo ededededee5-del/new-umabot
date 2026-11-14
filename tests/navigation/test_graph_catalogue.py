@@ -188,6 +188,8 @@ TEMPLATE_SCREENS = {
     "complete_career_button": ({"career_complete"}, BEHIND),
     "end_skills_button": ({"career_complete"}, BEHIND),
     "end_lessons_button": ({"career_complete"}, BEHIND),
+    # the paddock's Race (watch_race); the runner list and race view have no labelled dev frame yet (dev-m4a)
+    "paddock_race": ({"paddock"}, BEHIND),
 }
 ELSEWHERE_MAX = 0.78
 
@@ -269,7 +271,52 @@ def test_event_choices_and_the_effects_button() -> None:  # Task 7 (M4.1)
 def test_no_escape_after_a_race_screen_the_bot_has_not_seen() -> None:
     """Review Focus 4 / ruling 3: a lost goal race shows a screen with no frame; recovery's Escape could decline the
     retry. These two edges pause on an uncatalogued screen instead."""
-    assert {e.id for e in GRAPH.edges if e.on_unknown == "pause"} == {"view_results", "tap_placing"}
+    # A watched race ends on the same screens (race_skip), and starting it may show the uncatalogued landscape view.
+    assert {e.id for e in GRAPH.edges if e.on_unknown == "pause"} == {
+        "view_results",
+        "tap_placing",
+        "start_race",
+        "race_skip",
+    }
+
+
+def test_a_locked_view_results_is_refused_and_the_race_is_watched() -> None:
+    # Live 2026-11-14, turn 25, G3 Shinzan Kinen: the locked View Results opened Unlock Requirements and the run paused.
+    view = GRAPH.edge("view_results")
+    assert (view.guard, view.arg) == ("unlocked", "lock_view_results")
+    watch = GRAPH.edge("watch_race")
+    assert (watch.src, watch.dst, watch.opens) == (Screen.PADDOCK, (Screen.DIALOG,), "race_playback")
+    assert watch.action == Tap(template="paddock_race") and not watch.commit and not watch.confirm
+    playback = REG.get("race_playback")
+    assert set(playback.then) == {Screen.LOADING, Screen.RACE_LINEUP}
+    assert Screen.RACE_LINEUP in GRAPH.edge("boot_wait").dst
+    start = GRAPH.edge("start_race")
+    assert (start.src, start.dst, start.action) == (
+        Screen.RACE_LINEUP,
+        (Screen.RACE_VIEW,),
+        Tap(template="lineup_race"),
+    )
+    skip = GRAPH.edge("race_skip")
+    assert skip.src is Screen.RACE_VIEW and skip.action == Tap(template="race_skip") and skip.change
+    assert set(skip.dst) == {Screen.RACE_VIEW, Screen.RACE_PLACING, Screen.RESULT}
+    path = GRAPH.path(Screen.RACE_LINEUP, Screen.CAREER_TURN)
+    assert path is not None and [e.id for e in path][:2] == ["start_race", "race_skip"]
+
+
+def test_the_owner_tapped_points_lie_on_the_watched_race_buttons() -> None:
+    # The owner's walk (dev-m4a): Race ~(643, 990), Portrait ~(590, 458), Race! ~(553, 987), skip ~(826, 1032).
+    cases = [
+        ("screens/paddock/dev-m4a-b3d589efdc81.png", "paddock_race", (643, 990), (563, 960, 722, 1021)),
+        ("screens/race_lineup/dev-m4a-27527600edae.png", "lineup_race", (553, 987), (435, 957, 670, 1018)),
+        ("screens/race_view/dev-m4a-56cc04763b7c.png", "race_skip", (826, 1032), (797, 1003, 855, 1060)),
+    ]
+    for rel, name, owner, (x0, y0, x1, y1) in cases:
+        img = cv2.imread(str(FIXTURES / rel))
+        m = LIB.find(img, name)
+        assert m is not None, rel
+        cx, cy = m.center
+        assert x0 <= cx <= x1 and y0 <= cy <= y1, (name, m.center)  # the tap lands on the button
+        assert abs(cx - owner[0]) <= 40 and abs(cy - owner[1]) <= 20, (name, m.center)
 
 
 # Fixture frames that show the "Connecting" badge (found by the template, then checked by eye: 2026-11-14).

@@ -225,9 +225,15 @@ class ScriptLib(TemplateLibrary):
         points = [where] if isinstance(where[0], int) else list(where)
         return [Match(name, 0.99, (int(x) - 20, int(y) - 10, 40, 20)) for x, y in points]  # type: ignore[misc]
 
-    def find(self, frame: np.ndarray, name: str, search: tuple[int, int, int, int] | None = None) -> Match | None:
+    def find(
+        self,
+        frame: np.ndarray,
+        name: str,
+        search: tuple[int, int, int, int] | None = None,
+        exclude: tuple[int, int, int, int] | None = None,
+    ) -> Match | None:
         if name not in self.placed:
-            return super().find(frame, name, search)
+            return super().find(frame, name, search, exclude)
         hits = self._hits(frame, name)
         return hits[0] if hits else None
 

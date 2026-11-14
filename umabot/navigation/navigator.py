@@ -25,7 +25,11 @@ A dialog that is still there, unchanged, after its input gets `dialog_timeout_s`
 `go(target)` follows `ScreenGraph.path`, which never uses commit edges (call 7), re-planning when it lands elsewhere.
 `confirm(obs)` only for a commit dialog this run opened: "Do not show again" is unticked (`ensure_unticked`, at most
 two taps) and read again on the frame the button is tapped on; still ticked or unreadable → cancel and pause (the
-owner's settings must not change). The button is sent once, never re-sent. Any other dialog is cancelled and refused.
+owner's settings must not change). A dialog's `option` (Race Playback: Portrait) is selected the same way
+(`ensure_option`) and read again on that frame; unselected or unreadable → cancel and pause. The button is sent once,
+never re-sent. Any other dialog is cancelled and refused.
+A reward popup (TROPHY WON!) met while waiting gets its Close through `Actor.tap` with its reward row as the one area
+where a carat icon may show (umabot/navigation/dialogs.py, step 0).
 `back(label)`: Escape only; never while a confident career_turn or Home frame shows; at most twice until a known screen
 shows again.
 """
@@ -47,9 +51,27 @@ from umabot.core.state import TurnState
 from umabot.device.port import Device, Frame, GameUnavailable, StopRequested
 from umabot.navigation.actor import Actor
 from umabot.navigation.carat_guard import CaratBlocked
-from umabot.navigation.dialogs import DialogRegistry, DialogSpec, checkbox_ticked, ensure_unticked
+from umabot.navigation.dialogs import (
+    DialogRegistry,
+    DialogSpec,
+    checkbox_ticked,
+    ensure_option,
+    ensure_unticked,
+    option_selected,
+    reward_area,
+)
 from umabot.navigation.graph import LABEL_ONLY, REGISTRY_SCREENS, Back, Edge, ScreenGraph, Tap, Wait
-from umabot.navigation.watch import STEADY_DIFF, Frozen, Stillness, diff, is_black, masked_diff, region_thumb, thumb
+from umabot.navigation.watch import (
+    ANIMATED,
+    STEADY_DIFF,
+    Frozen,
+    Stillness,
+    diff,
+    is_black,
+    masked_diff,
+    region_thumb,
+    thumb,
+)
 from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.readers.base import Unsure
@@ -260,6 +282,13 @@ class Navigator:
                 self._carat(None)
             if not unticked:
                 self._checkbox_pause(cur, f"still ticked or unreadable after 2 taps on {spec.id}")
+        if spec.option is not None:
+            try:
+                chosen = ensure_option(self.actor, self._settled_frame, self.lib, spec.option, f"{spec.id}:option")
+            except CaratBlocked:
+                self._carat(None)
+            if not chosen:
+                self._option_pause(cur, f"{spec.option} still not selected (or unreadable) after 2 taps on {spec.id}")
         f = self._settled_frame()
         guess = self.perception.classify(f)
         if guess.screen is Screen.CARAT_DIALOG:
@@ -271,6 +300,8 @@ class Navigator:
         if spec.checkbox == "untick" and checkbox_ticked(f, self.lib) is not False:
             # Read again on the frame the button is tapped on: a late tap can tick it again after it read grey.
             self._checkbox_pause(now, f"ticked again (or unreadable) on {spec.id} just before its button")
+        if spec.option is not None and option_selected(f, self.lib, spec.option) is not True:
+            self._option_pause(now, f"{spec.option} not selected (or unreadable) on {spec.id} just before its button")
         m = self.lib.find(f.image, spec.button)
         if m is None:
             self.cancel(now)
@@ -301,6 +332,14 @@ class Navigator:
         path = save_anomaly(self.run_dir, self.device.frame(), "checkbox")
         self.cancel(obs)
         reason = f"checkbox: 'Do not show again' {what}"
+        self.log(f"nav: {reason}; cancelled, pausing")
+        raise PauseRequested(reason, path)
+
+    def _option_pause(self, obs: Observation, what: str) -> NoReturn:
+        """The dialog's option (Race Playback: Portrait) didn't read selected: cancel it, save the frame, pause."""
+        path = save_anomaly(self.run_dir, self.device.frame(), "option")
+        self.cancel(obs)
+        reason = f"option: {what}"
         self.log(f"nav: {reason}; cancelled, pausing")
         raise PauseRequested(reason, path)
 
@@ -471,10 +510,18 @@ class Navigator:
         else:
             button = spec.button
             m = self.lib.find(obs.frame.image, button) if button is not None else None
+            pressed = sent is not None and sent.dialog == spec.id and self.clock() - sent.t < self.cfg.dialog_timeout_s
+            if m is None and pressed:
+                return None  # just tapped: the button being pressed (sparkles over it) while the dialog closes
             if button is None or m is None:
                 raise self._fail("no_target", obs, f"dialog {spec.id}: no {button} to tap")
+            allowed = None
+            if spec.kind == "reward":  # its carat icon is a reward: the Actor looks at all of the frame but that row
+                allowed = reward_area(obs.frame.image, spec, self.lib)
+                if allowed is None:
+                    raise self._fail("no_target", obs, f"dialog {spec.id}: its reward row is not where it was")
             self.log(f"nav: interrupt {spec.id} ({spec.kind}): tap {button}")
-            self._tap(ref_to_norm(*m.center), f"{spec.id}:{button}")
+            self._tap(ref_to_norm(*m.center), f"{spec.id}:{button}", carats_allowed_in=allowed)
         inputs[spec.id] = n + 1
         return _Sent(spec.id, th, self.clock())
 
@@ -496,7 +543,7 @@ class Navigator:
             target = self._target(edge, obs)
             pre = self._thumb(obs.frame.image)
             pre_region = region_thumb(obs.frame.image, edge.change_region) if edge.change_region else None
-            if not self._unchanged(pre):
+            if not self._unchanged(pre) and not self._still_animated(edge.src):
                 rechecks += 1
                 if rechecks > MAX_RECHECKS:
                     raise self._fail("timeout", obs, f"edge {edge.id}: the screen kept moving before the input")
@@ -658,13 +705,19 @@ class Navigator:
 
     # --- inputs ------------------------------------------------------------------------------------------------------
 
-    def _tap(self, p: NormPoint, label: str, confirm: bool = False) -> None:
+    def _tap(
+        self,
+        p: NormPoint,
+        label: str,
+        confirm: bool = False,
+        carats_allowed_in: tuple[int, int, int, int] | None = None,
+    ) -> None:
         self._id_cache = None
         try:
             if confirm:
                 self.actor.confirm(p, label)
             else:
-                self.actor.tap(p, label)
+                self.actor.tap(p, label, carats_allowed_in=carats_allowed_in)
         except CaratBlocked:
             self._carat(None)
 
@@ -718,6 +771,15 @@ class Navigator:
         if self._steady:  # settled by idle motion: the same bound that settled it (watch.STEADY_DIFF)
             return diff(now, th) <= STEADY_DIFF
         return masked_diff(now, th, self._ambient) <= self.cfg.still_diff
+
+    def _still_animated(self, screen: Screen) -> bool:
+        """For an ANIMATED screen (the title's video, the race), whose pixels never hold: the check just before an
+        input is that a fresh frame is still that screen, known and not black."""
+        if screen not in ANIMATED:
+            return False
+        f = self.device.frame()
+        guess = self.perception.classify(f)
+        return guess.screen is screen and self._known(guess) and not is_black(f.image, th=self._thumb(f.image))
 
     def _identify(self, obs: Observation, th: np.ndarray) -> DialogSpec | None:
         """`perception.identify`, once per still run of frames (it may read text)."""

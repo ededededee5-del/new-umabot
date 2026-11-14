@@ -356,10 +356,10 @@ class _Spy(TemplateLibrary):
         self.exact: list[str] = []
         self.dims: set[int] = set()
 
-    def find(self, frame: np.ndarray, name: str, search: tuple[int, int, int, int] | None = None):  # type: ignore[no-untyped-def]
+    def find(self, frame: np.ndarray, name: str, search=None, exclude=None):  # type: ignore[no-untyped-def]
         self.exact.append(name)
         self.dims.add(frame.ndim)
-        return super().find(frame, name, search)
+        return super().find(frame, name, search, exclude)
 
     def find_fast(self, frame: np.ndarray, name: str):  # type: ignore[no-untyped-def]
         self.dims.add(frame.ndim)
@@ -408,3 +408,51 @@ def test_career_complete_needs_its_button_and_not_the_dimmed_screen_behind_a_dia
 
 def test_the_career_rank_screen_is_a_result() -> None:  # the Next button: the policy reads the rank, then is done
     assert screen_of(fixture("result", "dev-d-494168f9d1fc")) is Screen.RESULT
+
+
+# --- a race watched because View Results is locked (live 2026-11-14, dev-m4a) ---------------------------------------
+
+DIALOGS = ROOT / "tests" / "fixtures" / "dialogs"
+
+
+def dialog_fixture(dialog_id: str, name: str) -> np.ndarray:
+    img = cv2.imread(str(DIALOGS / dialog_id / f"{name}.png"))
+    assert img is not None, f"{dialog_id}/{name}.png"
+    return img
+
+
+def test_a_locked_view_results_is_still_the_paddock() -> None:
+    for name in ("dev-m4a-b3d589efdc81", "golden-f-5562b32d101d"):
+        img = fixture("paddock", name)
+        assert LIB.find(img, "lock_view_results") is not None, name
+        assert screen_of(img) is Screen.PADDOCK, name
+
+
+def test_the_runner_list_needs_its_race_button() -> None:
+    img = fixture("race_lineup", "dev-m4a-27527600edae")
+    assert screen_of(img) is Screen.RACE_LINEUP
+    img[960:1015, 440:670] = 120  # Race! not drawn yet
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_the_race_view_is_known_by_its_photo_button_even_while_skip_is_hidden() -> None:
+    gate = fixture("race_view", "dev-m4a-bd070fae770e")  # the gate opening: no skip button
+    assert LIB.find(gate, "race_skip") is None
+    assert screen_of(gate) is Screen.RACE_VIEW
+    gate[1000:1060, 722:785] = 90  # the Photo button
+    assert screen_of(gate) is Screen.UNKNOWN
+
+
+def test_the_trophy_won_popup_is_a_popup_not_a_carat_dialog() -> None:
+    # It GIVES carats (First Win: Carats x30): the carat icon shows as a reward. Only the TROPHY WON! lettering at its
+    # place keeps the first rule from calling it a carat dialog; the registry and the Actor check the rest.
+    img = dialog_fixture("trophy_won", "dev-m4a-cbaa83e63e45")
+    assert LIB.find(img, "carat_icon") is not None
+    assert screen_of(img) is Screen.POPUP
+    img[230:295, 360:790] = 120  # without the lettering it is a carat dialog again
+    assert screen_of(img) is Screen.CARAT_DIALOG
+
+
+def test_the_unlock_requirements_and_race_playback_dialogs() -> None:
+    assert screen_of(dialog_fixture("unlock_requirements", "dev-m4a-1eeb44347a9b")) is Screen.POPUP
+    assert screen_of(dialog_fixture("race_playback", "dev-m4a-3253e1c4aa5b")) is Screen.DIALOG

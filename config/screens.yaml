@@ -9,7 +9,10 @@ features:
   inspiration_bg: 0.6  # share of the Inspiration screens' pastel backdrop, top left (those 0.85+, others <= 0.27)
   advance_arrow: 0.6   # the text box's "tap to go on" arrow, triangle IoU (dev arrows 0.68-0.84; other screens 0, Home 0.48)
 rules:
-  - {screen: carat_dialog, need: [carat_icon], overlaps: [popup, dialog]}
+  # The one exception: the first-win TROPHY WON! popup GIVES carats (its reward row shows the carat icon). Its lettering
+  # at its own place makes it a popup; the registry names it (trophy_won, kind reward) only with its Close and no other
+  # button, and the Actor's carat check still looks at all of the frame but that reward row (umabot/navigation/dialogs.py).
+  - {screen: carat_dialog, need: [carat_icon], forbid: [trophy_won], overlaps: [popup, dialog]}
   - {screen: continue_career, need: [continue_career_title], overlaps: [popup, dialog, home]}  # opens over Home
   - {screen: career_complete, need: [complete_career_button], overlaps: [popup, dialog]}  # M4 Task 12: the end of the career
   - {screen: popup, need: [close_button]}
@@ -30,7 +33,9 @@ rules:
   - {screen: race_list, need: [predictions, back_button]}  # ... and its label can come in after the list
   - {screen: concert_live, need: [concert_ff, concert_title]}  # Login Bonus pages have the same fast-forward button
   - {screen: concert, need: [hdr_concert]}
-  - {screen: paddock, need: [view_results]}
+  - {screen: paddock, need: [view_results]}  # locked (padlock) or not: the race flow reads lock_view_results
+  - {screen: race_lineup, need: [lineup_race]}  # the runner list before a watched race
+  - {screen: race_view, need: [race_photo]}  # the portrait race: Photo stays while skip hides (the gate opening)
   - {screen: race_placing, need: [tap_prompt, placing_tabs]}  # TAP over the dimmed race result (not the Uma Outing)
   - {screen: result, need: [next_button], forbid: [setup_back]}  # career setup: Back + Next
   - {screen: result, need: [next_chibi], forbid: [setup_back]}  # after a race: Next with the trainee's chibi
