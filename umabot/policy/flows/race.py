@@ -5,10 +5,15 @@ again after a confirmed entry waits for the race to load (`scratch.race_entered`
 read with the policy's own reader; a refusal is looked at again twice (a list sliding in or fading) and then pauses.
 
 What the list is for comes from the memory's goal, which the turn screen's goal line set (`TurnFlow`):
-- a race goal: the selected race must be the goal's (the Goal ribbon or the banner name, `GoalPlanner.name_matches`),
-  otherwise the flow pauses with the frame and sends nothing (Review Focus 3);
+- a race goal: the goal's row is found (`GoalPlanner.goal_choice`: the Goal ribbon, the URA Finale's EX badge, or the
+  banner name), selected if it isn't, and entered. With no ribbon the selected race's banner is read (slow, once per
+  row) and the other row is selected to read its banner too; when no row is the goal's the flow pauses with the frame
+  and never enters another race (Review Focus 3): missing a goal race ends the career;
 - a fan goal: this is a fan check (GC-RACE-02). The fans are written to the memory, the goal is marked met when they
   are there, otherwise the best fit race is selected and entered.
+
+Back from the list is taken once a turn. A second back-out, or a race day after one (its race is mandatory and Back
+lands on the race day again), would loop: the flow pauses instead (old UmaBot's `race_backouts` guard).
 
 No Escape and no guessing after the race: `view_results` and `tap_placing` pause on an unknown screen (plan ruling 3).
 """
@@ -25,9 +30,14 @@ from umabot.policy.flows.base import FlowContext, first_present, pause
 from umabot.policy.planner.races import FAN_RULE, GoalPlanner
 from umabot.supervisor.bot import Cancel, Confirm, Do, Hold, Step
 
-MAX_UNSURE = 3  # race list reads refused in a row before the flow pauses
+MAX_UNSURE = 3  # race list (or banner) reads refused in a row before the flow pauses
 UNSURE_WAIT_S = 0.5
 MAX_ROW_TAPS = 2  # taps on one race row that left another row selected before the flow pauses
+# Back taps on the race list in one turn. Adapted from the owner's old UmaBot (uma_ref/own/umabot @ 68f5fb9)
+# uma_bot/game/decide/home.py lines 14-20 and uma_bot/game/plugin.py lines 391-395 (live 2026-11-03: 'planned race
+# today' <-> 'no race' every 2 s). The old bot reopened up to twice; here the fan check is already once a turn, so the
+# only way back to the list is a loop.
+MAX_RACE_BACKOUTS = 1
 GOAL_RACE_RULE = "M4-GOAL-RACE"
 RESULT_BUTTONS = ("result_next", "result_next_chibi")
 
@@ -40,6 +50,13 @@ class RaceFlow:
             case Screen.RACE_DAY:
                 if fx.scratch.race_entered:
                     pause(fx, obs, "a race day while the last race's entry stands: the entry did not start a race")
+                if fx.scratch.race_backouts:
+                    pause(
+                        fx,
+                        obs,
+                        f"turn {fx.ctx.turn}: a race day again after backing out of the race list: its race is "
+                        "mandatory and reopening the list would loop",
+                    )
                 return Do("race_day")
             case Screen.RACE_LIST:
                 return self._race_list(obs, fx)
@@ -89,10 +106,54 @@ class RaceFlow:
     def _goal_race(
         self, obs: Observation, fx: FlowContext, planner: GoalPlanner, goal: Goal, read: RaceListRead
     ) -> Step:
-        if not planner.name_matches(goal, read):
-            seen = read.selected_name or f"{read.selected_row.grade} {read.selected_row.distance_m} m, no Goal ribbon"
-            pause(fx, obs, f"race {seen} is not the goal {goal.race}")
-        inputs = {"goal": goal_label(goal), "rows": rows_label(read.rows), "ribbon": read.selected_row.goal}
+        scratch = fx.scratch
+        ribbons = sum(r.goal for r in read.rows)
+        if ribbons > 1:
+            pause(fx, obs, f"{ribbons} rows wear the Goal ribbon ({rows_label(read.rows)}): the game draws one")
+        selected = next(i for i, r in enumerate(read.rows, start=1) if r.selected)
+        if read.selected_name:
+            scratch.race_names[selected] = read.selected_name
+        pick = planner.goal_choice(goal, read)
+        if pick is None:
+            # no ribbon read: the goal line's race name against the banner (old UmaBot choose_race, lines 44-49)
+            name = scratch.race_names.get(selected)
+            if name is None:
+                try:
+                    name = fx.readers.race_name(obs.frame)
+                except Unsure as e:
+                    scratch.name_unsure += 1
+                    if scratch.name_unsure >= MAX_UNSURE:
+                        pause(
+                            fx,
+                            obs,
+                            f"turn {fx.ctx.turn}: the race banner was unreadable {scratch.name_unsure} times: {e}",
+                        )
+                    fx.log(f"race list: banner unreadable ({scratch.name_unsure}/{MAX_UNSURE}): {e}")
+                    return Hold(UNSURE_WAIT_S)
+                scratch.name_unsure = 0
+                scratch.race_names[selected] = name
+            read = read.model_copy(update={"selected_name": name})
+            pick = planner.goal_choice(goal, read)
+        inputs: dict[str, object] = {
+            "goal": goal_label(goal),
+            "rows": rows_label(read.rows),
+            "ribbon": read.selected_row.goal,
+            "names": dict(scratch.race_names),
+        }
+        if pick is None:
+            untried = [i for i in range(1, len(read.rows) + 1) if i not in scratch.race_names]
+            if not untried:
+                seen = ", ".join(f"row {i} {n!r}" for i, n in sorted(scratch.race_names.items()))
+                pause(
+                    fx,
+                    obs,
+                    f"the goal {goal.race} is not on the race list ({seen}; no Goal ribbon): "
+                    "missing it ends the career",
+                )
+            return self._select(obs, fx, untried[0], GOAL_RACE_RULE, inputs)
+        inputs["match"] = pick.how
+        if not pick.row.selected:
+            return self._select(obs, fx, pick.index, GOAL_RACE_RULE, inputs)
         fx.decisions.write(
             fx.ctx.turn, obs.screen.value, layer="gate", chosen="race", rules=(GOAL_RACE_RULE,), inputs=inputs
         )
@@ -114,24 +175,35 @@ class RaceFlow:
         }
         if pick is None:
             fx.store.update(goal_met=goal_label(goal))
-            fx.decisions.write(
-                fx.ctx.turn, obs.screen.value, layer="gate", chosen="back", rules=(FAN_RULE,), inputs=inputs
-            )
-            return Do("back_races")
+            return self._back(obs, fx, FAN_RULE, inputs)
         if not pick.row.selected:
-            if fx.scratch.failures["race_row"] >= MAX_ROW_TAPS:
-                pause(fx, obs, f"race_row_{pick.index} was tapped {MAX_ROW_TAPS} times and another row stays selected")
-            fx.scratch.failures["race_row"] += 1
-            fx.decisions.write(
-                fx.ctx.turn,
-                obs.screen.value,
-                layer="gate",
-                chosen=f"race_row_{pick.index}",
-                rules=(pick.rule,),
-                inputs=inputs,
-            )
-            return Do(f"race_row_{pick.index}")
+            return self._select(obs, fx, pick.index, pick.rule, inputs)
         fx.decisions.write(
             fx.ctx.turn, obs.screen.value, layer="gate", chosen="race", rules=(pick.rule,), inputs=inputs
         )
         return Do("enter_race")
+
+    # --- shared steps ------------------------------------------------------------------------------------------------
+
+    def _select(self, obs: Observation, fx: FlowContext, index: int, rule: str, inputs: dict[str, object]) -> Step:
+        """Tap race row `index`; a row that stays unselected after MAX_ROW_TAPS taps this turn pauses."""
+        if fx.scratch.failures["race_row"] >= MAX_ROW_TAPS:
+            pause(fx, obs, f"race_row_{index} was tapped {MAX_ROW_TAPS} times and another row stays selected")
+        fx.scratch.failures["race_row"] += 1
+        fx.decisions.write(
+            fx.ctx.turn, obs.screen.value, layer="gate", chosen=f"race_row_{index}", rules=(rule,), inputs=inputs
+        )
+        return Do(f"race_row_{index}")
+
+    def _back(self, obs: Observation, fx: FlowContext, rule: str, inputs: dict[str, object]) -> Step:
+        """Back from the list, once a turn: the next back-out would only reopen the list (loop guard)."""
+        if fx.scratch.race_backouts >= MAX_RACE_BACKOUTS:
+            pause(
+                fx,
+                obs,
+                f"turn {fx.ctx.turn}: the race list was backed out of {fx.scratch.race_backouts} time(s) already "
+                "this turn; opening it again is a loop",
+            )
+        fx.scratch.race_backouts += 1
+        fx.decisions.write(fx.ctx.turn, obs.screen.value, layer="gate", chosen="back", rules=(rule,), inputs=inputs)
+        return Do("back_races")
