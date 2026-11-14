@@ -34,6 +34,14 @@ class FakeSender:
         self.cursor = cursor
         self.clicks: list[tuple[int, int]] = []
         self.keys: list[int] = []
+        self.now = 1000  # GetTickCount, ms
+        self.last_input = 10**9  # GetLastInputInfo: by default a person's input is the latest
+
+    def now_ms(self) -> int:
+        return self.now
+
+    def last_input_ms(self) -> int:
+        return self.last_input
 
     def cursor_pos(self) -> tuple[int, int]:
         return self.cursor
@@ -44,6 +52,7 @@ class FakeSender:
     def click(self, x: int, y: int) -> None:
         self.clicks.append((x, y))
         self.cursor = (x, y)
+        self.last_input = self.now  # the bot's own input is now the last input
 
     def key(self, vk: int) -> None:
         self.keys.append(vk)
@@ -104,7 +113,7 @@ def test_owner_moved_mouse_pauses() -> None:  # Review Focus 3
     sender = FakeSender()
     m = mouse(sender)
     m.click((500, 500), "first")
-    sender.cursor = (700, 520)  # moved by someone else
+    sender.cursor, sender.last_input = (700, 520), sender.now + 300  # moved by someone else (real input)
     with pytest.raises(OwnerActivity):
         m.click((600, 600), "second")
     assert sender.clicks == [(500, 500)]
@@ -167,7 +176,7 @@ def test_press_runs_the_click_checks() -> None:
     sender = FakeSender()  # the owner moved the mouse since the bot's last click
     m = mouse(sender)
     m.click((500, 500), "first")
-    sender.cursor = (700, 520)
+    sender.cursor, sender.last_input = (700, 520), sender.now + 300
     with pytest.raises(OwnerActivity):
         m.press("escape", "back")
     assert sender.keys == []
@@ -243,6 +252,7 @@ class DragSender(FakeSender):
     def drag(self, x0: int, y0: int, x1: int, y1: int) -> None:
         self.drags.append((x0, y0, x1, y1))
         self.cursor = (x1, y1)
+        self.last_input = self.now
 
 
 def test_drag_sends_both_ends_and_leaves_the_owner_reference_at_the_end() -> None:
@@ -272,3 +282,23 @@ def test_dry_mouse_records_a_drag_and_never_sends() -> None:
     dry = DryRunMouse()
     dry.drag((520, 760), (520, 470), "skill_scroll_down")
     assert dry.drags == [((520, 760), (520, 470), "skill_scroll_down")] and dry.clicks == []
+
+
+def test_a_cursor_moved_by_software_is_not_a_stop_or_the_owner() -> None:
+    # live 2026-11-14 (twice): a game restart left the cursor at (0, 1079) with no one at the PC. Windows' last-input
+    # time (GetLastInputInfo) didn't move past the bot's own last input, so no person moved it.
+    sender = FakeSender()
+    m = mouse(sender)
+    m.click((555, 840), "first")  # the bot's own input, at ms 1000
+    sender.cursor = (0, 1079)  # moved by the game, not by a person: last input is still the bot's click
+    m.click((552, 699), "tap_title")
+    assert sender.clicks == [(555, 840), (552, 699)]
+
+
+def test_a_person_pushing_into_the_corner_still_stops() -> None:
+    sender = FakeSender()
+    m = mouse(sender)
+    m.click((555, 840), "first")
+    sender.cursor, sender.last_input = (0, 1079), sender.now + 500  # real input after the bot's click
+    with pytest.raises(StopRequested, match="failsafe"):
+        m.click((552, 699), "tap_title")

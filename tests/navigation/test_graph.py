@@ -386,3 +386,13 @@ def test_a_drag_never_commits(tmp_path: Path) -> None:
 
     with pytest.raises(GraphError, match=r"scroll.*commit"):
         ScreenGraph.load(variant(tmp_path, change), TEMPLATES, screens=SMALL)
+
+
+def test_change_diff_overrides_the_region_bar_and_needs_a_region() -> None:
+    # live 2026-11-14: a one-digit Skill Points change moved the counter region by ~1, under region_change_diff 3
+    from umabot.core.config import ROOT
+    from umabot.perception.match.templates import TemplateLibrary
+
+    g = ScreenGraph.load(ROOT / "config" / "graph.yaml", TemplateLibrary(ROOT / "assets" / "templates").names())
+    e = g.edge("skill_plus_1")
+    assert e.change_region == (700, 335, 140, 35) and e.change_diff == 1.0 and e.retries == 0

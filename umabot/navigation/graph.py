@@ -55,6 +55,7 @@ _EDGE_KEYS = frozenset(
         "confirm",
         "change",
         "change_region",
+        "change_diff",
         "on_unknown",
         "opens",
         "guard",
@@ -137,6 +138,7 @@ class Edge(_Frozen):
     # For a change edge whose input changes only a small area (an event's text box): arrival = the frame OR this area
     # (reference pixels x, y, w, h) changed. Live 2026-11-13: a new text page moved the whole frame by 1.45 only.
     change_region: tuple[int, int, int, int] | None = None
+    change_diff: float | None = None  # this edge's bar for change_region (default: navigator region_change_diff)
     # What a wait for this edge does on an unknown or unidentified still screen (or a timeout on one): "recover" hands
     # it to the recovery ladder (which may press Escape); "pause" saves the frame and pauses, sending nothing. For
     # the edges after a race, where an uncatalogued screen may be a lost goal race's "Try Again" (ruling 3).
@@ -210,6 +212,7 @@ def _edge(raw: object, templates: Collection[str] | None) -> Edge:
             confirm=raw.get("confirm", False),
             change=raw.get("change", False),
             change_region=raw.get("change_region"),
+            change_diff=raw.get("change_diff"),
             on_unknown=raw.get("on_unknown", "recover"),
             opens=raw.get("opens"),
             guard=raw.get("guard"),
@@ -221,6 +224,8 @@ def _edge(raw: object, templates: Collection[str] | None) -> Edge:
         raise GraphError(f"edge {eid}: timeout_s {edge.timeout_s} outside (0, {MAX_TIMEOUT_S[kind]:.0f}] for {kind}")
     if not 0 <= edge.retries <= MAX_RETRIES:
         raise GraphError(f"edge {eid}: retries {edge.retries} outside 0..{MAX_RETRIES}")
+    if edge.change_diff is not None and (edge.change_region is None or edge.change_diff <= 0):
+        raise GraphError(f"edge {eid}: change_diff needs a change_region and a value above 0")
     if edge.change_region is not None:
         x, y, w, h = edge.change_region
         if not edge.change:

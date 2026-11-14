@@ -631,7 +631,8 @@ class Navigator:
             return True
         if edge.change_region is None or pre_region is None:
             return False
-        return diff(region_thumb(o.frame.image, edge.change_region), pre_region) > self.cfg.region_change_diff
+        bar = self.cfg.region_change_diff if edge.change_diff is None else edge.change_diff
+        return diff(region_thumb(o.frame.image, edge.change_region), pre_region) > bar
 
     def _target(self, edge: Edge, obs: Observation) -> NormPoint | None:
         selected = self._guard(edge, obs)

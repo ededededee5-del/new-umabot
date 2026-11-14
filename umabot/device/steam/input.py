@@ -24,6 +24,7 @@ _MOVE, _LEFTDOWN, _LEFTUP, _ABSOLUTE, _VIRTUALDESK = 0x0001, 0x0002, 0x0004, 0x8
 _KEYUP = 0x0002
 _MAPVK_VK_TO_VSC = 0
 VK = {"escape": 0x1B}  # the keys the bot may press: virtual-key codes
+SOFTWARE_SLACK_MS = 50  # the bot's SendInput can be stamped a little after GetTickCount was read
 DRAG_STEPS, DRAG_STEP_S = 24, 0.015  # a drag's slide: steps and seconds per step (old UmaBot: 24 x 0.015 s)
 
 
@@ -58,6 +59,8 @@ class _INPUT(ctypes.Structure):
 
 class Sender(Protocol):
     def cursor_pos(self) -> tuple[int, int]: ...
+    def now_ms(self) -> int: ...  # GetTickCount
+    def last_input_ms(self) -> int: ...  # GetLastInputInfo: the last keyboard/mouse input (a person's or SendInput)
     def screen_size(self) -> tuple[int, int]: ...
     def click(self, x: int, y: int) -> None: ...
     def drag(self, x0: int, y0: int, x1: int, y1: int) -> None: ...
@@ -88,6 +91,17 @@ class SendInputSender:
 
     def screen_size(self) -> tuple[int, int]:
         return int(self.user32.GetSystemMetrics(0)), int(self.user32.GetSystemMetrics(1))
+
+    def now_ms(self) -> int:
+        return int(ctypes.windll.kernel32.GetTickCount())
+
+    def last_input_ms(self) -> int:
+        class _LASTINPUTINFO(ctypes.Structure):
+            _fields_ = [("cbSize", wintypes.UINT), ("dwTime", wintypes.DWORD)]
+
+        info = _LASTINPUTINFO(cbSize=ctypes.sizeof(_LASTINPUTINFO))
+        self.user32.GetLastInputInfo(ctypes.byref(info))
+        return int(info.dwTime)
 
     def _send(self, x: int, y: int, flags: int) -> None:
         vx, vy = self.user32.GetSystemMetrics(76), self.user32.GetSystemMetrics(77)
@@ -154,6 +168,7 @@ class SendInputMouse:
         self.log = log
         self.gate: Callable[[], bool] | None = None  # False = drop the click (e.g. the app switched to dry run)
         self._last_cursor: tuple[int, int] | None = None
+        self._sent_ms: int | None = None  # GetTickCount right after the bot's last input
 
     def reset_owner_reference(self) -> None:
         """Forget where the bot left the cursor (call after the owner resumes the bot)."""
@@ -172,12 +187,24 @@ class SendInputMouse:
         if math.hypot(x - lx, y - ly) > self.safety.owner_move_px:
             raise OwnerActivity(f"the mouse moved from {lx},{ly} to {x},{y}: you are using it, so the bot paused")
 
+    def _moved_by_software(self) -> bool:
+        """No keyboard or mouse input since the bot's own last one (Windows' last-input time): the cursor was moved by
+        a program (live 2026-11-14, twice: a game restart left it at (0, 1079) with no one at the PC). A person moving
+        the mouse is input, so the failsafe corner and the owner check still stop the bot then."""
+        if self._sent_ms is None:
+            return False
+        return self.sender.last_input_ms() <= self._sent_ms + SOFTWARE_SLACK_MS
+
     def _check_before_input(self) -> tuple[int, int]:
         """Every check a click and a key share; returns where the cursor is."""
         self.controls.check()
         cx, cy = self.sender.cursor_pos()
-        self._check_failsafe(cx, cy)
-        self._check_owner(cx, cy)
+        if self._moved_by_software():
+            if self._last_cursor is not None and (cx, cy) != self._last_cursor:
+                self.log(f"the cursor moved to {cx},{cy} with no input since the bot's last: a program moved it")
+        else:
+            self._check_failsafe(cx, cy)
+            self._check_owner(cx, cy)
         if self._last_cursor is not None and not self.window.is_foreground():
             # Mid-run the bot never takes focus back: something else is in front, maybe the owner (ADR 0005).
             raise OwnerActivity(
@@ -200,6 +227,7 @@ class SendInputMouse:
             return
         self.log(f"click {label} at {x},{y}")
         self.sender.click(x, y)
+        self._sent_ms = self.sender.now_ms()
         self._last_cursor = (x, y)
         self.sleep(self.rng.uniform(self.input_cfg.min_delay_s, self.input_cfg.max_delay_s))
 
@@ -214,6 +242,7 @@ class SendInputMouse:
         (x0, y0), (x1, y1) = start_xy, end_xy
         self.log(f"drag {label} from {x0},{y0} to {x1},{y1}")
         self.sender.drag(x0, y0, x1, y1)
+        self._sent_ms = self.sender.now_ms()
         self._last_cursor = (x1, y1)
         self.sleep(self.rng.uniform(self.input_cfg.min_delay_s, self.input_cfg.max_delay_s))
 
@@ -227,6 +256,7 @@ class SendInputMouse:
             return
         self.log(f"key {key} ({label})")
         self.sender.key(vk)
+        self._sent_ms = self.sender.now_ms()
         self._last_cursor = (cx, cy)  # unmoved: the owner reference for the next input
         self.sleep(self.rng.uniform(self.input_cfg.min_delay_s, self.input_cfg.max_delay_s))
 
