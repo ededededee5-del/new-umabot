@@ -685,6 +685,18 @@ def test_restart_tolerates_black_and_unknown_while_booting(tmp_path: Path) -> No
     assert len(r.reconnects) == 1 and r.lc.launches == 1
 
 
+def test_restart_ok_when_the_resumed_career_opens_on_an_event(tmp_path: Path) -> None:
+    # live 2026-11-14 (M4 Task 13): the career resumed on an event choice, which has no path to the turn screen; the
+    # boot retried "no_path" until boot_timeout_s, restarted again and spent the restart budget. An in-career screen
+    # the policy can take from is a finished restart.
+    clock = FakeClock()
+    choice = obs(Screen.EVENT_CHOICE, 90)
+    nav = FakeNav(clock, go=[nav_error("no_path", choice)])
+    r = make(tmp_path, clock, nav)
+    assert r.rec.recover(GameUnavailable("gone")) is choice
+    assert r.lc.launches == 1 and len(r.db.events("restart")) == 1
+
+
 def test_boot_timeout_fails_the_restart(tmp_path: Path) -> None:
     clock = FakeClock()
     cfg = RecoveryConfig(boot_timeout_s=60.0, max_restarts=1)

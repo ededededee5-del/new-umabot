@@ -59,6 +59,7 @@ def make(
     db: RunDb,
     event: Callable[[Frame], EventRead] | None = None,
     skip_quick: Callable[[Frame], SkipQuick] | None = None,
+    present: frozenset[str] = frozenset({"effects_button"}),
 ) -> CareerPolicy:
     def unused(f: Frame, expect: str | None = None) -> object:
         raise Unsure("unused", "not read here")
@@ -71,7 +72,7 @@ def make(
     readers = CareerReaders(
         turn_state=unused,  # type: ignore[arg-type]
         facility=unused,  # type: ignore[arg-type]
-        has=lambda f, name: False,
+        has=lambda f, name: name in present,
         **kw,  # type: ignore[arg-type]
     )
     return CareerPolicy(
@@ -97,10 +98,11 @@ def test_skip_off_turns_it_on(tmp_path: Path, db: RunDb) -> None:
     assert p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8)) == Do("advance_event")
 
 
-def test_quick_off_turns_it_on(tmp_path: Path, db: RunDb) -> None:
+def test_quick_is_never_tapped(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-14 (Task 13): only Quick's greyed look was ever recorded, so the reader can't tell on from off; a tap
+    # on it ended the event at once and the edge timed out into a game restart. Quick stays as the owner set it.
     career = db.open_career()
     p = make(tmp_path, db, skip_quick=lambda f: SkipQuick(skip=True, quick=False))
-    assert p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8)) == Do("event_quick_on")
     assert p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8)) == Do("advance_event")
 
 
@@ -136,6 +138,14 @@ def test_panel_not_shown_taps_effects_once_per_turn(tmp_path: Path, db: RunDb) -
     # still no panel after the tap: choose by default, never tap Effects again this turn
     assert p.next(obs(Screen.EVENT_CHOICE), ctx(career, 8)) == Do("choose_top")
     assert db.decisions(career)[-1].layer == "default"
+
+
+def test_no_effects_button_chooses_without_the_panel(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-14 (Task 13): a main-scenario event (the Grand Concert tutorial) has no Effects button; tapping it
+    # was a no_target error that sent recovery home, where there is no way from an event choice
+    career = db.open_career()
+    p = make(tmp_path, db, event=raises(Unsure("panel")), present=frozenset())  # type: ignore[arg-type]
+    assert p.next(obs(Screen.EVENT_CHOICE), ctx(career, 8)) == Do("choose_top")
 
 
 def test_show_effects_only_once_per_turn(tmp_path: Path, db: RunDb) -> None:

@@ -1,4 +1,4 @@
-"""Events (M4 Task 10): turn Skip and Quick on, show the effects panel, and pick a choice.
+"""Events (M4 Task 10): turn Skip on (Quick stays as it is), show the effects panel, and pick a choice.
 
 On the event text the flow only advances (after tapping each toggle at most once per turn, so a toggle that does not
 change never loops). On a choice screen it reads the panel, scores the choices and taps the pick. When the panel can't
@@ -38,9 +38,8 @@ class EventFlow:
         if not toggles.skip and not fx.scratch.skip_tapped:
             fx.scratch.skip_tapped = True
             return Do("event_skip_on")
-        if not toggles.quick and not fx.scratch.quick_tapped:
-            fx.scratch.quick_tapped = True
-            return Do("event_quick_on")
+        # Quick is never tapped: only its greyed look was recorded, so on and off can't be told apart, and a tap
+        # ended the event at once (live 2026-11-14). It stays as the owner set it.
         return Do("advance_event")
 
     def _choice(self, obs: Observation, fx: FlowContext) -> Step:
@@ -49,7 +48,7 @@ class EventFlow:
         try:
             ev = fx.readers.event(obs.frame)
         except Unsure as e:
-            if e.field == "panel" and not fx.scratch.effects_shown:
+            if e.field == "panel" and not fx.scratch.effects_shown and fx.readers.has(obs.frame, "effects_button"):
                 fx.scratch.effects_shown = True
                 return Do("show_effects")
             why = f"unsure: {e}"

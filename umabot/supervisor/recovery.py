@@ -94,6 +94,10 @@ FIRST_RUNG: dict[NavErrorKind, Rung] = {
     "locked": Rung.PAUSE,  # a padlocked button: the bot asks its policy first (Bot._go); only a policy that can't
     # do without it gets here  # nothing to recover: Home shows no career to continue; starting one is the owner's
 }
+# Screens of the boot itself: a restart that stops on any other screen with no path home is back in the career.
+BOOT_SCREENS = frozenset(
+    {Screen.TITLE, Screen.HOME, Screen.LOADING, Screen.CONTINUE_CAREER, Screen.UNKNOWN, Screen.TRANSITION}
+)
 REFUSALS_ON_HOME = frozenset({"no_target", "no_path"})  # refusals only when raised on the turn screen itself
 
 
@@ -388,6 +392,16 @@ class Recovery:
             except NavError as e:
                 self._saw(e)
                 last = str(e)
+                if (
+                    e.kind == "no_path"
+                    and e.obs is not None
+                    and e.obs.dialog is None
+                    and e.obs.screen not in BOOT_SCREENS
+                ):
+                    # the resumed career opened on a screen with no way to `home` (an event, a race day): the
+                    # policy takes it from there (live 2026-11-14: retrying spent the whole restart budget)
+                    self._last_obs = e.obs
+                    return _Step(e.obs, f"the restarted game is back in the career, on {e.obs.screen.value}")
                 if e.kind == "error_dialog":
                     return _Step(None, f"while booting: {e}")
                 if e.kind in ("unknown", "unregistered_dialog"):
