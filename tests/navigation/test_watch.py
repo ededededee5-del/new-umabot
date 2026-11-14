@@ -1,6 +1,9 @@
 """Frame watching for the navigator (plan M3 Task 7): thumbnails, stillness, frozen and black frames."""
 
+from pathlib import Path
+
 import numpy as np
+import pytest
 
 from umabot.core.geometry import Rect, Viewport
 from umabot.device.port import Frame
@@ -111,3 +114,59 @@ def test_frozen_reset() -> None:
     fz.reset()
     assert not fz.update(frame(grey(100), 20.0))
     assert fz.update(frame(grey(100), 40.0))
+
+
+# --- ambient motion (live 2026-11-13: Kitasan's idle animation on the training preview) ----------------------------
+
+STILLNESS_FIX = Path(__file__).resolve().parents[1] / "fixtures" / "stillness"
+
+
+def feed(s: Stillness, thumbs: list[np.ndarray], screen: Screen, dt: float = 0.1, t0: float = 0.0) -> list[bool]:
+    return [s.update(frame(grey(0), t0 + i * dt), screen, th) for i, th in enumerate(thumbs)]
+
+
+@pytest.mark.parametrize(
+    ("name", "dt"), [("kitasan-training-preview-thumbs.npy", 0.25), ("kitasan-training-preview-thumbs-016s.npy", 0.16)]
+)
+def test_a_character_idling_on_an_otherwise_still_screen_settles(name: str, dt: float) -> None:
+    # The whole-frame difference stayed at 1.5-7.0 on Kitasan's training preview; the buttons, stats and header were
+    # still. Cells that move in most frames are ambient and left out once learnt.
+    thumbs = list(np.load(STILLNESS_FIX / name))
+    s = Stillness(still_diff=1.5, still_s=0.4)
+    got = feed(s, thumbs, Screen.TRAINING_PREVIEW, dt=dt)
+    assert any(got), "never still"
+    assert not any(got[:6])  # it takes the motion a moment to count as ambient
+
+
+def bumpy(n: int, block: tuple[slice, slice], every: int = 1) -> list[np.ndarray]:
+    """A still 64x36 thumbnail where `block` changes on every `every`-th frame."""
+    out = []
+    for i in range(n):
+        th = np.full((36, 64), 100, np.int16)
+        if i % every == 0:
+            th[block] = 100 + (60 if (i // every) % 2 else -60)
+        out.append(th)
+    return out
+
+
+def test_ambient_motion_in_a_small_area_is_ignored() -> None:
+    s = Stillness(still_diff=1.5, still_s=0.4)
+    got = feed(s, bumpy(40, (slice(8, 30), slice(20, 34))), Screen.CAREER_TURN)
+    assert any(got) and not any(got[:10])
+
+
+def test_a_one_off_change_still_resets_stillness() -> None:
+    # An element sliding in once (event choices) is not ambient: the screen counts as still only still_s after it.
+    s = Stillness(still_diff=1.5, still_s=0.4)
+    thumbs = [np.full((36, 64), 100, np.int16) for _ in range(30)]
+    for th in thumbs[15:]:
+        th[10:20, 10:40] = 160  # appears at frame 15 and stays
+    got = feed(s, thumbs, Screen.EVENT_CHOICE)
+    assert not got[15] and not got[16] and not got[18]  # 0.3 s after the change: not yet
+    assert got[20]  # 0.5 s after it
+
+
+def test_a_screen_that_mostly_moves_is_never_still() -> None:
+    # A video or a transition: if most of the frame keeps moving nothing is masked (at most 40 % may be ambient).
+    s = Stillness(still_diff=1.5, still_s=0.4)
+    assert not any(feed(s, bumpy(60, (slice(0, 30), slice(0, 50))), Screen.CAREER_TURN))

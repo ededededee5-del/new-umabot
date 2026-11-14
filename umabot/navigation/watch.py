@@ -8,6 +8,8 @@ pass it as `th` (the navigator makes one per frame); otherwise it is computed.
 
 from __future__ import annotations
 
+from collections import deque
+
 import cv2
 import numpy as np
 
@@ -50,9 +52,20 @@ def is_black(img: np.ndarray, max_mean: float = 8.0, th: np.ndarray | None = Non
 ANIMATED: frozenset[Screen] = frozenset({Screen.TITLE})
 
 
+# Ambient motion: a character idling on a screen whose interface is still (live 2026-11-13: Kitasan's training preview
+# moved the whole frame by 1.9-7.0 forever and the navigator timed out). A thumbnail cell that moved (by more than
+# AMBIENT_CELL grey levels) in at least AMBIENT_SHARE of the last AMBIENT_WINDOW frames is ambient and left out of the
+# stillness difference. A one-off change (choices sliding in) is never ambient, so it still resets stillness; and when
+# more than AMBIENT_MAX of the frame is ambient (a video, a transition) nothing is left out.
+AMBIENT_WINDOW = 12  # frames
+AMBIENT_SHARE = 0.5  # 0.7 never settled on Kitasan (she doesn't move in every frame)
+AMBIENT_CELL = 5  # grey levels (0..255); settles in 2.2 s at 0.16 s polling, 3.25 s at 0.25 s
+AMBIENT_MAX = 0.4  # share of the frame
+
+
 class Stillness:
-    """True once the same screen has shown with consecutive thumbnails within `still_diff` for `still_s` seconds
-    (for an `ANIMATED` screen, the same screen for `still_s` is enough)."""
+    """True once the same screen has shown with consecutive thumbnails within `still_diff` for `still_s` seconds,
+    leaving out ambient motion (above). For an `ANIMATED` screen, the same screen for `still_s` is enough."""
 
     def __init__(self, still_diff: float, still_s: float) -> None:
         self.still_diff = still_diff
@@ -63,10 +76,23 @@ class Stillness:
         self._screen: Screen | None = None
         self._since = 0.0
         self._last: np.ndarray | None = None
+        self._moves: deque[np.ndarray] = deque(maxlen=AMBIENT_WINDOW)
+
+    def _difference(self, th: np.ndarray, last: np.ndarray) -> float:
+        d = np.abs(th - last)
+        self._moves.append(d > AMBIENT_CELL)
+        if len(self._moves) < AMBIENT_WINDOW:
+            return float(d.mean())
+        ambient = np.mean(np.stack(self._moves), axis=0) >= AMBIENT_SHARE
+        if not ambient.any() or ambient.mean() > AMBIENT_MAX:
+            return float(d.mean())
+        return float(d[~ambient].mean())
 
     def update(self, f: Frame, screen: Screen, th: np.ndarray | None = None) -> bool:
         th = thumb(f.image) if th is None else th
-        moved = diff(th, self._last) > self.still_diff if self._last is not None else True
+        if screen != self._screen:
+            self._moves.clear()  # another screen, another layout
+        moved = self._difference(th, self._last) > self.still_diff if self._last is not None else True
         if self._last is None or screen != self._screen or (moved and screen not in ANIMATED):
             self._screen = screen
             self._since = f.t
