@@ -36,3 +36,9 @@ Owner decisions, 2026-11-13:
   decision core; M4 exits at ≥ 8/10 careers S or better, median ≥ 14,500, ≥ 3/10 S+, and consistent S+ is M6's bar;
   benchmark on Kitasan Black plus two setups the owner picks; the owner (or Claude in development) starts each career
   and the bot pauses after a bad-start give-up; the career simulator moves to M6.
+
+M4 progress ([plan](superpowers/plans/2026-11-13-m4-grand-concert-m4.0-m4.1.md)):
+- [x] M4.0: Grand Concert facts, rating model, career memory, scenario plugin, career policy and decision log, shadow
+  mode (`umabot shadow SESSION --trainee CARD`; `umabot run --trainee CARD` without `--live`). Shadow over golden-c
+  and golden-e: every Career turn beat decided, 0 refused.
+- [ ] M4.1: the first full career (Tasks 7–15).

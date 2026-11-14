@@ -433,10 +433,114 @@ def test_run_trainee_refuses_an_unknown_card(bot_session: dict[str, object], tmp
     assert result.exit_code == 1 and "no trainee matches" in result.output and "device" not in bot_session
 
 
-def test_run_trainee_without_live_waits_for_shadow_mode(bot_session: dict[str, object], tmp_path: Path) -> None:
+def _shadow_readers(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The career policy's readers read a fixed Career turn (turn 8) instead of the turn screen's pixels."""
+    from tests.policy.states import turn_state
+    from umabot.policy.readers import CareerReaders
+
+    def real_readers(lib: object, ocr: object) -> CareerReaders:
+        def facility(f: Frame, expect: str | None) -> object:
+            raise Unsure("facility", "unused")
+
+        return CareerReaders(turn_state=lambda f: turn_state(turn=8), facility=facility, has=lambda f, n: False)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(wiring, "real_readers", real_readers)
+
+
+def test_run_trainee_without_live_is_shadow(
+    bot_session: dict[str, object], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.policy.states import turn_state
+
+    _shadow_readers(monkeypatch)
+    plain = wiring.real_perception
+
+    def with_state(cfg: object, lib: object, registry: object, ocr: object) -> Perception:
+        p = plain(cfg, lib, registry, ocr)  # type: ignore[arg-type]
+        return Perception(p.classify, p.identify, p.selected, p.turn, turn_state=lambda f: turn_state(turn=8))
+
+    def no_bot(*a: object, **k: object) -> object:
+        raise AssertionError("shadow mode built a Bot")
+
+    monkeypatch.setattr(wiring, "build_bot", no_bot)
+    monkeypatch.setattr(wiring, "real_perception", with_state)
+    bot_session["stop_after"] = 1.0
     args = ["run", "--trainee", "Crane's Ambition", "--config", bot_cfg(tmp_path, dry_run=False)]
     result = CliRunner().invoke(app, args)
-    assert result.exit_code == 1 and "shadow" in result.output and "device" not in bot_session
+    assert result.exit_code == 0, result.output
+    assert "shadow: do open_training on career_turn" in result.output
+    dev = bot_session["device"]
+    assert dev.clicks == [] and dev.keys == []  # type: ignore[attr-defined]
+    assert bot_session["live"] is False
+    con = sqlite3.connect(tmp_path / "runs" / "umabot.sqlite")
+    try:
+        ((chosen, shadow),) = con.execute("SELECT chosen, shadow FROM decisions").fetchall()
+        ((note, ended),) = con.execute("SELECT note, ended FROM careers").fetchall()
+    finally:
+        con.close()
+    assert (chosen, shadow, note) == ("scan", 1, "shadow") and ended is not None  # ended: a later --resume skips it
+
+
+def _shadow_dataset(root: Path, split: str = "dev") -> Path:
+    from umabot.perception.dataset import FrameRecord
+
+    (root / "sh").mkdir(parents=True)
+    (root / "sessions.json").write_text(json.dumps({"sh": split}), encoding="utf-8")
+    cv2.imwrite(str(root / "sh" / "aaaaaaaaaaaa.webp"), np.full((108, 192, 3), 60, np.uint8))
+    rec = FrameRecord(id="aaaaaaaaaaaa", session="sh", split="dev", t=0.0, screen="career_turn", verified=True,
+                      fields={"turn": 8})  # fmt: skip
+    (root / "sh" / "labels.jsonl").write_text(rec.model_dump_json() + "\n", encoding="utf-8")
+    return root
+
+
+def test_shadow_cli_writes_its_own_db(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    _shadow_readers(monkeypatch)
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", _shadow_dataset(tmp_path / "ds"))
+    args = ["shadow", "sh", "--trainee", "Crane's Ambition", "--config", bot_cfg(tmp_path, dry_run=True)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert "turn beats 1, decided 1, refused 0" in result.output and "do open_training" in result.output
+    (db_path,) = (tmp_path / "runs").glob("*/shadow.sqlite")
+    con = sqlite3.connect(db_path)
+    try:
+        rows = con.execute("SELECT shadow FROM decisions").fetchall()
+    finally:
+        con.close()
+    assert rows == [(1,)]
+    assert not (tmp_path / "runs" / "umabot.sqlite").exists()  # the main run DB is never touched
+
+
+def test_shadow_cli_exits_1_when_a_turn_beat_has_no_decision(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from umabot.policy.readers import CareerReaders
+
+    def real_readers(lib: object, ocr: object) -> CareerReaders:
+        def unreadable(f: Frame) -> object:
+            raise Unsure("turn", "unreadable")
+
+        def facility(f: Frame, expect: str | None) -> object:
+            raise Unsure("facility", "unused")
+
+        return CareerReaders(turn_state=unreadable, facility=facility, has=lambda f, n: False)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(wiring, "real_readers", real_readers)
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", _shadow_dataset(tmp_path / "ds"))
+    args = ["shadow", "sh", "--trainee", "Crane's Ambition", "--config", bot_cfg(tmp_path, dry_run=True)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1 and "turn beats 1, decided 0, refused 1" in result.output
+
+
+def test_shadow_cli_refuses_a_golden_session(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", _shadow_dataset(tmp_path / "ds", split="golden"))
+    args = ["shadow", "sh", "--trainee", "Crane's Ambition", "--config", bot_cfg(tmp_path, dry_run=True)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1 and "not dev" in result.output
+
+
+def test_shadow_cli_refuses_an_ambiguous_card(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(cli, "DATASETS_DIR_OVERRIDE", _shadow_dataset(tmp_path / "ds"))
+    args = ["shadow", "sh", "--trainee", "Kitasan Black", "--config", bot_cfg(tmp_path, dry_run=True)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1 and "ambiguous" in result.output
 
 
 def test_run_trainee_plays_the_career_policy(bot_session: dict[str, object], tmp_path: Path) -> None:
