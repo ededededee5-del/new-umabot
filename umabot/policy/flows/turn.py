@@ -14,6 +14,7 @@ from umabot.perception.classify.screens import Screen
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.goal import goal_label
 from umabot.policy.flows.base import FlowContext, pause
+from umabot.policy.flows.lessons import LESSONS_RULE, lessons_due
 from umabot.policy.planner.races import FAN_RULE, GoalPlanner
 from umabot.policy.scenarios.base import ScenarioState
 from umabot.policy.types import Candidate, TurnDecision
@@ -62,6 +63,13 @@ class TurnFlow:
         visited = fx.store.memory.infirmary_turn == state.turn
         if decision is not None and decision.chosen.kind == "infirmary" and visited:
             decision = fx.scratch.decision = None  # visited this turn already: the gates decide again (M4-INFIRMARY)
+        if decision is None and lessons_due(state, st.lessons_open, fx):
+            fx.scratch.lessons_opened.add("turn")  # once a turn: Lessons backs out to here when it is done (M4.2)
+            perf = {"performance": state.performance}
+            fx.decisions.write(
+                state.turn, obs.screen.value, layer="gate", chosen="lessons", rules=(LESSONS_RULE,), inputs=perf
+            )
+            return Do("open_lessons")
         if decision is None and not fx.scratch.fan_checked:
             planner = GoalPlanner(fx.plan, fx.scenario.races)
             if planner.needs_fan_check(goal, state, fx.store.memory):

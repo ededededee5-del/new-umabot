@@ -21,8 +21,9 @@ BACK_EDGES = {Screen.SKILL_LIST: "back_skills", Screen.LESSONS: "back_lessons"}
 
 
 class BackFlow:
-    """`skill_list` and `lessons`: M4.1 buys no skills and takes no lessons, so back out to where the screen was opened
-    from (live 2026-11-14: a run started on the skill list paused with no flow for it)."""
+    """`skill_list`: M4.1 buys no skills, so back out to where the screen was opened from (live 2026-11-14: a run
+    started on the skill list paused with no flow for it). `lessons` has LessonsFlow since M4.2; its Back stays here
+    for a policy that takes no lessons."""
 
     def step(self, obs: Observation, fx: FlowContext) -> Step:
         return Do(BACK_EDGES[obs.screen])

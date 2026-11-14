@@ -67,6 +67,22 @@ def test_real_ocr_catches_carats_word_when_icon_hidden():
     assert is_carat_dialog(frame, LIB, Ocr()) is True
 
 
+LESSON_CONFIRMS = [
+    ROOT / "tests" / "fixtures" / "dialogs" / "lesson_confirm" / "dev-a-c9006a449de8.png",  # a technique
+    ROOT / "tests" / "fixtures" / "readers" / "lesson_confirm" / "dev-a-4aa9a49f7f93.png",  # a song
+    ROOT / "tests" / "fixtures" / "readers" / "lesson_confirm" / "golden-b-ca5197fb0567.png",  # an energy lesson
+]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("path", LESSON_CONFIRMS, ids=lambda p: p.name)
+def test_lesson_confirms_pass_the_real_guard(path):
+    # M4.2 (GC-LESSON-06): a Learn confirm shows performance-point icons, never carats; the guard must let it through
+    from umabot.vision.ocr import Ocr
+
+    assert is_carat_dialog(cv2.imread(str(path)), LIB, Ocr()) is False
+
+
 @pytest.mark.parametrize("text", ["PurchaseCarats", "Use50Carats?", "CARAT", "Spend 1carat"])
 def test_carat_word_without_spaces_blocks(text):
     plain = np.full((1080, 1920, 3), 240, np.uint8)

@@ -1,7 +1,8 @@
 """Concerts and the result screens after them (M4.1 Task 12, R10b).
 
-`ConcertFlow` owns the `concert` screen, the concert's start confirm and the live view. The lesson step before the
-concert comes in M4.2: until then the bot goes straight to Concert. `ResultFlow` owns the `result` screen: it counts
+`ConcertFlow` owns the `concert` screen, the concert's start confirm and the live view. Since M4.2 it opens Lessons
+once before the concert (LessonsFlow learns what the points allow: songs before a concert make its Great Success),
+then starts the concert. `ResultFlow` owns the `result` screen: it counts
 a concert's GREAT SUCCESS banner (a measurement, so a refusal only logs), hands the Career Rank screen to the end
 flow once the career is finished, and otherwise presses whichever Next button is there.
 
@@ -19,7 +20,8 @@ from umabot.supervisor.bot import Confirm, Do, Step
 
 CONCERT_START_EDGES = ("grand_concert_start", "concert_start")  # the finale's button first: it names itself
 NEXT_EDGES = ("result_next", "result_next_chibi")
-CONCERT_RULE = "GC-CONCERT-02"  # the lesson step comes first in M4.2; M4.1 goes straight to Concert
+CONCERT_RULE = "GC-CONCERT-02"  # the lesson step first (M4.2), then Concert
+LESSONS_BUTTON = "concert_lessons"  # "Lessons" on the concert screen (graph edge concert_lessons)
 
 
 class ConcertFlow:
@@ -45,6 +47,12 @@ class ConcertFlow:
                 obs,
                 f"the concert screen reads turn {read.turn}, concert_in {read.concert_in}: not on the turn map {turns}",
             )
+        if "concert" not in fx.scratch.lessons_opened and fx.readers.has(obs.frame, LESSONS_BUTTON):
+            fx.scratch.lessons_opened.add("concert")  # once: Lessons backs out to this screen (graph back_lessons)
+            fx.decisions.write(
+                read.turn, obs.screen.value, layer="gate", chosen="lessons", rules=(CONCERT_RULE,), inputs={}
+            )
+            return Do("concert_lessons")
         edge = first_present(fx, obs, CONCERT_START_EDGES)
         last = fx.decisions.last
         if last is None or (last.turn, last.layer, last.chosen) != (read.turn, "gate", "concert"):

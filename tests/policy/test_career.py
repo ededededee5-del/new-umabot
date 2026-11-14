@@ -303,12 +303,19 @@ def test_not_built_reader_is_unsure() -> None:
         not_built("race_list")(1, 2)
 
 
-@pytest.mark.parametrize(("screen", "edge"), [(Screen.SKILL_LIST, "back_skills"), (Screen.LESSONS, "back_lessons")])
-def test_skills_and_lessons_back_out(tmp_path: Path, db: RunDb, screen: Screen, edge: str) -> None:
-    # live 2026-11-14 (Task 13): a run started on the skill list paused "no flow for skill_list". M4.1 buys no skills
-    # and takes no lessons, so either screen backs out to where it was opened from.
+def test_skills_back_out(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-14 (Task 13): a run started on the skill list paused "no flow for skill_list". M4.1 buys no skills,
+    # so the screen backs out to where it was opened from.
     p = make_policy(tmp_path, db, GILDED)
-    assert p.next(obs(screen), ctx("c1", None)) == Do(edge)
+    assert p.next(obs(Screen.SKILL_LIST), ctx("c1", None)) == Do("back_skills")
+
+
+def test_lessons_and_their_confirm_go_to_the_lessons_flow() -> None:  # M4.2: lessons are learned, not backed out of
+    from umabot.policy.career import default_dialog_flows, default_flows
+    from umabot.policy.flows.lessons import LessonsFlow
+
+    assert isinstance(default_flows()[Screen.LESSONS], LessonsFlow)
+    assert isinstance(default_dialog_flows()["lesson_confirm"], LessonsFlow)
 
 
 def test_a_turn_that_never_ends_pauses(tmp_path: Path, db: RunDb) -> None:
