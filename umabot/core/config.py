@@ -43,8 +43,8 @@ class SafetyConfig(_Section):
 
 class InputConfig(_Section):
     jitter_px: int = Field(4, ge=0)  # random offset per click, reference pixels
-    min_delay_s: float = Field(0.25, ge=0)  # pause after a click, seconds (lower bound)
-    max_delay_s: float = Field(0.6, ge=0)  # pause after a click, seconds (upper bound)
+    min_delay_s: float = Field(0.05, ge=0)  # pause after a click, seconds (lower bound)
+    max_delay_s: float = Field(0.15, ge=0)  # pause after a click, seconds (upper bound)
     focus_settle_s: float = Field(0.2, ge=0)  # wait after bringing the game to the front, seconds
     post_click_settle_s: float = Field(0.3, ge=0)  # a frame counts as "after the last click" only this much later, s
     frame_wait_s: float = Field(3.0, gt=0)  # longest wait for such a frame before giving up, seconds
