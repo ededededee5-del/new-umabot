@@ -1,7 +1,7 @@
 # M4: Grand Concert career — design
 
 Date: 2026-11-13
-Status: draft, for the owner's approval. No plan or code until it is approved.
+Status: **approved by the owner 2026-11-13, as written, with the recommended answers to §11** (recorded there).
 Inputs: [restart design](2026-11-12-restart-design.md) (architecture, §5 milestone rows), [MASTER_PROMPT.md](../../MASTER_PROMPT.md)
 §8 and §16–17, [PROGRESS.md](../../PROGRESS.md) (owner decisions of 2026-11-13), ADRs 0002, 0006–0010,
 [r-m2-golden.md](../../milestones/r-m2-golden.md), the [M3 plan](../plans/2026-11-13-restart-m3-navigation.md), the code
@@ -549,6 +549,17 @@ regressions show at once.
 6. **Playbook defaults ship for every strategy conflict.** Only A/B evidence on the same setups changes them.
 
 ## 11. Open questions for the owner
+
+**Answered 2026-11-13 (owner: "Approve as written", taking the recommendations):**
+1. Benchmark setups: Kitasan Black (Grand Concert, deck 3, the career started 2026-11-13 with a borrowed SSR Light
+   Hello) plus two more setups the owner picks before M4.5. Setups may vary in borrowed card and rental parents; the
+   benchmark records the exact setup of each career.
+2. M4 exits at ≥ 8/10 S, median ≥ 14,500, ≥ 3/10 S+. Consistent S+ (median ≥ 15,900) is M6's exit.
+3. (a): the owner, or Claude in development, starts each career; after a GC-RESTART give-up the bot pauses and
+   notifies.
+4. The career simulator v0 moves to M6, calibrated from M4's decision logs.
+
+The questions as asked:
 
 1. **Benchmark setups.** Which 3 (or more) trainee + deck + parent setups should M4 benchmark on? Can they be
    repeated, given that the borrowed card and rental parents change? Every number in §7–§8 depends on this.

@@ -32,3 +32,7 @@ Owner decisions, 2026-11-13:
 - **URA, Unity Cup, Make a New Track and Grand Masters (M8) reuse other bots' code from uma_ref.** The owner calls
   them lower priority ("get us lower rank umas"). The CLAUDE.md licence rule still applies: MIT code may be copied
   with attribution; GPL and unlicensed code is ideas only.
+- **M4 design approved as written** (`docs/superpowers/specs/2026-11-13-m4-grand-concert-design.md`): hybrid
+  decision core; M4 exits at ≥ 8/10 careers S or better, median ≥ 14,500, ≥ 3/10 S+, and consistent S+ is M6's bar;
+  benchmark on Kitasan Black plus two setups the owner picks; the owner (or Claude in development) starts each career
+  and the bot pauses after a bad-start give-up; the career simulator moves to M6.
