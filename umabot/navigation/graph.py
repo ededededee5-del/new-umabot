@@ -36,6 +36,7 @@ REGISTRY_SCREENS = frozenset({Screen.DIALOG, Screen.POPUP, Screen.CARAT_DIALOG})
 LABEL_ONLY = frozenset({Screen.TRANSITION, Screen.UNKNOWN})
 MAX_TIMEOUT_S = {"tap": 30.0, "back": 30.0, "wait": 120.0}  # seconds (plan M3, call 14)
 MAX_RETRIES = 2
+MAX_INDEX = 5  # Tap.index: the most rows any list we tap has (event choices)
 _EDGE_KEYS = frozenset(
     {
         "id",
@@ -50,6 +51,7 @@ _EDGE_KEYS = frozenset(
         "confirm",
         "change",
         "change_region",
+        "on_unknown",
         "opens",
         "guard",
         "arg",
@@ -72,6 +74,18 @@ class Tap(_Frozen):
     at: tuple[int, int] | None = None  # reference pixels (1920x1080)
     facility: Literal["speed", "stamina", "power", "guts", "wit", "selected"] | None = None
     pick: Literal["best", "top"] = "best"  # top = the topmost of the template's matches
+    index: int | None = None  # the n-th match from the top (1..5), for a template that matches several rows
+
+    @model_validator(mode="after")
+    def _index_rules(self) -> Tap:
+        if self.index is not None:
+            if self.template is None:
+                raise ValueError("index needs a template")
+            if not 1 <= self.index <= MAX_INDEX:
+                raise ValueError(f"index {self.index} outside 1..{MAX_INDEX}")
+            if self.pick == "top":
+                raise ValueError("index and pick: top are two ways to say which match; use one")
+        return self
 
     @model_validator(mode="after")
     def _one_target(self) -> Tap:
@@ -103,6 +117,10 @@ class Edge(_Frozen):
     # For a change edge whose input changes only a small area (an event's text box): arrival = the frame OR this area
     # (reference pixels x, y, w, h) changed. Live 2026-11-13: a new text page moved the whole frame by 1.45 only.
     change_region: tuple[int, int, int, int] | None = None
+    # What a wait for this edge does on an unknown or unidentified still screen (or a timeout on one): "recover" hands
+    # it to the recovery ladder (which may press Escape); "pause" saves the frame and pauses, sending nothing. For
+    # the edges after a race, where an uncatalogued screen may be a lost goal race's "Try Again" (ruling 3).
+    on_unknown: Literal["recover", "pause"] = "recover"
     opens: str | None = None  # the dialog id this edge opens
     guard: str | None = None
     arg: str | None = None
@@ -168,6 +186,7 @@ def _edge(raw: object, templates: Collection[str] | None) -> Edge:
             confirm=raw.get("confirm", False),
             change=raw.get("change", False),
             change_region=raw.get("change_region"),
+            on_unknown=raw.get("on_unknown", "recover"),
             opens=raw.get("opens"),
             guard=raw.get("guard"),
             arg=raw.get("arg"),

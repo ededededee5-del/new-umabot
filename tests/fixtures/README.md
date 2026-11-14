@@ -57,3 +57,5 @@ concert box (no countdown, no performance panel yet) and turn 5, the first with 
 where a race placing shows it); in `readers/training`, d02d8c, where card 2's hint badge bounces up over card 1's bond
 gauge. In `readers/turn`, `dev-d-57e0f4c3b94e`, `dev-d-ecb9de25aad7` and `dev-d-702b10e09db8` are URA Finale turns
 ("Finale Underway", FINISHED; Qualifier, Semifinal, Finals) from the owner's Maruzensky career.
+
+`overlays/connecting`: golden-c 038486924a92 (lesson confirm with the Connecting badge), the template's source (M4 Task 7).

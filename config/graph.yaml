@@ -228,11 +228,13 @@ edges:
     tap: {template: view_results}
     to: [race_placing, result]
     timeout_s: 30
+    on_unknown: pause  # a lost goal race shows a "Try Again" screen no frame of ours has seen: never Escape there
   - id: tap_placing
     from: race_placing
     tap: {template: tap_prompt}
     to: [result]
     timeout_s: 15
+    on_unknown: pause
   # Results, goals, fan counts, concert results: Next until something else shows. Two Next buttons: the plain one,
   # and the after-race one with the trainee's chibi (alone, or beside Watch Concert, which is never pressed).
   - id: result_next
@@ -267,6 +269,42 @@ edges:
     timeout_s: 15
     commit: true
     confirm: true
+  # The n-th choice from the top (M4 Task 7): a list of up to 5 rows, tapped by the policy's pick.
+  - id: choose_2
+    from: event_choice
+    tap: {template: choice_row, index: 2}
+    to: [event_dialogue, career_turn]
+    timeout_s: 15
+    commit: true
+    confirm: true
+  - id: choose_3
+    from: event_choice
+    tap: {template: choice_row, index: 3}
+    to: [event_dialogue, career_turn]
+    timeout_s: 15
+    commit: true
+    confirm: true
+  - id: choose_4
+    from: event_choice
+    tap: {template: choice_row, index: 4}
+    to: [event_dialogue, career_turn]
+    timeout_s: 15
+    commit: true
+    confirm: true
+  - id: choose_5
+    from: event_choice
+    tap: {template: choice_row, index: 5}
+    to: [event_dialogue, career_turn]
+    timeout_s: 15
+    commit: true
+    confirm: true
+  # Shows the Choices effects panel (the game view's button; the side panel then lists each choice's effects).
+  - id: show_effects
+    from: event_choice
+    tap: {template: effects_button}
+    to: [event_choice]
+    timeout_s: 15
+    change: true
 
   # --- concerts (Grand Concert) -------------------------------------------------------------------------------------
   - id: concert_lessons

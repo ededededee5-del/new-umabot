@@ -118,7 +118,7 @@ def CachedPerception(inner: Perception, size: int = 512) -> Perception:
     """`inner` with every answer cached by the frame's pixel id (identify by pixel id and the guessed screen), at most
     `size` frames per reader. For real-perception replays, where a held frame is grabbed on every poll. (Named like
     the `Perception` it returns, as the plan's interface does.)"""
-    memos = {name: _Memo(size) for name in ("classify", "identify", "selected", "turn")}
+    memos = {name: _Memo(size) for name in ("classify", "identify", "selected", "turn", "busy")}
     last: list[tuple[np.ndarray, str]] = []  # the last image hashed, so classify + identify hash it once
 
     def pid(img: np.ndarray) -> str:
@@ -140,7 +140,10 @@ def CachedPerception(inner: Perception, size: int = 512) -> Perception:
     def turn(f: Frame) -> int:
         return memos["turn"].get(pid(f.image), lambda: inner.turn(f))
 
-    return Perception(classify=classify, identify=identify, selected=selected, turn=turn)
+    def busy(f: Frame) -> bool:
+        return memos["busy"].get(pid(f.image), lambda: inner.busy(f))
+
+    return Perception(classify=classify, identify=identify, selected=selected, turn=turn, busy=busy)
 
 
 def dev_images(root: Path, sessions: Sequence[str], max_mb: float = 1024.0) -> Callable[[str], np.ndarray]:

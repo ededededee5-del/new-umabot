@@ -68,7 +68,12 @@ def real_perception(cfg: UmabotConfig, lib: TemplateLibrary, registry: DialogReg
     def turn(frame: Frame) -> int:
         return turn_state(frame).turn
 
-    return Perception(classify=classify_fn, identify=identify, selected=selected, turn=turn, turn_state=turn_state)
+    def busy(frame: Frame) -> bool:  # R17: the "Connecting" badge is up
+        return "connecting" in lib.meta and lib.find(frame.image, "connecting") is not None
+
+    return Perception(
+        classify=classify_fn, identify=identify, selected=selected, turn=turn, turn_state=turn_state, busy=busy
+    )
 
 
 def _no_reconnect() -> None:

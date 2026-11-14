@@ -9,7 +9,7 @@ placed by `ScriptLib`.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -88,6 +88,24 @@ EXTRA_EDGES = """
     timeout_s: 15
     guard: unlocked
     arg: lock_races
+  - id: choose_2
+    from: event_choice
+    tap: {template: choice_row, index: 2}
+    to: [career_turn]
+    timeout_s: 10
+    commit: true
+  - id: choose_5
+    from: event_choice
+    tap: {template: choice_row, index: 5}
+    to: [career_turn]
+    timeout_s: 10
+    commit: true
+  - id: view_results
+    from: paddock
+    tap: {template: view_results}
+    to: [race_placing, result]
+    timeout_s: 30
+    on_unknown: pause
   - id: buy_skill
     from: skill_list
     tap: {at: [700, 990]}
@@ -145,6 +163,9 @@ def states() -> dict[str, np.ndarray | Sequence[np.ndarray]]:
         "choice": image("screens/event_choice/dev-a-13e50cbd826e.png"),
         "session": image("dialogs/session_error/golden-c-ba91f04f3c5c.png"),
         "loading": image("screens/loading/dev-a-46e9ab28d5f6.png"),
+        "paddock": image("screens/paddock/dev-a-44f31707739c.png"),
+        "badge": image("screens/career_turn/fs-20261112-195119-792.png").copy(),  # a turn screen that is "Connecting"
+        "badge_odd": image("screens/transition/dev-a-c758cb3c6bb2.png").copy(),  # an unknown one
         "odd": image("screens/transition/dev-a-c758cb3c6bb2.png"),
         "black": np.zeros((1080, 1920, 3), np.uint8),
         "anim": changing_frames(),
@@ -167,6 +188,8 @@ SCREENS = {
     "event2": Screen.EVENT_DIALOGUE,
     "choice": Screen.EVENT_CHOICE,
     "loading": Screen.LOADING,
+    "paddock": Screen.PADDOCK,
+    "badge": Screen.CAREER_TURN,
 }
 DIALOGS: dict[str, str | None] = {
     "rest": "rest_confirm",
@@ -214,6 +237,7 @@ def rig(
     cfg: NavConfig = CFG,
     graph: ScreenGraph | None = None,
     extra: Mapping[str, np.ndarray] | None = None,
+    busy_states: Collection[str] = (),
     **dev_kw: object,
 ) -> Rig:
     clock = FakeClock()
@@ -235,7 +259,10 @@ def rig(
     def turn(f: Frame) -> int:
         raise Unsure("turn", "not read in these tests")
 
-    perception = Perception(classify=classify, identify=identify, selected=selected, turn=turn)
+    def busy(f: Frame) -> bool:
+        return dev.state_of(f.image) in busy_states
+
+    perception = Perception(classify=classify, identify=identify, selected=selected, turn=turn, busy=busy)
     actor = Actor(dev, lib, FakeOcr(ocr_text), log=lambda s: None, clock=clock.now, sleep=clock.sleep)
     out = Rig(nav=None, dev=dev, clock=clock)  # type: ignore[arg-type]
     out.nav = Navigator(
@@ -636,6 +663,97 @@ def test_an_idling_character_doesnt_block_the_input(tmp_path: Path) -> None:
     r = rig(tmp_path, "kit", {("kit", "back_training"): "turn"}, extra=anim, screens={"kit": Screen.TRAINING_PREVIEW})
     assert r.nav.run("back_training").screen is Screen.CAREER_TURN
     assert len(r.dev.clicks) == 1
+
+
+ROWS = [(555, 600), (555, 480), (555, 720)]  # three event choices, listed out of order
+
+
+def test_index_taps_the_nth_row_from_the_top(tmp_path: Path) -> None:
+    for edge, y in (("choose_top", 480), ("choose_2", 600)):
+        r = rig(tmp_path, "choice", {("choice", edge): "turn"}, placed={"choice_row": {"choice": ROWS}})
+        r.nav.run(edge)
+        assert r.dev.clicks == [(ref_to_norm(555, y), edge)]
+
+
+def test_index_beyond_matches_is_no_target(tmp_path: Path) -> None:
+    r = rig(tmp_path, "choice", {("choice", "choose_5"): "turn"}, placed={"choice_row": {"choice": ROWS}})
+    with pytest.raises(NavError, match="no_target"):
+        r.nav.run("choose_5")
+    assert no_input(r.dev)
+
+
+def test_busy_frame_is_not_acted_on(tmp_path: Path) -> None:  # R17: a still turn screen with the badge, then without
+    r = rig(
+        tmp_path,
+        "badge",
+        {("turn", "open_training"): "training"},
+        busy_states={"badge"},
+        after={"badge": (3.0, "turn")},
+    )
+    r.nav.run("open_training")
+    assert r.dev.input_times["open_training"] >= 3.0
+
+
+def test_busy_unknown_frames_do_not_count_toward_unknown_still(tmp_path: Path) -> None:
+    r = rig(tmp_path, "badge_odd", busy_states={"badge_odd"}, after={"badge_odd": (8.0, "turn")})
+    assert r.nav.observe().screen is Screen.CAREER_TURN  # 8 s > unknown_still_s, but the screen said Connecting
+    assert no_input(r.dev)
+
+
+def test_busy_forever_still_times_out_and_sends_nothing(tmp_path: Path) -> None:
+    r = rig(tmp_path, "badge", {("turn", "open_training"): "training"}, busy_states={"badge"})
+    with pytest.raises(NavError, match="timeout"):
+        r.nav.run("open_training")
+    assert no_input(r.dev) and r.clock.now() <= CFG.stuck_after_s + 0.5
+
+
+def test_busy_after_a_tap_is_not_resent(tmp_path: Path) -> None:
+    r = rig(
+        tmp_path,
+        "turn",
+        {("turn", "open_training"): "badge"},
+        busy_states={"badge"},
+        after={"badge": (8.0, "training")},
+        graph=None,
+    )
+    out = r.nav.run(
+        "open_training"
+    )  # the tap lands, "Connecting" for 8 s (the 10 s edge timeout runs on), then the screen
+    assert out.screen is Screen.TRAINING_PREVIEW and r.dev.labels == ["open_training"]
+
+
+def test_unknown_after_race_pauses_without_escape(tmp_path: Path) -> None:  # Review Focus 4
+    r = rig(tmp_path, "paddock", {("paddock", "view_results"): "odd"})
+    with pytest.raises(PauseRequested, match="view_results") as e:
+        r.nav.run("view_results")
+    assert e.value.frame is not None and e.value.frame.exists()
+    assert r.dev.keys == [] and r.dev.labels == ["view_results"] and len(saved(tmp_path, "pause")) == 1
+
+
+def test_timing_out_on_an_unknown_screen_pauses_too(tmp_path: Path) -> None:
+    r = rig(tmp_path, "paddock", {("paddock", "view_results"): "anim"})  # the race view keeps moving, unknown
+    with pytest.raises(PauseRequested, match="view_results"):
+        r.nav.run("view_results")
+    assert r.dev.keys == [] and r.dev.labels == ["view_results"] and len(saved(tmp_path, "pause")) == 1
+
+
+def test_an_unnamed_dialog_after_a_race_pauses_too(tmp_path: Path) -> None:
+    r = rig(tmp_path, "paddock", {("paddock", "view_results"): "odd"}, screens={"odd": Screen.DIALOG})
+    with pytest.raises(PauseRequested, match="view_results"):
+        r.nav.run("view_results")
+    assert r.dev.keys == [] and r.dev.labels == ["view_results"]
+
+
+def test_on_unknown_recover_is_the_default(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", {("turn", "open_training"): "odd"})  # the same screen on an ordinary edge
+    with pytest.raises(NavError, match="unknown") as e:
+        r.nav.run("open_training")
+    assert e.value.kind == "unknown" and r.dev.keys == []
+
+
+def test_pause_edge_still_arrives_on_a_known_screen(tmp_path: Path) -> None:
+    r = rig(tmp_path, "paddock", {("paddock", "view_results"): "skills"}, screens={"skills": Screen.RACE_PLACING})
+    assert r.nav.run("view_results").screen is Screen.RACE_PLACING
 
 
 def test_infirmary_guard_refuses_a_greyed_button(tmp_path: Path) -> None:
