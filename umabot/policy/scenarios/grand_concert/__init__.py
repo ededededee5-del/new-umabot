@@ -63,7 +63,8 @@ class GrandConcert:
         expected = nxt - turn if lessons_open and nxt is not None else None
         if state.concert_in != expected:
             raise Unsure("concert_in", f"turn {turn} needs {expected}, read {state.concert_in}")
-        if lessons_open != (state.performance is not None):
+        # In the finale (no concert left) the turn screen may still show the points left over (live 2026-11-14 turn 73)
+        if lessons_open != (state.performance is not None) and not (nxt is None and state.performance is not None):
             raise Unsure("performance", f"turn {turn}: lessons open={lessons_open}, performance={state.performance}")
         return GCState(
             turn=turn,

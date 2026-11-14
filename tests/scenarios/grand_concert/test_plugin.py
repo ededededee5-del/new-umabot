@@ -176,3 +176,11 @@ def test_config_rejects_unknown_key(tmp_path: Path) -> None:
     with pytest.raises(ValidationError):
         GCConfig.load(p)
     assert GCConfig.load().gates.recreation_mood_max is Mood.BAD
+
+
+def test_finale_may_still_show_leftover_performance() -> None:
+    # live 2026-11-14 turn 73: after the Grand Concert the turn screen still showed the points left over
+    perf = {"da": 0, "pa": 131, "vo": 4, "vi": 0, "co": 28}
+    st = GrandConcert().scenario_state(turn_state(turn=73, concert_in=None, performance=perf))
+    assert st.finale and not st.lessons_open
+    assert GrandConcert().scenario_state(turn_state(turn=73, concert_in=None, performance=None)).finale
