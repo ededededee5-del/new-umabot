@@ -195,7 +195,7 @@ edges:
     timeout_s: 15
     change: true
     change_region: [700, 335, 140, 35]  # the Skill Points digits (live 2026-11-14: the list area missed a tick)
-    change_diff: 1.0  # a one-digit change moves this region by ~1-4; the static counter by 0
+    change_diff: 0.4  # two digits changed moved it 1.86 (live), one digit about half that; the static counter 0
     retries: 0  # a second tap ticks the next level (live: Long Straightaways went ○ then ◎)
   - id: skill_plus_2
     from: skill_list
@@ -204,7 +204,7 @@ edges:
     timeout_s: 15
     change: true
     change_region: [700, 335, 140, 35]  # the Skill Points digits (live 2026-11-14: the list area missed a tick)
-    change_diff: 1.0  # a one-digit change moves this region by ~1-4; the static counter by 0
+    change_diff: 0.4  # two digits changed moved it 1.86 (live), one digit about half that; the static counter 0
     retries: 0  # a second tap ticks the next level (live: Long Straightaways went ○ then ◎)
   - id: skill_plus_3
     from: skill_list
@@ -213,7 +213,7 @@ edges:
     timeout_s: 15
     change: true
     change_region: [700, 335, 140, 35]  # the Skill Points digits (live 2026-11-14: the list area missed a tick)
-    change_diff: 1.0  # a one-digit change moves this region by ~1-4; the static counter by 0
+    change_diff: 0.4  # two digits changed moved it 1.86 (live), one digit about half that; the static counter 0
     retries: 0  # a second tap ticks the next level (live: Long Straightaways went ○ then ◎)
   - id: skill_plus_4
     from: skill_list
@@ -222,7 +222,7 @@ edges:
     timeout_s: 15
     change: true
     change_region: [700, 335, 140, 35]  # the Skill Points digits (live 2026-11-14: the list area missed a tick)
-    change_diff: 1.0  # a one-digit change moves this region by ~1-4; the static counter by 0
+    change_diff: 0.4  # two digits changed moved it 1.86 (live), one digit about half that; the static counter 0
     retries: 0  # a second tap ticks the next level (live: Long Straightaways went ○ then ◎)
   # Scrolling the list (~2 rows of 156 px; the view holds 3): a slow drag over the rows' description text, as the
   # owner's old UmaBot did live (uma_bot/game/decide/skills.py LEARN_SCROLL, 68f5fb9). SkillsFlow drags only when the

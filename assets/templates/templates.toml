@@ -122,7 +122,7 @@ search = [440, 840, 220, 100]
 [back_button]  # from dev-a frame 53c188f95348 (training screen)
 box = [180, 1020, 86, 36]
 threshold = 0.85
-search = [140, 980, 170, 100]
+search = [140, 930, 170, 150]  # the career-end Learn screen has no bottom bar: Back sits higher (live 2026-11-14, y ~970)
 
 [infirmary_off]  # greyed Infirmary button (no condition), from fs-20261112-195119-792
 box = [300, 930, 100, 60]

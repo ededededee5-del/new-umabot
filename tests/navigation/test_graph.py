@@ -395,4 +395,4 @@ def test_change_diff_overrides_the_region_bar_and_needs_a_region() -> None:
 
     g = ScreenGraph.load(ROOT / "config" / "graph.yaml", TemplateLibrary(ROOT / "assets" / "templates").names())
     e = g.edge("skill_plus_1")
-    assert e.change_region == (700, 335, 140, 35) and e.change_diff == 1.0 and e.retries == 0
+    assert e.change_region == (700, 335, 140, 35) and e.change_diff == 0.4 and e.retries == 0
