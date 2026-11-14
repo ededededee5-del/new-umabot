@@ -131,6 +131,22 @@ def test_a_beat_caught_once_still_stays_long_enough_to_be_seen() -> None:  # Tas
     assert NavConfig().still_s + 0.3 + 0.5 < AUTO_MIN_S  # the navigator's still look, after the Actor's settle
 
 
+def test_a_transition_frame_never_looks_still() -> None:  # Task 11: real perception tapped a held lead-in frame
+    from umabot.navigation.watch import Stillness
+
+    g = game(start="turn2")
+    play_to(g, IDX["turn3"] - IDX["turn2"])  # turn3's lead-in: one transition frame, recorded over 8 s, shown 4 s
+    still = Stillness(NavConfig().still_diff, NavConfig().still_s)
+    seen_still, shown = False, 0
+    while not g.settled:
+        f = g.frame()
+        if g.label_of(f.image).screen is Screen.TRANSITION:
+            shown += 1
+            seen_still |= still.update(f, Screen.TRANSITION, thumb(f.image))
+        g.clock.sleep(0.1)
+    assert shown >= 30 and not seen_still
+
+
 def test_wait_is_capped_at_8_s() -> None:  # load2 was recorded for 30 s
     g = game(start="load2")
     settle(g)

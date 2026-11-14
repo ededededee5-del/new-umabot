@@ -5,7 +5,8 @@ recorded frames on a simulated clock and moves on only when the bot's input is o
 is also a check that the screen graph and the dialog registry cover what the recordings did. Faults
 (`device/faults.py`) are injected on the same clock.
 
-Frames. Entering a beat shows its lead-in (frames labelled `transition`) evenly over min(recorded gap, 4 s), then the
+Frames. Entering a beat shows its lead-in (frames labelled `transition`, each flickering by 3 grey levels every 0.1 s
+so a held one never looks still, as no real animation does) evenly over min(recorded gap, 4 s), then the
 beat's frames one per max(0.2, (t1 - t0)/n) s, then holds the last. Rulings on top of that (measured on dev-a and
 golden-b, 2026-11-13), for beats left by a click on a template:
 - the recorder often caught the leaving input's own button being pressed as a beat's last frame (11/59 input beats of
@@ -90,6 +91,7 @@ AUTO_MAX_S = 8.0  # a beat that moves on by itself does so after its recorded du
 AUTO_MIN_S = 1.5
 PRESS_FRAME_S = 0.2  # a frame of the leaving input's button being pressed, shown after the input, seconds
 SPIN_PERIOD_S = 0.5  # the slow fault's loading spinner changes this often, seconds
+FLICKER_S = 0.1  # a held transition frame changes this often (never still, as a real animation), seconds
 ESCAPE_CLEARS_UNKNOWN = 0.5  # chance that one Escape clears an unknown-screen fault
 BORROW_BEATS = 30  # how far (in beats) to look for a frame showing a button the beat was only caught pressing
 LABEL_MEMORY = 256  # images whose label is remembered by identity (the oracle asks about the frames just served)
@@ -357,6 +359,7 @@ class ReplayGame:
         self._rule = _Rule((), False, "")
         self._override: tuple[np.ndarray, FrameLabel] | None = None
         self._finds: dict[tuple[int, str, str], tuple[int, int] | None] = {}
+        self._flicks: dict[int, tuple[np.ndarray, np.ndarray]] = {}  # transition frame -> its flicker copy (this beat)
         self._enter(0, self._t0, [])
 
     # --- Device ------------------------------------------------------------------------------------------------------
@@ -581,6 +584,7 @@ class ReplayGame:
         self._te = t
         self._override = None
         self._finds = {}
+        self._flicks = {}
         self._slow_d = 0.0
         if main is not None and idx == self._n_boot and self._n_boot > 0:
             self._free_t = max(self._free_t, t)  # the boot is over
@@ -931,9 +935,21 @@ class ReplayGame:
         off -= self._slow_d
         for img, lab, d in self._lead:
             if off < d:
-                return img, lab
+                return self._flicker(img, lab, t)
             off -= d
-        return self._lead[-1][0], self._lead[-1][1]
+        return self._flicker(self._lead[-1][0], self._lead[-1][1], t)
+
+    def _flicker(self, img: np.ndarray, lab: FrameLabel, t: float) -> tuple[np.ndarray, FrameLabel]:
+        """A transition frame, every other FLICKER_S shown 3 grey levels off: a screen caught mid-animation is never
+        still in the game, so a held recording of one must not look still to the navigator either."""
+        if lab.screen is not Screen.TRANSITION or int(t / FLICKER_S) % 2 == 0:
+            return img, lab
+        alt = self._flicks.get(id(img))
+        if alt is None or alt[0] is not img:
+            out = np.where(img > 250, img - 3, img + 3).astype(np.uint8)
+            alt = (img, out)
+            self._flicks[id(img)] = alt
+        return alt[1], lab
 
     def _beat_frame(self, t: float) -> tuple[np.ndarray, FrameLabel]:
         """The beat's own frame at time t (what shows once its lead-in is over)."""

@@ -63,7 +63,7 @@ HOUR_S = 3600.0
 HOLD_S = 0.5  # FollowScript's hold while a beat moves on by itself, seconds
 LOOK_AGAIN_S = 0.2  # FollowScript's hold when the game moved on since the bot's look, seconds
 WAIT_EDGE_AFTER_S = 2.0  # FollowScript runs a Wait edge only when the beat moves on later than this (or is overdue), s
-MAX_LOOKS_ELSEWHERE = 50  # looks in a row on one beat that see another screen before FollowScript gives up
+MAX_ELSEWHERE_S = 180.0  # seconds one beat may look like another screen (a slow load: <= 120 s) before giving up
 MAX_SIM_S = 6 * 3600.0  # a replay that runs longer than this (simulated) is stopped: something loops
 FRAMES_MB = 1024.0  # decoded frames kept in RAM per replay (plan: a 1 GB ceiling)
 WALL0 = 1_800_000_000.0  # the run DB's wall clock at simulated time 0
@@ -102,7 +102,7 @@ class FollowScript:
     def __init__(self, game: ReplayGame, graph: ScreenGraph) -> None:
         self.game = game
         self.graph = graph
-        self._elsewhere: tuple[int, int] = (-1, 0)  # (beat, looks in a row the bot saw another screen than it)
+        self._elsewhere: tuple[int, float] = (-1, 0.0)  # (beat, since when the bot sees another screen than it)
 
     def next(self, obs: Observation, ctx: BotContext) -> Step:
         g = self.game
@@ -131,10 +131,11 @@ class FollowScript:
         if edges:
             here = [(i, e) for i, e in edges if e.src is obs.screen]
             if not here:
-                beat, n = self._elsewhere
-                n = n + 1 if beat == g.pos else 1
-                self._elsewhere = (g.pos, n)
-                if n > MAX_LOOKS_ELSEWHERE:  # real perception keeps calling it another screen: no way to follow
+                beat, since = self._elsewhere
+                if beat != g.pos:
+                    since = g.clock.now()
+                    self._elsewhere = (g.pos, since)
+                if g.clock.now() - since > MAX_ELSEWHERE_S:  # real perception keeps calling it another screen
                     want = sorted({e.src.value for _, e in edges})
                     raise ScriptGap(f"beat {g.pos}: the bot sees {obs.screen.value}, the recording goes on from {want}")
                 return Hold(LOOK_AGAIN_S)

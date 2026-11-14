@@ -22,7 +22,7 @@ from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.supervisor.bot import BotContext, Cancel, Confirm, Do, Done, Hold
 from umabot.supervisor.codes import ExitCode
 from umabot.supervisor.replay_run import (
-    MAX_LOOKS_ELSEWHERE,
+    MAX_ELSEWHERE_S,
     FollowScript,
     ReplayResult,
     Script,
@@ -201,8 +201,10 @@ def test_follow_script_gives_up_when_the_bot_keeps_seeing_another_screen() -> No
     rs.settle(g)
     fs = FollowScript(g, g.graph)
     obs = _obs(g, Screen.TRAINING_PREVIEW)
-    for _ in range(MAX_LOOKS_ELSEWHERE):
-        assert isinstance(fs.next(obs, CTX), Hold)
+    assert isinstance(fs.next(obs, CTX), Hold)
+    g.clock.sleep(120.0)  # a slow load (<= 120 s) is waited out
+    assert isinstance(fs.next(obs, CTX), Hold)
+    g.clock.sleep(MAX_ELSEWHERE_S - 120.0 + 1.0)
     with pytest.raises(ScriptGap, match="sees training_preview"):
         fs.next(obs, CTX)
 
