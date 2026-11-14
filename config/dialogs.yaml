@@ -23,13 +23,6 @@ dialogs:
     verified: true
 
   # --- stop: pause and notify (design §7 call 3) --------------------------------------------------------------------
-  # golden-c ba91f04f3c5c: "Returning to Title screen due to inactivity." with one "Title Screen" button.
-  - id: session_error
-    kind: stop
-    screens: [dialog, popup, unknown]
-    title: ["Session Error"]
-    action: pause
-    verified: true
   - id: update
     kind: stop
     screens: [dialog, popup, unknown]
@@ -51,6 +44,18 @@ dialogs:
     title: ["Goal Failed", "Try Again"]
     action: pause
     verified: false
+
+  # golden-c ba91f04f3c5c: "Returning to Title screen due to inactivity." with one "Title Screen" button. Tapped, and the
+  # career goes on from the title (live 2026-11-14: pausing here cost an hour). The owner's old UmaBot
+  # (uma_bot/game/launch.py) and AkiraVD/uma-autoplay (MIT, core/execute.py) recover the same way; the career is kept.
+  - id: session_error
+    kind: info
+    screens: [dialog, popup, unknown]
+    title: ["Session Error"]
+    action: tap
+    button: title_screen_button
+    then: [title, loading]
+    verified: true
 
   # --- error: restart the game (titles from UAT's Global list; no frame yet, call 8) ---------------------------------
   - id: connection_error

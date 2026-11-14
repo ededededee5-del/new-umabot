@@ -16,6 +16,7 @@ from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.event import (
     effects_label,
     parse_effect,
+    read_choice_labels,
     read_event,
     read_skip_quick,
     read_title,
@@ -218,3 +219,29 @@ def test_skip_quick_unsure_when_quick_is_hidden() -> None:  # dev-a 661993113e51
 def test_skip_quick_unsure_under_a_tap_effect() -> None:  # golden-b 157e4e3cc0b4: horseshoes drawn over Skip
     with pytest.raises(Unsure, match="skip_quick"):
         read_skip_quick(fx("golden-b-157e4e3cc0b4.png"), LIB)
+
+
+def menu(name: str) -> Frame:
+    img = cv2.imread(str(ROOT / "tests" / "fixtures" / "menu_events" / name))
+    assert img is not None, name
+    return Frame(image=img, t=1.0, viewport=VP)
+
+
+@pytest.mark.slow
+def test_reads_the_tutorial_menu_labels() -> None:  # live 2026-11-14: no Effects panel; the rows themselves are read
+    labels = read_choice_labels(menu("dev-m4a-tutorial-menu.png"), OCR, LIB)
+    assert len(labels) == 4 and "grand concert" in labels[0].lower() and "that's all" in labels[3].lower()
+
+
+@pytest.mark.slow
+def test_reads_the_tutorial_are_you_sure_labels() -> None:
+    labels = read_choice_labels(menu("dev-m4a-tutorial-are-you-sure.png"), OCR, LIB)
+    assert len(labels) == 2 and labels[0].lower().startswith("yep") and "second thought" in labels[1].lower()
+
+
+@pytest.mark.slow
+def test_reads_the_cook_event_labels() -> None:
+    assert read_choice_labels(fx("dev-a-13e50cbd826e.png"), OCR, LIB) == (
+        "A filling soup that can be made in a jiffy!",
+        "A slow-cooked stew!",
+    )

@@ -873,8 +873,8 @@ def test_dialog_the_registry_calls_carat_pauses(tmp_path: Path) -> None:
 
 
 def test_stop_dialog_pauses(tmp_path: Path) -> None:
-    r = rig(tmp_path, "session")
-    with pytest.raises(PauseRequested, match="session_error") as e:
+    r = rig(tmp_path, "session", dialogs={"session": "update"})  # a stop dialog (session_error now taps, below)
+    with pytest.raises(PauseRequested, match="update") as e:
         r.nav.observe()
     assert no_input(r.dev) and e.value.frame is not None and e.value.frame.exists()
 
@@ -921,6 +921,15 @@ def test_info_popup_handled_then_jump_back(tmp_path: Path) -> None:
     assert obs.screen is Screen.TRAINING_PREVIEW
     close = TemplateLibrary(TEMPLATES).find(states()["bonus"], "close_button")  # type: ignore[arg-type]
     assert close is not None and r.dev.clicks[1] == (ref_to_norm(*close.center), "bonuses_updated:close_button")
+
+
+def test_session_error_taps_title_screen(tmp_path: Path) -> None:
+    # live 2026-11-14: pausing on "Returning to Title screen due to inactivity." cost an hour; its one button is safe
+    r = rig(tmp_path, "session", {("session", "session_error:title_screen_button"): "home"})
+    obs = r.nav.observe()
+    assert r.dev.labels == ["session_error:title_screen_button"] and obs.screen is Screen.HOME
+    button = TemplateLibrary(TEMPLATES).find(states()["session"], "title_screen_button")  # type: ignore[arg-type]
+    assert button is not None and r.dev.clicks[0] == (ref_to_norm(*button.center), "session_error:title_screen_button")
 
 
 def test_info_back_dialog_is_escaped(tmp_path: Path) -> None:

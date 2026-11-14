@@ -436,3 +436,8 @@ search = [270, 830, 170, 120]
 box = [676, 846, 150, 82]  # the label alone also fits a race day's Lessons (0.974); the whole button does not (<= 0.73)
 threshold = 0.85  # dev: the Career complete screen 1.0 (4 frames); every other frame <= 0.73
 search = [660, 830, 180, 120]
+
+[title_screen_button]  # "Title Screen" on the Session Error dialog's only button, from golden-c ba91f04f3c5c (live
+box = [478, 688, 150, 34]  # 2026-11-14 115130-532 identical); tapped to recover (owner's old UmaBot and AkiraVD do the same)
+threshold = 0.85
+search = [400, 600, 310, 200]

@@ -13,6 +13,7 @@ from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
 from umabot.perception.readers.base import Unsure
 from umabot.policy.events.chooser import EventChooser, EventPick
+from umabot.policy.events.menu import menu_choice
 from umabot.policy.flows.base import FlowContext
 from umabot.policy.value.rating import RatingTables
 from umabot.supervisor.bot import Do, Step
@@ -53,6 +54,10 @@ class EventFlow:
                 return Do("show_effects")
             why = f"unsure: {e}"
         pick = self._get_chooser(fx).choose(ev, fx.store.memory.last_state)
+        if pick.layer == "default":
+            menu = self._menu(obs, fx)
+            if menu is not None:
+                return menu
         last = pick.layer == "default" and fx.scratch.default_choices % 2 == 1
         self._log(pick, ev, why, obs, fx, last)
         if pick.layer == "default":
@@ -64,6 +69,26 @@ class EventFlow:
         # ("That's all, thank you.") then asks "Are you sure?", where the last row ("On second thought...") loops
         # back and the top ("Yep!") ends it. Anything longer stops at MAX_STEPS_PER_TURN.
         return Do("choose_last") if last else Do(CHOICE_EDGES[pick.index - 1])
+
+    def _menu(self, obs: Observation, fx: FlowContext) -> Step | None:
+        """A menu event answered by its row labels (the Grand Concert tutorial), or None."""
+        try:
+            labels = fx.readers.choice_labels(obs.frame)
+        except Unsure:
+            return None
+        found = menu_choice(labels)
+        if found is None or found[0] > len(CHOICE_EDGES):
+            return None
+        index, rule = found
+        fx.decisions.write(
+            fx.ctx.turn,
+            obs.screen.value,
+            layer="override",  # a fixed rule by label, like the scenario overrides
+            chosen=f"choice:{index}",
+            rules=[rule],
+            inputs={"labels": list(labels)},
+        )
+        return Do(CHOICE_EDGES[index - 1])
 
     def _get_chooser(self, fx: FlowContext) -> EventChooser:
         if self._chooser is None:

@@ -82,6 +82,7 @@ EXPECTED = {
     # screen fixture; tests/navigation/test_dialogs.py finds each button on its tests/fixtures/dialogs/ frame.
     "ok_button": {"dialog"},  # the Rest and Recreation confirms
     "race_button": set(),
+    "title_screen_button": set(),  # the Session Error dialog (tests/fixtures/dialogs/session_error)
     "start_button": set(),
     "learn_button": set(),
     "go_button": {"unknown"},  # the Inspiration GO! screen
@@ -279,6 +280,8 @@ def test_template_found_on_its_screens(name: str) -> None:
 # hint_badge: the red "!" on the Career complete screen's Skills and Lessons buttons looks like it (0.88); the
 # reader only searches a card slot on a training screen.
 OUTSIDE_ITS_USE = {
+    # the run started on the skill list over an event whose Skip was off (live 2026-11-14)
+    "skip_off": {"dev-m4a-start-on-skills.png"},
     "hint_card": {"golden-c-5593cb2e04c1.png"},
     "hint_badge": {"dev-d-a46490c89878.png", "dev-d-eddeaf7e0af5.png"},
     # the "Connecting" badge is an overlay over any screen: these screen fixtures really show it (R17; the full list is

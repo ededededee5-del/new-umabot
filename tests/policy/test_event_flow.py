@@ -61,6 +61,7 @@ def make(
     event: Callable[[Frame], EventRead] | None = None,
     skip_quick: Callable[[Frame], SkipQuick] | None = None,
     present: frozenset[str] = frozenset({"effects_button"}),
+    choice_labels: Callable[[Frame], tuple[str, ...]] | None = None,
 ) -> CareerPolicy:
     def unused(f: Frame, expect: str | None = None) -> object:
         raise Unsure("unused", "not read here")
@@ -70,6 +71,8 @@ def make(
         kw["event"] = event
     if skip_quick is not None:
         kw["skip_quick"] = skip_quick
+    if choice_labels is not None:
+        kw["choice_labels"] = choice_labels
     readers = CareerReaders(
         turn_state=unused,  # type: ignore[arg-type]
         facility=unused,  # type: ignore[arg-type]
@@ -216,3 +219,15 @@ def test_a_repeated_unread_choice_takes_the_last_option(tmp_path: Path, db: RunD
 def test_choose_last_taps_the_bottom_row() -> None:
     e = GRAPH.edge("choose_last")
     assert e.commit and e.action == Tap(template="choice_row", pick="bottom")
+
+
+def test_an_unread_menu_is_answered_by_its_words(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-14: no Effects panel on the tutorial; the row labels say which choice leaves
+    career = db.open_career()
+    labels = iter([("Yes, I'd like to know more.", "No, I think I'm okay."), ("Yep!", "On second thought...")])
+    p = make(tmp_path, db, event=raises(Unsure("panel")), present=frozenset(), choice_labels=lambda f: next(labels))  # type: ignore[arg-type]
+    assert p.next(obs(Screen.EVENT_CHOICE), ctx(career, 8)) == Do("choose_2")
+    assert p.next(obs(Screen.EVENT_CHOICE), ctx(career, 8)) == Do("choose_top")
+    row = db.decisions(career)[-1]
+    assert (row.layer, row.chosen, row.rules) == ("override", "choice:1", ["menu_confirm"])
+    assert not anomalies(tmp_path, "event_default")  # a rule, not a default

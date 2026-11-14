@@ -159,6 +159,7 @@ def states() -> dict[str, np.ndarray]:
         "carat": image("screens/carat_dialog/20261112-163559-023.png"),
         "choice": image("screens/event_choice/dev-a-13e50cbd826e.png"),
         "session": image("dialogs/session_error/golden-c-ba91f04f3c5c.png"),
+        "stop": image("dialogs/session_error/golden-c-ba91f04f3c5c.png"),  # identified as `update` (a stop dialog)
         "odd": image("screens/transition/dev-a-c758cb3c6bb2.png"),
         "title": image("screens/title/dev-a-7b20a2f6ec16.png"),
         "loading": loading,
@@ -198,6 +199,7 @@ DIALOGS = {
     "rec": "recreation_confirm",
     "carat": "carat",
     "session": "session_error",
+    "stop": "update",
 }
 TURNS = {"turn": 8, "turn9": 9, "turn5": 5, "turn12": 12, "turn10": 10, "turn_locked": 1}
 MOVES: dict[tuple[str, str], str] = {
@@ -636,11 +638,11 @@ def test_carat_while_unticking_is_escaped_never_tapped(tmp_path: Path) -> None:
 
 
 def test_stop_dialog_pauses_and_notifies_once(tmp_path: Path) -> None:
-    r = rig(tmp_path, "session")  # Session Error: registry kind stop
+    r = rig(tmp_path, "stop")  # a stop dialog (Session Error taps its Title Screen button since 2026-11-14)
     b = r.bot(HoldPolicy())
     assert b.run(resume=False) == ExitCode.PAUSED
     assert r.notes.levels() == ["pause"] and r.dev.clicks == []
-    assert b.pause_reason is not None and "session_error" in b.pause_reason
+    assert b.pause_reason is not None and "update" in b.pause_reason
 
 
 def test_recovery_pause_is_not_notified_twice(tmp_path: Path) -> None:

@@ -17,7 +17,7 @@ from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.career_rank import read_career_rank
 from umabot.perception.readers.concert import read_concert_result
-from umabot.perception.readers.event import read_event, read_skip_quick
+from umabot.perception.readers.event import read_choice_labels, read_event, read_skip_quick
 from umabot.perception.readers.goal import parse_goal
 from umabot.perception.readers.race_list import read_race_list
 from umabot.perception.readers.training import read_facility
@@ -45,6 +45,8 @@ class CareerReaders:
     goal: Callable[[str], Goal] = parse_goal  # the turn screen's goal line (raises Unsure("goal"))
     event: Callable[[Frame], EventRead] = _NO_EVENT  # the event's title and each choice's effects (Task 10)
     skip_quick: Callable[[Frame], SkipQuick] = _NO_SKIP_QUICK  # the Skip / Quick toggles (Task 10)
+    # each choice row's words, top to bottom (live 2026-11-14: menu events have no Effects panel)
+    choice_labels: Callable[[Frame], tuple[str, ...]] = field(default_factory=lambda: not_built("choice_labels"))
     # M4.1 Task 12: concerts and the end of the career
     # concert_turn: the concert screen's title as a turn; concert_result: "great_success" | "success" (a measurement)
     concert_turn: Callable[[Frame], ConcertTurn] = field(default_factory=lambda: not_built("concert_turn"))
@@ -83,6 +85,9 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
     def skip_quick(frame: Frame) -> SkipQuick:
         return read_skip_quick(frame, lib)
 
+    def choice_labels(frame: Frame) -> tuple[str, ...]:
+        return read_choice_labels(frame, ocr, lib)
+
     def concert_turn(frame: Frame) -> ConcertTurn:
         try:
             return read_turn(frame, ocr, lib, screen="concert")
@@ -105,6 +110,7 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         race_list=race_list,
         event=event,
         skip_quick=skip_quick,
+        choice_labels=choice_labels,
         concert_turn=concert_turn,
         concert_result=concert_result,
         career_rank=career_rank,

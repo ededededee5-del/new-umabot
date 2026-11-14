@@ -341,3 +341,16 @@ def read_skip_quick(frame: Frame, lib: TemplateLibrary) -> SkipQuick:
         return SkipQuick(skip=read_skip(frame, lib), quick=read_quick(frame, lib))
     except Unsure as e:
         raise Unsure("skip_quick", str(e)) from e
+
+
+# The text of each choice row, read from the rows themselves (live 2026-11-14): a main-scenario event such as the Grand
+# Concert tutorial has no Effects panel, so its choices can only be told apart by their words. The text starts right of
+# the row's icon (`choice_row`) and fits in one line.
+LABEL_DX, LABEL_W = 46, 470  # from the choice_row match's left edge, reference pixels
+
+
+def read_choice_labels(frame: Frame, ocr: Ocr, lib: TemplateLibrary) -> tuple[str, ...]:
+    """The label of every choice row, top to bottom (empty when no row is on screen)."""
+    rows = sorted(lib.find_all(frame.image, "choice_row"), key=lambda m: m.box[1])
+    boxes = [(m.box[0] + LABEL_DX, m.box[1], LABEL_W, m.box[3]) for m in rows]
+    return tuple(_clean(t) for t in ocr.read_texts(frame.image, boxes))

@@ -1121,11 +1121,10 @@ def test_live_carat_dialog_during_recovery_is_escaped_never_clicked(tmp_path: Pa
     assert rungs(g.db) == [("back", False)]
 
 
-def test_live_session_error_during_recovery_pauses_without_a_click(tmp_path: Path) -> None:
-    # Registry: session_error is kind stop (its Title Screen path isn't verified on the bot's input path).
-    g = live(tmp_path, "odd", {("odd", "escape"): "session"})
+def test_live_session_error_during_recovery_taps_title_screen(tmp_path: Path) -> None:
+    # live 2026-11-14: session_error taps its one button (Title Screen) instead of pausing; recovery goes on from there
+    g = live(tmp_path, "odd", {("odd", "escape"): "session", ("session", "session_error:title_screen_button"): "title"})
     with pytest.raises(NavError) as e:
         g.nav.observe()
-    with pytest.raises(PauseRequested):
-        g.rec.recover(e.value)
-    assert g.dev.clicks == [] and g.lc.closes == 0
+    g.rec.recover(e.value)
+    assert ("session_error:title_screen_button" in [label for _, label in g.dev.clicks]) and g.lc.closes == 0
