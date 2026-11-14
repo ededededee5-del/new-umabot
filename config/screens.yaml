@@ -7,6 +7,7 @@
 features:
   dialogue_box: 0.65   # share of white pixels inside the event text box's left edge (events 0.76+, others <= 0.47)
   inspiration_bg: 0.6  # share of the Inspiration screens' pastel backdrop, top left (those 0.85+, others <= 0.27)
+  advance_arrow: 0.6   # the text box's "tap to go on" arrow, triangle IoU (dev arrows 0.68-0.84; other screens 0, Home 0.48)
 rules:
   - {screen: carat_dialog, need: [carat_icon], overlaps: [popup, dialog]}
   - {screen: continue_career, need: [continue_career_title], overlaps: [popup, dialog, home]}  # opens over Home
@@ -40,5 +41,6 @@ rules:
   - {screen: event_dialogue, need: [trainee_event, dialogue_box]}  # header label not drawn yet
   - {screen: event_dialogue, need: [dialogue_box, event_banner]}  # ... the same for a support-card event
   - {screen: event_dialogue, need: [inspiration_bg, dialogue_box]}  # Inspiration: no header, no banner
+  - {screen: event_dialogue, need: [dialogue_box, advance_arrow]}  # a line waiting for its tap, header/banner still coming
   - {screen: home, need: [scout_tab, home_tab], forbid: [setup_back]}  # the tab bar (the team-rank badge shows the sky through it)
   - {screen: home, need: [home_team_rank], forbid: [setup_back]}  # older captures render the tab labels softer (0.88-0.93)
