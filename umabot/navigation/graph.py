@@ -31,7 +31,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 from umabot.core.geometry import REF_H, REF_W
 from umabot.perception.classify.screens import Screen
 
-GUARDS = frozenset({"facility_selected", "facility_not_selected", "infirmary_active"})
+GUARDS = frozenset({"facility_selected", "facility_not_selected", "infirmary_active", "career_in_progress"})
 REGISTRY_SCREENS = frozenset({Screen.DIALOG, Screen.POPUP, Screen.CARAT_DIALOG})
 LABEL_ONLY = frozenset({Screen.TRANSITION, Screen.UNKNOWN})
 MAX_TIMEOUT_S = {"tap": 30.0, "back": 30.0, "wait": 120.0}  # seconds (plan M3, call 14)
