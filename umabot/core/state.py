@@ -160,3 +160,30 @@ class RaceListRead(_Frozen):
     @property
     def selected_row(self) -> RaceRow:
         return next(r for r in self.rows if r.selected)
+
+
+class Effect(_Frozen):
+    """One effect line of an event choice, as the side panel lists it (M4.1 Task 10)."""
+
+    kind: Literal["stat", "energy", "sp", "mood", "perf", "hint", "bond", "other"]
+    key: str  # a stat or performance key, "energy", "sp", "mood", "hint", the bonded card's name, or "random"
+    amount: int
+
+
+class EventChoice(_Frozen):
+    index: int = Field(ge=1, le=5)  # 1 = the top choice
+    label: str
+    effects: tuple[Effect, ...]
+    parsed: bool  # every line was understood; a "random" line or an unknown one makes it False
+
+
+class EventRead(_Frozen):
+    title: str
+    choices: tuple[EventChoice, ...]
+
+
+class SkipQuick(_Frozen):
+    """The Skip and Quick toggles under an event's text: True = on."""
+
+    skip: bool
+    quick: bool

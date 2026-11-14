@@ -22,3 +22,8 @@ races:
   fan_check_turns: 6    # turns; the race list is checked this many turns before a fan goal's deadline (ruling 1)
   name_match_min: 80    # rapidfuzz ratio (0..100) of the goal's race name to the banner title (plan Task 11)
   min_aptitude: B       # grade; a fan race needs surface and distance aptitude at least this (GC-RACE-02)
+events:
+  energy_value: 4.0   # rating points per energy percent (GC-ENERGY-08: above the default)
+  mood_value: 40.0    # rating points per mood step
+  token_value: 1.0    # rating points per token (M4.2 shadow prices replace it)
+  hint_value: 15.0    # rating points per skill hint level

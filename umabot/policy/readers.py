@@ -10,11 +10,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import NoReturn
 
-from umabot.core.state import FacilityRead, Goal, RaceListRead, TurnState
+from umabot.core.state import EventRead, FacilityRead, Goal, RaceListRead, SkipQuick, TurnState
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.event import read_event, read_skip_quick
 from umabot.perception.readers.goal import parse_goal
 from umabot.perception.readers.race_list import read_race_list
 from umabot.perception.readers.training import read_facility
@@ -28,6 +29,10 @@ def not_built(name: str) -> Callable[..., NoReturn]:
     return reader
 
 
+_NO_EVENT = not_built("event")
+_NO_SKIP_QUICK = not_built("skip_quick")
+
+
 @dataclass(frozen=True)
 class CareerReaders:
     turn_state: Callable[[Frame], TurnState]
@@ -36,6 +41,8 @@ class CareerReaders:
     # --- M4.1 Task 11 ---
     race_list: Callable[[Frame], RaceListRead] = field(default_factory=lambda: not_built("race_list"))
     goal: Callable[[str], Goal] = parse_goal  # the turn screen's goal line (raises Unsure("goal"))
+    event: Callable[[Frame], EventRead] = _NO_EVENT  # the event's title and each choice's effects (Task 10)
+    skip_quick: Callable[[Frame], SkipQuick] = _NO_SKIP_QUICK  # the Skip / Quick toggles (Task 10)
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
@@ -60,4 +67,15 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         except ValueError as e:
             raise Unsure("race_list", f"the race list read failed its checks: {e}") from e
 
-    return CareerReaders(turn_state=turn_state, facility=facility, has=has, race_list=race_list)
+    def event(frame: Frame) -> EventRead:
+        try:
+            return read_event(frame, ocr, lib)
+        except ValueError as e:  # pydantic's ValidationError
+            raise Unsure("choices", f"the event read failed its checks: {e}") from e
+
+    def skip_quick(frame: Frame) -> SkipQuick:
+        return read_skip_quick(frame, lib)
+
+    return CareerReaders(
+        turn_state=turn_state, facility=facility, has=has, race_list=race_list, event=event, skip_quick=skip_quick
+    )

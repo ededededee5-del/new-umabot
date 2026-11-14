@@ -173,7 +173,12 @@ def career_policy(
     the playbook's git commit."""
     scenario = load_scenario(cfg.career.scenario)
     scenario_dir = SCENARIOS_DIR / scenario.name
-    stamped = [config_file, scenario_dir / "config.yaml", scenario_dir / "data" / "playbook.yaml"]
+    stamped = [
+        config_file,
+        scenario_dir / "config.yaml",
+        scenario_dir / "events.yaml",
+        scenario_dir / "data" / "playbook.yaml",
+    ]
     return CareerPolicy(
         scenario,
         trainee,

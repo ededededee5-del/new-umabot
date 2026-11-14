@@ -8,6 +8,7 @@ from typing import Protocol
 from pydantic import BaseModel, ConfigDict
 
 from umabot.core.state import FacilityRead, TurnState
+from umabot.policy.events.chooser import EventOverride, EventWeights
 from umabot.policy.memory import CareerMemory
 from umabot.policy.types import Candidate, Removed, TurnDecision
 
@@ -79,4 +80,12 @@ class ScenarioPolicy(Protocol):
 
     def camp_prep(self, state: TurnState, st: ScenarioState) -> bool:
         """The turn is a camp-preparation turn and the energy is below what camp needs (GC-ENERGY-03)."""
+        ...
+
+    def event_weights(self) -> EventWeights:
+        """The event chooser's weights (this scenario's `events:` and `scorer:` config)."""
+        ...
+
+    def event_overrides(self) -> tuple[EventOverride, ...]:
+        """Events whose choice is fixed by a playbook rule (by title or choice label)."""
         ...

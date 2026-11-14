@@ -1,0 +1,6 @@
+# Grand Concert event overrides (playbook GC-EVENT-*): a choice fixed by rule, matched by event title or choice label
+# (rapidfuzz ratio >= 90). M4.3 adds the rest; M4.1 has the tutorial only.
+overrides:
+  - label: "No, I think I'm okay."  # the scenario tutorial asks whether to hear the rules again: no
+    choice: 2
+    rule: GC-EVENT-07

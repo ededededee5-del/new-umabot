@@ -40,6 +40,9 @@ class TurnScratch:
     no_recreation: bool = False
     expect: str | None = None  # the facility just selected (the reader checks the banner says so)
     unsure: int = 0  # facility reads refused in a row
+    effects_shown: bool = False  # the event's Effects button was tapped this turn (Task 10)
+    skip_tapped: bool = False  # the Skip / Quick toggles were tapped this turn (Task 10)
+    quick_tapped: bool = False
 
 
 @dataclass

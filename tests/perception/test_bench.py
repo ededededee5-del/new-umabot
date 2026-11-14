@@ -273,9 +273,22 @@ def test_default_targets_follow_the_plan() -> None:
         "concert_turn": 300.0,
         "training": 200.0,
         "race_list": 600.0,
+        "event": 1500.0,
+        "skip_quick": 100.0,
     }
     assert t.fields_if_labelled["race_list"] == ("fans", "grade", "rows", "goal", "locked")
+    assert t.fields_if_labelled["event"] == ("title", "effects")
+    assert t.fields_if_labelled["skip_quick"] == ("skip", "quick")
     assert t.max_moving_reads == 0
+
+
+def test_fuzzy_keys_count_a_close_text_as_exact() -> None:
+    from umabot.perception.bench import _fuzzy_equal
+
+    assert _fuzzy_equal(98, "A Lady's Style", "a lady's style")  # case aside
+    assert not _fuzzy_equal(98, "A Lady's Style", "A Lady's Stale")
+    assert not _fuzzy_equal(None, "a", "a ")  # no tolerance declared: exact only
+    assert not _fuzzy_equal(98, 5, 5)  # only text is compared this way
 
 
 def _small_report(tmp_path: Path) -> BenchReport:

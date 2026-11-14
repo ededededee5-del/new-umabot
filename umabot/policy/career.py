@@ -16,6 +16,7 @@ from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
 from umabot.policy.decisions import DecisionLog
 from umabot.policy.flows.base import Flow, FlowContext, TurnScratch, pause_at
+from umabot.policy.flows.event import EventFlow
 from umabot.policy.flows.nav import NavFlow
 from umabot.policy.flows.race import RaceFlow
 from umabot.policy.flows.train_scan import TrainScanFlow
@@ -33,6 +34,7 @@ MAX_RECOVERIES_PER_EDGE = 1  # the same edge recovered more often than this in o
 def default_flows() -> dict[Screen, Flow]:
     nav = NavFlow()
     race = RaceFlow()
+    event = EventFlow()
     return {
         Screen.CAREER_TURN: TurnFlow(),
         Screen.TRAINING_PREVIEW: TrainScanFlow(),
@@ -41,6 +43,8 @@ def default_flows() -> dict[Screen, Flow]:
         Screen.PADDOCK: race,
         Screen.RACE_PLACING: race,
         Screen.RESULT: race,
+        Screen.EVENT_DIALOGUE: event,
+        Screen.EVENT_CHOICE: event,
         Screen.TITLE: nav,
         Screen.HOME: nav,
         Screen.CONTINUE_CAREER: nav,

@@ -111,6 +111,34 @@ EXPECTED = {
     # Golden round 4 (golden-e, now dev): second anchors so uncatalogued screens with the same button stay unknown.
     "concert_title": {"concert_live"},  # "Con" of the "<n> Concert" title
     "placing_tabs": {"race_placing"},  # the race result's Attribute / Skills tabs, dimmed behind a placing
+    # M4 Task 10: the event's Skip / Quick toggles. The same buttons are drawn at the bottom left of most Career
+    # screens, so they match there too; the reader looks only on event frames (the flow reads them on event_dialogue).
+    "skip_on": {
+        "career_turn",
+        "concert",
+        "event_choice",
+        "event_dialogue",
+        "lessons",
+        "loading",
+        "race_day",
+        "race_list",
+        "skill_list",
+        "training_preview",
+    },
+    "skip_off": {"career_turn", "event_choice", "event_dialogue", "unknown"},
+    "quick_off": {
+        "career_turn",
+        "concert",
+        "event_choice",
+        "event_dialogue",
+        "lessons",
+        "loading",
+        "race_day",
+        "race_list",
+        "skill_list",
+        "training_preview",
+        "unknown",
+    },
 }
 TRANSITION = "transition"
 
