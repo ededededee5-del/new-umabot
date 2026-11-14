@@ -94,6 +94,19 @@ def test_focus_gives_up_when_still_not_foreground():
     assert GameWindow.find(CFG, api=api).focus() is False
 
 
+def test_foreground_owner_names_the_window_in_front():
+    # Live 2026-11-13: twice the bot paused because "the game is no longer in front" without saying what was.
+    api = FakeWin32Api({2: GAME, 7: ("Claude", "claude.exe", (800, 600), (0, 0), False)}, foreground=7)
+    assert GameWindow.find(CFG, api=api).foreground_owner() == "'Claude' (claude.exe)"
+
+
+def test_foreground_owner_when_nothing_or_an_unreadable_window_is_in_front():
+    api = FakeWin32Api({2: GAME}, foreground=0)
+    assert GameWindow.find(CFG, api=api).foreground_owner() == "no window"
+    api = FakeWin32Api({2: GAME}, foreground=55)  # a window that vanished, or one we may not query
+    assert GameWindow.find(CFG, api=api).foreground_owner() == "window 55 (unreadable)"
+
+
 @pytest.mark.live
 def test_finds_real_game_window():
     w = GameWindow.find(CFG)

@@ -182,6 +182,16 @@ class GameWindow:
     def is_foreground(self) -> bool:
         return self.api.get_foreground() == self.hwnd
 
+    def foreground_owner(self) -> str:
+        """The window in front, as "'title' (exe)", for logs when the game lost the foreground."""
+        hwnd = self.api.get_foreground()
+        if not hwnd:
+            return "no window"
+        try:
+            return f"{self.api.window_text(hwnd)!r} ({self.api.process_exe(hwnd)})"
+        except Exception:  # gone already, or a process we may not query (elevated)
+            return f"window {hwnd} (unreadable)"
+
     def owns_point(self, x: int, y: int) -> bool:
         """True if the topmost window at screen point (x, y) is the game."""
         return self.api.root_window_at(x, y) == self.hwnd

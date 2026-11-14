@@ -25,6 +25,9 @@ class FakeWindow:
     def is_foreground(self) -> bool:
         return self.can_focus
 
+    def foreground_owner(self) -> str:
+        return "'Claude' (claude.exe)"
+
 
 class FakeSender:
     def __init__(self, cursor: tuple[int, int] = (900, 500)) -> None:
@@ -153,7 +156,7 @@ def test_lost_focus_mid_run_pauses_instead_of_stealing_it() -> None:
     m = mouse(sender, win)
     m.click((500, 500), "first")
     win.front = False  # the owner alt-tabbed away without touching the mouse
-    with pytest.raises(OwnerActivity, match="front"):
+    with pytest.raises(OwnerActivity, match=r"front \('Claude' \(claude\.exe\) is\)"):
         m.click((500, 500), "second")
     assert win.focused == 1 and sender.clicks == [(500, 500)]
 
