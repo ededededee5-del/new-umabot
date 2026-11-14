@@ -1,0 +1,47 @@
+# Grand Concert facts that master.mdb does not hold. Written by hand; tools/export_grand_concert.py never touches it.
+# Every key carries its source. Conflict ids (C-nn) are in docs/milestones/r-m4-conflicts.md.
+
+song_periods:
+  source: docs/reference/master-mdb-findings.md section 3, column "Period (playbook)" (playbook 2.6; periods are not in master.mdb)
+  values:  # song square id -> lesson period (1 = Junior ... 4 = last)
+    40003: 1  # Run n' Run!
+    40002: 1  # Full Speed Ahead! Umadol Power
+    40001: 1  # Here Comes Our Time
+    40020: 1  # Zero Is Where the Center Stands!
+    40007: 1  # Believe in Miracles!
+    40006: 1  # Go This Way
+    40010: 1  # Ring Ring Diary
+    40009: 1  # Getaway! Fallin' Love
+    40000: 2  # Run for Our Dream!
+    40011: 2  # Our Blue Bird Days
+    40013: 2  # Hey, Guess What!
+    40004: 3  # Grow Up and Shine!
+    40008: 3  # Seven Colors Scenery
+    40005: 3  # Sunbeam Cheer
+    40017: 3  # Hoppity Sunny Days
+    40019: 4  # Precious Treasure Box
+    40018: 4  # Fanfare for the Future!
+    40016: 4  # Present March
+    40015: 4  # Dream Sky
+    40012: 4  # The World's at Our Whim
+    40014: 4  # Sky-Blue Spring
+
+token_caps:
+  source: playbook GC-CONCERT-03 (200 at the start, +50 after each concert)
+  values: [200, 250, 300, 350, 400]
+
+cadence:
+  source: playbook C-03 default (techniques offered per song, by period; unconfirmed, needs a fixture in M4.2)
+  values:  # period -> techniques per song, seven songs a period
+    1: [1, 2, 3, 4, 4, 2, 3]
+    2: [2, 2, 2, 4, 5, 2, 2]
+    3: [2, 2, 2, 4, 5, 2, 2]
+    4: [2, 2, 2, 4, 5, 2, 2]
+    5: [2, 2, 2, 4, 3, 2, 2]
+
+fan_milestones:
+  source: playbook GC-RACE-03 and C-05 (Early Dec for the last one; unconfirmed, needs an on-screen check in M4.4)
+  values:
+    - {turn: 51, fans: 60000, fans_dirt: 40000}
+    - {turn: 55, fans: 70000, fans_dirt: 60000}
+    - {turn: 71, fans: 120000, fans_dirt: 80000}

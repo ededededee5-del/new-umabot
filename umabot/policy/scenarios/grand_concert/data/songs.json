@@ -1,0 +1,235 @@
+[
+ {
+  "id": 40000,
+  "name": "Run for Our Dream!",
+  "cost": {
+   "pa": 21,
+   "vi": 21
+  },
+  "mastery": "Training Skill Pt Gain +2",
+  "bonus": "specialty",
+  "bonus_value": 5
+ },
+ {
+  "id": 40001,
+  "name": "Here Comes Our Time",
+  "cost": {
+   "vo": 32,
+   "co": 12
+  },
+  "mastery": "Power +22",
+  "bonus": "friendship",
+  "bonus_value": 5
+ },
+ {
+  "id": 40002,
+  "name": "Full Speed Ahead! Umadol Power☆",
+  "cost": {
+   "da": 32,
+   "vi": 12
+  },
+  "mastery": "Speed +22",
+  "bonus": "friendship",
+  "bonus_value": 5
+ },
+ {
+  "id": 40003,
+  "name": "Run n' Run!",
+  "cost": {
+   "da": 14,
+   "vi": 16,
+   "co": 14
+  },
+  "mastery": "Skill Pts +22",
+  "bonus": "friendship",
+  "bonus_value": 5
+ },
+ {
+  "id": 40004,
+  "name": "Grow Up and Shine!",
+  "cost": {
+   "da": 21,
+   "vo": 21,
+   "co": 21
+  },
+  "mastery": "Training Skill Pt Gain +3",
+  "bonus": "chain",
+  "bonus_value": 15
+ },
+ {
+  "id": 40005,
+  "name": "Sunbeam Cheer",
+  "cost": {
+   "pa": 42,
+   "co": 21
+  },
+  "mastery": "Training Wit Gain +2",
+  "bonus": "chain",
+  "bonus_value": 15
+ },
+ {
+  "id": 40006,
+  "name": "Go This Way",
+  "cost": {
+   "vo": 21,
+   "co": 21
+  },
+  "mastery": "Training Power Gain +1",
+  "bonus": "chain",
+  "bonus_value": 15
+ },
+ {
+  "id": 40007,
+  "name": "Believe in Miracles!",
+  "cost": {
+   "pa": 21,
+   "co": 21
+  },
+  "mastery": "Training Wit Gain +1",
+  "bonus": "specialty",
+  "bonus_value": 5
+ },
+ {
+  "id": 40008,
+  "name": "Seven Colors Scenery",
+  "cost": {
+   "vo": 21,
+   "co": 42
+  },
+  "mastery": "Training Power Gain +2",
+  "bonus": "specialty",
+  "bonus_value": 5
+ },
+ {
+  "id": 40009,
+  "name": "Getaway! Fallin' Love",
+  "cost": {
+   "da": 21,
+   "vi": 21
+  },
+  "mastery": "Training Guts Gain +1",
+  "bonus": "chain",
+  "bonus_value": 15
+ },
+ {
+  "id": 40010,
+  "name": "Ring Ring Diary",
+  "cost": {
+   "pa": 21,
+   "vi": 21
+  },
+  "mastery": "Training Stamina Gain +1",
+  "bonus": "chain",
+  "bonus_value": 15
+ },
+ {
+  "id": 40011,
+  "name": "Our Blue Bird Days",
+  "cost": {
+   "da": 21,
+   "vi": 42
+  },
+  "mastery": "Training Speed Gain +2",
+  "bonus": "specialty",
+  "bonus_value": 5
+ },
+ {
+  "id": 40012,
+  "name": "The World's at Our Whim",
+  "cost": {
+   "pa": 32,
+   "vo": 12
+  },
+  "mastery": "Stamina +22",
+  "bonus": "friendship",
+  "bonus_value": 5
+ },
+ {
+  "id": 40013,
+  "name": "Hey, Guess What!",
+  "cost": {
+   "da": 42,
+   "vi": 21
+  },
+  "mastery": "Training Guts Gain +2",
+  "bonus": "specialty",
+  "bonus_value": 5
+ },
+ {
+  "id": 40014,
+  "name": "Sky-Blue Spring",
+  "cost": {
+   "da": 12,
+   "vi": 32
+  },
+  "mastery": "Guts +22",
+  "bonus": "friendship",
+  "bonus_value": 5
+ },
+ {
+  "id": 40015,
+  "name": "Dream Sky",
+  "cost": {
+   "pa": 22,
+   "co": 22
+  },
+  "mastery": "Wit +22",
+  "bonus": "friendship",
+  "bonus_value": 5
+ },
+ {
+  "id": 40016,
+  "name": "Present March♪",
+  "cost": {
+   "vo": 22,
+   "co": 22
+  },
+  "mastery": "Power +22",
+  "bonus": "friendship",
+  "bonus_value": 5
+ },
+ {
+  "id": 40017,
+  "name": "Hoppity Sunny Days♪",
+  "cost": {
+   "pa": 42,
+   "vo": 21
+  },
+  "mastery": "Training Stamina Gain +2",
+  "bonus": "specialty",
+  "bonus_value": 5
+ },
+ {
+  "id": 40018,
+  "name": "Fanfare for the Future!",
+  "cost": {
+   "da": 26,
+   "vi": 42
+  },
+  "mastery": "Guts +26",
+  "bonus": "friendship",
+  "bonus_value": 10
+ },
+ {
+  "id": 40019,
+  "name": "Precious Treasure Box",
+  "cost": {
+   "da": 42,
+   "vi": 26
+  },
+  "mastery": "Speed +26",
+  "bonus": "friendship",
+  "bonus_value": 10
+ },
+ {
+  "id": 40020,
+  "name": "Zero Is Where the Center Stands!",
+  "cost": {
+   "da": 21,
+   "vi": 21
+  },
+  "mastery": "Training Speed Gain +1",
+  "bonus": "chain",
+  "bonus_value": 15
+ }
+]

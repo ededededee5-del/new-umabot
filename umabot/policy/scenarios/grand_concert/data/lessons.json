@@ -1,0 +1,2491 @@
+[
+ {
+  "id": 11001,
+  "name": "Dance Step Basics",
+  "kind": "stat",
+  "cost": {
+   "da": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 11002,
+  "name": "Audience Involvement Basics",
+  "kind": "stat",
+  "cost": {
+   "pa": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 11003,
+  "name": "Vocal Training Basics",
+  "kind": "stat",
+  "cost": {
+   "vo": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 11004,
+  "name": "Makeup Basics",
+  "kind": "stat",
+  "cost": {
+   "vi": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 11005,
+  "name": "Composure Training Basics",
+  "kind": "stat",
+  "cost": {
+   "co": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 11006,
+  "name": "Watch an Up-and-Coming Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "da": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 11007,
+  "name": "Watch an Up-and-Coming Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "pa": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 11008,
+  "name": "Watch an Up-and-Coming Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "vo": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 11009,
+  "name": "Watch an Up-and-Coming Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "vi": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 11010,
+  "name": "Watch an Up-and-Coming Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "co": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 11101,
+  "name": "Dance Step Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "da": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 11102,
+  "name": "Audience Involvement Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 11103,
+  "name": "Vocal Training Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "vo": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 11104,
+  "name": "Makeup Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "vi": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 11105,
+  "name": "Composure Training Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "co": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 11106,
+  "name": "Watch a Mid-Career Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "vo": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 11107,
+  "name": "Watch a Mid-Career Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "da": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 11108,
+  "name": "Watch a Mid-Career Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "pa": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 11109,
+  "name": "Watch a Mid-Career Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "vi": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 11110,
+  "name": "Watch a Mid-Career Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "co": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 11201,
+  "name": "Dance Step Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "da": 24
+  },
+  "energy": null
+ },
+ {
+  "id": 11202,
+  "name": "Audience Involvement Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 24
+  },
+  "energy": null
+ },
+ {
+  "id": 11203,
+  "name": "Vocal Training Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "vo": 24
+  },
+  "energy": null
+ },
+ {
+  "id": 11204,
+  "name": "Makeup Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "vi": 24
+  },
+  "energy": null
+ },
+ {
+  "id": 11205,
+  "name": "Composure Training Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "co": 24
+  },
+  "energy": null
+ },
+ {
+  "id": 11206,
+  "name": "Watch a Top-Tier Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "vi": 24
+  },
+  "energy": null
+ },
+ {
+  "id": 11207,
+  "name": "Watch a Top-Tier Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "da": 24
+  },
+  "energy": null
+ },
+ {
+  "id": 11208,
+  "name": "Watch a Top-Tier Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "pa": 24
+  },
+  "energy": null
+ },
+ {
+  "id": 11209,
+  "name": "Watch a Top-Tier Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "vo": 24
+  },
+  "energy": null
+ },
+ {
+  "id": 11210,
+  "name": "Watch a Top-Tier Idol's Concert",
+  "kind": "stat",
+  "cost": {
+   "co": 24
+  },
+  "energy": null
+ },
+ {
+  "id": 12001,
+  "name": "Rhythm Basics",
+  "kind": "stat",
+  "cost": {
+   "da": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 12002,
+  "name": "Fan Interaction Basics",
+  "kind": "stat",
+  "cost": {
+   "pa": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 12003,
+  "name": "Abdominal Breathing Basics",
+  "kind": "stat",
+  "cost": {
+   "vo": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 12004,
+  "name": "Hair Styling Basics",
+  "kind": "stat",
+  "cost": {
+   "vi": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 12005,
+  "name": "Solo Performance Basics",
+  "kind": "stat",
+  "cost": {
+   "co": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 12006,
+  "name": "Autograph Basics",
+  "kind": "stat",
+  "cost": {
+   "pa": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 12101,
+  "name": "Rhythm Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "da": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 12102,
+  "name": "Fan Interaction Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 12103,
+  "name": "Abdominal Breathing Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "vo": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 12104,
+  "name": "Hair Styling Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "vi": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 12105,
+  "name": "Solo Performance Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "co": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 12106,
+  "name": "Autograph Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "vi": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 12201,
+  "name": "Rhythm Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "da": 18
+  },
+  "energy": null
+ },
+ {
+  "id": 12202,
+  "name": "Fan Interaction Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 18
+  },
+  "energy": null
+ },
+ {
+  "id": 12203,
+  "name": "Abdominal Breathing Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "vo": 18
+  },
+  "energy": null
+ },
+ {
+  "id": 12204,
+  "name": "Hair Styling Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "vi": 18
+  },
+  "energy": null
+ },
+ {
+  "id": 12205,
+  "name": "Solo Performance Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "co": 18
+  },
+  "energy": null
+ },
+ {
+  "id": 12206,
+  "name": "Autograph Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "co": 18
+  },
+  "energy": null
+ },
+ {
+  "id": 13001,
+  "name": "Expression Basics",
+  "kind": "stat",
+  "cost": {
+   "da": 8,
+   "pa": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 13002,
+  "name": "Dancing and Singing Basics",
+  "kind": "stat",
+  "cost": {
+   "da": 8,
+   "vo": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 13003,
+  "name": "Jazz Dance Basics",
+  "kind": "stat",
+  "cost": {
+   "da": 8,
+   "vi": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 13004,
+  "name": "Isolation Basics",
+  "kind": "stat",
+  "cost": {
+   "da": 8,
+   "co": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 13005,
+  "name": "Formation Basics",
+  "kind": "stat",
+  "cost": {
+   "da": 10,
+   "vi": 6
+  },
+  "energy": null
+ },
+ {
+  "id": 13006,
+  "name": "Vocal Expression Basics",
+  "kind": "stat",
+  "cost": {
+   "pa": 8,
+   "vo": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 13007,
+  "name": "Acting Basics",
+  "kind": "stat",
+  "cost": {
+   "pa": 8,
+   "vi": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 13008,
+  "name": "Mic Performance Basics",
+  "kind": "stat",
+  "cost": {
+   "pa": 8,
+   "co": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 13009,
+  "name": "Yoga Basics",
+  "kind": "stat",
+  "cost": {
+   "pa": 10,
+   "vo": 6
+  },
+  "energy": null
+ },
+ {
+  "id": 13010,
+  "name": "Harmony Basics",
+  "kind": "stat",
+  "cost": {
+   "vo": 8,
+   "vi": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 13011,
+  "name": "Rap Basics",
+  "kind": "stat",
+  "cost": {
+   "vo": 8,
+   "co": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 13012,
+  "name": "Vocal Theory Basics",
+  "kind": "stat",
+  "cost": {
+   "vo": 10,
+   "co": 6
+  },
+  "energy": null
+ },
+ {
+  "id": 13013,
+  "name": "Flexibility Basics",
+  "kind": "stat",
+  "cost": {
+   "vi": 8,
+   "co": 8
+  },
+  "energy": null
+ },
+ {
+  "id": 13014,
+  "name": "Visuals Research Basics",
+  "kind": "stat",
+  "cost": {
+   "da": 6,
+   "vi": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 13015,
+  "name": "Idol History Basics",
+  "kind": "stat",
+  "cost": {
+   "pa": 6,
+   "co": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 13101,
+  "name": "Expression Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "da": 12,
+   "pa": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13102,
+  "name": "Dancing and Singing Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "da": 12,
+   "vo": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13103,
+  "name": "Jazz Dance Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "da": 12,
+   "vi": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13104,
+  "name": "Isolation Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "da": 12,
+   "co": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13105,
+  "name": "Formation Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "da": 14,
+   "vi": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 13106,
+  "name": "Vocal Expression Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 12,
+   "vo": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13107,
+  "name": "Acting Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 12,
+   "vi": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13108,
+  "name": "Mic Performance Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 12,
+   "co": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13109,
+  "name": "Yoga Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 14,
+   "vo": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 13110,
+  "name": "Harmony Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "vo": 12,
+   "vi": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13111,
+  "name": "Rap Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "vo": 12,
+   "co": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13112,
+  "name": "Vocal Theory Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "vo": 14,
+   "co": 10
+  },
+  "energy": null
+ },
+ {
+  "id": 13113,
+  "name": "Flexibility Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "vi": 12,
+   "co": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13114,
+  "name": "Visuals Research Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "da": 10,
+   "vi": 14
+  },
+  "energy": null
+ },
+ {
+  "id": 13115,
+  "name": "Idol History Intermediate Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 10,
+   "co": 14
+  },
+  "energy": null
+ },
+ {
+  "id": 13201,
+  "name": "Expression Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "da": 16,
+   "pa": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 13202,
+  "name": "Dancing and Singing Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "da": 16,
+   "vo": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 13203,
+  "name": "Jazz Dance Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "da": 16,
+   "vi": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 13204,
+  "name": "Isolation Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "da": 16,
+   "co": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 13205,
+  "name": "Formation Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "da": 20,
+   "vi": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13206,
+  "name": "Vocal Expression Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 16,
+   "vo": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 13207,
+  "name": "Acting Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 16,
+   "vi": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 13208,
+  "name": "Mic Performance Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 16,
+   "co": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 13209,
+  "name": "Yoga Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 20,
+   "vo": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13210,
+  "name": "Harmony Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "vo": 16,
+   "vi": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 13211,
+  "name": "Rap Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "vo": 16,
+   "co": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 13212,
+  "name": "Vocal Theory Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "vo": 20,
+   "co": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 13213,
+  "name": "Flexibility Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "vi": 16,
+   "co": 16
+  },
+  "energy": null
+ },
+ {
+  "id": 13214,
+  "name": "Visuals Research Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "da": 12,
+   "vi": 20
+  },
+  "energy": null
+ },
+ {
+  "id": 13215,
+  "name": "Idol History Advanced Class",
+  "kind": "stat",
+  "cost": {
+   "pa": 12,
+   "co": 20
+  },
+  "energy": null
+ },
+ {
+  "id": 20000,
+  "name": "Group Lesson",
+  "kind": "hint",
+  "cost": {
+   "da": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20001,
+  "name": "Group Lesson",
+  "kind": "hint",
+  "cost": {
+   "pa": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20002,
+  "name": "Group Lesson",
+  "kind": "hint",
+  "cost": {
+   "vo": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20003,
+  "name": "Group Lesson",
+  "kind": "hint",
+  "cost": {
+   "vi": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20004,
+  "name": "Group Lesson",
+  "kind": "hint",
+  "cost": {
+   "co": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20005,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "da": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20006,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "pa": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20007,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vo": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20008,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vi": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20009,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "co": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20010,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "da": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20011,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "pa": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20012,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vo": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20013,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vi": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20014,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "co": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20015,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "da": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20016,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "pa": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20017,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vo": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20018,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vi": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20019,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "co": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20020,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "da": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20021,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "pa": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20022,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vo": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20023,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vi": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20024,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "co": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20025,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "da": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20026,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "pa": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20027,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vo": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20028,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vi": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20029,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "co": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20030,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "da": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20031,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "pa": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20032,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vo": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20033,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vi": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20034,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "co": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20035,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "da": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20036,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "pa": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20037,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vo": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20038,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vi": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20039,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "co": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20040,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "da": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20041,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "pa": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20042,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vo": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20043,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vi": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20044,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "co": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20045,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "da": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20046,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "pa": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20047,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vo": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20048,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "vi": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20049,
+  "name": "Group Lesson Basics",
+  "kind": "hint",
+  "cost": {
+   "co": 15
+  },
+  "energy": null
+ },
+ {
+  "id": 20050,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "da": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20051,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "pa": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20052,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vo": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20053,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vi": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20054,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "co": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20055,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "da": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20056,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "pa": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20057,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vo": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20058,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vi": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20059,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "co": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20060,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "da": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20061,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "pa": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20062,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vo": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20063,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vi": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20064,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "co": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20065,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "da": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20066,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "pa": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20067,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vo": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20068,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vi": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20069,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "co": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20070,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "da": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20071,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "pa": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20072,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vo": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20073,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vi": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20074,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "co": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20075,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "da": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20076,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "pa": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20077,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vo": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20078,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vi": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20079,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "co": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20080,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "da": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20081,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "pa": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20082,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vo": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20083,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vi": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20084,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "co": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20085,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "da": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20086,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "pa": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20087,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vo": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20088,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vi": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20089,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "co": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20090,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "da": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20091,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "pa": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20092,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vo": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20093,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "vi": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20094,
+  "name": "Group Lesson Intermediate",
+  "kind": "hint",
+  "cost": {
+   "co": 25
+  },
+  "energy": null
+ },
+ {
+  "id": 20095,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "da": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20096,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "pa": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20097,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vo": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20098,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vi": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20099,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "co": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20100,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "da": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20101,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "pa": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20102,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vo": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20103,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vi": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20104,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "co": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20105,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "da": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20106,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "pa": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20107,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vo": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20108,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vi": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20109,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "co": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20110,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "da": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20111,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "pa": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20112,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vo": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20113,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vi": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20114,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "co": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20115,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "da": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20116,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "pa": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20117,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vo": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20118,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vi": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20119,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "co": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20120,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "da": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20121,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "pa": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20122,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vo": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20123,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vi": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20124,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "co": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20125,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "da": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20126,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "pa": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20127,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vo": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20128,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vi": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20129,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "co": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20130,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "da": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20131,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "pa": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20132,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vo": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20133,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vi": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20134,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "co": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20135,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "da": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20136,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "pa": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20137,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vo": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20138,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "vi": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 20139,
+  "name": "Group Lesson Advanced",
+  "kind": "hint",
+  "cost": {
+   "co": 30
+  },
+  "energy": null
+ },
+ {
+  "id": 30000,
+  "name": "Facial-Slimming Massage",
+  "kind": "energy",
+  "cost": {
+   "co": 25
+  },
+  "energy": 20
+ },
+ {
+  "id": 30001,
+  "name": "Relaxing Body Massage",
+  "kind": "energy",
+  "cost": {
+   "co": 30
+  },
+  "energy": 30
+ },
+ {
+  "id": 30002,
+  "name": "Full-Body Detox",
+  "kind": "energy",
+  "cost": {
+   "co": 35
+  },
+  "energy": 40
+ },
+ {
+  "id": 30003,
+  "name": "Facial-Slimming Massage",
+  "kind": "energy",
+  "cost": {
+   "vi": 25
+  },
+  "energy": 20
+ },
+ {
+  "id": 30004,
+  "name": "Relaxing Body Massage",
+  "kind": "energy",
+  "cost": {
+   "vi": 30
+  },
+  "energy": 30
+ },
+ {
+  "id": 30005,
+  "name": "Full-Body Detox",
+  "kind": "energy",
+  "cost": {
+   "vi": 35
+  },
+  "energy": 40
+ },
+ {
+  "id": 30006,
+  "name": "Facial-Slimming Massage",
+  "kind": "energy",
+  "cost": {
+   "vo": 25
+  },
+  "energy": 20
+ },
+ {
+  "id": 30007,
+  "name": "Relaxing Body Massage",
+  "kind": "energy",
+  "cost": {
+   "vo": 30
+  },
+  "energy": 30
+ },
+ {
+  "id": 30008,
+  "name": "Full-Body Detox",
+  "kind": "energy",
+  "cost": {
+   "vo": 35
+  },
+  "energy": 40
+ },
+ {
+  "id": 30009,
+  "name": "Facial-Slimming Massage",
+  "kind": "energy",
+  "cost": {
+   "pa": 25
+  },
+  "energy": 20
+ },
+ {
+  "id": 30010,
+  "name": "Relaxing Body Massage",
+  "kind": "energy",
+  "cost": {
+   "pa": 30
+  },
+  "energy": 30
+ },
+ {
+  "id": 30011,
+  "name": "Full-Body Detox",
+  "kind": "energy",
+  "cost": {
+   "pa": 35
+  },
+  "energy": 40
+ },
+ {
+  "id": 30012,
+  "name": "Facial-Slimming Massage",
+  "kind": "energy",
+  "cost": {
+   "da": 25
+  },
+  "energy": 20
+ },
+ {
+  "id": 30013,
+  "name": "Relaxing Body Massage",
+  "kind": "energy",
+  "cost": {
+   "da": 30
+  },
+  "energy": 30
+ },
+ {
+  "id": 30014,
+  "name": "Full-Body Detox",
+  "kind": "energy",
+  "cost": {
+   "da": 35
+  },
+  "energy": 40
+ },
+ {
+  "id": 40000,
+  "name": "Run for Our Dream!",
+  "kind": "song",
+  "cost": {
+   "pa": 21,
+   "vi": 21
+  },
+  "energy": null
+ },
+ {
+  "id": 40001,
+  "name": "Here Comes Our Time",
+  "kind": "song",
+  "cost": {
+   "vo": 32,
+   "co": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 40002,
+  "name": "Full Speed Ahead! Umadol Power☆",
+  "kind": "song",
+  "cost": {
+   "da": 32,
+   "vi": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 40003,
+  "name": "Run n' Run!",
+  "kind": "song",
+  "cost": {
+   "da": 14,
+   "vi": 16,
+   "co": 14
+  },
+  "energy": null
+ },
+ {
+  "id": 40004,
+  "name": "Grow Up and Shine!",
+  "kind": "song",
+  "cost": {
+   "da": 21,
+   "vo": 21,
+   "co": 21
+  },
+  "energy": null
+ },
+ {
+  "id": 40005,
+  "name": "Sunbeam Cheer",
+  "kind": "song",
+  "cost": {
+   "pa": 42,
+   "co": 21
+  },
+  "energy": null
+ },
+ {
+  "id": 40006,
+  "name": "Go This Way",
+  "kind": "song",
+  "cost": {
+   "vo": 21,
+   "co": 21
+  },
+  "energy": null
+ },
+ {
+  "id": 40007,
+  "name": "Believe in Miracles!",
+  "kind": "song",
+  "cost": {
+   "pa": 21,
+   "co": 21
+  },
+  "energy": null
+ },
+ {
+  "id": 40008,
+  "name": "Seven Colors Scenery",
+  "kind": "song",
+  "cost": {
+   "vo": 21,
+   "co": 42
+  },
+  "energy": null
+ },
+ {
+  "id": 40009,
+  "name": "Getaway! Fallin' Love",
+  "kind": "song",
+  "cost": {
+   "da": 21,
+   "vi": 21
+  },
+  "energy": null
+ },
+ {
+  "id": 40010,
+  "name": "Ring Ring Diary",
+  "kind": "song",
+  "cost": {
+   "pa": 21,
+   "vi": 21
+  },
+  "energy": null
+ },
+ {
+  "id": 40011,
+  "name": "Our Blue Bird Days",
+  "kind": "song",
+  "cost": {
+   "da": 21,
+   "vi": 42
+  },
+  "energy": null
+ },
+ {
+  "id": 40012,
+  "name": "The World's at Our Whim",
+  "kind": "song",
+  "cost": {
+   "pa": 32,
+   "vo": 12
+  },
+  "energy": null
+ },
+ {
+  "id": 40013,
+  "name": "Hey, Guess What!",
+  "kind": "song",
+  "cost": {
+   "da": 42,
+   "vi": 21
+  },
+  "energy": null
+ },
+ {
+  "id": 40014,
+  "name": "Sky-Blue Spring",
+  "kind": "song",
+  "cost": {
+   "da": 12,
+   "vi": 32
+  },
+  "energy": null
+ },
+ {
+  "id": 40015,
+  "name": "Dream Sky",
+  "kind": "song",
+  "cost": {
+   "pa": 22,
+   "co": 22
+  },
+  "energy": null
+ },
+ {
+  "id": 40016,
+  "name": "Present March♪",
+  "kind": "song",
+  "cost": {
+   "vo": 22,
+   "co": 22
+  },
+  "energy": null
+ },
+ {
+  "id": 40017,
+  "name": "Hoppity Sunny Days♪",
+  "kind": "song",
+  "cost": {
+   "pa": 42,
+   "vo": 21
+  },
+  "energy": null
+ },
+ {
+  "id": 40018,
+  "name": "Fanfare for the Future!",
+  "kind": "song",
+  "cost": {
+   "da": 26,
+   "vi": 42
+  },
+  "energy": null
+ },
+ {
+  "id": 40019,
+  "name": "Precious Treasure Box",
+  "kind": "song",
+  "cost": {
+   "da": 42,
+   "vi": 26
+  },
+  "energy": null
+ },
+ {
+  "id": 40020,
+  "name": "Zero Is Where the Center Stands!",
+  "kind": "song",
+  "cost": {
+   "da": 21,
+   "vi": 21
+  },
+  "energy": null
+ }
+]
