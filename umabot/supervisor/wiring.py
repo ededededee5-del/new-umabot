@@ -104,6 +104,7 @@ def build_bot(
         cfg.recovery,
         launch_timeout_s=cfg.game.launch_timeout_s,
         log=log,
+        in_front=session.device.is_foreground,
     )
     if fault is not None and resume:
         log(f"bot: --fault {fault.kind} is not injected on --resume (it must not repeat after a watchdog restart)")

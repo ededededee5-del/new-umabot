@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import NoReturn, Protocol
 
 from umabot.core.config import RecoveryConfig
-from umabot.device.port import GameLifecycle, GameUnavailable, StopRequested
+from umabot.device.port import GameLifecycle, GameUnavailable, OwnerActivity, StopRequested
 from umabot.navigation.navigator import NO_BACK, NavError, NavErrorKind, Observation, PauseRequested
 from umabot.navigation.watch import diff, thumb
 from umabot.perception.classify.screens import Screen
@@ -162,6 +162,7 @@ class Recovery:
         sleep: Callable[[float], None] = time.sleep,
         beat: Callable[[], None] = lambda: None,
         log: Callable[[str], None] = print,
+        in_front: Callable[[], bool] | None = None,  # the game window is the foreground window (None: not checked)
     ) -> None:
         self.nav = nav
         self.lifecycle = lifecycle
@@ -176,6 +177,7 @@ class Recovery:
         self.sleep = sleep
         self.beat = beat
         self.log = log
+        self.in_front = in_front
         self.home = Screen(cfg.home)
         self.last: Outcome | None = None
         self._prev: _Prev | None = None
@@ -191,6 +193,13 @@ class Recovery:
 
     def recover(self, err: NavError | GameUnavailable) -> Observation:
         """Climb the ladder until the game is back on a known still screen (returned), or raise `Paused`."""
+        if isinstance(err, GameUnavailable) and self._covered():
+            # Live 2026-11-14: the owner opened Discord over the game, the capture went stale and recovery restarted
+            # the game under them. A running game whose window isn't in front is someone else's screen.
+            raise OwnerActivity(
+                f"another window is in front and the game can't be seen ({err}); "
+                "the bot paused instead of restarting the game under you"
+            )
         natural = first_rung(err)
         t0 = self.clock()
         self._t0, self._warned, self._rung, self._restarted = t0, False, None, False
@@ -408,6 +417,15 @@ class Recovery:
         raise Paused(reason, path)
 
     # --- helpers -----------------------------------------------------------------------------------------------------
+
+    def _covered(self) -> bool:
+        """The game is running but another window is in front (so its frames can't be trusted to mean it's gone)."""
+        if self.in_front is None or not self.lifecycle.running():
+            return False
+        try:
+            return not self.in_front()
+        except GameUnavailable:
+            return False
 
     def _refusal(self, err: NavError | GameUnavailable) -> bool:
         if not isinstance(err, NavError):

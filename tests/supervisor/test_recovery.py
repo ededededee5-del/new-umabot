@@ -210,6 +210,7 @@ def make(
     db: RunDb | None = None,
     reconnect: Callable[[], None] | None = None,
     run_id: str = "run-1",
+    in_front: Callable[[], bool] | None = None,
 ) -> Rig:
     lifecycle = lc if lc is not None else FakeLifecycle()
     rundb = db if db is not None else RunDb(tmp_path / "umabot.sqlite", clock=lambda: WALL0 + clock.now())
@@ -233,6 +234,7 @@ def make(
         sleep=clock.sleep,
         beat=lambda: r.beats.append(clock.now()),
         log=r.logs.append,
+        in_front=in_front,
     )
     return r
 
@@ -534,6 +536,24 @@ def test_restart_order_is_close_launch_window_reconnect_then_home(tmp_path: Path
     r = make(tmp_path, clock, nav, lc=Spy(), reconnect=lambda: order.append("reconnect"))
     r.rec.recover(GameUnavailable("gone"))
     assert order == ["close", "launch", "window", "reconnect", "go"]
+
+
+def test_a_covered_game_pauses_as_owner_activity_instead_of_restarting(tmp_path: Path) -> None:
+    # Live 2026-11-14: the owner opened Discord over the game; the capture went stale ("no fresh frame from either
+    # capture method") and recovery restarted the game under them. A running game whose window isn't in front is
+    # someone else's screen: pause as owner activity, never restart.
+    clock = FakeClock()
+    r = make(tmp_path, clock, FakeNav(clock, go=[TURN]), in_front=lambda: False)
+    with pytest.raises(OwnerActivity, match="another window is in front"):
+        r.rec.recover(GameUnavailable("no fresh frame from either capture method"))
+    assert r.lc.closes == 0 and r.lc.launches == 0 and r.db.events("restart") == []
+
+
+def test_a_closed_game_still_restarts_whatever_is_in_front(tmp_path: Path) -> None:
+    clock = FakeClock()
+    lc = FakeLifecycle(running=False)
+    r = make(tmp_path, clock, FakeNav(clock, go=[TURN]), lc=lc, in_front=lambda: False)
+    assert r.rec.recover(GameUnavailable("the game window is gone")) is TURN and lc.launches == 1
 
 
 def test_game_closed_starts_at_restart(tmp_path: Path) -> None:
