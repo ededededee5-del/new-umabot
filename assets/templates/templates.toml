@@ -427,7 +427,7 @@ search = [640, 1020, 140, 60]
 
 [complete_career_button]  # "Complete Career" on the Career complete screen's pink button, from dev-d frame a46490c89878
 box = [470, 888, 165, 38]
-threshold = 0.85  # dev: the Career complete screen 0.887-1.0 (4 frames); behind the Finish dialog (dimmed) 0.682; every
+threshold = 0.75  # dev: Career complete 0.887-1.0 (4 frames), 0.853 with the chibi over it (live 2026-11-14); dimmed 0.682; every
 search = [400, 850, 310, 100]  # other frame <= 0.51
 
 [finish_button]  # "Finish" on the Complete Career confirm, from dev-d frame ccb81a3eb878
