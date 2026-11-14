@@ -24,6 +24,7 @@ class GrandConcert:
     def __init__(self, facts: GCFacts | None = None, cfg: GCConfig | None = None) -> None:
         self.facts = facts or load_facts()
         self.cfg = cfg or GCConfig.load()
+        self.scorer = self.cfg.scorer
 
     def phase(self, turn: int) -> str:
         if turn < self.facts.lessons_from():
@@ -93,3 +94,7 @@ class GrandConcert:
 
     def weak_turn(self, st: ScenarioState) -> float:
         return self.cfg.scorer.weak_turn[st.phase]
+
+    def camp_prep(self, state: TurnState, st: ScenarioState) -> bool:
+        g = self.cfg.gates
+        return state.turn in g.camp_prep_turns and state.energy < g.camp_energy_min

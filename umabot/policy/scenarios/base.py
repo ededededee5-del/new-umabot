@@ -23,8 +23,27 @@ class ScenarioState(BaseModel):
     lessons_open: bool
 
 
+class ScorerWeights(Protocol):
+    """The scorer's weights as the turn decider reads them (a scenario's `config.yaml` section `scorer`)."""
+
+    @property
+    def sp_rating(self) -> float: ...  # rating points per skill point
+
+    @property
+    def fail_cost(self) -> float: ...  # rating points lost per failure percent
+
+    @property
+    def halve_above(self) -> int: ...  # stat value above which a gain counts half
+
+    @property
+    def tie_margin(self) -> float: ...  # rating points; closer candidates are a tie
+
+
 class ScenarioPolicy(Protocol):
     name: str
+
+    @property
+    def scorer(self) -> ScorerWeights: ...
 
     def phase(self, turn: int) -> str: ...
 
@@ -41,3 +60,7 @@ class ScenarioPolicy(Protocol):
     def recovery(self, state: TurnState, st: ScenarioState, reads: Mapping[str, FacilityRead]) -> TurnDecision: ...
 
     def weak_turn(self, st: ScenarioState) -> float: ...
+
+    def camp_prep(self, state: TurnState, st: ScenarioState) -> bool:
+        """The turn is a camp-preparation turn and the energy is below what camp needs (GC-ENERGY-03)."""
+        ...
