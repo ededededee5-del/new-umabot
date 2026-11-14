@@ -49,7 +49,38 @@ CREATE TABLE IF NOT EXISTS events (
     data_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS events_by_kind ON events(kind, t);
+CREATE TABLE IF NOT EXISTS decisions (
+    career_id TEXT NOT NULL,
+    turn INTEGER,
+    seq INTEGER NOT NULL,
+    screen TEXT NOT NULL,
+    layer TEXT NOT NULL,
+    inputs_json TEXT NOT NULL,
+    candidates_json TEXT NOT NULL,
+    rules_json TEXT NOT NULL,
+    chosen TEXT NOT NULL,
+    config_hash TEXT NOT NULL,
+    playbook_commit TEXT NOT NULL,
+    shadow INTEGER NOT NULL,
+    t REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS decisions_by_turn ON decisions(career_id, turn, seq);
+CREATE TABLE IF NOT EXISTS memory (
+    career_id TEXT NOT NULL,
+    turn INTEGER,
+    data_json TEXT NOT NULL,
+    t REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS memory_by_career ON memory(career_id);
+CREATE VIEW IF NOT EXISTS outcomes AS
+SELECT d.*,
+    (SELECT s.state_json FROM turns s
+      WHERE s.career_id = d.career_id AND s.turn = d.turn + 1 AND s.phase = 'seen' AND s.state_json IS NOT NULL
+      ORDER BY s.rowid LIMIT 1) AS next_state_json
+FROM decisions d;
 """
+
+Layer = Literal["gate", "planner", "value", "override", "default"]
 
 
 class _Frozen(BaseModel):
@@ -71,6 +102,24 @@ class EventRecord(_Frozen):
     t: float
     kind: str
     data: dict[str, object]
+
+
+class DecisionRow(_Frozen):
+    """One policy decision (spec 4.6): what it saw, what it weighed, which rules fired, what it chose."""
+
+    career_id: str
+    turn: int | None
+    seq: int  # 1-based, counted per (career, turn)
+    screen: str
+    layer: Layer
+    inputs: dict[str, object]
+    candidates: list[dict[str, object]]
+    rules: list[str]
+    chosen: str
+    config_hash: str
+    playbook_commit: str
+    shadow: bool
+    t: float
 
 
 class RunDb:
@@ -146,6 +195,96 @@ class RunDb:
             return None
         keys = ("career_id", "turn", "phase", "action", "state_json", "screen", "t")
         return TurnRecord.model_validate(dict(zip(keys, row, strict=True)))
+
+    # decisions and career memory
+
+    def decision(
+        self,
+        career_id: str,
+        turn: int | None,
+        screen: str,
+        layer: Layer,
+        inputs: Mapping[str, object],
+        candidates: list[dict[str, object]],
+        rules: list[str],
+        chosen: str,
+        *,
+        config_hash: str,
+        playbook_commit: str,
+        shadow: bool,
+    ) -> DecisionRow:
+        top = self._db.execute(
+            "SELECT MAX(seq) FROM decisions WHERE career_id = ? AND turn IS ?", (career_id, turn)
+        ).fetchone()[0]
+        row = DecisionRow(
+            career_id=career_id,
+            turn=turn,
+            seq=1 + (top or 0),
+            screen=screen,
+            layer=layer,
+            inputs=dict(inputs),
+            candidates=candidates,
+            rules=rules,
+            chosen=chosen,
+            config_hash=config_hash,
+            playbook_commit=playbook_commit,
+            shadow=shadow,
+            t=self.clock(),
+        )
+        self._db.execute(
+            "INSERT INTO decisions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                row.career_id,
+                row.turn,
+                row.seq,
+                row.screen,
+                row.layer,
+                json.dumps(row.inputs, default=str),
+                json.dumps(row.candidates, default=str),
+                json.dumps(row.rules),
+                row.chosen,
+                row.config_hash,
+                row.playbook_commit,
+                int(row.shadow),
+                row.t,
+            ),
+        )
+        return row
+
+    def decisions(self, career_id: str) -> list[DecisionRow]:
+        rows = self._db.execute(
+            "SELECT career_id, turn, seq, screen, layer, inputs_json, candidates_json, rules_json, chosen, "
+            "config_hash, playbook_commit, shadow, t FROM decisions WHERE career_id = ? ORDER BY rowid",
+            (career_id,),
+        ).fetchall()
+        return [
+            DecisionRow(
+                career_id=r[0],
+                turn=r[1],
+                seq=r[2],
+                screen=r[3],
+                layer=r[4],
+                inputs=json.loads(r[5]),
+                candidates=json.loads(r[6]),
+                rules=json.loads(r[7]),
+                chosen=r[8],
+                config_hash=r[9],
+                playbook_commit=r[10],
+                shadow=bool(r[11]),
+                t=r[12],
+            )
+            for r in rows
+        ]
+
+    def save_memory(self, career_id: str, turn: int | None, data_json: str) -> None:
+        self._db.execute("INSERT INTO memory VALUES (?, ?, ?, ?)", (career_id, turn, data_json, self.clock()))
+
+    def load_memory(self, career_id: str) -> str | None:
+        """The latest saved memory for this career, or None."""
+        row = self._db.execute(
+            "SELECT data_json FROM memory WHERE career_id = ? ORDER BY rowid DESC LIMIT 1", (career_id,)
+        ).fetchone()
+        return None if row is None else str(row[0])
 
     # events
 
