@@ -12,6 +12,12 @@ RESTART instead of "recovering" on the picture it is stuck on:
   when the error was raised on the Career turn or Home screen (an Escape there may open the quit prompt; call 2).
 - HOME: `go(home)` arrives, and the screen it started from was elsewhere (an edge ran) or has changed since the error.
   On the turn screen, unchanged, with nothing to run, it fails; except after a refusal (below).
+  A policy screen (`policy_screens`, the graph's needs_policy: an event choice, a concert, Career complete, a race
+  day) is home too: the turn screen can't be reached from it (on a race day the turn IS the race; live 2026-11-14,
+  turn 47: HOME bounced race day -> race list -> race day for 12 edges, then restarted the game), and the policy has
+  a flow for it, so HOME hands it back instead of walking. BACK is skipped there (an Escape on a race day only opens
+  the career menu), the walk home stops on one, and so does the boot after a restart. Only `no_effect` on one,
+  unchanged since, fails: the game didn't answer. Trouble that keeps coming back still climbs (repeats, below).
 - RESTART: the relaunched game reaches `home` within boot_timeout_s of its window appearing. Black, unknown, frozen
   and timed-out boot screens are retried until then (unknown screens and unregistered popups get the navigator's
   Escape, at most twice until a known screen shows); an error dialog or a game that closes again fails it at once.
@@ -39,7 +45,7 @@ reason, ok, seconds, detail})`; `ok` is true only for the rung that ended the re
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -62,7 +68,7 @@ class RecoveryNav(Protocol):
 
     def observe(self, timeout_s: float | None = None) -> Observation: ...
 
-    def go(self, target: Screen) -> Observation: ...
+    def go(self, target: Screen, stop: Collection[Screen] = ()) -> Observation: ...
 
     def back(self, label: str) -> Observation | None: ...
 
@@ -167,6 +173,7 @@ class Recovery:
         beat: Callable[[], None] = lambda: None,
         log: Callable[[str], None] = print,
         in_front: Callable[[], bool] | None = None,  # the game window is the foreground window (None: not checked)
+        policy_screens: Collection[Screen] = (),  # in-career screens the policy goes on from (graph.needs_policy)
     ) -> None:
         self.nav = nav
         self.lifecycle = lifecycle
@@ -183,6 +190,7 @@ class Recovery:
         self.log = log
         self.in_front = in_front
         self.home = Screen(cfg.home)
+        self.policy_screens = frozenset(policy_screens) - {self.home}
         self.last: Outcome | None = None
         self._prev: _Prev | None = None
         self._t0: float | None = None  # when the current recovery started; None = not recovering
@@ -262,6 +270,10 @@ class Recovery:
                 self.log("recovery: back skipped: the error was raised on the turn or Home screen (no Escape there)")
                 rung = Rung.HOME
                 continue
+            if rung is Rung.BACK and self._on_policy(err):
+                self.log("recovery: back skipped: the error was raised on a screen the policy goes on from")
+                rung = Rung.HOME
+                continue
             if rung is Rung.BACKOFF:
                 if backoffs >= len(self.cfg.backoff_s):
                     rung = Rung.PAUSE
@@ -332,13 +344,17 @@ class Recovery:
         try:
             before = self.nav.observe()
             self._last_obs = before
-            out = self.nav.go(self.home)
+            if self._is_policy(before):
+                return self._policy_home(err, ref, before)
+            out = self.nav.go(self.home, stop=self.policy_screens)
         except GameUnavailable as e:
             return _Step(None, f"game unavailable: {e}", Rung.RESTART)
         except NavError as e:
             self._saw(e)
             return _Step(None, str(e))
         self._last_obs = out
+        if self._is_policy(out):
+            return _Step(out, f"{before.screen.value} -> {out.screen.value}: the policy goes on from there")
         if before.dialog is not None or before.screen is not self.home:
             return _Step(out, f"{before.screen.value} -> {out.screen.value}")
         if ref is None or self._changed(ref, before):
@@ -346,6 +362,13 @@ class Recovery:
         if refusal:
             return _Step(out, f"on {out.screen.value}; a refusal, nothing wrong with the game")
         return _Step(None, f"already on {self.home.value}, unchanged since the failure, nothing to run: no response")
+
+    def _policy_home(self, err: NavError | GameUnavailable, ref: Observation | None, here: Observation) -> _Step:
+        """HOME on a policy screen: hand it back, unless the input sent there had no effect and nothing has moved."""
+        name = here.screen.value
+        if isinstance(err, NavError) and err.kind == "no_effect" and ref is not None and not self._changed(ref, here):
+            return _Step(None, f"on {name}, unchanged since the input there had no effect: no response")
+        return _Step(here, f"on {name}: {self.home.value} can't be reached from it; the policy goes on from here")
 
     def _restart(self) -> _Step:
         cfg = self.cfg
@@ -381,8 +404,10 @@ class Recovery:
                 if not connected:
                     self.reconnect()
                     connected = True
-                out = self.nav.go(self.home)
+                out = self.nav.go(self.home, stop=self.policy_screens)
                 self._last_obs = out
+                if self._is_policy(out):
+                    return _Step(out, f"the restarted game is back in the career, on {out.screen.value}")
                 return _Step(out, f"the restarted game is back on {out.screen.value}")
             except GameUnavailable as e:
                 connected = False
@@ -452,6 +477,13 @@ class Recovery:
     def _on_home(self, err: NavError | GameUnavailable) -> bool:
         o = err.obs if isinstance(err, NavError) else None
         return o is not None and o.dialog is None and o.screen in NO_BACK
+
+    def _is_policy(self, o: Observation) -> bool:
+        return o.dialog is None and o.screen in self.policy_screens
+
+    def _on_policy(self, err: NavError | GameUnavailable) -> bool:
+        o = err.obs if isinstance(err, NavError) else None
+        return o is not None and self._is_policy(o)
 
     def _changed(self, a: Observation, b: Observation) -> bool:
         return diff(thumb(a.frame.image), thumb(b.frame.image)) > self.cfg.changed_diff

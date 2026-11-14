@@ -9,7 +9,7 @@ process, window or game is touched.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -86,6 +86,7 @@ class FakeNav:
         self.script: dict[str, list[Item]] = {"observe": list(observe), "go": list(go), "back": list(back)}
         self.calls: list[str] = []
         self.targets: list[Screen] = []
+        self.stops: list[frozenset[Screen]] = []
         self.labels: list[str] = []
 
     def _next(self, name: str) -> Observation | None:
@@ -106,8 +107,9 @@ class FakeNav:
         assert out is not None
         return out
 
-    def go(self, target: Screen) -> Observation:
+    def go(self, target: Screen, stop: Collection[Screen] = ()) -> Observation:
         self.targets.append(target)
+        self.stops.append(frozenset(stop))
         out = self._next("go")
         assert out is not None
         return out
@@ -211,6 +213,7 @@ def make(
     reconnect: Callable[[], None] | None = None,
     run_id: str = "run-1",
     in_front: Callable[[], bool] | None = None,
+    policy_screens: Collection[Screen] = (),
 ) -> Rig:
     lifecycle = lc if lc is not None else FakeLifecycle()
     rundb = db if db is not None else RunDb(tmp_path / "umabot.sqlite", clock=lambda: WALL0 + clock.now())
@@ -235,6 +238,7 @@ def make(
         beat=lambda: r.beats.append(clock.now()),
         log=r.logs.append,
         in_front=in_front,
+        policy_screens=policy_screens,
     )
     return r
 
@@ -461,6 +465,82 @@ def test_refusals_far_apart_both_recover(tmp_path: Path) -> None:
     r.rec.recover(nav_error("guard", TURN))
     clock.sleep(CFG.repeat_window_s + 1)
     assert r.rec.recover(nav_error("guard", TURN)) is TURN and r.lc.closes == 0
+
+
+# --- in-career screens the turn screen can't be reached from (live 2026-11-14, turn 47) -----------------------------
+# An event choice led straight to the race day; the edge timed out there. BACK pressed Escape twice (the career menu,
+# closed again), HOME walked race day -> race list -> Back -> race day six times, and the restart that followed was
+# stopped by the failsafe. On a race day the turn IS the race: the policy's race-day flow takes it from there.
+
+POLICY = frozenset({Screen.EVENT_CHOICE, Screen.CONCERT, Screen.CAREER_COMPLETE, Screen.RACE_DAY})
+RACE_DAY = obs(Screen.RACE_DAY, 80)
+
+
+def test_race_day_timeout_hands_back_to_the_policy(tmp_path: Path) -> None:
+    clock = FakeClock()
+    r = make(tmp_path, clock, FakeNav(clock, observe=[RACE_DAY]), policy_screens=POLICY)
+    out = r.rec.recover(NavError("timeout", RACE_DAY, "edge choose_top: race_day after 15 s"))
+    assert out is RACE_DAY and r.nav.calls == ["observe"]  # no Escape, no walk, no restart
+    assert rungs(r.db) == [("home", True)] and r.lc.closes == 0
+    assert "race_day" in str(rung_events(r.db)[0]["detail"])
+
+
+@pytest.mark.parametrize("screen", sorted(POLICY))
+def test_every_policy_screen_is_home(tmp_path: Path, screen: Screen) -> None:
+    clock = FakeClock()
+    here = obs(screen, 80)
+    r = make(tmp_path, clock, FakeNav(clock, observe=[here]), policy_screens=POLICY)
+    assert r.rec.recover(nav_error("timeout", here)) is here
+    assert r.nav.labels == [] and r.nav.targets == [] and r.lc.closes == 0
+
+
+def test_a_dialog_over_a_policy_screen_is_still_walked(tmp_path: Path) -> None:
+    clock = FakeClock()
+    menu = obs(Screen.POPUP, 70, "career_menu")
+    r = make(tmp_path, clock, FakeNav(clock, back=[None], observe=[menu], go=[RACE_DAY]), policy_screens=POLICY)
+    assert r.rec.recover(nav_error("unknown", ODD)) is RACE_DAY
+    assert r.nav.stops == [POLICY] and rungs(r.db) == [("back", False), ("home", True)]
+
+
+def test_a_walk_home_stops_on_a_policy_screen(tmp_path: Path) -> None:
+    # e.g. the event dialogue's next page is the race day: go() stops there instead of bouncing through the race list
+    clock = FakeClock()
+    talk = obs(Screen.EVENT_DIALOGUE, 40)
+    r = make(tmp_path, clock, FakeNav(clock, observe=[talk], go=[RACE_DAY]), policy_screens=POLICY)
+    assert r.rec.recover(nav_error("no_path", talk)) is RACE_DAY
+    assert r.nav.targets == [Screen.CAREER_TURN] and r.nav.stops == [POLICY] and r.lc.closes == 0
+
+
+def test_no_effect_on_a_policy_screen_still_needs_a_response(tmp_path: Path) -> None:
+    # The race-day tap did nothing, twice, and the screen hasn't moved since: like the turn screen, that's no answer.
+    clock = FakeClock()
+    raced = obs(Screen.RACE_DAY, 90)
+    r = make(tmp_path, clock, FakeNav(clock, observe=[RACE_DAY], go=[raced]), policy_screens=POLICY)
+    assert r.rec.recover(nav_error("no_effect", RACE_DAY)) is raced
+    assert rungs(r.db) == [("home", False), ("restart", True)] and r.lc.closes == 1
+
+
+def test_a_policy_screen_that_keeps_failing_climbs_to_a_restart(tmp_path: Path) -> None:
+    clock = FakeClock()
+    nav = FakeNav(clock, observe=[RACE_DAY], go=[RACE_DAY])
+    r = make(tmp_path, clock, nav, policy_screens=POLICY)
+    for _ in range(3):
+        r.rec.recover(nav_error("timeout", RACE_DAY))
+        clock.sleep(10)
+    assert [d["rung"] for d in rung_events(r.db)] == ["home", "home", "restart"] and r.lc.closes == 1
+
+
+def test_the_restarted_game_stops_on_a_race_day(tmp_path: Path) -> None:
+    clock = FakeClock()
+    r = make(tmp_path, clock, FakeNav(clock, go=[RACE_DAY]), policy_screens=POLICY)
+    assert r.rec.recover(GameUnavailable("gone")) is RACE_DAY
+    assert r.nav.stops == [POLICY] and r.lc.launches == 1
+
+
+def test_without_policy_screens_a_race_day_is_walked(tmp_path: Path) -> None:  # the old behaviour, by config
+    clock = FakeClock()
+    r = make(tmp_path, clock, FakeNav(clock, observe=[RACE_DAY], go=[TURN]))
+    assert r.rec.recover(nav_error("no_path", RACE_DAY)) is TURN and r.nav.stops == [frozenset()]
 
 
 # --- repeats climb ------------------------------------------------------------------------------------------------
@@ -909,6 +989,9 @@ def live_states() -> dict[str, np.ndarray]:
         "newday": session.copy(),  # stands in for "Date Changed" (no frame of it exists): identified as date_changed
         "carat": image("screens/carat_dialog/20261112-163559-023.png"),
         "bonus_page": np.full((1080, 1920, 3), 120, np.uint8),  # a Login Bonus page: unknown, needs a tap
+        "raceday": image("screens/race_day/dev-a-015a79d9a230.png"),
+        "racelist": image("screens/race_list/dev-a-864c3dbbe5eb.png"),
+        "menu": image("dialogs/career_menu/20261112-163238-621.png"),
     }
 
 
@@ -923,8 +1006,17 @@ LIVE_SCREENS = {
     "rest": Screen.DIALOG,
     "newday": Screen.DIALOG,
     "carat": Screen.CARAT_DIALOG,
+    "raceday": Screen.RACE_DAY,
+    "racelist": Screen.RACE_LIST,
+    "menu": Screen.POPUP,
 }
-LIVE_DIALOGS = {"rest": "rest_confirm", "newday": "date_changed", "session": "session_error", "carat": "carat"}
+LIVE_DIALOGS = {
+    "menu": "career_menu",
+    "rest": "rest_confirm",
+    "newday": "date_changed",
+    "session": "session_error",
+    "carat": "carat",
+}
 BOOT_MOVES = {
     ("title", "title_tap"): "loading",
     ("home", "open_career"): "cont",
@@ -970,6 +1062,7 @@ def live(
     *,
     cfg: RecoveryConfig = CFG,
     lc: FakeLifecycle | None = None,
+    graph: ScreenGraph | None = None,
     **dev_kw: object,
 ) -> Live:
     clock = FakeClock()
@@ -1005,7 +1098,7 @@ def live(
         actor,
         LIB,
         Perception(classify=classify, identify=identify, selected=unsure, turn=no_turn),
-        boot_graph(tmp_path),
+        graph if graph is not None else boot_graph(tmp_path),
         REG,
         NavConfig(),
         tmp_path,
@@ -1036,6 +1129,7 @@ def live(
         sleep=clock.sleep,
         beat=lambda: out.beats.append(clock.now()),
         log=logs.append,
+        policy_screens=graph.needs_policy if graph is not None else (),
     )
     return out
 
@@ -1128,3 +1222,43 @@ def test_live_session_error_during_recovery_taps_title_screen(tmp_path: Path) ->
         g.nav.observe()
     g.rec.recover(e.value)
     assert ("session_error:title_screen_button" in [label for _, label in g.dev.clicks]) and g.lc.closes == 0
+
+
+# The race list's Back returns to where the list was opened from (config/graph.yaml back_races), so the graph has a
+# path race day -> race list -> turn screen that a race day never takes.
+RACE_EDGES = """
+  - {id: race_day, from: race_day, tap: {at: [546, 933]}, to: [race_list], timeout_s: 15}
+  - {id: back_races, from: race_list, tap: {at: [223, 1037]}, to: [career_turn, race_day], timeout_s: 15}
+"""
+RACE_LIVE_MOVES = {
+    ("raceday", "race_day"): "racelist",
+    ("racelist", "back_races"): "raceday",
+    ("raceday", "escape"): "menu",  # an Escape on a race day opens the career menu (live 2026-11-14)
+    ("menu", "escape"): "raceday",
+}
+
+
+def race_graph(tmp_path: Path, needs_policy: str) -> ScreenGraph:
+    p = tmp_path / f"race-graph-{needs_policy or 'none'}.yaml"
+    p.write_text(f"needs_policy: [{needs_policy}]" + BOOT_GRAPH + RACE_EDGES, encoding="utf-8")
+    return ScreenGraph.load(p, screens=(*BOOT_SCREENS, Screen.RACE_DAY, Screen.RACE_LIST))
+
+
+def test_live_race_day_timeout_goes_back_to_the_policy_without_input(tmp_path: Path) -> None:
+    # live 2026-11-14, turn 47: choose_top timed out on the race day. The bot pressed Escape twice, ran race_day /
+    # back_races six times and restarted the game. Now: nothing is sent; the race-day flow takes it from there.
+    g = live(tmp_path, "raceday", RACE_LIVE_MOVES, graph=race_graph(tmp_path, "race_day"))
+    err = NavError("timeout", g.nav.observe(), "edge choose_top: race_day after 15 s")
+    out = g.rec.recover(err)
+    assert out.screen is Screen.RACE_DAY
+    assert g.dev.clicks == [] and g.dev.keys == [] and g.lc.closes == 0
+    assert rungs(g.db) == [("home", True)]
+
+
+def test_live_race_day_walk_without_policy_screens_fails_fast(tmp_path: Path) -> None:
+    # Without the race day as a policy screen, HOME's walk is still cut short: one round trip, not six.
+    g = live(tmp_path, "raceday", RACE_LIVE_MOVES, graph=race_graph(tmp_path, ""), lc=FakeLifecycle(launch_ok=False))
+    err = NavError("no_path", g.nav.observe(), "test")
+    with pytest.raises(Paused):
+        g.rec.recover(err)
+    assert g.dev.labels[:2] == ["race_day", "back_races"] and "race_day" not in g.dev.labels[2:]

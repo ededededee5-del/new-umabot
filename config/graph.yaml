@@ -10,8 +10,10 @@
 # start a race, a concert or a turn 30 s, waits 120 s. Template taps hit the template's centre (templates.toml).
 # Commit edges spend a turn or a choice: path-finding never uses them, only a policy's explicit request (call 7).
 
-needs_policy: [event_choice, concert, career_complete]  # left only by a commit (or by Lessons, whose Back returns to the concert;
-# Career complete, by Complete Career, Skills or Lessons)
+needs_policy: [event_choice, concert, career_complete, race_day]  # left only by a commit (or by Lessons, whose Back returns to
+# the concert; Career complete, by Complete Career, Skills or Lessons; a race day, by its race: the race list's Back and
+# Skills' Back return to it, though back_races also lists career_turn, for the list opened from the turn screen). The
+# recovery ladder treats these as home: the policy goes on from them (umabot/supervisor/recovery.py, live 2026-11-14).
 
 edges:
   # --- boot and resume --------------------------------------------------------------------------------------------
