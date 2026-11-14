@@ -330,6 +330,15 @@ edges:
     timeout_s: 15
     commit: true
     confirm: true
+  # The last choice (live 2026-11-14): the way out of a menu event that comes back after each answer (the Grand
+  # Concert tutorial ends on "That's all, thank you."). The event flow takes it when an unread choice repeats.
+  - id: choose_last
+    from: event_choice
+    tap: {template: choice_row, pick: bottom}
+    to: [event_dialogue, career_turn]
+    timeout_s: 15
+    commit: true
+    confirm: true
   # Shows the Choices effects panel (the game view's button; the side panel then lists each choice's effects).
   - id: show_effects
     from: event_choice

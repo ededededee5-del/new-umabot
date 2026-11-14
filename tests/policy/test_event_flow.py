@@ -12,6 +12,7 @@ from tests.policy.test_turn_flow import GRAPH, PLAN, ctx, obs
 from umabot.core.config import CareerConfig
 from umabot.core.state import Effect, EventChoice, EventRead, SkipQuick
 from umabot.device.port import Frame
+from umabot.navigation.graph import Tap
 from umabot.perception.classify.screens import Screen
 from umabot.perception.readers.base import Unsure
 from umabot.policy.career import CareerPolicy
@@ -197,3 +198,19 @@ def test_override_picks_by_label(tmp_path: Path, db: RunDb) -> None:
     assert p.next(obs(Screen.EVENT_CHOICE), ctx(career, 8)) == Do("choose_2")
     row = db.decisions(career)[-1]
     assert (row.layer, row.rules) == ("override", ["GC-EVENT-07"])
+
+
+def test_a_repeated_unread_choice_takes_the_last_option(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-14 (Task 13): the Grand Concert tutorial is a menu ("The Grand Concert", ..., "That's all, thank
+    # you.") that comes back after each topic. The top default replayed a topic for 5 hours; the last row ends it.
+    career = db.open_career()
+    p = make(tmp_path, db, event=raises(Unsure("panel")), present=frozenset())  # type: ignore[arg-type]
+    steps = [p.next(obs(Screen.EVENT_CHOICE), ctx(career, 8)) for _ in range(3)]
+    assert steps == [Do("choose_top"), Do("choose_last"), Do("choose_last")]
+    assert db.decisions(career)[-1].chosen == "choice:last"
+    assert p.next(obs(Screen.EVENT_CHOICE), ctx(career, 9)) == Do("choose_top")  # a new turn starts over
+
+
+def test_choose_last_taps_the_bottom_row() -> None:
+    e = GRAPH.edge("choose_last")
+    assert e.commit and e.action == Tap(template="choice_row", pick="bottom")

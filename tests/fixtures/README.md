@@ -76,3 +76,7 @@ is the Career Rank screen (A, rating 11,416); it is also in `screens/result/` (i
 Two plain SUCCESS concert banners (golden-c `2c571e23b288`, golden-d `856fac7df25a`) are in `screens/result/`; no recorded
 frame shows GREAT SUCCESS, so the great-success template is not cut yet.
 
+
+## menu_events/
+
+Main-scenario menu events (no Effects button, no event banner), kept out of `screens/event_choice` so the per-screen template checks do not expect those. `dev-m4a-tutorial-menu.png`: the Grand Concert tutorial menu (live 2026-11-14); its last row ends the event.

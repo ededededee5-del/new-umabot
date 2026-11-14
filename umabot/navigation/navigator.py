@@ -577,9 +577,10 @@ class Navigator:
                 name = selected if selected is not None else self._read_selected(edge, obs)
             return FACILITY_PTS[name]
         assert a.template is not None
-        if a.pick == "top":
+        if a.pick in ("top", "bottom"):
             hits = self.lib.find_all(obs.frame.image, a.template)
-            m = min(hits, key=lambda h: h.box[1]) if hits else None
+            pick = min if a.pick == "top" else max
+            m = pick(hits, key=lambda h: h.box[1]) if hits else None
         elif a.index is not None:
             rows = sorted(self.lib.find_all(obs.frame.image, a.template), key=lambda h: h.box[1])
             if len(rows) < a.index:

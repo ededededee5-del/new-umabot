@@ -309,3 +309,16 @@ def test_skills_and_lessons_back_out(tmp_path: Path, db: RunDb, screen: Screen, 
     # and takes no lessons, so either screen backs out to where it was opened from.
     p = make_policy(tmp_path, db, GILDED)
     assert p.next(obs(screen), ctx("c1", None)) == Do(edge)
+
+
+def test_a_turn_that_never_ends_pauses(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-14 (Task 13): 6,378 taps over 5 hours on one turn without a pause. Too many steps on one turn stop.
+    from umabot.policy.career import MAX_STEPS_PER_TURN
+
+    career = db.open_career()
+    p = make_policy(tmp_path, db, flows={Screen.EVENT_DIALOGUE: Always(Do("advance_event"))})
+    for _ in range(MAX_STEPS_PER_TURN):
+        p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8))
+    with pytest.raises(PauseRequested, match="no new turn"):
+        p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8))
+    p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 9))  # the count starts over on a new turn

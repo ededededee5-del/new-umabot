@@ -73,7 +73,7 @@ class Tap(_Frozen):
     template: str | None = None
     at: tuple[int, int] | None = None  # reference pixels (1920x1080)
     facility: Literal["speed", "stamina", "power", "guts", "wit", "selected"] | None = None
-    pick: Literal["best", "top"] = "best"  # top = the topmost of the template's matches
+    pick: Literal["best", "top", "bottom"] = "best"  # top / bottom = the topmost / lowest of the template's matches
     index: int | None = None  # the n-th match from the top (1..5), for a template that matches several rows
 
     @model_validator(mode="after")
@@ -83,8 +83,8 @@ class Tap(_Frozen):
                 raise ValueError("index needs a template")
             if not 1 <= self.index <= MAX_INDEX:
                 raise ValueError(f"index {self.index} outside 1..{MAX_INDEX}")
-            if self.pick == "top":
-                raise ValueError("index and pick: top are two ways to say which match; use one")
+            if self.pick != "best":
+                raise ValueError(f"index and pick: {self.pick} are two ways to say which match; use one")
         return self
 
     @model_validator(mode="after")

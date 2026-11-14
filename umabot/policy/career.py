@@ -30,6 +30,9 @@ from umabot.policy.trainees.plan import TraineePlan
 from umabot.supervisor.bot import BotContext, Confirm, Do, Step
 from umabot.telemetry.rundb import RunDb
 
+# A turn that takes more steps than this is stuck (live 2026-11-14: a menu event looped for 5 hours, 6,378 taps on
+# one turn, and nothing paused). A normal turn takes tens of steps; the career's opening scenes a few hundred at most.
+MAX_STEPS_PER_TURN = 600
 MAX_RECOVERIES_PER_EDGE = 1  # the same edge recovered more often than this in one turn pauses
 
 
@@ -127,6 +130,9 @@ class CareerPolicy:
             log=self.log,
         )
         self._count_recovery(obs, ctx, scratch)
+        scratch.steps += 1
+        if scratch.steps > MAX_STEPS_PER_TURN:
+            pause_at(self.run_dir, obs, f"no new turn after {MAX_STEPS_PER_TURN} steps on turn {ctx.turn}: stuck")
         if obs.dialog is not None:
             flow = self.dialog_flows.get(obs.dialog.id)
             if flow is None:

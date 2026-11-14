@@ -53,11 +53,15 @@ class EventFlow:
                 return Do("show_effects")
             why = f"unsure: {e}"
         pick = self._get_chooser(fx).choose(ev, fx.store.memory.last_state)
-        self._log(pick, ev, why, obs, fx)
+        last = pick.layer == "default" and fx.scratch.default_choices > 0
+        self._log(pick, ev, why, obs, fx, last)
         if pick.layer == "default":
+            fx.scratch.default_choices += 1
             fx.store.bump("event_defaults")
             save_anomaly(fx.run_dir, obs.frame, "event_default")
-        return Do(CHOICE_EDGES[pick.index - 1])
+        # A second unread choice on one turn is most likely a menu event come back (the Grand Concert tutorial: the
+        # top row replayed a topic for 5 hours, live 2026-11-14). Its last row is the way out.
+        return Do("choose_last") if last else Do(CHOICE_EDGES[pick.index - 1])
 
     def _get_chooser(self, fx: FlowContext) -> EventChooser:
         if self._chooser is None:
@@ -66,7 +70,9 @@ class EventFlow:
             )
         return self._chooser
 
-    def _log(self, pick: EventPick, ev: EventRead | None, why: str, obs: Observation, fx: FlowContext) -> None:
+    def _log(
+        self, pick: EventPick, ev: EventRead | None, why: str, obs: Observation, fx: FlowContext, last: bool = False
+    ) -> None:
         inputs: dict[str, object] = {"title": ev.title if ev else None}
         if ev is not None:
             inputs["choices"] = [
@@ -88,7 +94,7 @@ class EventFlow:
             fx.ctx.turn,
             obs.screen.value,
             layer=pick.layer,
-            chosen=f"choice:{pick.index}",
+            chosen="choice:last" if last else f"choice:{pick.index}",
             rules=pick.rules,
             inputs=inputs,
         )

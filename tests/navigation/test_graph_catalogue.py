@@ -42,7 +42,7 @@ def test_real_graph_loads() -> None:
 def test_needs_policy_and_commit_edges() -> None:
     assert GRAPH.needs_policy == frozenset({Screen.EVENT_CHOICE, Screen.CONCERT, Screen.CAREER_COMPLETE})
     # The graph's own commits; the rest (rest, race entry, lessons, skills, concerts) commit in the registry's confirm.
-    choices = {f"choose_{n}" for n in range(2, 6)}
+    choices = {f"choose_{n}" for n in range(2, 6)} | {"choose_last"}
     assert {e.id for e in GRAPH.edges if e.commit} == {"train", "choose_top"} | choices
     # Every commit click goes through Actor.confirm (umabot-dev skill: the full carat check), and nothing else does.
     assert {e.id for e in GRAPH.edges if e.confirm} == {"train", "choose_top"} | choices
@@ -307,3 +307,10 @@ def test_race_and_lesson_buttons_check_for_their_padlock() -> None:
     for edge_id, lock in (("open_races", "lock_races"), ("open_lessons", "lock_lessons")):
         edge = GRAPH.edge(edge_id)
         assert (edge.guard, edge.arg) == ("unlocked", lock), edge_id
+
+
+def test_choice_row_marks_the_tutorial_menu() -> None:
+    # live 2026-11-14: four rows; the bottom one ("That's all, thank you.") ends the Grand Concert tutorial
+    img = cv2.imread(str(FIXTURES / "menu_events" / "dev-m4a-tutorial-menu.png"))
+    tops = sorted(h.box[1] for h in LIB.find_all(img, "choice_row"))
+    assert len(tops) == 4 and 700 < tops[-1] < 800

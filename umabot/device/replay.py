@@ -138,7 +138,7 @@ class Target:
     """Where a click must land: a template's match (`pick` top = the topmost), a point, or a facility's button."""
 
     template: str | None = None
-    pick: Literal["best", "top"] = "best"
+    pick: Literal["best", "top", "bottom"] = "best"
     at: tuple[int, int] | None = None  # reference px
     facility: str | None = None  # speed ... wit, or "selected": the facility the shown frame's label names
 
@@ -841,9 +841,10 @@ class ReplayGame:
 
     def _match(self, img: np.ndarray, target: Target) -> tuple[int, int] | None:
         assert target.template is not None
-        if target.pick == "top":
+        if target.pick in ("top", "bottom"):
             hits = self.lib.find_all(img, target.template)
-            m = min(hits, key=lambda h: h.box[1]) if hits else None
+            pick = min if target.pick == "top" else max
+            m = pick(hits, key=lambda h: h.box[1]) if hits else None
         else:
             m = self.lib.find(img, target.template)
         return m.center if m is not None else None
