@@ -65,6 +65,23 @@ def test_stillness_reset() -> None:
     assert s.update(frame(grey(100), 0.9), Screen.CAREER_TURN)
 
 
+def test_title_counts_as_still_while_its_background_video_plays() -> None:
+    # Live session 2026-11-13: the title screen's background is a video, so whole-frame stillness never came and
+    # `nav` timed out there. A tap anywhere starts the game, so a confidently classified title held for still_s is
+    # still even though its pixels move.
+    s = Stillness(still_diff=1.5, still_s=0.4)
+    assert not s.update(frame(grey(60), 0.0), Screen.TITLE)
+    assert not s.update(frame(grey(140), 0.2), Screen.TITLE)
+    assert s.update(frame(grey(20), 0.45), Screen.TITLE)
+
+
+def test_other_screens_still_need_unchanged_pixels() -> None:
+    s = Stillness(still_diff=1.5, still_s=0.4)
+    assert not s.update(frame(grey(60), 0.0), Screen.HOME)
+    assert not s.update(frame(grey(140), 0.2), Screen.HOME)
+    assert not s.update(frame(grey(20), 0.45), Screen.HOME)
+
+
 def test_frozen_after_unchanged_time() -> None:
     fz = Frozen(after_s=20.0, max_diff=0.5)
     img = grey(100)

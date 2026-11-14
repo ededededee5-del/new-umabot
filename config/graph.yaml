@@ -32,6 +32,7 @@ edges:
     tap: {template: career_button}
     to: [continue_career]
     timeout_s: 15
+    guard: career_in_progress  # the plain CAREER button (career_idle) = no career: stop, never start one
   - id: resume_career
     from: continue_career
     tap: {template: resume_button}

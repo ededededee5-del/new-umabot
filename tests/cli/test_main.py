@@ -17,7 +17,7 @@ from umabot.cli.main import Session, app
 from umabot.core.config import UmabotConfig
 from umabot.core.geometry import Rect, Viewport
 from umabot.device.fake import FakeDevice, FakeLifecycle
-from umabot.device.port import Frame
+from umabot.device.port import Frame, GameUnavailable
 from umabot.navigation.actor import Actor
 from umabot.navigation.dialogs import DialogRegistry, DialogSpec
 from umabot.navigation.navigator import Perception
@@ -464,6 +464,39 @@ def test_live_run_launches_missing_game(bot_session: dict[str, object], tmp_path
     assert lc.launches == 1 and events == ["launch", "session"]
 
 
+def test_cold_launch_waits_out_blank_boot_frames(
+    bot_session: dict[str, object], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Live session 2026-11-13: the game the bot had just launched showed a blank (black) frame while booting; the
+    # first frame raised GameUnavailable and recovery closed and relaunched the game. A cold start must wait for a
+    # usable frame (up to recovery.boot_timeout_s), like the restart rung's boot does, before the bot starts.
+    lc = FakeLifecycle(running=False)
+    bot_session["lifecycle"] = lc
+    bot_session["stop_after"] = 1.5
+    opened = cli.open_session
+    blank = {"left": 5}
+
+    def booting_session(cfg: UmabotConfig, live: bool) -> Session:
+        s = opened(cfg, live)
+        real_frame = s.device.frame
+
+        def frame() -> Frame:
+            if blank["left"] > 0:
+                blank["left"] -= 1
+                raise GameUnavailable("no usable frame: the frame is blank (no game content)")
+            return real_frame()
+
+        s.device.frame = frame  # type: ignore[method-assign]
+        return s
+
+    monkeypatch.setattr(cli, "open_session", booting_session)
+    result = CliRunner().invoke(app, ["run", "--live", "--config", bot_cfg(tmp_path, dry_run=False)])
+    assert result.exit_code == 5, result.output
+    assert lc.launches == 1 and lc.closes == 0, result.output
+    assert "restart" not in result.output and blank["left"] == 0
+    assert "the game is drawing" in result.output
+
+
 def test_missing_game_without_live_is_a_clear_error(bot_session: dict[str, object], tmp_path: Path) -> None:
     lc = FakeLifecycle(running=False)
     bot_session["lifecycle"] = lc
@@ -521,3 +554,11 @@ def test_fault_is_not_injected_again_on_resume(bot_session: dict[str, object], t
     assert result.exit_code == 5, result.output
     logs = run_logs(tmp_path)
     assert any("not injected" in s for s in logs) and not any(s.startswith("fault:") for s in logs)
+
+
+@pytest.mark.parametrize("command", ["run", "nav", "tour", "watch", "record", "notify", "bench-perception"])
+def test_every_command_help_renders(command: str) -> None:
+    # Live session 2026-11-13: `umabot run --help` crashed because rich read "[/R]" in the --fault help as markup.
+    result = CliRunner().invoke(app, [command, "--help"])
+    assert result.exit_code == 0, result.output
+    assert "Usage" in result.output

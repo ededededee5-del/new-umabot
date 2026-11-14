@@ -324,6 +324,10 @@ def test_first_rung_covers_every_nav_error_kind() -> None:
     assert set(FIRST_RUNG) == set(get_args(NavErrorKind))
 
 
+def test_no_career_pauses_at_once() -> None:  # nothing to recover: starting a career is the owner's (M5)
+    assert first_rung(NavError("no_career", None)) is Rung.PAUSE
+
+
 def test_first_rung_of_an_unknown_kind_pauses() -> None:  # never guess
     assert first_rung(NavError("something_new", None)) is Rung.PAUSE  # type: ignore[arg-type]
 

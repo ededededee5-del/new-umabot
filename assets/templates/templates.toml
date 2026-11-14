@@ -318,6 +318,11 @@ box = [688, 913, 134, 30]  # career ended draws a smaller CAREER further left: 0
 threshold = 0.85  # dev: 6/7 Home 0.981-1.0; behind Continue Career 1.0; every other frame <= 0.27
 search = [580, 880, 280, 90]
 
+[career_idle]  # Home's plain CAREER button when no career is in progress (two generic chibis, no trainee, no date
+box = [650, 918, 120, 32]  # bubble), from tests/fixtures/screens/home/dev-m3-home-idle.png (live 2026-11-13)
+threshold = 0.85  # dev: idle Home 0.996-1.0 (dev-d after a career ended, dev-m3); every other frame <= 0.48
+search = [580, 880, 280, 90]
+
 [resume_button]  # "Resume" on the Continue Career dialog, from dev-a frame 53a00961f304
 box = [645, 761, 86, 28]
 threshold = 0.85  # dev: 1.0 when still (2/4; the other 2 have Resume pressed: 0.47-0.58); every other frame <= 0.56
