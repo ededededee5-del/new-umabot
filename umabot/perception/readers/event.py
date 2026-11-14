@@ -327,6 +327,18 @@ def read_skip(frame: Frame, lib: TemplateLibrary) -> bool:
     return on
 
 
+# Skip's second arrow: white only at x2. From the owner's old UmaBot (uma_bot/game/reader.py, SKIP_ARROW2 and
+# skip_mode): the share of white pixels (saturation < 70, value > 190) in the arrow is > 0.25 at x2 (0.43 measured on
+# dev-a/golden-b frames), 0.0 at x1.
+SKIP_ARROW2 = (595, 1044, 10, 20)  # x, y, w, h in reference pixels
+
+
+def read_skip_x2(frame: Frame) -> bool:
+    x, y, w, h = SKIP_ARROW2
+    hsv = cv2.cvtColor(to_reference(frame.image)[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
+    return bool(((hsv[:, :, 1] < 70) & (hsv[:, :, 2] > 190)).mean() > 0.25)
+
+
 def read_quick(frame: Frame, lib: TemplateLibrary) -> bool:
     """Quick: only its off state (dark green, greyed word) has been recorded, so that is all that can be told;
     anything else is Unsure("quick") (including an on state nobody has seen)."""
@@ -338,7 +350,8 @@ def read_quick(frame: Frame, lib: TemplateLibrary) -> bool:
 def read_skip_quick(frame: Frame, lib: TemplateLibrary) -> SkipQuick:
     """Both toggles under the event text; Unsure("skip_quick") when either can't be told."""
     try:
-        return SkipQuick(skip=read_skip(frame, lib), quick=read_quick(frame, lib))
+        skip = read_skip(frame, lib)
+        return SkipQuick(skip=skip, quick=read_quick(frame, lib), skip_x2=skip and read_skip_x2(frame))
     except Unsure as e:
         raise Unsure("skip_quick", str(e)) from e
 

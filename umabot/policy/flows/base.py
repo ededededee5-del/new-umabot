@@ -41,7 +41,7 @@ class TurnScratch:
     expect: str | None = None  # the facility just selected (the reader checks the banner says so)
     unsure: int = 0  # facility reads refused in a row
     effects_shown: bool = False  # the event's Effects button was tapped this turn (Task 10)
-    skip_tapped: bool = False  # the Skip / Quick toggles were tapped this turn (Task 10)
+    skip_taps: int = 0  # Skip taps this turn (off -> x1 -> x2; two at most)
     quick_tapped: bool = False
     default_choices: int = 0  # event choices taken by default this turn (repeats alternate top and last row)
     steps: int = 0  # policy steps this turn (too many = stuck: MAX_STEPS_PER_TURN)

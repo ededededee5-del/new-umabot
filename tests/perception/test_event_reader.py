@@ -245,3 +245,12 @@ def test_reads_the_cook_event_labels() -> None:
         "A filling soup that can be made in a jiffy!",
         "A slow-cooked stew!",
     )
+
+
+@pytest.mark.parametrize(
+    ("name", "x2"),
+    [("dev-a-13e50cbd826e.png", True), ("golden-b-3dc1414e70d9.png", True), ("dev-a-4294c7b40870.png", False)],
+)
+def test_skip_x2_reads_the_second_arrow(name: str, x2: bool) -> None:
+    # live 2026-11-14: x2 (both arrows white) skips whole events; x1 (second arrow dark) pages through them
+    assert read_skip_quick(fx(name), LIB).skip_x2 is x2

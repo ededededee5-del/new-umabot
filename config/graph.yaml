@@ -280,10 +280,11 @@ edges:
     change_region: [264, 790, 580, 160]  # the text box: a new page can move the whole frame by < still_diff
   # The Skip and Quick toggles under the event text (M4 Task 10). Each is tapped at most once a turn, and only when the
   # reader sees it off; the button is the only thing that changes, so the change is looked for there.
+  # Skip cycles off -> x1 -> x2 (tapped up to twice a turn, until x2); at x2 the event may jump ahead at once.
   - id: event_skip_on
     from: event_dialogue
     tap: {at: [562, 1053]}
-    to: [event_dialogue]
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]
     timeout_s: 15
     change: true
     change_region: [500, 1030, 135, 48]

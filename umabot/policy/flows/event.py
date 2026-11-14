@@ -36,8 +36,11 @@ class EventFlow:
             toggles = fx.readers.skip_quick(obs.frame)
         except Unsure:
             return Do("advance_event")
-        if not toggles.skip and not fx.scratch.skip_tapped:
-            fx.scratch.skip_tapped = True
+        # Each tap moves Skip one step (off -> x1 -> x2); x2 skips whole events (owner's old UmaBot,
+        # decide/dialogs.py: ~80% of a career's clicks were story taps). Two taps a turn at most, so a toggle that
+        # doesn't change never loops.
+        if not toggles.skip_x2 and fx.scratch.skip_taps < 2:
+            fx.scratch.skip_taps += 1
             return Do("event_skip_on")
         # Quick is never tapped: only its greyed look was recorded, so on and off can't be told apart, and a tap
         # ended the event at once (live 2026-11-14). It stays as the owner set it.

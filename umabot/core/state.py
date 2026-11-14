@@ -187,6 +187,7 @@ class SkipQuick(_Frozen):
 
     skip: bool
     quick: bool
+    skip_x2: bool = False  # Skip at x2 (both arrows white): whole events are skipped, not paged through
 
 
 class CareerRank(_Frozen):

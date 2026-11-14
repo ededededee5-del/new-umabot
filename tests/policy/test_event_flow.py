@@ -98,7 +98,8 @@ def test_skip_off_turns_it_on(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
     p = make(tmp_path, db, skip_quick=lambda f: SkipQuick(skip=False, quick=True))
     assert p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8)) == Do("event_skip_on")
-    # tapped once this turn: if it is still off, move on instead of tapping again
+    assert p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8)) == Do("event_skip_on")  # off -> x1 -> x2
+    # tapped twice this turn: if it is still off, move on instead of tapping again
     assert p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8)) == Do("advance_event")
 
 
@@ -106,13 +107,13 @@ def test_quick_is_never_tapped(tmp_path: Path, db: RunDb) -> None:
     # live 2026-11-14 (Task 13): only Quick's greyed look was ever recorded, so the reader can't tell on from off; a tap
     # on it ended the event at once and the edge timed out into a game restart. Quick stays as the owner set it.
     career = db.open_career()
-    p = make(tmp_path, db, skip_quick=lambda f: SkipQuick(skip=True, quick=False))
+    p = make(tmp_path, db, skip_quick=lambda f: SkipQuick(skip=True, quick=False, skip_x2=True))
     assert p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8)) == Do("advance_event")
 
 
 def test_both_on_advances(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
-    p = make(tmp_path, db, skip_quick=lambda f: SkipQuick(skip=True, quick=True))
+    p = make(tmp_path, db, skip_quick=lambda f: SkipQuick(skip=True, quick=True, skip_x2=True))
     assert p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8)) == Do("advance_event")
 
 
@@ -231,3 +232,17 @@ def test_an_unread_menu_is_answered_by_its_words(tmp_path: Path, db: RunDb) -> N
     row = db.decisions(career)[-1]
     assert (row.layer, row.chosen, row.rules) == ("override", "choice:1", ["menu_confirm"])
     assert not anomalies(tmp_path, "event_default")  # a rule, not a default
+
+
+def test_skip_on_but_not_x2_taps_up_to_x2_twice_at_most(tmp_path: Path, db: RunDb) -> None:
+    # the owner's old UmaBot (decide/dialogs.py): x2 skips whole events, ~80% of a career's clicks were story taps
+    career = db.open_career()
+    p = make(tmp_path, db, skip_quick=lambda f: SkipQuick(skip=True, quick=False, skip_x2=False))
+    steps = [p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8)) for _ in range(3)]
+    assert steps == [Do("event_skip_on"), Do("event_skip_on"), Do("advance_event")]
+
+
+def test_skip_x2_advances(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = make(tmp_path, db, skip_quick=lambda f: SkipQuick(skip=True, quick=False, skip_x2=True))
+    assert p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8)) == Do("advance_event")
