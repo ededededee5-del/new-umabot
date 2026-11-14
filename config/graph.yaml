@@ -182,6 +182,55 @@ edges:
     to: [dialog]
     timeout_s: 15
     opens: skill_confirm
+  # M4.3 (SkillsFlow): the n-th bright '+' from the top ticks its row (dev-d 16c9f6823897: the row shows Obtained, the
+  # points drop by its cost, Confirm lights up). A dimmed '+' (not enough points) is no `skill_plus` match, so n counts
+  # the rows that can be bought; a '+' cut by the list's top edge still counts (the reader numbers rows the same way).
+  # Arrival: the list or the points changed.
+  - id: skill_plus_1
+    from: skill_list
+    tap: {template: skill_plus, index: 1}
+    to: [skill_list]
+    timeout_s: 15
+    change: true
+    change_region: [256, 330, 600, 540]
+  - id: skill_plus_2
+    from: skill_list
+    tap: {template: skill_plus, index: 2}
+    to: [skill_list]
+    timeout_s: 15
+    change: true
+    change_region: [256, 330, 600, 540]
+  - id: skill_plus_3
+    from: skill_list
+    tap: {template: skill_plus, index: 3}
+    to: [skill_list]
+    timeout_s: 15
+    change: true
+    change_region: [256, 330, 600, 540]
+  - id: skill_plus_4
+    from: skill_list
+    tap: {template: skill_plus, index: 4}
+    to: [skill_list]
+    timeout_s: 15
+    change: true
+    change_region: [256, 330, 600, 540]
+  # Scrolling the list (~2 rows of 156 px; the view holds 3): a slow drag over the rows' description text, as the
+  # owner's old UmaBot did live (uma_bot/game/decide/skills.py LEARN_SCROLL, 68f5fb9). SkillsFlow drags only when the
+  # scrollbar says the list can move that way, so the list always changes.
+  - id: skill_scroll_down
+    from: skill_list
+    drag: {from: [520, 760], to: [520, 470]}
+    to: [skill_list]
+    timeout_s: 15
+    change: true
+    change_region: [256, 396, 600, 470]
+  - id: skill_scroll_up
+    from: skill_list
+    drag: {from: [520, 470], to: [520, 760]}
+    to: [skill_list]
+    timeout_s: 15
+    change: true
+    change_region: [256, 396, 600, 470]
 
   # --- lessons (Grand Concert) --------------------------------------------------------------------------------------
   # Back returns to where Lessons was opened: the turn screen, or the concert screen, which may load first (golden-d

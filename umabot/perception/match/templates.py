@@ -136,14 +136,15 @@ class TemplateLibrary:
         return Match(name, float(best), box) if self._bright_ok(frame, name, box) else None
 
     def _bright_ok(self, frame: np.ndarray, name: str, box: tuple[int, int, int, int]) -> bool:
-        """A template's optional `max_mean`: the matched box's mean grey level (0..255) must not be above it. Matching
-        is brightness-normalised, so a greyed button and its active twin both score ~0.99 (the Infirmary button,
-        replay gate 2026-11-13); brightness tells them apart."""
-        cap = self.meta[name].get("max_mean")
-        if cap is None:
+        """A template's optional `max_mean` / `min_mean`: the matched box's mean grey level (0..255) must not be above
+        / below it. Matching is brightness-normalised, so a greyed button and its active twin both score ~0.99 (the
+        Infirmary button, replay gate 2026-11-13; the skill list's dimmed '+'); brightness tells them apart."""
+        cap, floor = self.meta[name].get("max_mean"), self.meta[name].get("min_mean")
+        if cap is None and floor is None:
             return True
         x, y, w, h = box
-        return float(_gray(to_reference(frame))[y : y + h, x : x + w].mean()) <= float(cap)
+        mean = float(_gray(to_reference(frame))[y : y + h, x : x + w].mean())
+        return (cap is None or mean <= float(cap)) and (floor is None or mean >= float(floor))
 
     def find_fast(self, frame: np.ndarray, name: str) -> Match | None:
         """`find` in the template's own search box; coarse-to-fine for a template with a `coarse` entry (module

@@ -104,6 +104,9 @@ class _GuardedDevice:
     def click(self, p: NormPoint, label: str) -> None:
         self.dev.click(p, label)
 
+    def drag(self, start: NormPoint, end: NormPoint, label: str) -> None:
+        self.dev.drag(start, end, label)
+
     def key(self, key: Key, label: str) -> None:
         self.dev.key(key, label)
 

@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 import yaml
 
-from umabot.navigation.graph import Back, Edge, GraphError, ScreenGraph, Tap, Wait
+from umabot.navigation.graph import Back, Drag, Edge, GraphError, ScreenGraph, Tap, Wait
 from umabot.perception.classify.screens import Screen
 
 SMALL_PATH = Path(__file__).with_name("graph_small.yaml")
@@ -348,3 +348,41 @@ def test_on_unknown_recover_is_default(tmp_path: Path) -> None:
 
     with pytest.raises(GraphError, match=r"open_skills.*on_unknown"):
         ScreenGraph.load(variant(tmp_path, bad), TEMPLATES, screens=SMALL)
+
+
+def _scroll(drag: object) -> Callable[[dict[str, Any]], None]:
+    def change(data: dict[str, Any]) -> None:
+        data["edges"].append(
+            {"id": "scroll", "from": "skill_list", "drag": drag, "to": ["skill_list"], "timeout_s": 15, "change": True}
+        )
+
+    return change
+
+
+def test_drag_edge_loads(tmp_path: Path) -> None:  # M4.3: the skill list's scroll
+    g = ScreenGraph.load(variant(tmp_path, _scroll({"from": [520, 760], "to": [520, 470]})), TEMPLATES, screens=SMALL)
+    assert g.edge("scroll").action == Drag(start=(520, 760), end=(520, 470))
+    assert g.path(Screen.SKILL_LIST, Screen.CAREER_TURN) is not None  # a self-loop leads nowhere new
+
+
+@pytest.mark.parametrize(
+    ("drag", "match"),
+    [
+        ({"from": [520, 760], "to": [520, 700]}, "at least"),  # too short: could land as a tap
+        ({"from": [520, 760], "to": [520, 1100]}, "outside"),
+        ({"from": [520, 760]}, "exactly from and to"),
+        ({"from": [520, 760], "to": [520, 470], "speed": 3}, "exactly from and to"),
+    ],
+)
+def test_rejects_bad_drag(tmp_path: Path, drag: dict[str, Any], match: str) -> None:
+    with pytest.raises(GraphError, match=rf"scroll.*{match}"):
+        ScreenGraph.load(variant(tmp_path, _scroll(drag)), TEMPLATES, screens=SMALL)
+
+
+def test_a_drag_never_commits(tmp_path: Path) -> None:
+    def change(data: dict[str, Any]) -> None:
+        _scroll({"from": [520, 760], "to": [520, 470]})(data)
+        data["edges"][-1]["commit"] = True
+
+    with pytest.raises(GraphError, match=r"scroll.*commit"):
+        ScreenGraph.load(variant(tmp_path, change), TEMPLATES, screens=SMALL)

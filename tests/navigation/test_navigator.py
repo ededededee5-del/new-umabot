@@ -127,6 +127,12 @@ EXTRA_EDGES = """
     change: true
     commit: true
     confirm: true
+  - id: scroll_skills
+    from: skill_list
+    drag: {from: [520, 760], to: [520, 470]}
+    to: [skill_list]
+    timeout_s: 10
+    change: true
 """
 GRAPH_SCREENS = (
     Screen.CAREER_TURN,
@@ -517,6 +523,27 @@ def test_choose_top_taps_the_topmost_row(tmp_path: Path) -> None:
     )
     r.nav.run("choose_top")  # a commit edge, run because it was asked for explicitly
     assert r.dev.clicks == [(ref_to_norm(555, 480), "choose_top")]
+
+
+def test_drag_edge_drags_and_arrives_on_the_moved_list(tmp_path: Path) -> None:  # M4.3: the skill list's scroll
+    moved = image("screens/skill_list/20261112-163418-397.png")
+    r = rig(
+        tmp_path,
+        "skills",
+        {("skills", "scroll_skills"): "skills2"},
+        extra={"skills2": moved},
+        screens={"skills2": Screen.SKILL_LIST},
+    )
+    obs = r.nav.run("scroll_skills")
+    assert r.dev.state_of(obs.frame.image) == "skills2"
+    assert r.dev.drags == [(ref_to_norm(520, 760), ref_to_norm(520, 470), "scroll_skills")] and no_input(r.dev)
+
+
+def test_drag_that_moves_nothing_is_no_effect(tmp_path: Path) -> None:  # the list's end: the flow must not drag
+    r = rig(tmp_path, "skills", ignore={"scroll_skills": 99})
+    with pytest.raises(NavError, match="no_effect"):
+        r.nav.run("scroll_skills")
+    assert [d[2] for d in r.dev.drags] == ["scroll_skills", "scroll_skills"]
 
 
 def test_confirm_edge_goes_through_the_full_carat_check(tmp_path: Path) -> None:

@@ -73,6 +73,7 @@ class ScriptDevice:
         self.after_frames = dict(after_frames or {})
         self.viewport = viewport
         self.clicks: list[tuple[NormPoint, str]] = []
+        self.drags: list[tuple[NormPoint, NormPoint, str]] = []
         self.keys: list[tuple[str, str]] = []
         self.labels: list[str] = []
         self.input_times: dict[str, float] = {}
@@ -145,6 +146,10 @@ class ScriptDevice:
 
     def click(self, p: NormPoint, label: str) -> None:
         self.clicks.append((p, label))
+        self._input(label, key=False)
+
+    def drag(self, start: NormPoint, end: NormPoint, label: str) -> None:
+        self.drags.append((start, end, label))
         self._input(label, key=False)
 
     def key(self, key: Key, label: str) -> None:

@@ -2,7 +2,8 @@
 
 Before every click: stop/pause keys, the corner failsafe, owner activity (the cursor moved since the bot's own last
 input), the game in front, and the click point belonging to the game. Any failure clicks nothing. A key press (M3:
-Escape only) runs the same checks except the last one, since a key has no point on screen.
+Escape only) runs the same checks except the last one, since a key has no point on screen. A drag (M4.3: scrolling
+the skill list) runs every click check on both of its ends.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ _MOVE, _LEFTDOWN, _LEFTUP, _ABSOLUTE, _VIRTUALDESK = 0x0001, 0x0002, 0x0004, 0x8
 _KEYUP = 0x0002
 _MAPVK_VK_TO_VSC = 0
 VK = {"escape": 0x1B}  # the keys the bot may press: virtual-key codes
+DRAG_STEPS, DRAG_STEP_S = 24, 0.015  # a drag's slide: steps and seconds per step (old UmaBot: 24 x 0.015 s)
 
 
 class _MOUSEINPUT(ctypes.Structure):
@@ -58,6 +60,7 @@ class Sender(Protocol):
     def cursor_pos(self) -> tuple[int, int]: ...
     def screen_size(self) -> tuple[int, int]: ...
     def click(self, x: int, y: int) -> None: ...
+    def drag(self, x0: int, y0: int, x1: int, y1: int) -> None: ...
     def key(self, vk: int) -> None: ...
 
 
@@ -101,6 +104,22 @@ class SendInputSender:
         self._send(x, y, _MOVE | _LEFTDOWN)
         time.sleep(0.05)
         self._send(x, y, _MOVE | _LEFTUP)
+
+    def drag(self, x0: int, y0: int, x1: int, y1: int) -> None:
+        """Press, slide in small eased steps, hold, release: slow enough that the game scrolls the list without a
+        fling (the owner's old UmaBot, uma_ref/own/umabot @ 68f5fb9 uma_bot/core/control.py `drag`: the game ignores
+        a drag that jumps straight to its end)."""
+        self._send(x0, y0, _MOVE)
+        time.sleep(0.05)
+        self._send(x0, y0, _MOVE | _LEFTDOWN)
+        time.sleep(0.08)
+        for i in range(1, DRAG_STEPS + 1):
+            t = i / DRAG_STEPS
+            t = t * t * (3 - 2 * t)  # ease in and out
+            self._send(round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t), _MOVE)
+            time.sleep(DRAG_STEP_S)
+        time.sleep(0.12)  # still before the release: no fling
+        self._send(x1, y1, _MOVE | _LEFTUP)
 
     def key(self, vk: int) -> None:
         """One key down/up. The scan code goes along: some games read it rather than the virtual key."""
@@ -184,6 +203,20 @@ class SendInputMouse:
         self._last_cursor = (x, y)
         self.sleep(self.rng.uniform(self.input_cfg.min_delay_s, self.input_cfg.max_delay_s))
 
+    def drag(self, start_xy: tuple[int, int], end_xy: tuple[int, int], label: str) -> None:
+        self._check_before_input()
+        for x, y in (start_xy, end_xy):
+            if not self.window.owns_point(x, y):
+                raise StopRequested(f"the game is covered by another window at {x},{y}")
+        if self.gate is not None and not self.gate():
+            self.log(f"drag {label} dropped: switched to dry run")
+            return
+        (x0, y0), (x1, y1) = start_xy, end_xy
+        self.log(f"drag {label} from {x0},{y0} to {x1},{y1}")
+        self.sender.drag(x0, y0, x1, y1)
+        self._last_cursor = (x1, y1)
+        self.sleep(self.rng.uniform(self.input_cfg.min_delay_s, self.input_cfg.max_delay_s))
+
     def press(self, key: str, label: str) -> None:
         vk = VK.get(key)
         if vk is None:
@@ -203,12 +236,17 @@ class DryRunMouse:
 
     def __init__(self, log: Callable[[str], None] = lambda s: None) -> None:
         self.clicks: list[tuple[tuple[int, int], str]] = []
+        self.drags: list[tuple[tuple[int, int], tuple[int, int], str]] = []
         self.presses: list[tuple[str, str]] = []
         self.log = log
 
     def click(self, screen_xy: tuple[int, int], label: str) -> None:
         self.clicks.append((screen_xy, label))
         self.log(f"dry click {label} at {screen_xy[0]},{screen_xy[1]}")
+
+    def drag(self, start_xy: tuple[int, int], end_xy: tuple[int, int], label: str) -> None:
+        self.drags.append((start_xy, end_xy, label))
+        self.log(f"dry drag {label} from {start_xy[0]},{start_xy[1]} to {end_xy[0]},{end_xy[1]}")
 
     def press(self, key: str, label: str) -> None:
         self.presses.append((key, label))

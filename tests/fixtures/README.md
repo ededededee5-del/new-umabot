@@ -108,3 +108,17 @@ icon shows on it); `screens/popup/dev-m4a-0d846d81adfd.png` (Unlock Requirements
 `race_watch/`: frames only specific tests use: `dev-m4a-dd25db042860.png`, Race Playback fading out after OK with
 Portrait selected (the radio read); `dev-m4a-75e1a1947b35.png`, TROPHY WON! with its Close being pressed (sparkles hide
 the button; still named trophy_won).
+
+## The skill list (M4.3, 2026-11-14)
+
+`readers/skill_list/`: PNG copies of 10 of the 130 recorded skill-list frames. dev-d (Maruzensky) holds the owner's
+three purchases: on race day before the URA Finale Qualifier, `db2e869aa7a5` (top of the list, 664 points) ->
+`eccd05afa54b` (three rows for sale) -> `16c9f6823897` (Leader's Pride ticked: 502, Confirm lit) -> `331d72f93573`
+(Moxie and Triple 7s ticked too: 162) -> the confirm `readers/skill_confirm/dev-d-956719f43c9e.png` -> Skills Learned
+-> `cc384abd089e` (the three learned, Confirm dim); at Career complete, `9a1920273813` (197, no Skip/Quick bar) ->
+`abf92f7af2f4` (Speed Eater ticked, 37 left, Pressure's '+' dimmed) -> `readers/skill_confirm/dev-d-968263176a47.png`.
+golden-b `9e2e3857a83e` (Corner Adept ○ priced 162, Corner Recovery ○ ticked); golden-e (Kitasan Black)
+`100cce6370bf` (top, her unique learned, a hint level 2 row) and `a7059865c350` (the bottom: the gold Lie in Wait sold
+with its white, 126 + 180 = 306). `readers/skill_confirm/`: also golden-b `1602c34c5fe2` and golden-c `63dfe62d63b8`
+(two and three skills).
+

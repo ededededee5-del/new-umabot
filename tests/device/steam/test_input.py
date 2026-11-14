@@ -230,3 +230,45 @@ def test_dry_run_press_records() -> None:
     m = DryRunMouse()
     m.press("escape", "back")
     assert m.presses == [("escape", "back")] and m.clicks == []
+
+
+# --- drag (M4.3: scrolling the skill list) ----------------------------------------------------------------------------
+
+
+class DragSender(FakeSender):
+    def __init__(self, cursor: tuple[int, int] = (900, 500)) -> None:
+        super().__init__(cursor)
+        self.drags: list[tuple[int, int, int, int]] = []
+
+    def drag(self, x0: int, y0: int, x1: int, y1: int) -> None:
+        self.drags.append((x0, y0, x1, y1))
+        self.cursor = (x1, y1)
+
+
+def test_drag_sends_both_ends_and_leaves_the_owner_reference_at_the_end() -> None:
+    sender = DragSender()
+    m = mouse(sender)
+    m.drag((520, 760), (520, 470), "skill_scroll_down")
+    assert sender.drags == [(520, 760, 520, 470)] and sender.clicks == []
+    m.click((520, 470), "next")  # the cursor is where the drag left it: no owner activity
+    assert sender.clicks == [(520, 470)]
+
+
+def test_drag_refused_when_the_game_is_covered() -> None:
+    sender = DragSender()
+    with pytest.raises(StopRequested):
+        mouse(sender, FakeWindow(covered=True)).drag((520, 760), (520, 470), "skill_scroll_down")
+    assert sender.drags == []
+
+
+def test_drag_stops_in_the_failsafe_corner() -> None:
+    sender = DragSender(cursor=(0, 0))
+    with pytest.raises(StopRequested):
+        mouse(sender).drag((520, 760), (520, 470), "skill_scroll_down")
+    assert sender.drags == []
+
+
+def test_dry_mouse_records_a_drag_and_never_sends() -> None:
+    dry = DryRunMouse()
+    dry.drag((520, 760), (520, 470), "skill_scroll_down")
+    assert dry.drags == [((520, 760), (520, 470), "skill_scroll_down")] and dry.clicks == []
