@@ -1,0 +1,704 @@
+[
+ {
+  "turn": 1,
+  "year": "junior",
+  "month": 4,
+  "half": "early",
+  "camp": false,
+  "lessons": false,
+  "race": false
+ },
+ {
+  "turn": 2,
+  "year": "junior",
+  "month": 4,
+  "half": "early",
+  "camp": false,
+  "lessons": false,
+  "race": false
+ },
+ {
+  "turn": 3,
+  "year": "junior",
+  "month": 4,
+  "half": "late",
+  "camp": false,
+  "lessons": false,
+  "race": false
+ },
+ {
+  "turn": 4,
+  "year": "junior",
+  "month": 4,
+  "half": "late",
+  "camp": false,
+  "lessons": false,
+  "race": false
+ },
+ {
+  "turn": 5,
+  "year": "junior",
+  "month": 5,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": false
+ },
+ {
+  "turn": 6,
+  "year": "junior",
+  "month": 5,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": false
+ },
+ {
+  "turn": 7,
+  "year": "junior",
+  "month": 5,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": false
+ },
+ {
+  "turn": 8,
+  "year": "junior",
+  "month": 5,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": false
+ },
+ {
+  "turn": 9,
+  "year": "junior",
+  "month": 6,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": false
+ },
+ {
+  "turn": 10,
+  "year": "junior",
+  "month": 6,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": false
+ },
+ {
+  "turn": 11,
+  "year": "junior",
+  "month": 6,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": false
+ },
+ {
+  "turn": 12,
+  "year": "junior",
+  "month": 6,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 13,
+  "year": "junior",
+  "month": 7,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 14,
+  "year": "junior",
+  "month": 7,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 15,
+  "year": "junior",
+  "month": 8,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 16,
+  "year": "junior",
+  "month": 8,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 17,
+  "year": "junior",
+  "month": 9,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 18,
+  "year": "junior",
+  "month": 9,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 19,
+  "year": "junior",
+  "month": 10,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 20,
+  "year": "junior",
+  "month": 10,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 21,
+  "year": "junior",
+  "month": 11,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 22,
+  "year": "junior",
+  "month": 11,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 23,
+  "year": "junior",
+  "month": 12,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 24,
+  "year": "junior",
+  "month": 12,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 25,
+  "year": "classic",
+  "month": 1,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 26,
+  "year": "classic",
+  "month": 1,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 27,
+  "year": "classic",
+  "month": 2,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 28,
+  "year": "classic",
+  "month": 2,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 29,
+  "year": "classic",
+  "month": 3,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 30,
+  "year": "classic",
+  "month": 3,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 31,
+  "year": "classic",
+  "month": 4,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 32,
+  "year": "classic",
+  "month": 4,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 33,
+  "year": "classic",
+  "month": 5,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 34,
+  "year": "classic",
+  "month": 5,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 35,
+  "year": "classic",
+  "month": 6,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 36,
+  "year": "classic",
+  "month": 6,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 37,
+  "year": "classic",
+  "month": 7,
+  "half": "early",
+  "camp": true,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 38,
+  "year": "classic",
+  "month": 7,
+  "half": "late",
+  "camp": true,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 39,
+  "year": "classic",
+  "month": 8,
+  "half": "early",
+  "camp": true,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 40,
+  "year": "classic",
+  "month": 8,
+  "half": "late",
+  "camp": true,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 41,
+  "year": "classic",
+  "month": 9,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 42,
+  "year": "classic",
+  "month": 9,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 43,
+  "year": "classic",
+  "month": 10,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 44,
+  "year": "classic",
+  "month": 10,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 45,
+  "year": "classic",
+  "month": 11,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 46,
+  "year": "classic",
+  "month": 11,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 47,
+  "year": "classic",
+  "month": 12,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 48,
+  "year": "classic",
+  "month": 12,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 49,
+  "year": "senior",
+  "month": 1,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 50,
+  "year": "senior",
+  "month": 1,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 51,
+  "year": "senior",
+  "month": 2,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 52,
+  "year": "senior",
+  "month": 2,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 53,
+  "year": "senior",
+  "month": 3,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 54,
+  "year": "senior",
+  "month": 3,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 55,
+  "year": "senior",
+  "month": 4,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 56,
+  "year": "senior",
+  "month": 4,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 57,
+  "year": "senior",
+  "month": 5,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 58,
+  "year": "senior",
+  "month": 5,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 59,
+  "year": "senior",
+  "month": 6,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 60,
+  "year": "senior",
+  "month": 6,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 61,
+  "year": "senior",
+  "month": 7,
+  "half": "early",
+  "camp": true,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 62,
+  "year": "senior",
+  "month": 7,
+  "half": "late",
+  "camp": true,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 63,
+  "year": "senior",
+  "month": 8,
+  "half": "early",
+  "camp": true,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 64,
+  "year": "senior",
+  "month": 8,
+  "half": "late",
+  "camp": true,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 65,
+  "year": "senior",
+  "month": 9,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 66,
+  "year": "senior",
+  "month": 9,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 67,
+  "year": "senior",
+  "month": 10,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 68,
+  "year": "senior",
+  "month": 10,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 69,
+  "year": "senior",
+  "month": 11,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 70,
+  "year": "senior",
+  "month": 11,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 71,
+  "year": "senior",
+  "month": 12,
+  "half": "early",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 72,
+  "year": "senior",
+  "month": 12,
+  "half": "late",
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 73,
+  "year": "finale",
+  "month": null,
+  "half": null,
+  "camp": false,
+  "lessons": true,
+  "race": false
+ },
+ {
+  "turn": 74,
+  "year": "finale",
+  "month": null,
+  "half": null,
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 75,
+  "year": "finale",
+  "month": null,
+  "half": null,
+  "camp": false,
+  "lessons": true,
+  "race": false
+ },
+ {
+  "turn": 76,
+  "year": "finale",
+  "month": null,
+  "half": null,
+  "camp": false,
+  "lessons": true,
+  "race": true
+ },
+ {
+  "turn": 77,
+  "year": "finale",
+  "month": null,
+  "half": null,
+  "camp": false,
+  "lessons": true,
+  "race": false
+ },
+ {
+  "turn": 78,
+  "year": "finale",
+  "month": null,
+  "half": null,
+  "camp": false,
+  "lessons": true,
+  "race": true
+ }
+]

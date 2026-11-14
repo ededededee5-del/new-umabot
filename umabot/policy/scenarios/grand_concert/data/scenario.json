@@ -1,0 +1,11 @@
+{
+ "id": 3,
+ "turn_set_id": 3,
+ "stat_caps": {
+  "speed": 1600,
+  "stamina": 1300,
+  "power": 1300,
+  "guts": 1500,
+  "wit": 1300
+ }
+}

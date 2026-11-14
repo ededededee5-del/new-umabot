@@ -245,3 +245,74 @@ def test_second_connection_reads_while_open(tmp_path: Path) -> None:  # WAL: the
 
 def test_run_db_path_default() -> None:
     assert UmabotConfig().paths.run_db == Path("runs/umabot.sqlite")
+
+
+# decisions, outcomes and memory (M4 Task 3)
+
+
+def _decide(db: RunDb, c: str, turn: int | None, screen: str, chosen: str, rules: list[str] | None = None):  # type: ignore[no-untyped-def]
+    return db.decision(
+        c, turn, screen, "gate", {"energy": 70}, [{"key": chosen, "value": 1.5}], rules or [], chosen,
+        config_hash="h", playbook_commit="p", shadow=False,
+    )  # fmt: skip
+
+
+def test_decision_seq_counts_per_turn(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "r.sqlite")
+    c = db.open_career()
+    a = _decide(db, c, 9, "career_turn", "rest", ["GC-TRAIN-10"])
+    b = _decide(db, c, 9, "training_preview", "train:speed")
+    n1, n2 = _decide(db, c, None, "home", "x"), _decide(db, c, None, "home", "y")
+    assert (a.seq, b.seq, n1.seq, n2.seq) == (1, 2, 1, 2)
+    rows = db.decisions(c)
+    assert rows[1].rules == [] and rows[0].rules == ["GC-TRAIN-10"]
+    assert rows[0].candidates == [{"key": "rest", "value": 1.5}]
+    assert rows[0].inputs == {"energy": 70} and rows[0].shadow is False
+
+
+def test_outcome_joins_next_turn_state(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "r.sqlite")
+    c = db.open_career()
+    _decide(db, c, 9, "career_turn", "rest")
+    assert db._db.execute("SELECT next_state_json FROM outcomes").fetchone()[0] is None
+    db.seen(c, 10, None, "career_turn")  # a seen row without a state does not count
+    db.seen(c, 10, state(10), "career_turn")
+    db.seen(c, 10, state(10).model_copy(update={"energy": 1}), "career_turn")  # only the first counts
+    assert db._db.execute("SELECT next_state_json FROM outcomes").fetchone()[0] == state(10).model_dump_json()
+    assert db._db.execute("SELECT COUNT(*) FROM outcomes").fetchone()[0] == 1
+
+
+def test_decisions_survive_reopen(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "r.sqlite")
+    c = db.open_career()
+    _decide(db, c, 3, "career_turn", "rest")
+    db.close()
+    assert [d.chosen for d in RunDb(tmp_path / "r.sqlite").decisions(c)] == ["rest"]
+
+
+def test_old_db_file_gains_the_new_tables(tmp_path: Path) -> None:
+    path = tmp_path / "old.sqlite"
+    old = sqlite3.connect(path)
+    old.executescript(
+        "CREATE TABLE careers (career_id TEXT PRIMARY KEY, started REAL NOT NULL, ended REAL,"
+        " note TEXT NOT NULL DEFAULT '');"
+        "CREATE TABLE turns (career_id TEXT NOT NULL, turn INTEGER NOT NULL, phase TEXT NOT NULL, action TEXT,"
+        " state_json TEXT, screen TEXT NOT NULL, t REAL NOT NULL);"
+        "CREATE TABLE events (run_id TEXT NOT NULL, t REAL NOT NULL, kind TEXT NOT NULL, data_json TEXT NOT NULL);"
+        "INSERT INTO careers VALUES ('old', 1.0, NULL, '');"
+    )
+    old.close()
+    db = RunDb(path)
+    assert db.current_career() == "old"
+    _decide(db, "old", 1, "career_turn", "rest")
+    db.save_memory("old", 1, "{}")
+    assert len(db.decisions("old")) == 1 and db.load_memory("old") == "{}"
+
+
+def test_memory_latest_wins(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "r.sqlite")
+    c = db.open_career()
+    assert db.load_memory(c) is None
+    db.save_memory(c, 1, '{"a": 1}')
+    db.save_memory(c, None, '{"a": 2}')
+    assert db.load_memory(c) == '{"a": 2}'
