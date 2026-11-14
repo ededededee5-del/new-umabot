@@ -347,7 +347,7 @@ search = [480, 860, 150, 100]
 
 [race_day_race]  # the middle of "Race!" on the race-day button, from dev-a frame 015a79d9a230 ("URA Finale" over the
 box = [507, 924, 86, 24]  # label's top and sparkles under it cut the whole label to 0.75-0.82)
-threshold = 0.85  # dev: race day 0.915-1.0 (32/33; the miss is fading in); every other frame <= 0.44
+threshold = 0.7  # dev: race day 0.915-1.0 (32/33; the miss is fading in); every other frame <= 0.44; URA Finale (chibi over the label, live 2026-11-14) 0.77-0.81
 search = [470, 880, 180, 110]
 
 [concert_button]  # "Concert" on the concert screen, from dev-a frame d70ff2017956
