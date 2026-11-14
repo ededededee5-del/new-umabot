@@ -256,9 +256,23 @@ def test_default_targets_follow_the_plan() -> None:
     t = Targets()
     assert t.screen_accuracy == 0.995 and t.field_rate == 0.99
     assert t.fields["turn"] == ("speed", "stamina", "power", "guts", "wit", "sp", "turn")
-    assert t.fields_if_labelled["turn"] == ("speed_cap", "stamina_cap", "power_cap", "guts_cap", "wit_cap")
+    assert t.fields_if_labelled["turn"] == (
+        "speed_cap",
+        "stamina_cap",
+        "power_cap",
+        "guts_cap",
+        "wit_cap",
+        "infirmary",
+        "goal",
+    )
+    assert t.fields_if_labelled["concert_turn"] == ("turn", "concert_in", "infirmary")
     assert t.fields["training"] == ("g_speed", "g_stamina", "g_power", "g_guts", "g_wit", "g_sp", "failure", "bonds")
-    assert t.latency_p95_ms == {"classify": 50.0, "turn": 300.0, "training": 200.0}
+    assert t.latency_p95_ms == {
+        "classify": 50.0,
+        "turn": 300.0,
+        "concert_turn": 300.0,
+        "training": 200.0,
+    }
     assert t.max_moving_reads == 0
 
 
@@ -384,6 +398,8 @@ def test_turn_fields_maps_a_turn_state_to_label_keys() -> None:
         "concert_in": 16,
         "goal_left": 4,
         "mood": "GOOD",
+        "infirmary": 0,
+        "goal": "race:Junior Make Debut:run",
         "da": 10,
         "pa": 19,
         "vo": 23,
@@ -408,3 +424,52 @@ def test_training_fields_are_the_facility_label_keys() -> None:
         "bonds",
         "hints",
     )
+
+
+def test_turn_fields_goal_the_parser_refuses_is_unsure() -> None:
+    s = TurnState(
+        year="junior",
+        turn=8,
+        date_text="Junior Year Pre-Debut",
+        goal_text="Collect 3 shiny horseshoes",
+        goal_turns_left=4,
+        energy=100,
+        mood=Mood.GOOD,
+        stats={"speed": 233, "stamina": 74, "power": 126, "guts": 132, "wit": 173},
+        caps={"speed": 1624, "stamina": 1300, "power": 1304, "guts": 1504, "wit": 1309},
+        skill_pts=191,
+        infirmary_active=True,
+        concert_in=16,
+        performance={"da": 10, "pa": 19, "vo": 23, "vi": 10, "co": 19},
+    )
+    f = turn_fields(s)
+    assert isinstance(f["goal"], Unsure) and f["infirmary"] == 1 and f["turn"] == 8
+
+
+def test_concert_turn_fields_are_the_labels_the_screen_shows() -> None:
+    from umabot.core.state import ConcertTurn
+
+    c = ConcertTurn(year="junior", turn=24, concert_in=0, infirmary_active=False)
+    assert turn_fields(c) == {"turn": 24, "concert_in": 0, "infirmary": 0}
+    assert set(turn_fields(c)) <= set(TURN_FIELDS)
+
+
+def test_bench_scores_goal_and_infirmary_when_labelled(tmp_path: Path) -> None:
+    clock = Clock()
+    ds = make_ds(
+        tmp_path,
+        [
+            ("career_turn", {"speed": 1, "infirmary": 1, "goal": "fans:5000"}),
+            ("career_turn", {"speed": 1, "infirmary": 0, "goal": "race:Arima Kinen:run"}),
+            ("career_turn", {"speed": 1}),  # unlabelled: skipped
+        ],
+    )
+    outs: dict[int, Out] = {
+        0: {"speed": 1, "infirmary": 1, "goal": "fans:5000"},
+        1: {"speed": 1, "infirmary": 1, "goal": Unsure("goal", "odd")},
+        2: {"speed": 1, "infirmary": 0, "goal": "race:Arima Kinen:run"},
+    }
+    reader = fake_reader("turn", "career_turn", ("speed", "infirmary", "goal"), outs, clock)
+    rr = bench(ds, "dev", None, [reader], clock=clock).readers["turn"]
+    got = {k: (v.n, v.exact, v.unsure, v.wrong) for k, v in rr.fields.items()}
+    assert got["infirmary"] == (2, 1, 0, 1) and got["goal"] == (2, 1, 1, 0)

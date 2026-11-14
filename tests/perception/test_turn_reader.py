@@ -632,3 +632,82 @@ def test_a_finale_turn_reads_with_real_ocr(ocr: Ocr, name: str) -> None:
     _, turn, stats, sp, perf = FINALE[name]
     s = read_turn(frame(cv2.imread(str(TURN_C / name))), ocr, LIB)
     assert (s.turn, s.concert_in, s.stats, s.skill_pts, s.performance) == (turn, None, stats, sp, perf)
+
+
+# --- Task 8 (M4.1): active Infirmary, the concert screen, the "GO" box --------------------------------------------
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", ["golden-b-f1769bdd4566.png", "golden-b-7711fcbd06e4.png"])
+def test_active_infirmary_read(ocr: Ocr, name: str) -> None:  # the bright, usable button
+    assert read_turn(frame(cv2.imread(str(TURN_C / name))), ocr, LIB).infirmary_active is True
+
+
+@pytest.mark.slow
+def test_greyed_infirmary_reads_inactive(ocr: Ocr) -> None:
+    assert read_turn(frame(cv2.imread(str(FS_TURN))), ocr, LIB).infirmary_active is False
+
+
+def test_neither_infirmary_button_is_unsure(ocr: Ocr) -> None:
+    img = cv2.imread(str(FS_TURN)).copy()
+    img[900:1020, 270:480] = img[890:891, 270:480]  # the button region smeared with the row above it
+    with pytest.raises(Unsure, match="infirmary"):
+        read_turn(frame(img), ScriptedTurnOcr(TEXT_ANSWERS), LIB)
+
+
+CONCERT_FRAMES = [  # (frame, the turn its title names): "1st" 24 ... "Grand" 72 (the dev concert screens, read by eye)
+    ("dev-a-d70ff2017956.png", 24),
+    ("golden-c-7e2a77bd8a6a.png", 72),
+]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(("name", "turn"), CONCERT_FRAMES)
+def test_concert_turn_reads_zero(ocr: Ocr, name: str, turn: int) -> None:
+    s = read_turn(frame(cv2.imread(str(TURN_C / name))), ocr, LIB, screen="concert")
+    assert s.concert_in == 0 and s.turn == turn and s.infirmary_active is False
+
+
+@pytest.mark.slow
+def test_concert_turn_not_in_map_is_unsure(ocr: Ocr) -> None:
+    with pytest.raises(Unsure, match="turn"):
+        read_turn(
+            frame(cv2.imread(str(TURN_C / "golden-c-7e2a77bd8a6a.png"))),
+            ocr,
+            LIB,
+            concert_turns=(24, 36),
+            screen="concert",
+        )
+
+
+def test_concert_title_read_poorly_is_unsure() -> None:
+    o = ScriptedConcertOcr({"1st": 0.5})
+    with pytest.raises(Unsure, match="turn"):
+        read_turn(frame(cv2.imread(str(TURN_C / CONCERT_FRAMES[0][0]))), o, LIB, screen="concert")
+
+
+def test_concert_screen_without_the_concert_word_is_unsure() -> None:
+    o = ScriptedConcertOcr({"1st": 0.99}, second="Lessons")
+    with pytest.raises(Unsure, match="turn"):
+        read_turn(frame(cv2.imread(str(TURN_C / CONCERT_FRAMES[0][0]))), o, LIB, screen="concert")
+
+
+class ScriptedConcertOcr(Ocr):
+    """No engine: the concert title reads `first` (a dict word -> score) and its second line `second`."""
+
+    def __init__(self, first: dict[str, float], second: str = "Concert") -> None:
+        super().__init__()
+        (self.word, self.score), self.second = next(iter(first.items())), second
+
+    def read_texts_scored(self, img: np.ndarray, boxes: Sequence[Box]) -> list[tuple[str, float]]:
+        return [(self.word, self.score), (self.second, 0.99)][: len(boxes)]
+
+
+@pytest.mark.parametrize("text", ["GO", "GOAL", "GO!", "goal!"])
+def test_a_go_box_is_no_number(
+    text: str,
+) -> None:  # race day / goal turn: the turns-left box says GOAL (or a bit of it)
+    img = cv2.imread(str(FS_TURN)).copy()
+    img[56:102, 266:326] = img[56:57, 262:263]  # the digits gone: glyphs refuse, OCR reads the box
+    s = read_turn(frame(img), ScriptedTurnOcr({**TEXT_ANSWERS, "goal_left": text}), LIB)
+    assert s.goal_turns_left is None

@@ -29,11 +29,12 @@ import contextlib
 import difflib
 import re
 from dataclasses import dataclass
+from typing import Literal, overload
 
 import cv2
 import numpy as np
 
-from umabot.core.state import PERF, STATS, Mood, TurnState, Year
+from umabot.core.state import PERF, STATS, ConcertTurn, Mood, TurnState, Year
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary, to_reference
 from umabot.perception.ocr.glyphs import (
@@ -324,12 +325,86 @@ def turn_from(
     return next(iter(known.values()))
 
 
+CONCERT_TITLE: Box = (430, 125, 260, 85)  # the concert screen's "1st" / "2nd" / "3rd" / "4th" / "Grand" ...
+CONCERT_TITLE_WORD: Box = (440, 190, 240, 70)  # ... and its second line, "Concert"
+CONCERT_ORDINALS = ("1st", "2nd", "3rd", "4th", "grand")  # the n-th concert of the career (dev: 36 frames, 5 titles)
+CONCERT_TITLE_SCORE = 0.9  # OCR read both title lines at least this clearly (dev: 0.99+)
+INFIRMARY_BUTTON_ACTIVE = "infirmary_button"
+INFIRMARY_GREYED = ("infirmary_off", "infirmary_off_summer")
+
+
+def _year_of(turn: int) -> Year:
+    return "junior" if turn <= 24 else "classic" if turn <= 48 else "senior"
+
+
+def read_concert_turn(frame: Frame, ocr: Ocr, concert_turns: tuple[int, ...] = (24, 36, 48, 60, 72)) -> ConcertTurn:
+    """The concert screen (R10a): the title ("2nd Concert", "Grand Concert") names which concert it is, so the turn is
+    that concert's turn in `concert_turns`. The screen shows no stats, mood or date; there is no Infirmary button and
+    the countdown is 0. Unsure (turn) when the title is unclear or names a concert the map doesn't have."""
+    img = to_reference(frame.image)
+    (word, w_score), (second, s_score) = ocr.read_texts_scored(img, [CONCERT_TITLE, CONCERT_TITLE_WORD])
+    if min(w_score, s_score) < CONCERT_TITLE_SCORE or second.strip().lower() != "concert":
+        raise Unsure("turn", f"concert title read {word!r} {second!r} ({w_score:.2f}, {s_score:.2f})")
+    key = word.strip().lower()
+    if key not in CONCERT_ORDINALS:
+        raise Unsure("turn", f"concert title {word!r} is not a known concert")
+    n = CONCERT_ORDINALS.index(key)
+    if n >= len(concert_turns):
+        raise Unsure("turn", f"the {word} concert isn't in the turn map {concert_turns}")
+    return ConcertTurn(year=_year_of(concert_turns[n]), turn=concert_turns[n])
+
+
+def infirmary_active(img: np.ndarray, lib: TemplateLibrary) -> bool:
+    """True when the Infirmary button is the bright, usable one. The greyed buttons (templates with a brightness cap,
+    so the active button never matches them) mean False. No button at all, or both greyed looks at once, is Unsure."""
+    greyed = [lib.find(img, name) is not None for name in INFIRMARY_GREYED]
+    if all(greyed):
+        raise Unsure("infirmary", "both greyed Infirmary buttons match")
+    if any(greyed):
+        return False
+    if lib.find(img, INFIRMARY_BUTTON_ACTIVE) is None:
+        raise Unsure("infirmary", "no Infirmary button on the screen (neither the active nor a greyed one)")
+    return True
+
+
+@overload
+def read_turn(
+    frame: Frame,
+    ocr: Ocr,
+    lib: TemplateLibrary,
+    concert_turns: tuple[int, ...] = ...,
+    fonts: TextFonts | None = ...,
+    screen: Literal["career_turn"] = ...,
+) -> TurnState: ...
+@overload
+def read_turn(
+    frame: Frame,
+    ocr: Ocr,
+    lib: TemplateLibrary,
+    concert_turns: tuple[int, ...] = ...,
+    fonts: TextFonts | None = ...,
+    *,
+    screen: Literal["concert"],
+) -> ConcertTurn: ...
 def read_turn(
     frame: Frame,
     ocr: Ocr,
     lib: TemplateLibrary,
     concert_turns: tuple[int, ...] = (24, 36, 48, 60, 72),
     fonts: TextFonts | None = None,
+    screen: Literal["career_turn", "concert"] = "career_turn",
+) -> TurnState | ConcertTurn:
+    if screen == "concert":
+        return read_concert_turn(frame, ocr, concert_turns)
+    return _read_career_turn(frame, ocr, lib, concert_turns, fonts)
+
+
+def _read_career_turn(
+    frame: Frame,
+    ocr: Ocr,
+    lib: TemplateLibrary,
+    concert_turns: tuple[int, ...],
+    fonts: TextFonts | None,
 ) -> TurnState:
     img = to_reference(frame.image)
     fonts = fonts or text_fonts()
@@ -386,12 +461,11 @@ def read_turn(
     if "goal_left" in texts:
         goal_left: int | None = int(texts["goal_left"])
     else:
-        goal_left = None if "GOAL" in reads["goal_left"][0].upper() else num("goal_left", 0, 72)
+        goal_left = None if "GO" in reads["goal_left"][0].upper() else num("goal_left", 0, 72)  # "GOAL", or a bit of it
     mood = Mood(texts["mood"]) if "mood" in texts else parse_mood(reads["mood"][0])
     if mood is None:
         raise Unsure("mood")
-    if lib.find(img, "infirmary_off") is None and lib.find(img, "infirmary_off_summer") is None:
-        raise Unsure("infirmary", "the greyed Infirmary button isn't there (active button not catalogued yet)")
+    infirmary = infirmary_active(img, lib)
     stats = {s: num(s, 1, 2500) for s in STATS}
     caps = {s: num(f"{s}_cap", 1000, 2500) for s in STATS}
     for s in STATS:
@@ -411,7 +485,7 @@ def read_turn(
         stats=stats,
         caps=caps,
         skill_pts=num("sp", 0, 9999, "skill_pts"),
-        infirmary_active=False,
+        infirmary_active=infirmary,
         concert_in=concert_in,
         performance=None if not_yet else {p: num(p, 0, 400) for p in PERF},
     )

@@ -77,3 +77,30 @@ class FacilityRead(_Frozen):
         if not set(self.performance_gain) <= set(PERF) or any(v < 1 for v in self.performance_gain.values()):
             raise ValueError(f"performance_gain keys must be {PERF} with positive points: {self.performance_gain}")
         return self
+
+
+class Goal(_Frozen):
+    """What the turn screen's goal line asks for (M4.1 Task 8): a race (run, place 1st or top N) or fans."""
+
+    kind: Literal["race", "fans"]
+    race: str | None = None  # the race as the game's goal line names it
+    place: int | None = Field(default=None, ge=1, le=18)  # race goals: None = just run
+    fans: int | None = Field(default=None, ge=1)  # fan goals: the fan count to reach
+
+    @model_validator(mode="after")
+    def _check(self) -> Goal:
+        if self.kind == "race" and not self.race:
+            raise ValueError("a race goal needs its race")
+        if self.kind == "fans" and self.fans is None:
+            raise ValueError("a fans goal needs its fans")
+        return self
+
+
+class ConcertTurn(_Frozen):
+    """The concert screen read as a turn (M4.1 Task 8, R10a): it shows the concert's title and no stats, so only
+    the turn comes from it. `concert_in` is 0 and there is no Infirmary button."""
+
+    year: Year
+    turn: int = Field(ge=1, le=78)
+    concert_in: int = Field(default=0, ge=0, le=0)
+    infirmary_active: bool = False

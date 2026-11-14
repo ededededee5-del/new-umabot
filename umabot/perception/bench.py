@@ -23,11 +23,12 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict
 
 from umabot.core.geometry import Rect, Viewport
-from umabot.core.state import PERF, STATS, TurnState
+from umabot.core.state import PERF, STATS, ConcertTurn, TurnState
 from umabot.device.port import Frame
 from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.perception.dataset import Dataset, FieldValue
 from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.goal import goal_label, parse_goal
 
 FieldRead = FieldValue | Unsure  # an Unsure instance means the reader refused that field
 CLASSIFY = "classify"
@@ -40,6 +41,8 @@ TURN_FIELDS = (
     "concert_in",
     "goal_left",
     "mood",
+    "infirmary",  # 1 when the Infirmary button is the active one, 0 when greyed (concert screens: 0)
+    "goal",  # "race:<race>:<place|run>" or "fans:<n>" (readers/goal.py goal_label)
     *PERF,
 )
 TRAINING_FIELDS = (
@@ -130,8 +133,11 @@ class Targets(_Frozen):
         "turn": (*STATS, "sp", "turn"),
         "training": (*(f"g_{k}" for k in (*STATS, "sp")), "failure", "bonds"),
     }
-    fields_if_labelled: dict[str, tuple[str, ...]] = {"turn": tuple(f"{s}_cap" for s in STATS)}
-    latency_p95_ms: dict[str, float] = {CLASSIFY: 50.0, "turn": 300.0, "training": 200.0}
+    fields_if_labelled: dict[str, tuple[str, ...]] = {
+        "turn": (*(f"{s}_cap" for s in STATS), "infirmary", "goal"),
+        "concert_turn": ("turn", "concert_in", "infirmary"),
+    }
+    latency_p95_ms: dict[str, float] = {CLASSIFY: 50.0, "turn": 300.0, "concert_turn": 300.0, "training": 200.0}
     max_moving_reads: int = 0  # frames caught mid-animation that a reader may read anyway
 
 
@@ -426,8 +432,16 @@ def format_report(report: BenchReport, missed: Sequence[str], max_misses: int = 
 # --- the real classifier and readers ----------------------------------------------------------------------------
 
 
-def turn_fields(s: TurnState) -> dict[str, FieldValue]:
-    """A TurnState as dataset label keys (tests/perception/test_turn_reader.py uses the same mapping)."""
+def turn_fields(s: TurnState | ConcertTurn) -> dict[str, FieldRead]:
+    """A TurnState (or the concert screen's ConcertTurn) as dataset label keys. A goal line the parser refuses is an
+    Unsure on the `goal` field only, so the other fields still score."""
+    if isinstance(s, ConcertTurn):
+        return {"turn": s.turn, "concert_in": s.concert_in, "infirmary": int(s.infirmary_active)}
+    goal: FieldRead
+    try:
+        goal = goal_label(parse_goal(s.goal_text))
+    except Unsure as e:
+        goal = e
     return {
         **s.stats,
         **{f"{k}_cap": v for k, v in s.caps.items()},
@@ -436,6 +450,8 @@ def turn_fields(s: TurnState) -> dict[str, FieldValue]:
         "concert_in": s.concert_in,
         "goal_left": s.goal_turns_left,
         "mood": s.mood.name,
+        "infirmary": int(s.infirmary_active),
+        "goal": goal,
         **(s.performance or {}),
     }
 
@@ -462,6 +478,12 @@ def real_setup(templates_dir: Path, screens_yaml: Path) -> tuple[Callable[[Frame
         except Unsure as e:
             return dict.fromkeys(TURN_FIELDS, e)
 
+    def concert_turn(frame: Frame) -> Mapping[str, FieldRead]:
+        try:
+            return turn_fields(read_turn(frame, ocr, lib, screen="concert"))
+        except Unsure as e:
+            return dict.fromkeys(TURN_FIELDS, e)
+
     def training(frame: Frame) -> Mapping[str, FieldRead]:
         try:
             return facility_fields(read_facility(frame, ocr, lib))
@@ -473,5 +495,6 @@ def real_setup(templates_dir: Path, screens_yaml: Path) -> tuple[Callable[[Frame
     ocr.read_text(blank.image, (0, 0, 200, 40))  # loads the OCR model
     return classify_fn, [
         BenchReader("turn", Screen.CAREER_TURN.value, TURN_FIELDS, turn),
+        BenchReader("concert_turn", Screen.CONCERT.value, TURN_FIELDS, concert_turn),
         BenchReader("training", Screen.TRAINING_PREVIEW.value, TRAINING_FIELDS, training),
     ]
