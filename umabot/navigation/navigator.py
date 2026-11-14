@@ -48,7 +48,7 @@ from umabot.navigation.actor import Actor
 from umabot.navigation.carat_guard import CaratBlocked
 from umabot.navigation.dialogs import DialogRegistry, DialogSpec, checkbox_ticked, ensure_unticked
 from umabot.navigation.graph import LABEL_ONLY, REGISTRY_SCREENS, Back, Edge, ScreenGraph, Tap, Wait
-from umabot.navigation.watch import Frozen, Stillness, diff, is_black, region_thumb, thumb
+from umabot.navigation.watch import Frozen, Stillness, diff, is_black, masked_diff, region_thumb, thumb
 from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.readers.base import Unsure
@@ -181,6 +181,7 @@ class Navigator:
         self.log = log
         self.opened: str | None = None  # the dialog this run opened (by an edge's `opens`) and hasn't closed
         self._blind_backs = 0
+        self._ambient: np.ndarray | None = None  # ambient cells of the last still observation
         self._id_cache: tuple[Screen, np.ndarray, DialogSpec | None] | None = None
         self._thumb_cache: tuple[np.ndarray, np.ndarray] | None = None
 
@@ -382,6 +383,8 @@ class Navigator:
                 still = settle.update(f, guess.screen, th)
                 if not still:
                     self._id_cache = None
+                else:
+                    self._ambient = settle.ambient  # the pre-input check leaves out the same cells
                 spec: DialogSpec | None = None
                 if still and not black and (guess.screen in REGISTRY_SCREENS or not known):
                     spec = self._identify(obs, th)
@@ -665,8 +668,9 @@ class Navigator:
         return last is not None and f.t < last + self.actor.settle_s
 
     def _unchanged(self, th: np.ndarray) -> bool:
-        """The screen still looks like the observation the input was decided on (checked just before the input)."""
-        return diff(self._thumb(self.device.frame().image), th) <= self.cfg.still_diff
+        """The screen still looks like the observation the input was decided on (checked just before the input),
+        leaving out the ambient cells (an idling character) the stillness check left out (live 2026-11-13)."""
+        return masked_diff(self._thumb(self.device.frame().image), th, self._ambient) <= self.cfg.still_diff
 
     def _identify(self, obs: Observation, th: np.ndarray) -> DialogSpec | None:
         """`perception.identify`, once per still run of frames (it may read text)."""

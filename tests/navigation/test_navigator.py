@@ -617,6 +617,27 @@ def test_an_unlocked_button_is_tapped(tmp_path: Path) -> None:
     assert r.nav.run("open_races").screen is Screen.SKILL_LIST and len(r.dev.clicks) == 1
 
 
+def idling(base: np.ndarray, n: int = 24) -> list[np.ndarray]:
+    """The screen with a character-sized area flickering every frame (an idle animation); the rest still."""
+    out = []
+    for i in range(n):
+        img = base.copy()
+        area = img[300:600, 600:800].astype(np.int16) + (50 if i % 2 else -50)
+        img[300:600, 600:800] = np.clip(area, 0, 255).astype(np.uint8)
+        out.append(img)
+    return out
+
+
+def test_an_idling_character_doesnt_block_the_input(tmp_path: Path) -> None:
+    # Live 2026-11-13: on Kitasan's training preview the check just before the input ("the screen still looks like the
+    # observation") compared whole frames, so her idle animation failed it again and again. It leaves out the same
+    # ambient cells the stillness check left out.
+    anim = {"kit": idling(image("screens/training_preview/fs-20261112-195143-760.png"))}
+    r = rig(tmp_path, "kit", {("kit", "back_training"): "turn"}, extra=anim, screens={"kit": Screen.TRAINING_PREVIEW})
+    assert r.nav.run("back_training").screen is Screen.CAREER_TURN
+    assert len(r.dev.clicks) == 1
+
+
 def test_infirmary_guard_refuses_a_greyed_button(tmp_path: Path) -> None:
     r = rig(tmp_path, "turn")  # this frame shows the greyed Infirmary button (no condition to cure)
     with pytest.raises(NavError, match="guard"):

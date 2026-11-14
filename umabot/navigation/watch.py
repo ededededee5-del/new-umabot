@@ -41,6 +41,13 @@ def diff(a: np.ndarray, b: np.ndarray) -> float:
     return float(np.abs(a - b).mean())
 
 
+def masked_diff(a: np.ndarray, b: np.ndarray, leave_out: np.ndarray | None) -> float:
+    """`diff` without the cells in `leave_out` (a bool mask; None = all cells)."""
+    if leave_out is None or not leave_out.any():
+        return diff(a, b)
+    return float(np.abs(a - b)[~leave_out].mean())
+
+
 def is_black(img: np.ndarray, max_mean: float = 8.0, th: np.ndarray | None = None) -> bool:
     """A black (or nearly black) frame: a minimised or occluded capture, or a fade between scenes."""
     return float((thumb(img) if th is None else th).mean()) <= max_mean
@@ -77,16 +84,24 @@ class Stillness:
         self._since = 0.0
         self._last: np.ndarray | None = None
         self._moves: deque[np.ndarray] = deque(maxlen=AMBIENT_WINDOW)
+        self._ambient: np.ndarray | None = None
+
+    @property
+    def ambient(self) -> np.ndarray | None:
+        """The ambient cells left out of the last difference (a bool mask over the thumbnail), or None."""
+        return self._ambient
 
     def _difference(self, th: np.ndarray, last: np.ndarray) -> float:
         d = np.abs(th - last)
         self._moves.append(d > AMBIENT_CELL)
+        self._ambient = None
         if len(self._moves) < AMBIENT_WINDOW:
             return float(d.mean())
         ambient = np.mean(np.stack(self._moves), axis=0) >= AMBIENT_SHARE
         if not ambient.any() or ambient.mean() > AMBIENT_MAX:
             return float(d.mean())
-        return float(d[~ambient].mean())
+        self._ambient = ambient
+        return masked_diff(th, last, ambient)
 
     def update(self, f: Frame, screen: Screen, th: np.ndarray | None = None) -> bool:
         th = thumb(f.image) if th is None else th
