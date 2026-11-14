@@ -221,3 +221,12 @@ def test_open_career_taps_a_fixed_point_on_every_career_button_look() -> None:
     x, y = edge.action.at
     for name, (x0, y0, x1, y1) in CAREER_TEXT.items():
         assert x0 <= x <= x1 and y0 <= y <= y1, f"{name}: ({x}, {y}) is off the CAREER text"
+
+
+def test_advance_event_watches_the_text_box() -> None:
+    # Live 2026-11-13: a new text page moved the whole frame by 1.45 (under still_diff); the text box moved 5.9-14.3.
+    edge = GRAPH.edge("advance_event")
+    assert edge.change and edge.change_region == (264, 790, 580, 160)
+    x, y, w, h = edge.change_region
+    tap = edge.action.at if isinstance(edge.action, Tap) else None
+    assert tap is not None and x <= tap[0] <= x + w and y <= tap[1] <= y + h  # the tap lands in the box it watches

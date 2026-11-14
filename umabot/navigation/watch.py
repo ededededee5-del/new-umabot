@@ -13,6 +13,7 @@ import numpy as np
 
 from umabot.device.port import Frame
 from umabot.perception.classify.screens import Screen
+from umabot.perception.match.templates import to_reference
 
 THUMB = (64, 36)  # width, height
 
@@ -21,6 +22,16 @@ def thumb(img: np.ndarray) -> np.ndarray:
     """A 64x36 grey thumbnail as int16 (so differences don't wrap)."""
     grey = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
     return cv2.resize(grey, THUMB, interpolation=cv2.INTER_AREA).astype(np.int16)
+
+
+def region_thumb(img: np.ndarray, box: tuple[int, int, int, int]) -> np.ndarray:
+    """A grey thumbnail (64 wide, int16) of one area, given in reference pixels (1920x1080)."""
+    x, y, w, h = box
+    ref = to_reference(img)
+    crop = ref[y : y + h, x : x + w]
+    grey = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY) if crop.ndim == 3 else crop
+    size = (64, max(4, round(64 * h / w)))
+    return cv2.resize(grey, size, interpolation=cv2.INTER_AREA).astype(np.int16)
 
 
 def diff(a: np.ndarray, b: np.ndarray) -> float:

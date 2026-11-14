@@ -61,6 +61,7 @@ EXTRA_EDGES = """
     to: [event_dialogue, event_choice, career_turn]
     timeout_s: 10
     change: true
+    change_region: [264, 790, 580, 160]
   - id: open_menu
     from: career_turn
     tap: {template: menu_button}
@@ -548,6 +549,45 @@ def test_open_career_taps_whoever_the_trainee_is(tmp_path: Path) -> None:
         screens={"home_kit": Screen.HOME, "cont": Screen.CONTINUE_CAREER},
     )
     assert r.nav.run("open_career").screen is Screen.CONTINUE_CAREER and len(r.dev.clicks) == 1
+
+
+EVENT_PAGES = FIX / "event_pages"
+
+
+def test_a_text_page_change_counts_even_when_the_whole_frame_barely_moves(tmp_path: Path) -> None:
+    # Live 2026-11-13: a real page change ("Skill Pts went up by 120") moved the whole-frame thumbnail by 1.45, under
+    # still_diff (1.5), and advance_event reported "no effect". Its change_region (the text box) moved 5.9.
+    pages = {
+        "p2": cv2.imread(str(EVENT_PAGES / "dev-m3-a2-20261113-215618-536.png")),
+        "p3": cv2.imread(str(EVENT_PAGES / "dev-m3-a3-20261113-215630-064.png")),
+    }
+    r = rig(
+        tmp_path,
+        "p2",
+        {("p2", "advance_event"): "p3"},
+        extra=pages,
+        screens={"p2": Screen.EVENT_DIALOGUE, "p3": Screen.EVENT_DIALOGUE},
+    )
+    assert r.nav.run("advance_event").screen is Screen.EVENT_DIALOGUE
+    assert len(r.dev.clicks) == 1  # arrived on the first tap: no re-send
+
+
+def test_a_still_page_with_breathing_characters_is_no_effect(tmp_path: Path) -> None:
+    # The same page twice (a character blinked between them): the text box didn't change, so the tap had no effect.
+    same = {
+        "q1": cv2.imread(str(EVENT_PAGES / "dev-m3-a3-20261113-215630-721.png")),
+        "q2": cv2.imread(str(EVENT_PAGES / "dev-m3-a3-20261113-215631-389.png")),
+    }
+    r = rig(
+        tmp_path,
+        "q1",
+        {("q1", "advance_event"): "q2", ("q2", "advance_event"): "q1"},
+        extra=same,
+        screens={"q1": Screen.EVENT_DIALOGUE, "q2": Screen.EVENT_DIALOGUE},
+    )
+    with pytest.raises(NavError) as e:
+        r.nav.run("advance_event")
+    assert e.value.kind == "no_effect"
 
 
 def test_infirmary_guard_refuses_a_greyed_button(tmp_path: Path) -> None:

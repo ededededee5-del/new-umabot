@@ -255,6 +255,7 @@ edges:
     to: [event_dialogue, event_choice, career_turn, result, race_day, concert, loading]
     timeout_s: 15
     change: true
+    change_region: [264, 790, 580, 160]  # the text box: a new page can move the whole frame by < still_diff
   - id: choose_top  # the policy's choice (M4); top = the first option
     from: event_choice
     tap: {template: choice_row, pick: top}

@@ -49,6 +49,7 @@ _EDGE_KEYS = frozenset(
         "commit",
         "confirm",
         "change",
+        "change_region",
         "opens",
         "guard",
         "arg",
@@ -99,6 +100,9 @@ class Edge(_Frozen):
     commit: bool = False  # spends something: never used by path-finding
     confirm: bool = False  # send through Actor.confirm (full carat check)
     change: bool = False  # dst may be src; arrival = the frame changed
+    # For a change edge whose input changes only a small area (an event's text box): arrival = the frame OR this area
+    # (reference pixels x, y, w, h) changed. Live 2026-11-13: a new text page moved the whole frame by 1.45 only.
+    change_region: tuple[int, int, int, int] | None = None
     opens: str | None = None  # the dialog id this edge opens
     guard: str | None = None
     arg: str | None = None
@@ -163,6 +167,7 @@ def _edge(raw: object, templates: Collection[str] | None) -> Edge:
             commit=raw.get("commit", False),
             confirm=raw.get("confirm", False),
             change=raw.get("change", False),
+            change_region=raw.get("change_region"),
             opens=raw.get("opens"),
             guard=raw.get("guard"),
             arg=raw.get("arg"),
@@ -173,6 +178,12 @@ def _edge(raw: object, templates: Collection[str] | None) -> Edge:
         raise GraphError(f"edge {eid}: timeout_s {edge.timeout_s} outside (0, {MAX_TIMEOUT_S[kind]:.0f}] for {kind}")
     if not 0 <= edge.retries <= MAX_RETRIES:
         raise GraphError(f"edge {eid}: retries {edge.retries} outside 0..{MAX_RETRIES}")
+    if edge.change_region is not None:
+        x, y, w, h = edge.change_region
+        if not edge.change:
+            raise GraphError(f"edge {eid}: change_region needs change: true")
+        if w <= 0 or h <= 0 or x < 0 or y < 0 or x + w > REF_W or y + h > REF_H:
+            raise GraphError(f"edge {eid}: change_region {edge.change_region} is outside the {REF_W}x{REF_H} frame")
     if edge.guard is not None and edge.guard not in GUARDS:
         raise GraphError(f"edge {eid}: unknown guard {edge.guard!r} (known: {sorted(GUARDS)})")
     if edge.commit and kind != "tap":

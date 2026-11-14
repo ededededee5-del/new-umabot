@@ -48,7 +48,7 @@ from umabot.navigation.actor import Actor
 from umabot.navigation.carat_guard import CaratBlocked
 from umabot.navigation.dialogs import DialogRegistry, DialogSpec, checkbox_ticked, ensure_unticked
 from umabot.navigation.graph import LABEL_ONLY, REGISTRY_SCREENS, Back, Edge, ScreenGraph, Tap, Wait
-from umabot.navigation.watch import Frozen, Stillness, diff, is_black, thumb
+from umabot.navigation.watch import Frozen, Stillness, diff, is_black, region_thumb, thumb
 from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.readers.base import Unsure
@@ -465,6 +465,7 @@ class Navigator:
                 raise self._fail("no_path", obs, f"edge {edge.id} starts on {edge.src.value}, not {where}", save=False)
             target = self._target(edge, obs)
             pre = self._thumb(obs.frame.image)
+            pre_region = region_thumb(obs.frame.image, edge.change_region) if edge.change_region else None
             if not self._unchanged(pre):
                 rechecks += 1
                 if rechecks > MAX_RECHECKS:
@@ -474,14 +475,14 @@ class Navigator:
             self._send(edge, target)
             sent += 1
             try:
-                out = self._wait_arrival(edge, pre, ours, frozen)
+                out = self._wait_arrival(edge, pre, pre_region, ours, frozen)
             except _TimedOut as t:
                 last = t.obs
                 same = (
                     last is not None
                     and last.dialog is None
                     and last.screen == edge.src
-                    and diff(self._thumb(last.frame.image), pre) <= self.cfg.still_diff
+                    and not self._changed(edge, last, pre, pre_region)
                 )
                 if same and not isinstance(edge.action, Wait) and sent <= edge.retries:
                     assert last is not None
@@ -495,7 +496,9 @@ class Navigator:
                 self.opened = out.dialog.id
             return out
 
-    def _wait_arrival(self, edge: Edge, pre: np.ndarray, ours: Ours, frozen: Frozen) -> Observation:
+    def _wait_arrival(
+        self, edge: Edge, pre: np.ndarray, pre_region: np.ndarray | None, ours: Ours, frozen: Frozen
+    ) -> Observation:
         """Wait for the edge's arrival: up to its timeout, counted again from the last frame of the game's loading
         screen (when loading isn't one of its destinations), and at most LOADING_WAIT_S in all (call 14: loading waits
         <= 120 s). A slow load is the game working, not a lost input. The frozen check runs on across the re-send: a
@@ -505,7 +508,7 @@ class Navigator:
             return o.screen is Screen.LOADING and Screen.LOADING not in edge.dst and self._known(o.guess)
 
         return self._wait(
-            partial(self._arrived, edge, pre),
+            partial(self._arrived, edge, pre, pre_region),
             edge.timeout_s,
             ours=ours,
             keep=loading,
@@ -513,14 +516,22 @@ class Navigator:
             frozen=frozen,
         )
 
-    def _arrived(self, edge: Edge, pre: np.ndarray, o: Observation) -> bool:
+    def _arrived(self, edge: Edge, pre: np.ndarray, pre_region: np.ndarray | None, o: Observation) -> bool:
         if o.screen not in edge.dst:
             return False
         if o.dialog is not None:
             return o.dialog.id == edge.opens
         if edge.change or o.screen == edge.src:  # back on the source: only a changed frame shows the input worked
-            return diff(self._thumb(o.frame.image), pre) > self.cfg.still_diff
+            return self._changed(edge, o, pre, pre_region)
         return True
+
+    def _changed(self, edge: Edge, o: Observation, pre: np.ndarray, pre_region: np.ndarray | None) -> bool:
+        """The frame moved past still_diff, or the edge's change_region moved past region_change_diff."""
+        if diff(self._thumb(o.frame.image), pre) > self.cfg.still_diff:
+            return True
+        if edge.change_region is None or pre_region is None:
+            return False
+        return diff(region_thumb(o.frame.image, edge.change_region), pre_region) > self.cfg.region_change_diff
 
     def _target(self, edge: Edge, obs: Observation) -> NormPoint | None:
         selected = self._guard(edge, obs)

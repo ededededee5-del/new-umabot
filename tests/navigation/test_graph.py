@@ -280,3 +280,18 @@ def test_rejects_non_mapping_file(tmp_path: Path) -> None:
 def test_tap_needs_exactly_one_target_in_code_too() -> None:
     with pytest.raises(ValueError, match="one target"):
         Tap(template="ok_button", at=(1, 2))
+
+
+def test_change_region_needs_a_change_edge_inside_the_frame(tmp_path: Path) -> None:
+    def no_change(data: dict[str, Any]) -> None:
+        edge_of(data, "open_skills")["change_region"] = [264, 790, 580, 160]
+
+    with pytest.raises(GraphError, match=r"open_skills.*change_region needs change"):
+        ScreenGraph.load(variant(tmp_path, no_change), screens=SMALL)
+
+    def outside(data: dict[str, Any]) -> None:
+        e = edge_of(data, "open_skills")
+        e["change"], e["change_region"] = True, [1800, 1000, 200, 100]
+
+    with pytest.raises(GraphError, match=r"open_skills.*outside"):
+        ScreenGraph.load(variant(tmp_path, outside), screens=SMALL)
