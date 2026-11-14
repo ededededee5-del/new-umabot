@@ -30,8 +30,15 @@ class GatesConfig(_Frozen):
     camp_prep_turns: tuple[int, ...]
     camp_energy_min: int
     recreation_mood_max: Mood
+    # ported from the owner's old UmaBot (uma_bot/game/rules_base.py WEIGHTS and decide/home.py, commit 68f5fb9)
+    rest_floor_energy: int = Field(ge=0, le=100)
+    camp_rest_floor_energy: int = Field(ge=0, le=100)
+    energy_event_turns: tuple[int, ...]
+    pre_camp_energy_min: int = Field(ge=0, le=100)
+    pre_camp_mood_max: Mood
+    pre_goal_mood_max: Mood
 
-    @field_validator("recreation_mood_max", mode="before")
+    @field_validator("recreation_mood_max", "pre_camp_mood_max", "pre_goal_mood_max", mode="before")
     @classmethod
     def _mood_by_name(cls, v: object) -> object:
         if isinstance(v, str):

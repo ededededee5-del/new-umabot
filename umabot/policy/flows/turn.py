@@ -59,6 +59,9 @@ class TurnFlow:
         if fx.store.memory.goal != goal:
             fx.store.update(goal=goal)
         decision = fx.scratch.decision
+        visited = fx.store.memory.infirmary_turn == state.turn
+        if decision is not None and decision.chosen.kind == "infirmary" and visited:
+            decision = fx.scratch.decision = None  # visited this turn already: the gates decide again (M4-INFIRMARY)
         if decision is None and not fx.scratch.fan_checked:
             planner = GoalPlanner(fx.plan, fx.scenario.races)
             if planner.needs_fan_check(goal, state, fx.store.memory):
@@ -120,6 +123,9 @@ class ConfirmFlow:
         if action is None or decision is None or not _asked_for(decision.chosen.kind, action):
             return Cancel()
         fx.store.bump(ACTION_COUNTER[action])
+        if action == "infirmary":
+            # old UmaBot (uma_bot/game/decide/home.py at 68f5fb9) kept `infirmary_turn`: one visit a turn, never a loop
+            fx.store.update(infirmary_turn=fx.scratch.turn)
         return Confirm()
 
 

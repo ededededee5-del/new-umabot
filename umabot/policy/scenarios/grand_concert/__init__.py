@@ -15,12 +15,23 @@ from umabot.policy.scenarios.base import ScenarioState
 from umabot.policy.scenarios.grand_concert.config import GCConfig
 from umabot.policy.scenarios.grand_concert.facts import GCFacts, load_facts
 from umabot.policy.scenarios.grand_concert.state import GCState
-from umabot.policy.types import Candidate, Removed, TurnDecision
+from umabot.policy.types import ActionKind, Candidate, Removed, TurnDecision
 
 __all__ = ["GCConfig", "GCState", "GrandConcert"]
 
 EVENTS_YAML = Path(__file__).parent / "events.yaml"
 _PHASES = ("junior", "classic_1", "classic_2", "senior_1", "senior_2")  # one per concert period
+FINAL_TURN = 78
+# gates ported from the owner's old UmaBot (uma_bot/game/decide/home.py `decide_turn`, commit 68f5fb9); no playbook id
+REST_FLOOR_RULE = "M4-REST-FLOOR"
+PRE_CAMP_REST_RULE = "M4-PRE-CAMP-REST"
+PRE_CAMP_MOOD_RULE = "M4-PRE-CAMP-MOOD"
+PRE_GOAL_MOOD_RULE = "M4-PRE-GOAL-MOOD"
+
+
+def _gate(kind: ActionKind, rule: str) -> TurnDecision:
+    c = Candidate(kind=kind, rules=(rule,))
+    return TurnDecision(chosen=c, layer="gate", candidates=(c,), rules=c.rules)
 
 
 class GrandConcert:
@@ -66,16 +77,35 @@ class GrandConcert:
         )
 
     def gates(self, state: TurnState, st: ScenarioState, memory: CareerMemory) -> TurnDecision | None:
-        if state.infirmary_active:
-            c = Candidate(kind="infirmary", rules=("M4-INFIRMARY",))
-            return TurnDecision(chosen=c, layer="gate", candidates=(c,), rules=c.rules)
-        if state.mood <= self.cfg.gates.recreation_mood_max:
-            if st.camp:
-                c = Candidate(kind="rest_recreation", rules=("GC-ENERGY-04",))
-            else:
-                c = Candidate(kind="recreation", rules=("GC-ENERGY-06",))
-            return TurnDecision(chosen=c, layer="gate", candidates=(c,), rules=c.rules)
+        """The turn's gates, in the old UmaBot's order (uma_bot/game/decide/home.py `decide_turn`, commit 68f5fb9)."""
+        g = self.cfg.gates
+        turn = state.turn
+        # old home.py: `bad and b.get("infirmary") and memory["infirmary_turn"] != t` (once per turn)
+        if state.infirmary_active and memory.infirmary_turn != turn:
+            return _gate("infirmary", "M4-INFIRMARY")
+        # old home.py: `if t >= 73`: the finale trains; energy has nothing left to be saved for (GC-PHASE-09)
+        if st.finale:
+            return None
+        # old home.py: `if state.energy < floor` rests, unless a guaranteed energy event opens next turn
+        floor = g.camp_rest_floor_energy if st.camp else g.rest_floor_energy
+        if state.energy < floor and turn + 1 not in g.energy_event_turns:
+            return _gate("rest_recreation" if st.camp else "rest", REST_FLOOR_RULE)
+        if state.mood <= g.recreation_mood_max:
+            return _gate("rest_recreation", "GC-ENERGY-04") if st.camp else _gate("recreation", "GC-ENERGY-06")
+        # old home.py: `t in PRE_SUMMER_TURNS`: rest below pre_summer_energy, then lift the mood (pre_summer_mood)
+        if self._camp_next(turn) and not st.camp:
+            if state.energy < g.pre_camp_energy_min:
+                return _gate("rest", PRE_CAMP_REST_RULE)
+            if state.mood <= g.pre_camp_mood_max:
+                return _gate("recreation", PRE_CAMP_MOOD_RULE)
+        # old home.py: `pre_goal_recreation`: a goal race next turn and mood <= normal
+        race_next = memory.goal is not None and memory.goal.kind == "race" and state.goal_turns_left == 1
+        if race_next and state.mood <= g.pre_goal_mood_max:
+            return _gate("rest_recreation" if st.camp else "recreation", PRE_GOAL_MOOD_RULE)
         return None
+
+    def _camp_next(self, turn: int) -> bool:
+        return turn < FINAL_TURN and self.facts.turn(turn + 1).camp
 
     def train_filter(self, c: Candidate, read: FacilityRead, st: ScenarioState) -> Removed | None:
         g = self.cfg.gates

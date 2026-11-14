@@ -26,6 +26,7 @@ class CareerMemory(BaseModel):
     rests_used: int = 0
     recreations_used: int = 0
     infirmary_used: int = 0
+    infirmary_turn: int | None = None  # the turn of the latest confirmed Infirmary visit (once per turn: M4-INFIRMARY)
     races_run: int = 0
     event_defaults: int = 0
     finished: bool = False
