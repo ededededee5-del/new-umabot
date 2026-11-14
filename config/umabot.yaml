@@ -77,3 +77,4 @@ career:                   # `umabot run --trainee CARD`: the career policy (the 
   scenario: grand_concert # which scenario plugin plays the career
   confirm_commits: false  # true = pause before every commit with the decision in the reason (to watch the bot's choices)
   use_alarm_clocks: true  # alarm clocks may be spent to retry a failed goal race; carats never are
+  buy_skills: true        # spend skill points on the skill list (at the end, and the old UmaBot's visit points); never carats

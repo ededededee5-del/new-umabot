@@ -15,6 +15,7 @@ from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.goal import goal_label
 from umabot.policy.flows.base import FlowContext, pause
 from umabot.policy.flows.lessons import LESSONS_RULE, lessons_due
+from umabot.policy.flows.skills import open_from_turn, skills_due
 from umabot.policy.planner.races import FAN_RULE, GoalPlanner
 from umabot.policy.scenarios.base import ScenarioState
 from umabot.policy.types import Candidate, TurnDecision
@@ -70,6 +71,8 @@ class TurnFlow:
                 state.turn, obs.screen.value, layer="gate", chosen="lessons", rules=(LESSONS_RULE,), inputs=perf
             )
             return Do("open_lessons")
+        if decision is None and (why := skills_due(state, fx)) is not None:
+            return open_from_turn(state, why, obs, fx)  # M4.3: SkillsFlow backs out to here when it is done
         if decision is None and not fx.scratch.fan_checked:
             planner = GoalPlanner(fx.plan, fx.scenario.races)
             if planner.needs_fan_check(goal, state, fx.store.memory):

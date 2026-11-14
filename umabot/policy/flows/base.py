@@ -60,6 +60,39 @@ class TurnScratch:
     lesson_abort: str | None = None  # a Learn confirm was cancelled for this: pause on the next look
     lessons_learned: int = 0  # Learns confirmed this turn
     lesson_unsure: int = 0  # Lessons reads refused (or totals not yet as expected) in a row
+    # M4.3: skills
+    skills_opened: set[str] = field(default_factory=set)  # where the skill list was opened this turn: turn, end
+    skill_visit: SkillVisit | None = None  # the visit in progress (None: the list wasn't opened by a flow)
+
+
+@dataclass(frozen=True)
+class PendingTick:
+    """The '+' SkillsFlow tapped: the points must drop by `cost` and the row show as ticked."""
+
+    name: str
+    cost: int
+    points: int  # the points before the tap
+
+
+@dataclass
+class SkillVisit:
+    """One visit to the skill list (SkillsFlow): read it all going down, plan, tick going up, Learn, verify, Back."""
+
+    where: str  # turn | end: who opened it
+    phase: str = "rewind"  # rewind | scan | buy | confirming | learning | done
+    offers: dict[str, int] = field(default_factory=dict)  # name -> the cost its row showed
+    owned: set[str] = field(default_factory=set)  # names shown learned
+    scrolls: int = 0  # drags down while scanning
+    ups: int = 0  # drags up while rewinding, then while buying
+    want: dict[str, float] = field(default_factory=dict)  # the plan: name -> value (rating points)
+    ticked: dict[str, int] = field(default_factory=dict)  # ticked this round and verified: name -> cost
+    round_points: int | None = None  # the points before this round's first tick
+    pending: PendingTick | None = None
+    tick_misses: Counter[str] = field(default_factory=Counter)
+    confirm_points: int | None = None  # the points the list showed when Confirm was tapped (the Learn's result)
+    bought: list[str] = field(default_factory=list)  # learned this visit (verified)
+    unsure: int = 0  # list reads refused (or a Learn not yet shown) in a row
+    abort: str | None = None  # a confirm was cancelled for this: pause on the next look
 
 
 @dataclass(frozen=True)
