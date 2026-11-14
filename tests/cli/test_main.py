@@ -420,6 +420,53 @@ def test_run_is_live_only_with_the_flag_and_the_config(bot_session: dict[str, ob
     assert bot_session["live"] is True and set(bot_session["lc_live"]) == {True}  # type: ignore[arg-type]
 
 
+def test_run_trainee_refuses_ambiguous_card(bot_session: dict[str, object], tmp_path: Path) -> None:
+    args = ["run", "--trainee", "Kitasan Black", "--live", "--config", bot_cfg(tmp_path, dry_run=False)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1 and "ambiguous" in result.output
+    assert "device" not in bot_session and bot_session["lc_live"] == []  # nothing opened, nothing built
+
+
+def test_run_trainee_refuses_an_unknown_card(bot_session: dict[str, object], tmp_path: Path) -> None:
+    args = ["run", "--trainee", "No Such Uma", "--live", "--config", bot_cfg(tmp_path, dry_run=False)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1 and "no trainee matches" in result.output and "device" not in bot_session
+
+
+def test_run_trainee_without_live_waits_for_shadow_mode(bot_session: dict[str, object], tmp_path: Path) -> None:
+    args = ["run", "--trainee", "Crane's Ambition", "--config", bot_cfg(tmp_path, dry_run=False)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1 and "shadow" in result.output and "device" not in bot_session
+
+
+def test_run_trainee_plays_the_career_policy(bot_session: dict[str, object], tmp_path: Path) -> None:
+    # The scripted perception reads no turn state, so the career policy pauses on the first turn screen: the wiring
+    # (plan, scenario, run DB, flows) is all there is to see.
+    bot_session["stop_after"] = 60.0  # the pause ends the run; the stop key is only a backstop
+    args = ["run", "--trainee", "Crane's Ambition", "--live", "--config", bot_cfg(tmp_path, dry_run=False)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 3, result.output
+    assert "no turn state" in " ".join(run_logs(tmp_path))
+    con = sqlite3.connect(tmp_path / "runs" / "umabot.sqlite")
+    try:
+        (data,) = con.execute("SELECT data_json FROM events WHERE kind = 'start'").fetchone()
+        (memory,) = con.execute("SELECT data_json FROM memory").fetchone()
+    finally:
+        con.close()
+    assert json.loads(data)["policy"] == "CareerPolicy" and "Crane's Ambition" in memory
+
+
+def test_run_without_trainee_keeps_hold_policy(bot_session: dict[str, object], tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["run", "--config", bot_cfg(tmp_path, dry_run=False)])
+    assert result.exit_code == 5, result.output
+    con = sqlite3.connect(tmp_path / "runs" / "umabot.sqlite")
+    try:
+        (data,) = con.execute("SELECT data_json FROM events WHERE kind = 'start'").fetchone()
+    finally:
+        con.close()
+    assert json.loads(data)["policy"] == "HoldPolicy"
+
+
 def test_fault_closed_needs_live(bot_session: dict[str, object], tmp_path: Path) -> None:
     args = ["tour", "--fault", "closed@40", "--config", bot_cfg(tmp_path, dry_run=False)]
     result = CliRunner().invoke(app, args)

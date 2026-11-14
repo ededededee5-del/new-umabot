@@ -20,8 +20,10 @@ import numpy as np
 import pytest
 
 from tests.navigation.script_device import FakeClock, ScriptDevice, ScriptLib, ScriptLifecycle
+from tests.policy.states import turn_state as make_state
 from umabot.cli.main import Session
 from umabot.core.config import NavConfig, NotifyConfig, RecoveryConfig, UmabotConfig
+from umabot.core.state import TurnState
 from umabot.device.fake import FakeLifecycle
 from umabot.device.port import Frame, GameLifecycle, OwnerActivity
 from umabot.navigation.actor import Actor
@@ -343,6 +345,7 @@ def rig(
     placed: Mapping[str, Mapping[str, tuple[int, int]]] | None = None,
     device: type[ScriptDevice] = ScriptDevice,
     turns: Mapping[str, int] | None = None,
+    turn_state: Callable[[Frame], TurnState] | None = None,
     selected: Callable[[Frame], str] = lambda f: "speed",
     db: RunDb | None = None,
     cfg: RecoveryConfig | None = None,
@@ -382,7 +385,7 @@ def rig(
         dev,
         actor,
         lib,
-        Perception(classify=classify, identify=identify, selected=selected, turn=turn),
+        Perception(classify=classify, identify=identify, selected=selected, turn=turn, turn_state=turn_state),
         graph(tmp_path),
         REG,
         NavConfig(),
@@ -960,3 +963,50 @@ def test_build_bot_wires_ticks_beats_and_drops_a_fault_on_resume(tmp_path: Path)
             bot.db.close()
     with pytest.raises(ValueError, match="lifecycle"):
         build_bot(cfg, Session(device=dev, actor=actor, close=lambda: None), HoldPolicy(), run, False, None)
+
+
+# --- Task 5: the bot hands the policy the turn state it read, and says what recovery just did ---------------------
+
+
+def test_bot_hands_the_state_and_writes_it(tmp_path: Path) -> None:
+    state = make_state(turn=8)
+    r = rig(tmp_path, "turn", turn_state=lambda f: state)
+    policy = Scripted()
+    assert r.bot(policy).run(resume=False) == ExitCode.OK
+    assert policy.seen[0][2].state == state
+    (career,) = r.careers()
+    assert r.db.last(career).state_json == state.model_dump_json()  # type: ignore[union-attr]
+
+
+def test_state_is_only_handed_over_on_the_turn_screen(tmp_path: Path) -> None:
+    state = make_state(turn=8)
+    r = rig(tmp_path, "turn", turn_state=lambda f: state)
+    policy = Scripted([Go(Screen.SKILL_LIST)])
+    assert r.bot(policy).run(resume=False) == ExitCode.OK
+    assert [(s, c.state) for s, _, c in policy.seen] == [(Screen.CAREER_TURN, state), (Screen.SKILL_LIST, None)]
+
+
+def test_unreadable_state_counts_as_an_unreadable_turn(tmp_path: Path) -> None:
+    def unreadable(f: Frame) -> TurnState:
+        raise Unsure("turn", "not readable")
+
+    r = rig(tmp_path, "turn", turn_state=unreadable)
+    assert r.bot(Scripted()).run(resume=False) == ExitCode.PAUSED
+    assert "turn unreadable" in (r.notes.calls[-1][1])
+
+
+def test_bot_without_a_state_reader_hands_none(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn")
+    policy = Scripted()
+    r.bot(policy).run(resume=False)
+    assert policy.seen[0][2].state is None and policy.seen[0][2].recovered is None
+
+
+def test_bot_recovered_names_edge(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", ignore={"recreation": 9})  # Recreation does nothing (no_effect -> recovery)
+    r.stop_at = 300.0
+    policy = Scripted([Do("recreation")])
+    r.bot(policy).run(resume=False)
+    recovered = [c.recovered for _, _, c in policy.seen]
+    assert recovered[0] is None and (recovered[1] or "").endswith(":recreation")
+    assert all(x is None for x in recovered[2:])  # said once: only for the step that ended in recovery

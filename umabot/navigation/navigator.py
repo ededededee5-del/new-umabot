@@ -43,6 +43,7 @@ import numpy as np
 
 from umabot.core.config import NavConfig
 from umabot.core.geometry import NormPoint, ref_to_norm
+from umabot.core.state import TurnState
 from umabot.device.port import Device, Frame, GameUnavailable, StopRequested
 from umabot.navigation.actor import Actor
 from umabot.navigation.carat_guard import CaratBlocked
@@ -87,6 +88,8 @@ class Perception:
     identify: Callable[[Frame, ScreenGuess], DialogSpec | None]
     selected: Callable[[Frame], str]  # the selected training facility (speed, stamina, power, guts, wit)
     turn: Callable[[Frame], int]
+    # The whole turn-screen read (M4): when set, the bot takes the turn from it and hands it to the policy.
+    turn_state: Callable[[Frame], TurnState] | None = None
 
 
 @dataclass(frozen=True)

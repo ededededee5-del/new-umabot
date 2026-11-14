@@ -1,0 +1,77 @@
+"""What every flow shares: the per-turn scratch, the context a flow is handed, and the pause helpers.
+
+A flow is stateless between calls; what it must remember within a turn lives in `TurnScratch`, what it must remember
+across turns in the `MemoryStore`. A flow never guesses: when the screen isn't what it expects it calls `pause`.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import NoReturn, Protocol
+
+from umabot.core.config import CareerConfig
+from umabot.core.state import FacilityRead, TurnState
+from umabot.navigation.graph import ScreenGraph, Tap
+from umabot.navigation.navigator import Observation, PauseRequested
+from umabot.policy.decisions import DecisionLog
+from umabot.policy.memory import MemoryStore
+from umabot.policy.readers import CareerReaders
+from umabot.policy.scenarios.base import ScenarioPolicy
+from umabot.policy.trainees.plan import TraineePlan
+from umabot.policy.types import TurnDecision
+from umabot.supervisor.bot import BotContext, Step
+from umabot.telemetry.anomaly import save_anomaly
+
+
+@dataclass
+class TurnScratch:
+    """What the flows know about the turn in progress; a new one starts whenever the turn changes."""
+
+    turn: int
+    state: TurnState | None = None
+    scans: dict[str, FacilityRead] = field(default_factory=dict)
+    decision: TurnDecision | None = None
+    failures: Counter[str] = field(default_factory=Counter)  # recoveries per edge this turn
+    race_entered: bool = False
+    fan_checked: bool = False
+    no_recreation: bool = False
+
+
+@dataclass
+class FlowContext:
+    ctx: BotContext
+    store: MemoryStore
+    scratch: TurnScratch
+    readers: CareerReaders
+    decisions: DecisionLog
+    plan: TraineePlan
+    scenario: ScenarioPolicy
+    cfg: CareerConfig
+    graph: ScreenGraph
+    run_dir: Path
+    log: Callable[[str], None]
+
+
+class Flow(Protocol):
+    def step(self, obs: Observation, fx: FlowContext) -> Step: ...
+
+
+def pause_at(run_dir: Path, obs: Observation, reason: str) -> NoReturn:
+    """Save the frame and stop: the bot pauses, notifies the owner and exits."""
+    raise PauseRequested(reason, save_anomaly(run_dir, obs.frame, "policy"))
+
+
+def pause(fx: FlowContext, obs: Observation, reason: str) -> NoReturn:
+    pause_at(fx.run_dir, obs, reason)
+
+
+def first_present(fx: FlowContext, obs: Observation, edge_ids: Sequence[str]) -> str:
+    """The first of these graph edges whose tapped template is on the frame; none -> pause."""
+    for edge_id in edge_ids:
+        action = fx.graph.edge(edge_id).action
+        if isinstance(action, Tap) and action.template is not None and fx.readers.has(obs.frame, action.template):
+            return edge_id
+    pause(fx, obs, f"none of {', '.join(edge_ids)} is on screen")
