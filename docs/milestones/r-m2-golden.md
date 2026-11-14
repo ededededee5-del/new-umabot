@@ -49,7 +49,13 @@ A frame is labelled with a screen only when that screen is drawn and still: its 
 are all in place. A frame caught while the screen draws in or out is `transition`: fades, slides, a header or banner
 not drawn yet, a button fading in, a text box greyed while a choice panel arrives or between two lines, a tap ripple
 over the button just tapped, "Lvl UP!" splashes. A screen that is drawn and still but not catalogued yet (Inspiration
-intro, Inspiration "GO!", Race Recommendations) is `unknown`. The bot never acts on `transition` or `unknown`; it
+"GO!", Race Recommendations) is `unknown`. Event lines follow the tap the game waits for (settled after round 5, see
+"Event-frame convention and fixes after round 5"): a still, opaque text box with its line drawn and the advance arrow
+under its right end is `event_dialogue` whatever the Career header, event banner or its label are doing (they fade in
+over the first line; an Inspiration's chrome hides before its statue line); the Lessons screen's TECHNIQUE/SONG LEARNED
+splashes (no arrow; back to Lessons by themselves), a splash or pop still moving, text still typing, and a dimmed scene
+with a greyed box are `transition`. A splash fully drawn and still over an event's effects line is `event_dialogue`,
+like the effects line without it. The bot never acts on `transition` or `unknown`; it
 waits for the next frame or, after a timeout, recovers (M3). After round 1, 11 golden-b frames (now dev) were brought
 in line with this convention (listed at the end of `datasets/golden-b/screen_corrections.txt`): 10 to `transition`, 1
 to `unknown`. dev-a already followed it.
@@ -321,3 +327,96 @@ Every target is met except screens.
 No refusal or misread here can make the bot act wrongly: it waits on `unknown`, and the dialog is one the registry would cancel. The gap is a labelling convention to settle on dev, then a round 6 on a new golden session.
 
 golden-f is now dev.
+
+## Event-frame convention and fixes after round 5 (dev only)
+
+Made on dev (dev-a, golden-b, golden-c, dev-d, golden-d, golden-e, golden-f; 3,264 labelled frames) in a worktree.
+golden-g (the round-6 golden session) and dev-m3 (recorded today, not labelled) were not opened, labelled or benched;
+every script named its sessions. Ruling in the M2 ledger.
+
+**The convention, decided by what the bot does.** The bot taps to advance text only on a still `event_dialogue` and
+waits on `transition` and `unknown`. The game's own cue that a line waits for its tap is the **advance arrow**, the
+green or orange triangle under the text box's right end, drawn once the line is fully shown. So:
+
+- A still, opaque text box with its line drawn and the arrow is `event_dialogue`, whatever the Career header, the event
+  banner or its type label are doing. They fade in over the first line, and the line already takes the tap. Examples:
+  - pre-race events: golden-f 98ce0a ("Before the Tenno Sho (Spring)", no header, banner without its label); golden-e
+    d7023a (the label faded); golden-f 947c5f (the Race List header still ghosted, banner empty);
+  - the practice-review line after training: golden-e 06ad31 and golden-c e9501c (no header, no banner; the next line
+    shows the header);
+  - the Inspiration statue line, whose chrome hides before the GO! screen: golden-b 43f8e5, golden-c eb0725, golden-e
+    e3a5f2, golden-f e59198.
+
+  Waiting on these would leave the bot stuck until the M3 timeout whenever the chrome rests that way.
+- `transition`:
+  - the Lessons screen's TECHNIQUE/SONG LEARNED splashes (golden-e febd44). Their result box has no arrow, all 32 on dev
+    went back to Lessons 1.0-2.5 s later, and r-m2-data.md records them going on by themselves;
+  - a dimmed scene with a greyed box after a choice (golden-f ed8c85);
+  - text still typing (golden-b 7cbd92);
+  - a splash, pop or sparkle still moving (golden-b 8d34d3, golden-c 188765 and 4357f6).
+- A splash fully drawn and still over an event's effects line is `event_dialogue`, like the effects line without it:
+  golden-b 7e62b1 (HINT Lvl UP), golden-c a71f7c (INSPIRATION COMPLETE), golden-e 5831b1 (TRAINING Lvl UP). Effects
+  lines ("Speed went up by 2.") carry no arrow; they have been `event_dialogue` in every session.
+- Not an event frame: golden-b be2918 is the GOAL COMPLETE splash fading (it only shared one anchor score with
+  d7023a). It stays `transition`.
+
+**Relabels.** Each was made with append-only `Dataset.label` and is listed with its reason in the session's
+`screen_corrections.txt`:
+
+| Session | Frames | To |
+|---|---|---|
+| dev-a | 3918b3 | `event_dialogue` |
+| dev-d | 35f8a2, 3d3207 | `event_dialogue` |
+| golden-b | 43f8e5, 7e62b1 | `event_dialogue` |
+| golden-c | 558532, 036a9b, e9501c, eb0725, a71f7c | `event_dialogue` |
+| golden-d | f838e6 | `event_dialogue` |
+| golden-e | e3a5f2 | `event_dialogue` |
+| golden-e | febd44 | `transition` |
+| golden-f | e59198 | `event_dialogue` |
+| golden-f | ed8c85 | `transition` |
+| golden-f | 42633c | `dialog` |
+
+That is 16 in all: 13 to `event_dialogue`, 2 to `transition`, 1 to `dialog`. golden-f 42633c, the landscape "skip the
+concert?" confirm, is whole and still in the frame with Cancel and OK. That makes it a modal with Cancel, so `dialog`,
+which the classifier already called it.
+
+Five disputed golden-d/e/f frames keep their `event_dialogue` label: 98ce0a, 947c5f, d7023a, 06ad31, and fd9121, the
+Grand Concert finale's effects box (still, with its song title).
+
+**Classifier.** A new colour feature, `advance_arrow`:
+- It takes the bright green or orange blob under the box's right end and opens it, which drops the box's thin coloured
+  border.
+- It scores the blob by its overlap (IoU) with the downward triangle of its bounding box, and gives 0 if no blob of
+  arrow size sits there.
+- A bright fill separates the arrow from grass of the same hue (d7023a).
+
+The new rule `event_dialogue: need [dialogue_box, advance_arrow]` sits after the other event rules, with threshold 0.6.
+On dev the feature scores 0.68-0.84 on the arrows of 159 event_dialogue frames. On every frame of every other screen it
+scores 0, except one Home frame (0.48).
+
+Tests:
+- four arrow lines are `event_dialogue`; with the arrow painted out they are `unknown`;
+- the two settled transition looks stay `unknown`;
+- no other screen's fixture shows an arrow;
+- the two older "banner label painted out" tests now paint the arrow out too.
+
+Dev screens (the bench's scoring, run over the seven named sessions):
+
+| | Base code, old labels | Base code, new labels | This branch |
+|---|---|---|---|
+| Screens | 2,339 / 2,347 (99.66 %) | 2,342 / 2,356 (99.41 %) | **2,355 / 2,356 (99.96 %)** |
+| Transition frames called a screen | 234 of 917 | 230 of 908 | **230 of 908** |
+
+- The new rule changed the screen of 13 frames, all now labelled `event_dialogue`. It changed no transition frame's
+  screen.
+- The drop from 234 to 230 comes from relabels: 3918b3, 35f8a2, 7e62b1 and a71f7c were already called
+  `event_dialogue`.
+- golden-f alone: 331/336 before, 335/336 now.
+
+**Left:**
+- golden-f fd9121 is refused (`unknown`). It is the only dev example of the finale's effects box, and it has no header,
+  banner or arrow. The look-alike dev-d frames of the same moment have pops moving and are `transition`. No anchor is
+  safe from one frame.
+- The Lessons splash ruling rests on timing and the dev-a note. If a live M3 run ever waits on one for its whole
+  timeout, the label and the rule are wrong.
+- golden-g measures round 6.
