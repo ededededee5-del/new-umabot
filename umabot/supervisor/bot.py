@@ -172,6 +172,13 @@ class TourPolicy:
         self._i = 0
         self._sent: str | None = None  # the dialog edge just sent: the next look decides its Cancel
 
+    def locked(self, target: Screen) -> None:
+        """The way to this stop is padlocked (Races before Make Debut, lessons before turn 5): skip it this round."""
+        item = self._plan[self._i] if self._i < len(self._plan) else None
+        if isinstance(item, Go) and item.target is target:
+            self._i += 2  # the stop and the way back to the turn screen
+        self.log(f"tour: {target.value} is locked; skipped this round")
+
     def next(self, obs: Observation, ctx: BotContext) -> Step:
         while True:
             if self._i >= len(self._plan):
@@ -413,9 +420,7 @@ class Bot:
             self._hold(step.seconds)
             return None
         if isinstance(step, Go):
-            target = step.target
-            self._check_way(obs, target)
-            return self._arrived(self._safely(lambda: self.nav.go(target)))
+            return self._go(step.target, obs)
         if isinstance(step, Do):
             return self._do(step.edge_id)
         if isinstance(step, Confirm):
@@ -423,6 +428,22 @@ class Bot:
         if isinstance(step, Cancel):
             return self._cancel(obs)
         assert_never(step)
+
+    def _go(self, target: Screen, obs: Observation) -> Observation | None:
+        """A Go. A padlocked button on the way is the game's rule, not a fault: a policy with `locked(target)` is told
+        and decides again on a fresh look; any other policy gets recovery's answer (a pause)."""
+        self._check_way(obs, target)
+        try:
+            return self._arrived(self.nav.go(target))
+        except NavError as e:
+            locked = getattr(self.policy, "locked", None)
+            if e.kind == "locked" and callable(locked):
+                self.log(f"bot: {e}; the policy is told")
+                locked(target)
+                return None
+            return self._recover(e)
+        except GameUnavailable as e:
+            return self._recover(e)
 
     def _arrived(self, obs: Observation) -> Observation:
         self.log(f"bot: on {_where(obs)}")

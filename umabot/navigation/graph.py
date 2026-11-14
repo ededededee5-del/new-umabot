@@ -31,7 +31,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 from umabot.core.geometry import REF_H, REF_W
 from umabot.perception.classify.screens import Screen
 
-GUARDS = frozenset({"facility_selected", "facility_not_selected", "infirmary_active", "career_in_progress"})
+GUARDS = frozenset({"facility_selected", "facility_not_selected", "infirmary_active", "career_in_progress", "unlocked"})
 REGISTRY_SCREENS = frozenset({Screen.DIALOG, Screen.POPUP, Screen.CARAT_DIALOG})
 LABEL_ONLY = frozenset({Screen.TRANSITION, Screen.UNKNOWN})
 MAX_TIMEOUT_S = {"tap": 30.0, "back": 30.0, "wait": 120.0}  # seconds (plan M3, call 14)
@@ -186,6 +186,8 @@ def _edge(raw: object, templates: Collection[str] | None) -> Edge:
             raise GraphError(f"edge {eid}: change_region {edge.change_region} is outside the {REF_W}x{REF_H} frame")
     if edge.guard is not None and edge.guard not in GUARDS:
         raise GraphError(f"edge {eid}: unknown guard {edge.guard!r} (known: {sorted(GUARDS)})")
+    if edge.guard == "unlocked" and (edge.arg is None or (templates is not None and edge.arg not in templates)):
+        raise GraphError(f"edge {eid}: guard unlocked needs arg naming its padlock template, got {edge.arg!r}")
     if edge.commit and kind != "tap":
         raise GraphError(f"edge {eid}: a commit edge must be a tap (a {kind} can't commit anything)")
     if edge.confirm and kind != "tap":

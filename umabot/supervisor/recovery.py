@@ -90,7 +90,9 @@ FIRST_RUNG: dict[NavErrorKind, Rung] = {
     "frozen": Rung.RESTART,
     "black": Rung.RESTART,
     "error_dialog": Rung.RESTART,
-    "no_career": Rung.PAUSE,  # nothing to recover: Home shows no career to continue; starting one is the owner's
+    "no_career": Rung.PAUSE,
+    "locked": Rung.PAUSE,  # a padlocked button: the bot asks its policy first (Bot._go); only a policy that can't
+    # do without it gets here  # nothing to recover: Home shows no career to continue; starting one is the owner's
 }
 REFUSALS_ON_HOME = frozenset({"no_target", "no_path"})  # refusals only when raised on the turn screen itself
 

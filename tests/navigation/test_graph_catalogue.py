@@ -230,3 +230,10 @@ def test_advance_event_watches_the_text_box() -> None:
     x, y, w, h = edge.change_region
     tap = edge.action.at if isinstance(edge.action, Tap) else None
     assert tap is not None and x <= tap[0] <= x + w and y <= tap[1] <= y + h  # the tap lands in the box it watches
+
+
+def test_race_and_lesson_buttons_check_for_their_padlock() -> None:
+    # Live 2026-11-13: a locked button ignores taps; without the guard the bot read that as a hung game.
+    for edge_id, lock in (("open_races", "lock_races"), ("open_lessons", "lock_lessons")):
+        edge = GRAPH.edge(edge_id)
+        assert (edge.guard, edge.arg) == ("unlocked", lock), edge_id

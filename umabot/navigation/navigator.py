@@ -68,6 +68,7 @@ NavErrorKind = Literal[
     "unregistered_dialog",
     "error_dialog",
     "no_career",
+    "locked",
 ]
 
 NO_BACK = frozenset({Screen.CAREER_TURN, Screen.HOME})  # Escape there may open the quit prompt (call 2)
@@ -571,6 +572,13 @@ class Navigator:
             names = [n for n in GREYED_INFIRMARY if n in self.lib.meta]
             if not names or any(self.lib.find(obs.frame.image, n) is not None for n in names):
                 raise self._fail("guard", obs, f"edge {edge.id}: the Infirmary button is not active", save=False)
+            return None
+        if g == "unlocked":
+            # A padlocked button (Races before Make Debut, Grand Concert lessons before turn 5) ignores taps; tapping
+            # it looked like a hung game and recovery restarted it (live 2026-11-13). "locked" is a refusal.
+            assert edge.arg is not None  # the graph checks it
+            if self.lib.find(obs.frame.image, edge.arg) is not None:
+                raise self._fail("locked", obs, f"edge {edge.id}: the button is locked ({edge.arg})", save=False)
             return None
         if g == "career_in_progress":
             # Home's plain CAREER button (no trainee, no date bubble) means no career is in progress: nothing to

@@ -81,6 +81,13 @@ EXTRA_EDGES = """
     to: [continue_career]
     timeout_s: 15
     guard: career_in_progress
+  - id: open_races
+    from: career_turn
+    tap: {template: races_button}
+    to: [skill_list]
+    timeout_s: 15
+    guard: unlocked
+    arg: lock_races
   - id: buy_skill
     from: skill_list
     tap: {at: [700, 990]}
@@ -588,6 +595,26 @@ def test_a_still_page_with_breathing_characters_is_no_effect(tmp_path: Path) -> 
     with pytest.raises(NavError) as e:
         r.nav.run("advance_event")
     assert e.value.kind == "no_effect"
+
+
+LOCKED = {"turn_locked": image("screens/career_turn/dev-m3-turn-locked.png")}
+
+
+def test_a_locked_button_is_refused_without_a_tap(tmp_path: Path) -> None:
+    # Live 2026-11-13: before Make Debut the Races button wears a padlock and ignores taps; the tour tapped it 4 times
+    # and recovery restarted the game. A padlock is "locked", not a hung game.
+    r = rig(tmp_path, "turn_locked", extra=LOCKED, screens={"turn_locked": Screen.CAREER_TURN})
+    with pytest.raises(NavError) as e:
+        r.nav.run("open_races")
+    assert e.value.kind == "locked" and no_input(r.dev)
+
+
+def test_an_unlocked_button_is_tapped(tmp_path: Path) -> None:
+    unlocked = {"turn_u": image("screens/career_turn/dev-a-c8d96249393a.png")}  # post-debut: Races is live
+    r = rig(
+        tmp_path, "turn_u", {("turn_u", "open_races"): "skills"}, extra=unlocked, screens={"turn_u": Screen.CAREER_TURN}
+    )
+    assert r.nav.run("open_races").screen is Screen.SKILL_LIST and len(r.dev.clicks) == 1
 
 
 def test_infirmary_guard_refuses_a_greyed_button(tmp_path: Path) -> None:

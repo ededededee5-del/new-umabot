@@ -325,6 +325,16 @@ box = [650, 918, 120, 32]  # bubble), from tests/fixtures/screens/home/dev-m3-ho
 threshold = 0.85  # dev: idle Home 0.996-1.0 (dev-d after a career ended, dev-m3); every other frame <= 0.48
 search = [580, 880, 280, 90]
 
+[lock_races]  # the padlock on the turn screen's Races button before Make Debut, from tests/fixtures/screens/career_turn/
+box = [706, 909, 20, 23]  # dev-m3-turn-locked.png (live 2026-11-13). Dev turn screens: locked 0.8-1.0 (66), else <= 0.5 (284)
+threshold = 0.7
+search = [690, 895, 60, 55]
+
+[lock_lessons]  # the same padlock on the Grand Concert "?" button before lessons open (turn 5); same image as lock_races
+box = [567, 909, 20, 23]  # dev turn screens: locked 0.8-0.9 (23), else <= 0.5 (327)
+threshold = 0.7
+search = [550, 895, 60, 55]
+
 [resume_button]  # "Resume" on the Continue Career dialog, from dev-a frame 53a00961f304
 box = [645, 761, 86, 28]
 threshold = 0.85  # dev: 1.0 when still (2/4; the other 2 have Resume pressed: 0.47-0.58); every other frame <= 0.56

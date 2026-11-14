@@ -57,11 +57,15 @@ edges:
     tap: {template: races_button}
     to: [race_list]
     timeout_s: 15
+    guard: unlocked  # a padlock on the button: refused as locked, never tapped (live 2026-11-13)
+    arg: lock_races
   - id: open_lessons
     from: career_turn
     tap: {template: lessons_button}
     to: [lessons]
     timeout_s: 15
+    guard: unlocked  # a padlock on the button: refused as locked, never tapped (live 2026-11-13)
+    arg: lock_lessons
   - id: open_menu
     from: career_turn
     tap: {template: menu_button}

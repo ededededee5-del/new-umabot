@@ -72,9 +72,11 @@ edges:
      confirm: true, guard: facility_selected}
   - {id: open_skills, from: career_turn, tap: {at: [756, 856]}, to: [skill_list], timeout_s: 15}
   - {id: back_skills, from: skill_list, back: {}, to: [career_turn], timeout_s: 15}
-  - {id: open_races, from: career_turn, tap: {at: [761, 978]}, to: [race_list], timeout_s: 15}
+  - {id: open_races, from: career_turn, tap: {at: [761, 978]}, to: [race_list], timeout_s: 15,
+     guard: unlocked, arg: lock_races}
   - {id: back_races, from: race_list, back: {}, to: [career_turn], timeout_s: 15}
-  - {id: open_lessons, from: career_turn, tap: {at: [623, 974]}, to: [lessons], timeout_s: 15}
+  - {id: open_lessons, from: career_turn, tap: {at: [623, 974]}, to: [lessons], timeout_s: 15,
+     guard: unlocked, arg: lock_lessons}
   - {id: back_lessons, from: lessons, back: {}, to: [career_turn], timeout_s: 15}
   - {id: rest, from: career_turn, tap: {at: [343, 856]}, to: [dialog], timeout_s: 15, opens: rest_confirm}
   - {id: recreation, from: career_turn, tap: {at: [450, 856]}, to: [dialog], timeout_s: 15, opens: recreation_confirm}
@@ -131,7 +133,9 @@ def unticked(rel: str) -> np.ndarray:
 
 @cache
 def states() -> dict[str, np.ndarray]:
-    turn = image("screens/career_turn/fs-20261112-195119-792.png")
+    # A post-debut turn (dev-a turn 14): every button live. The M1 fixtures are all before Make Debut, with Races
+    # padlocked, which the open_races guard now refuses (live 2026-11-13).
+    turn = image("screens/career_turn/dev-a-c8d96249393a.png")
     loading = image("screens/loading/dev-a-46e9ab28d5f6.png")
     return {
         "turn": turn,
@@ -140,6 +144,8 @@ def states() -> dict[str, np.ndarray]:
         "turn12": turn.copy(),  # a turn screen that reads 12
         "turn10": turn.copy(),  # a turn screen that reads 10
         "raceday": image("screens/race_day/dev-a-015a79d9a230.png"),
+        "turn_locked": image("screens/career_turn/dev-m3-turn-locked.png"),  # Races and lessons padlocked
+        "turn_m1": image("screens/career_turn/fs-20261112-195119-792.png"),  # the M1 turn fixture (reads turn 8)
         "turnx": turn.copy(),  # a turn screen whose turn can't be read
         "training": image("screens/training_preview/fs-20261112-195143-760.png"),
         "skills": image("screens/skill_list/fs-20261112-195157-368.png"),
@@ -167,6 +173,7 @@ SCREENS = {
     "turn12": Screen.CAREER_TURN,
     "turn10": Screen.CAREER_TURN,
     "raceday": Screen.RACE_DAY,
+    "turn_locked": Screen.CAREER_TURN,
     "turnx": Screen.CAREER_TURN,
     "training": Screen.TRAINING_PREVIEW,
     "skills": Screen.SKILL_LIST,
@@ -190,7 +197,7 @@ DIALOGS = {
     "carat": "carat",
     "session": "session_error",
 }
-TURNS = {"turn": 8, "turn9": 9, "turn5": 5, "turn12": 12, "turn10": 10}
+TURNS = {"turn": 8, "turn9": 9, "turn5": 5, "turn12": 12, "turn10": 10, "turn_locked": 1}
 MOVES: dict[tuple[str, str], str] = {
     ("turn", "open_training"): "training",
     ("training", "back_training"): "turn",
@@ -817,6 +824,24 @@ def test_a_restart_two_turns_on_without_a_race_day_still_pauses(tmp_path: Path) 
     assert b.pause_reason is not None and "turn mismatch" in b.pause_reason
 
 
+def test_tour_skips_a_locked_stop_without_recovery(tmp_path: Path) -> None:
+    # Live 2026-11-13: before Make Debut, Races and the Grand Concert lessons button are padlocked. The tour skips
+    # them (logged) instead of tapping a dead button until recovery restarts the game.
+    moves = {
+        ("turn_locked", "open_training"): "training",
+        ("training", "back_training"): "turn_locked",
+        ("turn_locked", "open_skills"): "skills",
+        ("skills", "back_skills"): "turn_locked",
+    }
+    r = rig(tmp_path, "turn_locked", moves)
+    logs: list[str] = []
+    b = r.bot(TourPolicy(dialogs=(), rounds=1, log=logs.append))
+    assert b.run(resume=False) == ExitCode.OK, b.pause_reason
+    assert r.dev.labels == ["open_training", "back_training", "open_skills", "back_skills"]
+    assert r.db.events("restart") == [] and r.db.events("recovery") == []
+    assert any("race_list is locked" in s for s in logs) and any("lessons is locked" in s for s in logs)
+
+
 def test_fault_not_fired_while_recovering(tmp_path: Path) -> None:
     # A close every 4 s falls due while the game boots after the previous one (a boot takes ~8 s). It waits for the
     # recovery to end: a close inside the boot would fail that restart ("closed again while booting"). The second
@@ -897,7 +922,7 @@ def test_real_perception_turn_that_fails_its_checks_is_unsure(monkeypatch: pytes
 @pytest.mark.slow
 def test_real_perception_reads_the_turn_and_names_the_dialog() -> None:
     p = real_perception(UmabotConfig(), LIB, REG, Ocr())
-    assert p.turn(frame_of("turn")) == 8
+    assert p.turn(frame_of("turn_m1")) == 8
     rest = frame_of("rest")
     spec = p.identify(rest, p.classify(rest))
     assert spec is not None and spec.id == "rest_confirm"
