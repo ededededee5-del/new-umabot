@@ -509,7 +509,12 @@ class Bot:
                 self.log(f"bot: turn {self.turn}: {edge_id} intended")
         try:
             out = self.nav.run(edge_id)
-        except (NavError, GameUnavailable) as e:
+        except NavError as e:
+            if e.unsent and e.obs is not None:  # the screen moved on before the input: look again, nothing to recover
+                self.log(f"bot: {edge_id} not sent: the screen is already {_where(e.obs)}")
+                return e.obs
+            return self._recover(e, edge_id)
+        except GameUnavailable as e:
             return self._recover(e, edge_id)
         self.log(f"bot: {edge_id} arrived on {_where(out)}")
         if edge.commit:

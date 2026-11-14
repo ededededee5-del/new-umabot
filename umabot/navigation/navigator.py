@@ -115,6 +115,9 @@ class NavError(Exception):
         self.obs = obs
         self.detail = detail
         self.frame = frame
+        # Nothing was sent: the edge's screen had already moved on to another known one before its input (live
+        # 2026-11-14, Skip x2 jumping an event to its choices). The caller may just decide again on `obs`.
+        self.unsent = False
 
 
 class CaratPause(StopRequested):
@@ -487,7 +490,9 @@ class Navigator:
         while True:
             if obs.dialog is not None or obs.screen != edge.src:
                 where = obs.dialog.id if obs.dialog is not None else obs.screen.value
-                raise self._fail("no_path", obs, f"edge {edge.id} starts on {edge.src.value}, not {where}", save=False)
+                err = self._fail("no_path", obs, f"edge {edge.id} starts on {edge.src.value}, not {where}", save=False)
+                err.unsent = sent == 0 and obs.dialog is None and self._known(obs.guess)
+                raise err
             target = self._target(edge, obs)
             pre = self._thumb(obs.frame.image)
             pre_region = region_thumb(obs.frame.image, edge.change_region) if edge.change_region else None

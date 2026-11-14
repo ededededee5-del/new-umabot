@@ -1155,3 +1155,12 @@ def test_back_at_most_twice_without_a_known_screen(tmp_path: Path) -> None:
     r.dev.force("odd")
     r.nav.back("b3")
     assert [lb for _, lb in r.dev.keys] == ["b0", "b1", "b3"]
+
+
+def test_a_screen_that_moved_on_before_the_input_is_marked_unsent(tmp_path: Path) -> None:
+    # live 2026-11-14: with Skip x2 the event jumped to its choices between the bot's look and advance_event
+    r = rig(tmp_path, "choice", {("choice", "advance_event"): "turn"})
+    with pytest.raises(NavError, match="no_path") as e:
+        r.nav.run("advance_event")
+    assert e.value.unsent and e.value.obs is not None and e.value.obs.screen is Screen.EVENT_CHOICE
+    assert no_input(r.dev)

@@ -1012,3 +1012,14 @@ def test_bot_recovered_names_edge(tmp_path: Path) -> None:
     recovered = [c.recovered for _, _, c in policy.seen]
     assert recovered[0] is None and (recovered[1] or "").endswith(":recreation")
     assert all(x is None for x in recovered[2:])  # said once: only for the step that ended in recovery
+
+
+def test_an_edge_whose_screen_moved_on_is_decided_again_not_recovered(tmp_path: Path) -> None:
+    # live 2026-11-14: advance_event met the event's choices (Skip x2 jumped there); recovery restarted the game and
+    # the second time paused the run. Nothing was sent, so the policy just looks again.
+    r = rig(tmp_path, "choice")
+    policy = Scripted([Do("back_training")])  # an edge from another screen (this rig's graph has no event edges)
+    assert r.bot(policy).run(resume=False) == ExitCode.OK
+    assert r.dev.clicks == [] and r.dev.keys == []
+    assert [s for s, _, _ in policy.seen] == [Screen.EVENT_CHOICE, Screen.EVENT_CHOICE]
+    assert policy.seen[1][2].recovered is None
