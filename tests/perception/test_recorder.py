@@ -4,7 +4,7 @@ import numpy as np
 
 from umabot.core.geometry import Rect, Viewport
 from umabot.device.fake import FakeDevice
-from umabot.device.port import Frame
+from umabot.device.port import Frame, GameUnavailable
 from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.perception.dataset import Dataset
 from umabot.perception.recorder import Recorder
@@ -112,3 +112,49 @@ def test_frame_type_is_passed_to_classifier(tmp_path: Path) -> None:
     clock.now = 1.0
     rec.step()
     assert isinstance(seen[0], Frame)
+
+
+class GoneThenBack:
+    """A device whose game closed: frames raise until `reconnect` is called (a relaunched game is a new window)."""
+
+    def __init__(self, frames: list[np.ndarray]) -> None:
+        self.inner = FakeDevice(frames, VP)
+        self.connected = False
+        self.reconnects = 0
+
+    def frame(self) -> Frame:
+        if not self.connected:
+            raise GameUnavailable("the game window is gone")
+        return self.inner.frame()
+
+    def reconnect(self) -> None:
+        self.reconnects += 1
+        if self.reconnects >= 2:  # the first try: no window yet
+            self.connected = True
+        else:
+            raise GameUnavailable("no game window yet")
+
+
+def test_recording_carries_on_after_the_game_restarts(tmp_path: Path) -> None:
+    # Live 2026-11-13: after a game restart the recorder sat "waiting for the game" for the rest of the session: its
+    # capture was bound to the old window. It now reconnects, as the bot does.
+    dev = GoneThenBack([img(i * 40) for i in range(4)])
+    clock = Clock()
+    rec = Recorder(
+        dev,  # type: ignore[arg-type]
+        Dataset(tmp_path),
+        session="dev-a",
+        split="dev",
+        classify_fn=guess(Screen.CAREER_TURN, 0.8),
+        clock=clock,
+        sleep=lambda s: None,
+        reconnect=dev.reconnect,
+    )
+    n = {"i": 0}
+
+    def stop() -> bool:
+        n["i"] += 1
+        clock.now += 1.0
+        return n["i"] > 8
+
+    assert rec.run(minutes=10, stop=stop) >= 1 and dev.reconnects == 2

@@ -29,6 +29,7 @@ class Recorder:
         min_change: float = 2.0,  # mean absolute thumbnail difference (0..255) that counts as a new screen
         min_interval_s: float = 0.4,  # seconds between saved frames
         log: Callable[[str], None] = lambda s: None,
+        reconnect: Callable[[], None] | None = None,  # re-opens capture on a relaunched game; GameUnavailable = not yet
     ) -> None:
         self.device = device
         self.dataset = dataset
@@ -40,6 +41,7 @@ class Recorder:
         self.min_change = min_change
         self.min_interval_s = min_interval_s
         self.log = log
+        self.reconnect = reconnect
         self._last_thumb: np.ndarray | None = None
         self._last_saved = float("-inf")
 
@@ -68,6 +70,17 @@ class Recorder:
             self.log(f"saved {rec.id} {g.screen.value} ({g.confidence:.2f}){' queued' if queue else ''}")
         return rec
 
+    def _try_reconnect(self) -> None:
+        """A restarted game is a new window: capture it again (live 2026-11-13: the recorder stayed on the old one)."""
+        if self.reconnect is None:
+            return
+        try:
+            self.reconnect()
+            self._last_thumb = None  # whatever the new window shows is a change
+            self.log("reconnected to the game")
+        except GameUnavailable as e:
+            self.log(f"no game to reconnect to yet: {e}")
+
     def run(self, minutes: float, stop: Callable[[], bool]) -> int:
         end = self.clock() + minutes * 60
         saved = 0
@@ -78,5 +91,6 @@ class Recorder:
             except GameUnavailable as e:
                 self.log(f"waiting for the game: {e}")
                 self.sleep(1.0)
+                self._try_reconnect()
             self.sleep(0.05)
         return saved

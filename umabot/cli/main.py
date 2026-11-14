@@ -691,7 +691,9 @@ def record(
     ds = Dataset(DATASETS_DIR_OVERRIDE or ROOT / "datasets")
     s = _session(cfg, live=False)
     try:
-        rec = Recorder(s.device, ds, session, split, lambda f: classify(f, lib, rules), log=typer.echo)
+        rec = Recorder(
+            s.device, ds, session, split, lambda f: classify(f, lib, rules), log=typer.echo, reconnect=s.reconnect
+        )
         n = rec.run(minutes, stop=s.stopped)
     except ValueError as e:
         typer.echo(str(e))
