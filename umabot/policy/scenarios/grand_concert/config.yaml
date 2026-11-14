@@ -12,6 +12,18 @@ scorer:
     senior_1: 100
     senior_2: 120
     finale: 0
+  goal_ready:         # Stamina/Speed/Power floors for the placing goal races ahead (value/goal_ready.py). Old UmaBot
+                      # Grand Concert tuning (uma_ref/own/umabot @ 68f5fb9, data/rank_weights_grand_concert.json;
+                      # escalate from rules_base.py). Weights are extra stat points per point short; the decider
+                      # values them at the rating those points add.
+    stamina_weight: 1.3501  # stat points per Stamina point below the floor
+    stamina_turns: 23       # turns; look this far ahead; the need ramps from half to all of it on race day
+    stamina_margin: 1.0331  # aim this far above the fitted need (it is an estimate)
+    speed_weight: 2.0       # the same push for Speed (CAREER_STAT_NEED)
+    power_weight: 2.0       # ... and Power
+    stat_turns: 20          # turns; the Speed/Power window and ramp length
+    stat_margin: 1.05       # margin above the Speed/Power table
+    escalate: 5.0           # weight x (1 + this x the share of the floor still missing); 3 lost to Wit live 11-08
 gates:
   failure_max: 40            # percent; GC-TRAIN-10 removes a training at or above this
   failure_ratio: 2.0         # GC-TRAIN-10 removes a training whose stat gains sum to less than ratio x failure percent

@@ -11,6 +11,7 @@ from umabot.core.state import FacilityRead, TurnState
 from umabot.policy.events.chooser import EventOverride, EventWeights
 from umabot.policy.memory import CareerMemory
 from umabot.policy.types import Candidate, Removed, TurnDecision
+from umabot.policy.value.goal_ready import GoalReadyWeights
 
 
 class ScenarioState(BaseModel):
@@ -38,6 +39,9 @@ class ScorerWeights(Protocol):
 
     @property
     def tie_margin(self) -> float: ...  # rating points; closer candidates are a tie
+
+    @property
+    def goal_ready(self) -> GoalReadyWeights: ...  # the goal-ready training floors
 
 
 class RaceWeights(Protocol):

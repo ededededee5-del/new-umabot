@@ -16,12 +16,26 @@ class _Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+class GoalReadyConfig(_Frozen):
+    """The goal-ready training floors (umabot/policy/value/goal_ready.py)."""
+
+    stamina_weight: float = Field(ge=0)
+    stamina_turns: int = Field(ge=1, le=72)
+    stamina_margin: float = Field(gt=0)
+    speed_weight: float = Field(ge=0)
+    power_weight: float = Field(ge=0)
+    stat_turns: int = Field(ge=1, le=72)
+    stat_margin: float = Field(gt=0)
+    escalate: float = Field(ge=0)
+
+
 class ScorerConfig(_Frozen):
     sp_rating: float
     fail_cost: float
     halve_above: int
     tie_margin: float
     weak_turn: dict[str, float]
+    goal_ready: GoalReadyConfig
 
 
 class GatesConfig(_Frozen):

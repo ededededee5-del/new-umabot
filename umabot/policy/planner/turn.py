@@ -1,18 +1,21 @@
 """The turn decider (M4 spec 4.3, minimal form of plan Task 9): gates, candidates, filters, score, weak-turn recovery.
 
 The value is the current-stat form (plan ruling 15): the rating gain of the stat points, the skill points, minus the
-failure cost. Projection, bond and Light Hello terms are M4.3. Every number comes from the scenario's config.
+failure cost, plus the goal-ready push (value/goal_ready.py) for Stamina, Speed and Power short of what the placing goal
+races ahead need. Projection, bond and Light Hello terms are M4.3. Every number comes from the scenario's config.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from umabot.core.state import STATS, FacilityRead, TurnState
 from umabot.policy.memory import CareerMemory
 from umabot.policy.scenarios.base import ScenarioPolicy, ScenarioState, ScorerWeights
+from umabot.policy.trainees.goals import GoalRace, goal_races
 from umabot.policy.trainees.plan import TraineePlan
 from umabot.policy.types import Candidate, Removed, TurnDecision
+from umabot.policy.value.goal_ready import GOAL_STATS, floor_for, goal_ready_value, weight_for
 from umabot.policy.value.rating import RatingTables
 
 FACILITIES = ("speed", "stamina", "power", "guts", "wit")
@@ -23,12 +26,18 @@ NO_CANDIDATE_RULE = "M4-NO-CANDIDATE"  # every training removed without a removi
 
 class TurnDecider:
     def __init__(
-        self, scenario: ScenarioPolicy, rating: RatingTables, plan: TraineePlan, weights: ScorerWeights
+        self,
+        scenario: ScenarioPolicy,
+        rating: RatingTables,
+        plan: TraineePlan,
+        weights: ScorerWeights,
+        goals: Sequence[GoalRace] | None = None,
     ) -> None:
         self.scenario = scenario
         self.rating = rating
         self.plan = plan
         self.weights = weights
+        self.goals = tuple(goal_races(plan) if goals is None else goals)  # the plan's goal races unless given
 
     def before_scan(self, state: TurnState, st: ScenarioState, memory: CareerMemory) -> TurnDecision | None:
         """Gates that need no training scan (an active Infirmary, a bad mood)."""
@@ -47,10 +56,26 @@ class TurnDecider:
             eff = full + (g - full) // 2  # what the game adds: half of the part above it
             after = min(p + eff, state.caps[s])
             terms[f"stat:{s}"] = float(self.rating.sst(after) - self.rating.sst(p))
+            push = self._goal_ready(s, state.turn, p, after)
+            if push:
+                terms[f"goal:{s}"] = push
         if read.gains["sp"]:
             terms["sp"] = w.sp_rating * read.gains["sp"]
         terms["fail"] = -w.fail_cost * read.failure
         return terms
+
+    def _goal_ready(self, stat: str, turn: int, cur: int, after: int) -> float:
+        """The goal-ready push for raising `stat` from `cur` to `after`, in rating points. Ruling (the old bot counted
+        stat points, this scorer rating points): the old push in points, times the rating per point of this gain."""
+        if stat not in GOAL_STATS or after <= cur:
+            return 0.0
+        w = self.weights.goal_ready
+        floor = floor_for(stat, turn, self.goals, w)
+        points = goal_ready_value(after - cur, cur, floor, weight_for(stat, w), w.escalate)
+        if not points:
+            return 0.0
+        per_point = (self.rating.sst(after) - self.rating.sst(cur)) / (after - cur)
+        return points * per_point
 
     def decide(
         self, state: TurnState, st: ScenarioState, memory: CareerMemory, reads: Mapping[str, FacilityRead]

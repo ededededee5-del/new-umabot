@@ -1,0 +1,1449 @@
+{
+ "source": "master.mdb race + race_course_set, names from text_data category 32 (tools/export_races.py)",
+ "races": {
+  "A Race Free of Doubt": [
+   2400
+  ],
+  "Aichi Hai": [
+   2000
+  ],
+  "Akamatsu Sho": [
+   1600
+  ],
+  "Akhalteke Stakes": [
+   1600
+  ],
+  "Aldebaran Stakes": [
+   1900
+  ],
+  "All Comers": [
+   2200
+  ],
+  "American JCC": [
+   2200
+  ],
+  "An Inescapable Fear": [
+   2000
+  ],
+  "Andromeda Stakes": [
+   2000
+  ],
+  "Anemone Stakes": [
+   1600
+  ],
+  "Antares Stakes": [
+   1800
+  ],
+  "Aoba Sho": [
+   2400
+  ],
+  "Aoi Stakes": [
+   1200
+  ],
+  "Aquarius Cup Finals": [
+   1600
+  ],
+  "Arima Kinen": [
+   2500
+  ],
+  "Arlington Cup": [
+   1600
+  ],
+  "Artemis Stakes": [
+   1600
+  ],
+  "Asahi Hai F.S.": [
+   1600
+  ],
+  "Asahi Hai Futurity Stakes": [
+   1600
+  ],
+  "Aso Stakes": [
+   1700
+  ],
+  "Aster Sho": [
+   1600
+  ],
+  "Autumn Leaf Stakes": [
+   1200
+  ],
+  "Azuchijo Stakes": [
+   1400
+  ],
+  "Azumakofuji Stakes": [
+   1700
+  ],
+  "BSN Sho": [
+   1800
+  ],
+  "Begonia Sho": [
+   1600
+  ],
+  "Believing in Our Dreams": [
+   2000
+  ],
+  "Betelgeuse Stakes": [
+   1800
+  ],
+  "Brazil Cup": [
+   2100
+  ],
+  "Brilliant Stakes": [
+   2100
+  ],
+  "CBC Sho": [
+   1200
+  ],
+  "Canna Stakes": [
+   1200
+  ],
+  "Capella Stakes": [
+   1200
+  ],
+  "Capital Stakes": [
+   1600
+  ],
+  "Capricorn Cup Finals": [
+   1200
+  ],
+  "Carbuncle Stakes": [
+   1200
+  ],
+  "Carnival Race (Hard)": [
+   1200,
+   1400,
+   1600,
+   1800,
+   2000,
+   2200
+  ],
+  "Cassiopeia Stakes": [
+   1800
+  ],
+  "Cattleya Sho": [
+   1600
+  ],
+  "Centaur Stakes": [
+   1200
+  ],
+  "Challenge Cup": [
+   2000
+  ],
+  "Challenge Race (Extreme)": [
+   1200,
+   1600,
+   2000
+  ],
+  "Challenge Race (Very Hard)": [
+   1200,
+   1600,
+   2000
+  ],
+  "Champions Cup": [
+   1800
+  ],
+  "Champions Meeting Aquarius Cup": [
+   1600
+  ],
+  "Champions Meeting Aquarius Cup Finals": [
+   1600
+  ],
+  "Champions Meeting Capricorn Cup": [
+   1200
+  ],
+  "Champions Meeting Capricorn Cup Finals": [
+   1200
+  ],
+  "Champions Meeting Libra Cup": [
+   1600,
+   3000
+  ],
+  "Champions Meeting Libra Cup Finals": [
+   3000
+  ],
+  "Champions Meeting Sagittarius Cup": [
+   2500
+  ],
+  "Champions Meeting Sagittarius Cup Finals": [
+   2500
+  ],
+  "Champions Meeting Scorpio Cup": [
+   2000,
+   2200
+  ],
+  "Champions Meeting Scorpio Cup Finals": [
+   2000
+  ],
+  "Champions Meeting Virgo Cup": [
+   1600,
+   2000
+  ],
+  "Champions Meeting Virgo Cup Finals": [
+   1600
+  ],
+  "Champions Meeting: Aries Cup": [
+   2000
+  ],
+  "Champions Meeting: Aries Cup Finals": [
+   2000
+  ],
+  "Champions Meeting: Cancer Cup": [
+   1600,
+   2200
+  ],
+  "Champions Meeting: Cancer Cup Finals": [
+   1600,
+   2200
+  ],
+  "Champions Meeting: Gemini Cup": [
+   1600,
+   3200
+  ],
+  "Champions Meeting: Gemini Cup Finals": [
+   1600,
+   3200
+  ],
+  "Champions Meeting: Leo Cup": [
+   1200,
+   2200
+  ],
+  "Champions Meeting: Leo Cup Finals": [
+   1200,
+   2200
+  ],
+  "Champions Meeting: Pisces Cup": [
+   3200
+  ],
+  "Champions Meeting: Pisces Cup Finals": [
+   3200
+  ],
+  "Champions Meeting: Taurus Cup": [
+   2400
+  ],
+  "Champions Meeting: Taurus Cup Finals": [
+   2400
+  ],
+  "Chiba Stakes": [
+   1200
+  ],
+  "Christmas Rose Stakes": [
+   1200
+  ],
+  "Chukyo Junior Stakes": [
+   1600
+  ],
+  "Chukyo Kinen": [
+   1600
+  ],
+  "Chunichi Shimbun Hai": [
+   2000
+  ],
+  "Classic Maiden Race": [
+   1000,
+   1150,
+   1200,
+   1300,
+   1400,
+   1600,
+   1700,
+   1800,
+   2000,
+   2100,
+   2200,
+   2300,
+   2400,
+   2600
+  ],
+  "Clover Sho": [
+   1500
+  ],
+  "Cluster Cup": [
+   1200
+  ],
+  "Copa Republica Argentina": [
+   2500
+  ],
+  "Coral Stakes": [
+   1400
+  ],
+  "Cosmos Sho": [
+   1800
+  ],
+  "Crocus Stakes": [
+   1400
+  ],
+  "Dahlia Sho": [
+   1400
+  ],
+  "Daily Hai Junior Stakes": [
+   1600
+  ],
+  "December Stakes": [
+   1800
+  ],
+  "Diamond Stakes": [
+   3400
+  ],
+  "Diolite Kinen": [
+   2400
+  ],
+  "Elfin Stakes": [
+   1600
+  ],
+  "Elm Stakes": [
+   1700
+  ],
+  "Empress Hai": [
+   2100
+  ],
+  "Enduring Spirit": [
+   2500
+  ],
+  "Enif Stakes": [
+   1400
+  ],
+  "Epsom Cup": [
+   1800
+  ],
+  "Erica Sho": [
+   2000
+  ],
+  "Fairy Stakes": [
+   1600
+  ],
+  "Falcon Stakes": [
+   1400
+  ],
+  "Fantasy Stakes": [
+   1400
+  ],
+  "February Stakes": [
+   1600
+  ],
+  "Fillies' Revue": [
+   1400
+  ],
+  "Flora Stakes": [
+   2000
+  ],
+  "Flower Cup": [
+   1800
+  ],
+  "Fuchu Umamusume Stakes": [
+   1800
+  ],
+  "Fuji Stakes": [
+   1600
+  ],
+  "Fukuryu Stakes": [
+   1800
+  ],
+  "Fukushima Junior Stakes": [
+   1200
+  ],
+  "Fukushima Kinen": [
+   2000
+  ],
+  "Fukushima Mimpo Hai": [
+   2000
+  ],
+  "Fukushima Minyu Cup": [
+   1700
+  ],
+  "Fukushima TV Open": [
+   1200
+  ],
+  "Fukushima Umamusume Stakes": [
+   1800
+  ],
+  "Fuyo Stakes": [
+   2000
+  ],
+  "Galaxy Stakes": [
+   1400
+  ],
+  "Getting Back on Track": [
+   2000
+  ],
+  "Green Channel Cup": [
+   1400
+  ],
+  "Habotan Sho": [
+   2000
+  ],
+  "Hagi Stakes": [
+   1800
+  ],
+  "Hakodate Junior Stakes": [
+   1200
+  ],
+  "Hakodate Kinen": [
+   2000
+  ],
+  "Hakodate Sprint Stakes": [
+   1200
+  ],
+  "Hankyu Hai": [
+   1400
+  ],
+  "Hanshin Cup": [
+   1400
+  ],
+  "Hanshin Daishoten": [
+   3000
+  ],
+  "Hanshin J.F.": [
+   1600
+  ],
+  "Hanshin Juvenile Fillies": [
+   1600
+  ],
+  "Hanshin Umamusume Stakes": [
+   1600
+  ],
+  "Heian Stakes": [
+   1900
+  ],
+  "Hiiragi Sho": [
+   1600
+  ],
+  "Himawari Sho": [
+   1200
+  ],
+  "Hopeful Stakes": [
+   2000
+  ],
+  "Hosu Stakes": [
+   1800
+  ],
+  "Hyacinth Stakes": [
+   1600
+  ],
+  "Hyakunichiso Tokubetsu": [
+   2000
+  ],
+  "Ibis Summer Dash": [
+   1000
+  ],
+  "Idaten Stakes": [
+   1000
+  ],
+  "Ivy Stakes": [
+   1800
+  ],
+  "JBC Classic": [
+   1800,
+   2000,
+   2100
+  ],
+  "JBC Ladies’ Classic": [
+   1600,
+   1800
+  ],
+  "JBC Sprint": [
+   1000,
+   1200,
+   1400
+  ],
+  "January Stakes": [
+   1200
+  ],
+  "Japan Cup": [
+   2400
+  ],
+  "Japan Dirt Derby": [
+   2000
+  ],
+  "Japanese Derby": [
+   2400
+  ],
+  "Japanese Oaks": [
+   2400
+  ],
+  "Junior Cup": [
+   1600
+  ],
+  "Junior Maiden Race": [
+   1000,
+   1150,
+   1200,
+   1300,
+   1400,
+   1600,
+   1800,
+   2000
+  ],
+  "Junior Make Debut": [
+   1200,
+   1300,
+   1400,
+   1500,
+   1600,
+   1800,
+   2000
+  ],
+  "Jupiter Cup": [
+   2000
+  ],
+  "Kanetsu Stakes": [
+   1800
+  ],
+  "Kanto Oaks": [
+   2100
+  ],
+  "Kantsubaki Sho": [
+   1400
+  ],
+  "Kashiwa Kinen": [
+   1600
+  ],
+  "Kawasaki Kinen": [
+   2100
+  ],
+  "Keeneland Cup": [
+   1200
+  ],
+  "Keihan Hai": [
+   1200
+  ],
+  "Keio Hai Junior Stakes": [
+   1400
+  ],
+  "Keio Hai Spring Cup": [
+   1400
+  ],
+  "Keisei Hai": [
+   2000
+  ],
+  "Keisei Hai Autumn Handicap": [
+   1600
+  ],
+  "Keiyo Stakes": [
+   1200
+  ],
+  "Keyaki Stakes": [
+   1400
+  ],
+  "Kigiku Sho": [
+   2000
+  ],
+  "Kikuka Sho": [
+   3000
+  ],
+  "Kikyo Stakes": [
+   1400
+  ],
+  "Kimmokusei Tokubetsu": [
+   1800
+  ],
+  "Kinko Sho": [
+   2000
+  ],
+  "Kisaragi Sho": [
+   1800
+  ],
+  "Kitakyushu Kinen": [
+   1200
+  ],
+  "Kitakyushu Tankyori Stakes": [
+   1200
+  ],
+  "Kobai Stakes": [
+   1400
+  ],
+  "Kobe Shimbun Hai": [
+   2400
+  ],
+  "Kochi Stakes": [
+   1600
+  ],
+  "Kokura Daishoten": [
+   1800
+  ],
+  "Kokura Junior Stakes": [
+   1200
+  ],
+  "Kokura Kinen": [
+   2000
+  ],
+  "Kokura Nikkei Open": [
+   1800
+  ],
+  "Koyamaki Sho": [
+   1600
+  ],
+  "Kurama Stakes": [
+   1200
+  ],
+  "Kuromatsu Sho": [
+   1200
+  ],
+  "Kyodo News Hai": [
+   1800
+  ],
+  "Kyoto Daishoten": [
+   2400
+  ],
+  "Kyoto Junior Stakes": [
+   2000
+  ],
+  "Kyoto Kimpai": [
+   1600
+  ],
+  "Kyoto Kinen": [
+   2200
+  ],
+  "Kyoto Shimbun Hai": [
+   2200
+  ],
+  "Kyoto Umamusume Stakes": [
+   1400
+  ],
+  "Ladies' Prelude": [
+   1800
+  ],
+  "Lapis Lazuli Stakes": [
+   1200
+  ],
+  "Leopard Stakes": [
+   1800
+  ],
+  "Libra Cup Finals": [
+   1600
+  ],
+  "Lord Derby Challenge Trophy": [
+   1600
+  ],
+  "Lumiere Autumn Dash": [
+   1000
+  ],
+  "Mainichi Hai": [
+   1800
+  ],
+  "Mainichi Okan": [
+   1800
+  ],
+  "Manryo Sho": [
+   1400
+  ],
+  "Manyo Stakes": [
+   3000
+  ],
+  "March Stakes": [
+   1800
+  ],
+  "Marguerite Stakes": [
+   1200
+  ],
+  "Marine Cup": [
+   1600
+  ],
+  "Marine Stakes": [
+   1700
+  ],
+  "May Stakes": [
+   1800
+  ],
+  "Meguro Kinen": [
+   2500
+  ],
+  "Meitetsu Hai": [
+   1800
+  ],
+  "Mercury Cup": [
+   2000
+  ],
+  "Mermaid Stakes": [
+   2000
+  ],
+  "Metropolitan Stakes": [
+   2400
+  ],
+  "Mile Championship": [
+   1600
+  ],
+  "Mile Championship Nambu Hai": [
+   1600
+  ],
+  "Milers Cup": [
+   1600
+  ],
+  "Miyako Stakes": [
+   1800
+  ],
+  "Miyakooji Stakes": [
+   1800
+  ],
+  "Mochinoki Sho": [
+   1800
+  ],
+  "Momiji Stakes": [
+   1400
+  ],
+  "Moonlight Sho": [
+   1600
+  ],
+  "Muromachi Stakes": [
+   1200
+  ],
+  "Musashino Stakes": [
+   1600
+  ],
+  "NHK Mile Cup": [
+   1600
+  ],
+  "NST Sho": [
+   1200
+  ],
+  "Nadeshiko Sho": [
+   1400
+  ],
+  "Nagatsuki Stakes": [
+   1200
+  ],
+  "Nakayama Kimpai": [
+   2000
+  ],
+  "Nakayama Kinen": [
+   1800
+  ],
+  "Nakayama Umamusume Stakes": [
+   1800
+  ],
+  "Naruo Kinen": [
+   2000
+  ],
+  "Negishi Stakes": [
+   1400
+  ],
+  "New Year Stakes": [
+   1600
+  ],
+  "New Zealand Trophy": [
+   1600
+  ],
+  "Nigawa Stakes": [
+   2000
+  ],
+  "Niigata Daishoten": [
+   2000
+  ],
+  "Niigata Junior Stakes": [
+   1600
+  ],
+  "Niigata Kinen": [
+   2000
+  ],
+  "Nikkei Shinshun Hai": [
+   2400
+  ],
+  "Nikkei Sho": [
+   2500
+  ],
+  "Nojigiku Stakes": [
+   1800
+  ],
+  "Oasis Stakes": [
+   1600
+  ],
+  "Ocean Stakes": [
+   1200
+  ],
+  "October Stakes": [
+   2000
+  ],
+  "Oka Sho": [
+   1600
+  ],
+  "Onuma Stakes": [
+   1700
+  ],
+  "Opal Stakes": [
+   1200
+  ],
+  "Oro Cup": [
+   1400
+  ],
+  "Osaka Hai": [
+   2000
+  ],
+  "Osakajo Stakes": [
+   1800
+  ],
+  "Oxalis Sho": [
+   1400
+  ],
+  "Paradise Stakes": [
+   1400
+  ],
+  "Phoenix Sho": [
+   1200
+  ],
+  "Platanus Sho": [
+   1600
+  ],
+  "Polaris Stakes": [
+   1400
+  ],
+  "Pollux Stakes": [
+   1800
+  ],
+  "Port Island Stakes": [
+   1600
+  ],
+  "Post-Training-Camp Practice": [
+   2400
+  ],
+  "Practice Race": [
+   3200
+  ],
+  "Practice: Funabashi Dirt Left 1000m": [
+   1000
+  ],
+  "Practice: Funabashi Dirt Left 1600m": [
+   1600
+  ],
+  "Practice: Funabashi Dirt Left 1800m": [
+   1800
+  ],
+  "Practice: Funabashi Dirt Left 2400m": [
+   2400
+  ],
+  "Practice: Kashiwa Kinen": [
+   1600
+  ],
+  "Practice: Kawasaki Dirt Left 1400m": [
+   1400
+  ],
+  "Practice: Kawasaki Dirt Left 1600m": [
+   1600
+  ],
+  "Practice: Kawasaki Dirt Left 2100m": [
+   2100
+  ],
+  "Practice: Kawasaki Kinen": [
+   2100
+  ],
+  "Practice: Mile Championship Nambu Hai": [
+   1600
+  ],
+  "Practice: Morioka Dirt Left 1200m": [
+   1200
+  ],
+  "Practice: Morioka Dirt Left 1600m": [
+   1600
+  ],
+  "Practice: Morioka Dirt Left 1800m": [
+   1800
+  ],
+  "Practice: Morioka Dirt Left 2000m": [
+   2000
+  ],
+  "Practice: Zen-Nippon Junior Yushun": [
+   1600
+  ],
+  "Principal Stakes": [
+   2000
+  ],
+  "Prix de l'Arc de Triomphe": [
+   2400
+  ],
+  "Procyon Stakes": [
+   1400
+  ],
+  "Queen Cup": [
+   1600
+  ],
+  "Queen Elizabeth II Cup": [
+   2200
+  ],
+  "Queen Sho": [
+   1800
+  ],
+  "Queen Stakes": [
+   1800
+  ],
+  "Radio Nikkei Sho": [
+   1800
+  ],
+  "Radio Nippon Sho": [
+   1800
+  ],
+  "Rakuyo Stakes": [
+   1600
+  ],
+  "Rigel Stakes": [
+   1600
+  ],
+  "Rindo Sho": [
+   1400
+  ],
+  "Ritto Stakes": [
+   1400
+  ],
+  "Rokko Stakes": [
+   1600
+  ],
+  "Room Match: Arima Kinen": [
+   2500
+  ],
+  "Room Match: Asahi Hai Futurity Stakes": [
+   1600
+  ],
+  "Room Match: Champions Cup": [
+   1800
+  ],
+  "Room Match: February Stakes": [
+   1600
+  ],
+  "Room Match: Hanshin Juvenile Fillies": [
+   1600
+  ],
+  "Room Match: Hopeful Stakes": [
+   2000
+  ],
+  "Room Match: JBC Classic": [
+   2000
+  ],
+  "Room Match: JBC Ladies’ Classic": [
+   1800
+  ],
+  "Room Match: JBC Sprint": [
+   1200
+  ],
+  "Room Match: Japan Cup": [
+   2400
+  ],
+  "Room Match: Japan Dirt Derby": [
+   2000
+  ],
+  "Room Match: Japanese Derby": [
+   2400
+  ],
+  "Room Match: Japanese Oaks": [
+   2400
+  ],
+  "Room Match: Kashiwa Kinen Conditions": [
+   1600
+  ],
+  "Room Match: Kawasaki Kinen Conditions": [
+   2100
+  ],
+  "Room Match: Kikuka Sho": [
+   3000
+  ],
+  "Room Match: Mile Championship": [
+   1600
+  ],
+  "Room Match: Mile Championship Nambu Hai Conditions": [
+   1600
+  ],
+  "Room Match: NHK Mile Cup": [
+   1600
+  ],
+  "Room Match: Oka Sho": [
+   1600
+  ],
+  "Room Match: Osaka Hai": [
+   2000
+  ],
+  "Room Match: Queen Elizabeth II Cup": [
+   2200
+  ],
+  "Room Match: Satsuki Sho": [
+   2000
+  ],
+  "Room Match: Shuka Sho": [
+   2000
+  ],
+  "Room Match: Sprinters Stakes": [
+   1200
+  ],
+  "Room Match: Takamatsunomiya Kinen": [
+   1200
+  ],
+  "Room Match: Takarazuka Kinen": [
+   2200
+  ],
+  "Room Match: Teio Sho": [
+   2000
+  ],
+  "Room Match: Tenno Sho (Autumn)": [
+   2000
+  ],
+  "Room Match: Tenno Sho (Spring)": [
+   3200
+  ],
+  "Room Match: Tokyo Daishoten": [
+   2000
+  ],
+  "Room Match: Victoria Mile": [
+   1600
+  ],
+  "Room Match: Yasuda Kinen": [
+   1600
+  ],
+  "Room Match: Zen-Nippon Junior Yushun Conditions": [
+   1600
+  ],
+  "Rose Stakes": [
+   1800
+  ],
+  "Saffron Sho": [
+   1600
+  ],
+  "Sagittarius Cup Finals": [
+   2500
+  ],
+  "Sannomiya Stakes": [
+   1800
+  ],
+  "Sapporo Junior Stakes": [
+   1800
+  ],
+  "Sapporo Kinen": [
+   2000
+  ],
+  "Sapporo Nikkei Open": [
+   2600
+  ],
+  "Satsuki Sho": [
+   2000
+  ],
+  "Satsuki Sho Shock": [
+   2000
+  ],
+  "Saudi Arabia Royal Cup": [
+   1600
+  ],
+  "Sazanka Sho": [
+   1200
+  ],
+  "Sazanka TV Hai": [
+   1800
+  ],
+  "Scorpio Cup Finals": [
+   2200
+  ],
+  "Scout Race: Dirt": [
+   1200,
+   1400,
+   1800,
+   2000
+  ],
+  "Scout Race: Long": [
+   2500,
+   3000
+  ],
+  "Scout Race: Medium": [
+   2000,
+   2200,
+   2400
+  ],
+  "Scout Race: Mile": [
+   1600,
+   1800
+  ],
+  "Scout Race: Sprint": [
+   1200
+  ],
+  "Scrimmage": [
+   3200
+  ],
+  "Seiryu Stakes": [
+   1600
+  ],
+  "Sekiya Kinen": [
+   1600
+  ],
+  "Senryo Sho": [
+   1600
+  ],
+  "Shigiku Sho": [
+   2000
+  ],
+  "Shimotsuki Stakes": [
+   1400
+  ],
+  "Shinetsu Stakes": [
+   1400
+  ],
+  "Shinzan Kinen": [
+   1600
+  ],
+  "Shion Stakes": [
+   2000
+  ],
+  "Shirafuji Stakes": [
+   2000
+  ],
+  "Shiragiku Sho": [
+   1600
+  ],
+  "Shirayuri Stakes": [
+   1800
+  ],
+  "Shiwasu Stakes": [
+   1800
+  ],
+  "Shoryu Stakes": [
+   1400
+  ],
+  "Showdown: Dirt": [
+   1600,
+   1700,
+   1800
+  ],
+  "Showdown: Long": [
+   2600,
+   3000,
+   3400,
+   3600
+  ],
+  "Showdown: Medium": [
+   2000,
+   2200
+  ],
+  "Showdown: Mile": [
+   1600,
+   1800
+  ],
+  "Showdown: Sprint": [
+   1000,
+   1200,
+   1400
+  ],
+  "Shuka Sho": [
+   2000
+  ],
+  "Shumeigiku Sho": [
+   1400
+  ],
+  "Shunrai Stakes": [
+   1200
+  ],
+  "Silk Road Stakes": [
+   1200
+  ],
+  "Sirius Stakes": [
+   2000
+  ],
+  "Sleipnir Stakes": [
+   2100
+  ],
+  "Sobu Stakes": [
+   1800
+  ],
+  "Sparking Lady Cup": [
+   1600
+  ],
+  "Spring Stakes": [
+   1800
+  ],
+  "Sprinters S.": [
+   1200
+  ],
+  "Sprinters Stakes": [
+   1200
+  ],
+  "St. Lite Kinen": [
+   2200
+  ],
+  "Stayers Stakes": [
+   3600
+  ],
+  "Subaru Stakes": [
+   1400
+  ],
+  "Sumire Stakes": [
+   2200
+  ],
+  "Suzuran Sho": [
+   1200
+  ],
+  "Swan Stakes": [
+   1400
+  ],
+  "Sweetpea Stakes": [
+   1800
+  ],
+  "TCK Jo-o Hai": [
+   1800
+  ],
+  "Tachibana Stakes": [
+   1400
+  ],
+  "Takamatsunomiya Kinen": [
+   1200
+  ],
+  "Takarazuka Kinen": [
+   2200
+  ],
+  "Tanabata Sho": [
+   2000
+  ],
+  "Tancho Stakes": [
+   2600
+  ],
+  "Tango Stakes": [
+   1400
+  ],
+  "Tanigawadake Stakes": [
+   1600
+  ],
+  "Tanzanite Stakes": [
+   1200
+  ],
+  "Team Practice": [
+   1800,
+   2000,
+   2200,
+   3000
+  ],
+  "Team Race: Dirt": [
+   1600,
+   1700,
+   1800
+  ],
+  "Team Race: Long": [
+   2500,
+   2600,
+   3000,
+   3200,
+   3400,
+   3600
+  ],
+  "Team Race: Medium": [
+   2000,
+   2200,
+   2300,
+   2400
+  ],
+  "Team Race: Mile": [
+   1500,
+   1600,
+   1800
+  ],
+  "Team Race: Sprint": [
+   1000,
+   1200,
+   1400
+  ],
+  "Team Sirius Tryout": [
+   2400
+  ],
+  "Team Zenith Showdown: Dirt": [
+   1600
+  ],
+  "Team Zenith Showdown: Long": [
+   2500
+  ],
+  "Team Zenith Showdown: Medium": [
+   2000
+  ],
+  "Team Zenith Showdown: Mile": [
+   1600
+  ],
+  "Team Zenith Showdown: Sprint": [
+   1400
+  ],
+  "Teio Sho": [
+   2000
+  ],
+  "Tempozan Stakes": [
+   1400
+  ],
+  "Tenno Sho (Autumn)": [
+   2000
+  ],
+  "Tenno Sho (Spring)": [
+   3200
+  ],
+  "Tennozan Stakes": [
+   1200
+  ],
+  "The Acemaker": [
+   2500
+  ],
+  "The Derby Dream": [
+   2400
+  ],
+  "Tokai Stakes": [
+   1800
+  ],
+  "Toki Stakes": [
+   1400
+  ],
+  "Tokyo Daishoten": [
+   2000
+  ],
+  "Tokyo Hai": [
+   1200
+  ],
+  "Tokyo Shimbun Hai": [
+   1600
+  ],
+  "Tokyo Sports Hai Junior Stakes": [
+   1800
+  ],
+  "Tokyo Sprint": [
+   1200
+  ],
+  "Tokyo Yushun (Japanese Derby)": [
+   2400
+  ],
+  "Tomoe Sho": [
+   1800
+  ],
+  "Tsuwabuki Sho": [
+   1400
+  ],
+  "Tulip Sho": [
+   1600
+  ],
+  "Turquoise Stakes": [
+   1600
+  ],
+  "Twinkle Star Climax Race 1": [
+   1200,
+   1400,
+   1600,
+   1800,
+   1900,
+   2000,
+   2100,
+   2200,
+   2400,
+   2500,
+   3000,
+   3200,
+   3400,
+   3600
+  ],
+  "Twinkle Star Climax Race 2": [
+   1200,
+   1400,
+   1600,
+   1800,
+   1900,
+   2000,
+   2100,
+   2200,
+   2400,
+   2500,
+   3000,
+   3200,
+   3400,
+   3600
+  ],
+  "Twinkle Star Climax Race 3": [
+   1200,
+   1400,
+   1600,
+   1800,
+   1900,
+   2000,
+   2100,
+   2200,
+   2400,
+   2500,
+   3000,
+   3200,
+   3400,
+   3600
+  ],
+  "UHB Sho": [
+   1200
+  ],
+  "URA Finale Finals": [
+   1200,
+   1400,
+   1600,
+   1800,
+   1900,
+   2000,
+   2100,
+   2200,
+   2400,
+   2500,
+   3000,
+   3200,
+   3400,
+   3600
+  ],
+  "URA Finale Qualifier": [
+   1200,
+   1400,
+   1600,
+   1800,
+   1900,
+   2000,
+   2100,
+   2200,
+   2400,
+   2500,
+   3000,
+   3200,
+   3400,
+   3600
+  ],
+  "URA Finale Semifinal": [
+   1200,
+   1400,
+   1600,
+   1800,
+   1900,
+   2000,
+   2100,
+   2200,
+   2400,
+   2500,
+   3000,
+   3200,
+   3400,
+   3600
+  ],
+  "Unicorn Stakes": [
+   1600
+  ],
+  "Uzumasa Stakes": [
+   1800
+  ],
+  "Valentine Stakes": [
+   1400
+  ],
+  "Victoria Mile": [
+   1600
+  ],
+  "Virgo Cup Finals": [
+   2000
+  ],
+  "Wakaba Stakes": [
+   2000
+  ],
+  "Wakagoma Stakes": [
+   2000
+  ],
+  "Wasurenagusa Sho": [
+   2000
+  ],
+  "Yamato Stakes": [
+   1200
+  ],
+  "Yasuda Kinen": [
+   1600
+  ],
+  "Yayoi Sho": [
+   2000
+  ],
+  "Yodo Tankyori Stakes": [
+   1200
+  ],
+  "Yonago Stakes": [
+   1600
+  ],
+  "Zen-Nippon Junior Yushun": [
+   1600
+  ]
+ }
+}
