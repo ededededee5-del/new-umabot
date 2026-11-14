@@ -281,6 +281,16 @@ def test_template_found_on_its_screens(name: str) -> None:
 OUTSIDE_ITS_USE = {
     "hint_card": {"golden-c-5593cb2e04c1.png"},
     "hint_badge": {"dev-d-a46490c89878.png", "dev-d-eddeaf7e0af5.png"},
+    # the "Connecting" badge is an overlay over any screen: these screen fixtures really show it (R17; the full list is
+    # CONNECTING_FRAMES in tests/navigation/test_graph_catalogue.py)
+    "connecting": {
+        "golden-f-98ce0a96bcce.png",
+        "golden-b-d7ead313e1ea.png",
+        "golden-e-d7023aa8e967.png",
+        "golden-c-2ea49810e686.png",
+        "golden-b-a87b16389025.png",
+        "golden-b-4d3589c67416.png",
+    },
 }
 
 
