@@ -2,6 +2,12 @@
 
 `config/dialogs.yaml` lists every known dialog in priority order. `DialogRegistry.identify` names the one on a frame:
 
+0. A `reward` entry (TROPHY WON!: it GIVES carats, so its reward row shows the carat icon), only when every check of
+   `is_reward` holds: the classifier did not say carat_dialog (its first rule forbids the reward's lettering), the
+   entry's template (the lettering) is found, no other button (Cancel, OK) is, and every carat icon on the frame lies
+   inside the reward icon's small area placed from the lettering (`reward_area`). Anything less falls through to step
+   1. The only input a reward entry allows is a tap on `close_button` through `Actor.tap`, whose carat check still
+   covers the whole frame but that area, and which refuses a tap inside it.
 1. `carat` (always the first entry) when the classifier says `carat_dialog` or a carat icon is visible, and also when
    any text read below contains "carat". A carat dialog is never tapped: Escape, save the frame, notify, pause (call 3).
 2. Entries with a `template`, for specs whose `screens` include the classifier's guess.
@@ -17,6 +23,9 @@ Kinds and actions (plan Interfaces; checked at load, `RegistryError` names the e
 - commit (rest, race entry, lesson, ...): `back` when the bot didn't open it in this run (call 7); its `button` is
   what a policy's explicit confirm taps, after `ensure_unticked` when `checkbox: untick`.
 - info (popups, Race Recommendations, the Inspiration GO!): back, tap `button`, or wait.
+- reward (TROPHY WON!): tap `close_button` and nothing else, identified by a template, verified (step 0 above).
+A commit dialog may also name an `option`: a radio option (template of its icon and label; the radio sits RADIO_DX to
+its left) that must read selected before its confirm (Race Playback: Portrait).
 Entries without a real frame (`verified: false`) may only pause or restart (call 8): a click on an unseen dialog is a
 guess.
 """
@@ -41,7 +50,7 @@ from umabot.navigation.carat_guard import TextReader, carat_visible
 from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.perception.match.templates import TemplateLibrary, to_reference
 
-DialogKind = Literal["carat", "stop", "error", "commit", "info"]
+DialogKind = Literal["carat", "stop", "error", "commit", "info", "reward"]
 DialogAction = Literal["back", "tap", "wait", "pause", "restart"]
 
 MATCH_MIN = 80  # rapidfuzz ratio (0..100) of the lower-cased OCR text against a registered title or text
@@ -88,6 +97,23 @@ INK_SAT_MIN = 120  # ... or red/orange notes ("This will take up the entire turn
 TICK_GREEN = 0.05  # share of the box's pixels that are green when ticked
 TICK_SAT_MIN = 100
 
+# --- radio options (Race Playback: Landscape / Portrait) -------------------------------------------------------------
+# The radio is a circle left of the option's icon and label (the template). Measured on the 5 Race Playback frames
+# (dev-m4a 3253e1, 986718, 6cb91f, dd25db; golden-e 689e89): the 40x40 box RADIO_DX left of the template is 0.34-0.35
+# green when selected (a green dot), 0.0 when not (grey).
+RADIO_DX = -50  # px from the template's left edge to the radio box's left edge
+RADIO_DY = 5  # px from the template's top
+RADIO_SIZE = 40
+RADIO_GREEN = 0.15
+
+# --- reward popups (TROPHY WON!) -------------------------------------------------------------------------------------
+REWARD_BUTTONS = frozenset({"close_button"})  # the only button a reward entry may name: Close can't spend anything
+OTHER_BUTTONS = ("cancel_button", "ok_button")  # a reward popup has neither: with one, it is something else
+# The reward icon's area relative to the lettering's match (dx, dy from its top left; w, h), reference px. TROPHY WON!
+# (dev-m4a cbaa83e63e45, 75e1a1947b35): lettering at (470, 236-238), the carat icon's match at (291, 604-607) 72x72,
+# so the icon sits at dx -179, dy 368-369; the area gives it 20-40 px either way and ends left of "Carats Amount 30".
+REWARD_ICON = (-220, 340, 200, 120)
+
 
 class RegistryError(ValueError):
     """The registry file is wrong; the message names the entry."""
@@ -105,6 +131,7 @@ class DialogSpec(BaseModel):
     action: DialogAction
     button: str | None = None  # template tapped by `tap` and by a commit's confirm
     checkbox: Literal["untick"] | None = None
+    option: str | None = None  # a commit dialog's radio option (template) that must be selected before its confirm
     then: tuple[Screen, ...] = ()  # screens the action may lead to; empty = whatever was under the dialog
     verified: bool
 
@@ -138,13 +165,27 @@ def _check(spec: DialogSpec, first: bool, templates: Collection[str]) -> None:
             raise fail("a commit dialog met as an interrupt is cancelled (action back); only a policy confirms it")
     elif spec.checkbox is not None:
         raise fail("only a commit dialog has a checkbox to untick (before its confirm)")
+    elif spec.option is not None:
+        raise fail("only a commit dialog has an option to select (before its confirm)")
+    if spec.kind == "reward":
+        # Recognised before the carat check (a reward shows the carat icon): so it may do one thing only.
+        if spec.action != "tap" or spec.button not in REWARD_BUTTONS:
+            raise fail(f"a reward popup is closed by a tap on {sorted(REWARD_BUTTONS)} and nothing else")
+        if spec.template is None or spec.title or spec.text:
+            raise fail("a reward popup is identified by its template only (text read by OCR can't vouch for it)")
+        if Screen.POPUP not in spec.screens or not set(spec.screens) <= {Screen.POPUP, Screen.UNKNOWN}:
+            raise fail("a reward popup is a popup (it has a Close button; unknown while the Close is being pressed)")
+        if not spec.verified:
+            raise fail("a reward popup needs a real frame (tests/fixtures/dialogs/<id>/)")
     if spec.kind == "stop" and spec.action != "pause":
         raise fail("a stop dialog (update, data download, session) pauses")
     if Screen.CARAT_DIALOG in spec.then or Screen.TRANSITION in spec.then:
         raise fail("`then` can't hold carat_dialog or transition")
-    needed = [n for n in (spec.template, spec.button) if n is not None]
+    needed = [n for n in (spec.template, spec.button, spec.option) if n is not None]
     if spec.checkbox is not None:
         needed.append("checkbox")
+    if spec.kind == "reward":
+        needed.extend((*OTHER_BUTTONS, "carat_icon"))  # what is_reward looks for
     for name in needed:
         if name not in templates:
             raise fail(f"template {name!r} is not in the template library")
@@ -258,9 +299,13 @@ class DialogRegistry:
 
     def identify(self, frame: Frame, guess: ScreenGuess, read: TextReader, lib: TemplateLibrary) -> DialogSpec | None:
         carat = self.specs[0]
+        if guess.screen is not Screen.CARAT_DIALOG:
+            for spec in self.specs[1:]:
+                if spec.kind == "reward" and guess.screen in spec.screens and is_reward(frame, spec, lib):
+                    return spec
         if guess.screen is Screen.CARAT_DIALOG or carat_visible(frame, lib):
             return carat
-        candidates = [s for s in self.specs[1:] if guess.screen in s.screens]
+        candidates = [s for s in self.specs[1:] if guess.screen in s.screens and s.kind != "reward"]  # step 0 only
         if not candidates:
             return None
         img = frame.image
@@ -297,6 +342,78 @@ def _spec(raw: Any) -> DialogSpec:
         err = e.errors()[0]
         where = ".".join(str(p) for p in err["loc"])
         raise RegistryError(f"dialog {raw['id']}: {where}: {err['msg']}") from e
+
+
+def reward_area(img: np.ndarray, spec: DialogSpec, lib: TemplateLibrary) -> tuple[int, int, int, int] | None:
+    """A reward popup's reward icon (reference px): where the first reward's icon (the carat icon, for a first win) is
+    drawn, placed from the popup's lettering (`template`). None when the lettering isn't found."""
+    if spec.kind != "reward" or spec.template is None:
+        return None
+    top = lib.find(img, spec.template)
+    if top is None:
+        return None
+    dx, dy, w, h = REWARD_ICON
+    return top.box[0] + dx, top.box[1] + dy, w, h
+
+
+def is_reward(frame: Frame, spec: DialogSpec, lib: TemplateLibrary) -> bool:
+    """The reward popup `spec` names, and nothing that could cost carats (module docstring, step 0): its lettering, no
+    Cancel or OK, and every carat icon inside the reward icon's area (none anywhere else). Its Close is looked for when
+    it is tapped (the navigator): while being pressed, sparkles hide it."""
+    img = frame.image
+    area = reward_area(img, spec, lib)
+    if area is None:
+        return False
+    if any(lib.find(img, b) is not None for b in OTHER_BUTTONS):
+        return False
+    return not carat_visible(frame, lib, allowed=area)
+
+
+def option_selected(frame: Frame, lib: TemplateLibrary, option: str) -> bool | None:
+    """A radio option (its icon-and-label template): True selected (green dot), False not, None when not found."""
+    m = lib.find(frame.image, option)
+    if m is None:
+        return None
+    x, y = m.box[0] + RADIO_DX, m.box[1] + RADIO_DY
+    if x < 0 or y < 0:
+        return None
+    hsv = cv2.cvtColor(to_reference(frame.image)[y : y + RADIO_SIZE, x : x + RADIO_SIZE], cv2.COLOR_BGR2HSV)
+    return bool(_green(hsv, TICK_SAT_MIN).mean() >= RADIO_GREEN)
+
+
+def radio_point(frame: Frame, lib: TemplateLibrary, option: str) -> tuple[int, int] | None:
+    """The centre of an option's radio (reference px), or None when the option isn't found."""
+    m = lib.find(frame.image, option)
+    if m is None:
+        return None
+    return m.box[0] + RADIO_DX + RADIO_SIZE // 2, m.box[1] + RADIO_DY + RADIO_SIZE // 2
+
+
+def ensure_option(
+    actor: Actor,
+    frame_fn: Callable[[], Frame],
+    lib: TemplateLibrary,
+    option: str,
+    label: str = "dialog:option",
+    tries: int = 2,
+) -> bool:
+    """Tap the option's radio while it reads unselected, at most `tries` times, reading a fresh frame after each tap.
+    True once it reads selected; False when it stays unselected or isn't found (unsure: the caller cancels). Every tap
+    goes through `Actor.tap`, so a carat on screen refuses it (CaratBlocked)."""
+    for attempt in range(tries + 1):
+        f = frame_fn()
+        state = option_selected(f, lib, option)
+        if state is None:
+            return False
+        if state:
+            return True
+        if attempt == tries:
+            break
+        p = radio_point(f, lib, option)
+        if p is None:
+            return False
+        actor.tap(ref_to_norm(*p), label)
+    return False
 
 
 def checkbox_ticked(frame: Frame, lib: TemplateLibrary) -> bool | None:

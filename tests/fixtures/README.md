@@ -93,3 +93,18 @@ taps only Learnable cards, so it should never open it) and a GREAT SUCCESS banne
 ## menu_events/
 
 Main-scenario menu events (no Effects button, no event banner), kept out of `screens/event_choice` so the per-screen template checks do not expect those. `dev-m4a-tutorial-menu.png`: the Grand Concert tutorial menu (live 2026-11-14); its last row, "That's all", leads to `dev-m4a-tutorial-are-you-sure.png`, where the top row ("Yep!") ends the event.
+
+## A race watched because View Results is locked (dev-m4a, 2026-11-14 15:20-15:24)
+
+The owner's walk after the live pause at turn 25 (G3 Shinzan Kinen; View Results locked until the account has the
+race's trophy): `screens/paddock/dev-m4a-b3d589efdc81.png` and `golden-f-5562b32d101d.png` (locked View Results, padlock
+at its left); `dialogs/unlock_requirements/` (what the locked button opens); `dialogs/race_playback/dev-m4a-3253e1c4aa5b.png`
+(Landscape selected, "Do not show again" unticked, as it opens); `screens/loading/dev-m4a-3624f6cbaab7.png` (Tazuna's
+Advice with Downloading); `screens/race_lineup/` (the runner list, Race!); `screens/race_view/` (title card, paddock
+intro, the gate opening with the skip button hidden `bd070fae770e`, the race, the finish "1st"); `dialogs/trophy_won/`
+(TROPHY WON!, First Win: Carats 30, Close: a reward, never a carat dialog; kept out of `screens/` because the carat
+icon shows on it); `screens/popup/dev-m4a-0d846d81adfd.png` (Unlock Requirements); `screens/result/dev-m4a-37396715d681.png`
+(the placings after the watched race).
+`race_watch/`: frames only specific tests use: `dev-m4a-dd25db042860.png`, Race Playback fading out after OK with
+Portrait selected (the radio read); `dev-m4a-75e1a1947b35.png`, TROPHY WON! with its Close being pressed (sparkles hide
+the button; still named trophy_won).

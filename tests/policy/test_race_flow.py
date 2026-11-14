@@ -365,6 +365,33 @@ def test_race_screens(tmp_path: Path, db: RunDb) -> None:
     assert p.next(obs(Screen.RACE_PLACING), ctx(career)) == Do("tap_placing")
 
 
+def test_a_locked_view_results_is_never_tapped_the_race_is_watched(tmp_path: Path, db: RunDb) -> None:
+    # Live 2026-11-14, turn 25, G3 Shinzan Kinen: View Results locked (no trophy yet); a tap opened Unlock Requirements
+    career = db.open_career()
+    locked = policy(tmp_path, db, has=lambda f, n: n == "lock_view_results")
+    assert locked.next(obs(Screen.PADDOCK), ctx(career)) == Do("watch_race")
+    assert policy(tmp_path, db).next(obs(Screen.PADDOCK), ctx(career)) == Do("view_results")
+
+
+def test_the_race_playback_dialog_is_confirmed_only_when_this_run_opened_it(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    assert p.next(obs(Screen.DIALOG, dialog("race_playback")), ctx(career, opened="race_playback")) == Confirm()
+    assert p.next(obs(Screen.DIALOG, dialog("race_playback")), ctx(career)) == Cancel()
+    assert p.next(obs(Screen.DIALOG, dialog("race_playback")), ctx(career, opened="race_entry")) == Cancel()
+    assert memory(db, career).races_run == 0  # watching is not another race
+
+
+def test_the_watched_race_screens(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    assert policy(tmp_path, db).next(obs(Screen.RACE_LINEUP), ctx(career)) == Do("start_race")
+    skip = policy(tmp_path, db, has=lambda f, n: n == "race_skip")
+    assert skip.next(obs(Screen.RACE_VIEW), ctx(career)) == Do("race_skip")
+    hidden = policy(tmp_path, db)  # the gate opening, or a skip playing: no skip button to tap
+    step = hidden.next(obs(Screen.RACE_VIEW), ctx(career))
+    assert isinstance(step, Hold) and 0 < step.seconds <= 1
+
+
 def test_result_next_picks_the_present_button(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
     chibi = policy(tmp_path, db, has=lambda f, n: n == "next_chibi")

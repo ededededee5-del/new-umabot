@@ -66,6 +66,14 @@ full-screen dev frames; numbers in `templates.toml`):
 | `grand_concert_button` | 592, 918, 176, 30 | concert (`grand_concert_start`) | the finale only |
 | `concert_lessons` | 370, 920, 106, 34 | concert (`concert_lessons`) | |
 
+Watching a race whose View Results is locked (live 2026-11-14; dev-m4a): the paddock's padlock `lock_view_results`
+(378, 952, 22, 25) makes the race flow take `watch_race` (`paddock_race`, 612, 975, 62, 30) instead of `view_results`
+(whose `unlocked` guard refuses the locked button); Race Playback (registry `race_playback`: `playback_portrait`
+620, 433, 128, 50, its radio 50 px to the left, selected before OK; "Do not show again" left unticked); the runner
+list `race_lineup` (`lineup_race`, 522, 975, 64, 26: `start_race`); the portrait race `race_view` (anchor `race_photo`
+728, 1008, 42, 50; `race_skip` 806, 1016, 38, 36 tapped until the result, hidden while the gate opens); TROPHY WON!
+(`trophy_won` 470, 236, 210, 52), a reward popup that GIVES carats: registry kind `reward`, Close only.
+
 Older templates the graph also taps: `rest_button`, `rest_rec_button`, `menu_button`, `back_button` (training, skills,
 lessons, race list), `predictions`, `view_results`, `tap_prompt`, `next_button` and `next_chibi` (two Next buttons on
 `result`), `concert_ff`. Fixed points: the title (555, 700); event text (555, 905), inside the text box on 293/296 dev

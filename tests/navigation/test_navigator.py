@@ -106,6 +106,19 @@ EXTRA_EDGES = """
     to: [race_placing, result]
     timeout_s: 30
     on_unknown: pause
+  - id: watch_race
+    from: paddock
+    tap: {template: paddock_race}
+    to: [dialog]
+    timeout_s: 15
+    opens: race_playback
+  - id: race_skip
+    from: race_view
+    tap: {template: race_skip}
+    to: [race_view, race_placing, result]
+    timeout_s: 30
+    change: true
+    on_unknown: pause
   - id: buy_skill
     from: skill_list
     tap: {at: [700, 990]}
@@ -1164,3 +1177,137 @@ def test_a_screen_that_moved_on_before_the_input_is_marked_unsent(tmp_path: Path
         r.nav.run("advance_event")
     assert e.value.unsent and e.value.obs is not None and e.value.obs.screen is Screen.EVENT_CHOICE
     assert no_input(r.dev)
+
+
+# --- a race watched because View Results is locked (live 2026-11-14, dev-m4a) -----------------------------------------
+
+LANDSCAPE = (287, 438)  # the Race Playback radios' 40x40 boxes (dialogs.RADIO_*): Landscape, Portrait
+PORTRAIT = (570, 438)
+
+
+@cache
+def playback_portrait() -> np.ndarray:
+    """The Race Playback frame (Landscape selected) with its two radios swapped: Portrait selected, still."""
+    img = image("dialogs/race_playback/dev-m4a-3253e1c4aa5b.png").copy()
+    (lx, ly), (px, py) = LANDSCAPE, PORTRAIT
+    on, off = img[ly : ly + 40, lx : lx + 40].copy(), img[py : py + 40, px : px + 40].copy()
+    img[ly : ly + 40, lx : lx + 40], img[py : py + 40, px : px + 40] = off, on
+    return img
+
+
+def race_states() -> dict[str, np.ndarray | Sequence[np.ndarray]]:
+    race = [image(f"screens/race_view/dev-m4a-{fid}.png") for fid in ("56cc04763b7c", "a805ef891a68", "c8a70c9623c8")]
+    return {
+        "playback": image("dialogs/race_playback/dev-m4a-3253e1c4aa5b.png"),
+        "playback_p": playback_portrait(),
+        "race": race,  # the race moves: no two frames alike
+        "trophy": image("dialogs/trophy_won/dev-m4a-cbaa83e63e45.png"),
+        "pressed": image("race_watch/dev-m4a-75e1a1947b35.png"),  # Close being pressed
+        "result": image("screens/result/dev-a-b06c1656781b.png"),
+    }
+
+
+RACE_SCREENS = {
+    "playback": Screen.DIALOG,
+    "playback_p": Screen.DIALOG,
+    "race": Screen.RACE_VIEW,
+    "trophy": Screen.POPUP,
+    "result": Screen.RESULT,
+}
+RACE_DIALOGS = {
+    "playback": "race_playback",
+    "playback_p": "race_playback",
+    "trophy": "trophy_won",
+    "pressed": "trophy_won",
+}
+
+
+def race_rig(tmp_path: Path, start: str, moves: Mapping[tuple[str, str], str], **kw: object) -> Rig:
+    return rig(
+        tmp_path,
+        start,
+        moves,
+        screens={**RACE_SCREENS, **kw.pop("screens", {})},  # type: ignore[dict-item]
+        dialogs={**RACE_DIALOGS, **kw.pop("dialogs", {})},  # type: ignore[dict-item]
+        extra={**race_states(), **kw.pop("extra", {})},  # type: ignore[dict-item]
+        **kw,
+    )
+
+
+def test_the_swapped_playback_frame_reads_portrait() -> None:
+    from umabot.navigation.dialogs import option_selected
+
+    lib = TemplateLibrary(TEMPLATES)
+    vp = ScriptDevice(states(), "turn").viewport
+    assert option_selected(Frame(race_states()["playback"], 0.0, vp), lib, "playback_portrait") is False  # type: ignore[arg-type]
+    assert option_selected(Frame(playback_portrait(), 0.0, vp), lib, "playback_portrait") is True
+    assert checkbox_ticked(Frame(playback_portrait(), 0.0, vp), lib) is False
+
+
+def test_watch_race_selects_portrait_keeps_the_box_unticked_and_confirms(tmp_path: Path) -> None:
+    r = race_rig(
+        tmp_path,
+        "paddock",
+        {
+            ("paddock", "watch_race"): "playback",
+            ("playback", "race_playback:option"): "playback_p",
+            ("playback_p", "race_playback:ok_button"): "loading",
+        },
+    )
+    opened = r.nav.run("watch_race")
+    assert opened.dialog is not None and opened.dialog.id == "race_playback" and r.nav.opened == "race_playback"
+    out = r.nav.confirm(opened)
+    assert r.dev.labels == ["watch_race", "race_playback:option", "race_playback:ok_button"]  # no checkbox tap
+    x, y = r.dev.clicks[1][0].x * 1920, r.dev.clicks[1][0].y * 1080
+    assert abs(x - 590) <= 6 and abs(y - 458) <= 6  # the Portrait radio
+    assert out.screen is Screen.LOADING and r.nav.opened is None and r.dev.keys == []
+
+
+def test_watch_race_pauses_when_portrait_wont_select(tmp_path: Path) -> None:
+    r = race_rig(
+        tmp_path,
+        "paddock",
+        {("paddock", "watch_race"): "playback", ("playback", "cancel race_playback"): "paddock"},
+        ignore={"race_playback:option": 99},
+    )
+    obs = r.nav.run("watch_race")
+    with pytest.raises(PauseRequested, match="option"):
+        r.nav.confirm(obs)
+    assert r.dev.labels == ["watch_race", "race_playback:option", "race_playback:option", "cancel race_playback"]
+    assert not any(lb.endswith(":ok_button") for lb in r.dev.labels) and saved(tmp_path, "option")
+
+
+def test_the_race_view_is_skipped_while_it_moves(tmp_path: Path) -> None:
+    # The race never holds its pixels: an ANIMATED screen, acted on once it has been the race view for still_s.
+    r = race_rig(tmp_path, "race", {("race", "race_skip"): "result"})
+    obs = r.nav.run("race_skip")
+    assert r.dev.labels == ["race_skip"] and obs.screen is Screen.RESULT
+    skip = TemplateLibrary(TEMPLATES).find(race_states()["race"][0], "race_skip")  # type: ignore[arg-type]
+    assert skip is not None and r.dev.clicks[0][0] == ref_to_norm(*skip.center)
+
+
+def test_the_trophy_won_reward_is_closed_never_paused_on(tmp_path: Path) -> None:
+    r = race_rig(
+        tmp_path,
+        "trophy",
+        {("trophy", "trophy_won:close_button"): "pressed"},
+        after={"pressed": (1.0, "result")},  # the Close's sparkles hide it, then the result
+    )
+    obs = r.nav.observe()
+    assert r.dev.labels == ["trophy_won:close_button"] and obs.screen is Screen.RESULT  # one tap, no Escape
+    close = TemplateLibrary(TEMPLATES).find(race_states()["trophy"], "close_button")  # type: ignore[arg-type]
+    assert close is not None and r.dev.clicks[0][0] == ref_to_norm(*close.center)
+    assert not saved(tmp_path, "carat")
+
+
+def test_a_carat_elsewhere_on_a_reward_popup_is_never_tapped(tmp_path: Path) -> None:
+    # Even if the registry were fooled into naming it, the Actor sees the carat outside the reward row.
+    img = race_states()["trophy"].copy()  # type: ignore[union-attr]
+    x, y, w, h = TemplateLibrary(TEMPLATES).meta["carat_icon"]["box"]
+    img[400 : 400 + h, 600 : 600 + w] = states()["carat"][y : y + h, x : x + w]  # type: ignore[index]
+    r = race_rig(
+        tmp_path, "fake", {}, screens={"fake": Screen.POPUP}, dialogs={"fake": "trophy_won"}, extra={"fake": img}
+    )
+    with pytest.raises(CaratPause):
+        r.nav.observe()
+    assert r.dev.clicks == [] and r.dev.keys == [("escape", "cancel carat")]

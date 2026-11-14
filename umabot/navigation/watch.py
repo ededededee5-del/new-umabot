@@ -54,9 +54,11 @@ def is_black(img: np.ndarray, max_mean: float = 8.0, th: np.ndarray | None = Non
 
 
 # Screens whose whole background animates, so their pixels never settle: the title plays a video behind "TAP TO
-# START" (live 2026-11-13: `nav` timed out there). A tap anywhere starts the game, so acting on a moving title is safe;
-# the same screen held for still_s is enough. Keep this list to screens where any tap position is harmless.
-ANIMATED: frozenset[Screen] = frozenset({Screen.TITLE})
+# START" (live 2026-11-13: `nav` timed out there), the race view plays the race. The same screen held for still_s is
+# enough, and the navigator's check just before an input is that a fresh frame still classifies as that screen. Keep
+# this list to screens whose buttons stay put while the scene moves: a tap anywhere starts the game from the title; on
+# the race view the only tap is its fixed skip button (Photo and the menu beside it are never tapped).
+ANIMATED: frozenset[Screen] = frozenset({Screen.TITLE, Screen.RACE_VIEW})
 
 
 # Ambient motion: a character idling on a screen whose interface is still (live 2026-11-13: Kitasan's training preview

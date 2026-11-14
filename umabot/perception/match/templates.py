@@ -106,11 +106,28 @@ class TemplateLibrary:
             return np.zeros((0, 0), np.float32), sx, sy
         return cv2.matchTemplate(region, tpl, cv2.TM_CCOEFF_NORMED), sx, sy
 
-    def find(self, frame: np.ndarray, name: str, search: tuple[int, int, int, int] | None = None) -> Match | None:
-        """Best match above the template's threshold, inside `search` (reference pixels) or its own search box."""
+    def find(
+        self,
+        frame: np.ndarray,
+        name: str,
+        search: tuple[int, int, int, int] | None = None,
+        exclude: tuple[int, int, int, int] | None = None,
+    ) -> Match | None:
+        """Best match above the template's threshold, inside `search` (reference pixels) or its own search box.
+        With `exclude` (reference pixels x, y, w, h), a match whose box lies wholly inside that area doesn't count;
+        one that only overlaps it does."""
         scores, sx, sy = self._scores(frame, name, search)
         if scores.size == 0:
             return None
+        if exclude is not None:
+            h, w = self._image(name).shape
+            ex, ey, ew, eh = exclude
+            # score (x, y) is the box (sx + x, sy + y, w, h): wholly inside when ex <= sx + x <= ex + ew - w, same for y
+            x0, x1 = max(0, ex - sx), min(scores.shape[1], ex + ew - w - sx + 1)
+            y0, y1 = max(0, ey - sy), min(scores.shape[0], ey + eh - h - sy + 1)
+            if x0 < x1 and y0 < y1:
+                scores = scores.copy()
+                scores[y0:y1, x0:x1] = -1.0
         _, best, _, (x, y) = cv2.minMaxLoc(scores)
         if best < self.meta[name]["threshold"]:
             return None

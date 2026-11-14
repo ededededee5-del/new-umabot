@@ -1,7 +1,7 @@
 # Dialog registry (plan M3 Task 5; umabot/navigation/dialogs.py). Order = priority; `carat` must stay first.
 #
 # id:        the dialog's name (graph edges name it in `opens`)
-# kind:      carat | stop | error | commit | info
+# kind:      carat | stop | error | commit | info | reward (a popup that GIVES carats: Close only, see trophy_won)
 # screens:   classifier guesses this dialog shows up as (dialog = has Cancel, popup = has Close, unknown = neither)
 # title:     texts of the green title band (fuzzy, lower case, ratio >= 80)
 # text:      texts of the line just above the button row (same matching)
@@ -10,6 +10,7 @@
 #            restart (the game)
 # button:    template tapped by `tap`, and by a policy's explicit confirm of a commit dialog
 # checkbox:  untick = "Do not show again" must be unticked (grey tick) before the confirm (fact D1)
+# option:    a radio option (template of its icon and label) that must be selected before the confirm
 # then:      screens the action may lead to (checked against the recordings in Task 6); empty = what was under it
 # verified:  a real frame of it exists (tests/fixtures/dialogs/<id>/); unverified entries may only pause or restart
 #
@@ -168,6 +169,20 @@ dialogs:
     button: learn_button
     then: [popup]
     verified: true
+  # Watching a race whose View Results is locked (watch_race, the paddock's Race; dev-m4a 3253e1c4aa5b). It spends
+  # nothing (the race was entered already), but its OK changes how the race plays, so only the run that opened it
+  # confirms it: Portrait selected (the landscape race view is not catalogued), "Do not show again" left unticked
+  # (owner rule: the dialog keeps showing, so the setting is checked every time). Escape = Cancel: back to the paddock.
+  - id: race_playback
+    kind: commit
+    screens: [dialog]
+    title: ["Race Playback"]
+    action: back
+    button: ok_button
+    checkbox: untick
+    option: playback_portrait
+    then: [loading, race_lineup]
+    verified: true
 
   # --- info ------------------------------------------------------------------------------------------------------------
   - id: career_menu  # never Give Up
@@ -223,4 +238,29 @@ dialogs:
     action: tap
     button: go_button
     then: [event_dialogue]
+    verified: true
+  # View Results tapped while locked (live 2026-11-14, turn 25, G3 Shinzan Kinen; dev-m4a 1eeb44347a9b): the rules that
+  # unlock it, one Close. The race flow never taps a locked View Results (graph guard); this closes it if it shows.
+  - id: unlock_requirements
+    kind: info
+    screens: [popup]
+    title: ["Unlock Requirements"]
+    action: tap
+    button: close_button
+    then: [paddock]
+    verified: true
+
+  # --- reward: GIVES carats (named before the carat check: umabot/navigation/dialogs.py, step 0) ------------------------
+  # A first win of a graded race (dev-m4a cbaa83e63e45, over the race result): "TROPHY WON!", "First Win: Carats Amount
+  # 30", Close. The carat icon is a reward here. Named only by its lettering, no Cancel or OK, and every carat icon
+  # inside the reward icon's area (placed from the lettering); closed by Close through Actor.tap, whose carat check
+  # still covers the rest of the frame and refuses a tap inside that area. Anything else that shows a carat is the
+  # carat entry above: Escape and pause.
+  - id: trophy_won
+    kind: reward
+    screens: [popup, unknown]  # unknown: its Close being pressed (sparkles hide it: dev-m4a 75e1a1947b35)
+    template: trophy_won
+    action: tap
+    button: close_button
+    then: [result]
     verified: true

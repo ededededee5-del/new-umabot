@@ -16,6 +16,12 @@ Back from the list is taken once a turn. A second back-out, or a race day after 
 lands on the race day again), would loop: the flow pauses instead (old UmaBot's `race_backouts` guard).
 
 No Escape and no guessing after the race: `view_results` and `tap_placing` pause on an unknown screen (plan ruling 3).
+
+View Results is locked (a padlock at its left) for a graded race whose trophy the account doesn't have yet (live
+2026-11-14, turn 25, G3 Shinzan Kinen: the tap opened "Unlock Requirements" and the run paused). Then the race is
+watched: the paddock's Race (`watch_race`), the Race Playback dialog confirmed (Portrait, "Do not show again"
+unticked: the navigator's confirm), the runner list's Race! (`start_race`), and skip in the race view until the result
+(`race_skip`; held while the skip button is hidden). A first win's TROPHY WON! popup is the registry's (Close).
 """
 
 from __future__ import annotations
@@ -40,6 +46,9 @@ MAX_ROW_TAPS = 2  # taps on one race row that left another row selected before t
 MAX_RACE_BACKOUTS = 1
 GOAL_RACE_RULE = "M4-GOAL-RACE"
 RESULT_BUTTONS = ("result_next", "result_next_chibi")
+LOCK_VIEW_RESULTS = "lock_view_results"  # the padlock on a locked View Results (graph: view_results' guard)
+RACE_SKIP = "race_skip"
+SKIP_WAIT_S = 0.5
 
 
 class RaceFlow:
@@ -61,7 +70,15 @@ class RaceFlow:
             case Screen.RACE_LIST:
                 return self._race_list(obs, fx)
             case Screen.PADDOCK:
+                if fx.readers.has(obs.frame, LOCK_VIEW_RESULTS):
+                    return Do("watch_race")  # never the locked View Results: it only opens Unlock Requirements
                 return Do("view_results")
+            case Screen.RACE_LINEUP:
+                return Do("start_race")
+            case Screen.RACE_VIEW:
+                if fx.readers.has(obs.frame, RACE_SKIP):
+                    return Do("race_skip")
+                return Hold(SKIP_WAIT_S)  # hidden while the gate opens, dimmed while a skip plays
             case Screen.RACE_PLACING:
                 return Do("tap_placing")
             case Screen.RESULT:
@@ -71,8 +88,10 @@ class RaceFlow:
     # --- the entry dialog --------------------------------------------------------------------------------------------
 
     def _entry_dialog(self, obs: Observation, fx: FlowContext) -> Step:
-        """Confirm the entry this run opened; any other race dialog is cancelled."""
+        """Confirm the entry, or the Race Playback, this run opened; any other race dialog is cancelled."""
         assert obs.dialog is not None
+        if obs.dialog.id == "race_playback" and fx.ctx.opened == "race_playback":
+            return Confirm()  # the navigator selects Portrait and keeps "Do not show again" unticked first
         if obs.dialog.id != "race_entry" or fx.ctx.opened != "race_entry":
             return Cancel()
         if not fx.scratch.race_entered:

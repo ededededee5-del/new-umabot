@@ -37,6 +37,8 @@ class Screen(StrEnum):
     RACE_DAY = "race_day"
     RACE_LIST = "race_list"
     PADDOCK = "paddock"
+    RACE_LINEUP = "race_lineup"  # the runner list before a watched race (View Results locked): green "Race!"
+    RACE_VIEW = "race_view"  # the portrait race itself: Photo / skip / menu at the bottom right
     RACE_PLACING = "race_placing"  # the big 1st/2nd splash; tap when TAP shows
     RESULT = "result"  # any screen whose way on is a big "Next" button (race results, goals, concert results)
     DIALOG = "dialog"  # a modal with Cancel (Rest, Recreation, Race Details, Lessons and concert confirmations)

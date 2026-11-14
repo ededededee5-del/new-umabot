@@ -11,13 +11,16 @@ from umabot.core.geometry import Rect, Viewport
 from umabot.device.fake import FakeDevice
 from umabot.device.port import Frame
 from umabot.navigation.actor import Actor
-from umabot.navigation.carat_guard import CaratBlocked
+from umabot.navigation.carat_guard import CaratBlocked, carat_visible, inside
 from umabot.navigation.dialogs import (
     DialogRegistry,
     RegistryError,
     checkbox_ticked,
+    ensure_option,
     ensure_unticked,
+    option_selected,
     prompt_box,
+    reward_area,
     title_band,
 )
 from umabot.perception.classify.screens import (
@@ -446,3 +449,170 @@ def test_complete_career_confirm_is_a_verified_commit_with_a_finish_button() -> 
     spec = REG.get("complete_career_confirm")
     assert (spec.kind, spec.button, spec.verified, spec.checkbox) == ("commit", "finish_button", True, None)
     assert set(spec.then) == {"loading", "result"}
+
+
+# --- a race watched because View Results is locked (live 2026-11-14, dev-m4a) -----------------------------------------
+
+TROPHY = "trophy_won/dev-m4a-cbaa83e63e45.png"
+TROPHY_PRESSED = ROOT / "tests" / "fixtures" / "race_watch" / "dev-m4a-75e1a1947b35.png"  # Close being pressed
+PLAYBACK = "race_playback/dev-m4a-3253e1c4aa5b.png"  # Landscape selected, "Do not show again" unticked
+PLAYBACK_PORTRAIT = ROOT / "tests" / "fixtures" / "race_watch" / "dev-m4a-dd25db042860.png"  # Portrait, fading out
+
+
+def test_the_trophy_won_popup_is_a_reward_named_before_the_carat_check() -> None:
+    f = fx(TROPHY)
+    assert carat_visible(f, LIB)  # its reward row shows the carat icon ...
+    ocr = FakeOcr(title="Use 50 Carats?", prompt="Purchase Carats")
+    spec = REG.identify(f, guess(f), ocr, LIB)
+    assert spec is not None and spec.id == "trophy_won"  # ... and it is named by its lettering, no OCR read
+    assert (spec.kind, spec.action, spec.button) == ("reward", "tap", "close_button") and ocr.boxes == []
+    pressed = frame(TROPHY_PRESSED)  # Close being pressed: sparkles hide it, the classifier can't call it a popup
+    named = REG.identify(pressed, guess(pressed), ocr, LIB)
+    assert named is not None and named.id == "trophy_won"
+
+
+def test_the_reward_area_holds_the_carat_icon_and_not_the_close_button() -> None:
+    f = fx(TROPHY)
+    area = reward_area(f.image, REG.get("trophy_won"), LIB)
+    icon, close = LIB.find(f.image, "carat_icon"), LIB.find(f.image, "close_button")
+    assert area is not None and icon is not None and close is not None
+    ax, ay, aw, ah = area
+    x, y, w, h = icon.box
+    assert ax <= x and ay <= y and x + w <= ax + aw and y + h <= ay + ah
+    assert not inside(*close.center, area)
+
+
+def paste_carat(image: np.ndarray, x: int, y: int) -> np.ndarray:
+    out = image.copy()
+    cx, cy, w, h = LIB.meta["carat_icon"]["box"]
+    out[y : y + h, x : x + w] = img(CARAT_FIX)[cy : cy + h, cx : cx + w]
+    return out
+
+
+@pytest.mark.parametrize(
+    ("x", "y"),
+    [(600, 400), (560, 600), (300, 740), (291, 480)],  # in the trophy art, beside the reward, over Close, above it
+)
+def test_a_carat_anywhere_else_on_the_trophy_popup_makes_it_a_carat_dialog(x: int, y: int) -> None:
+    f = Frame(image=paste_carat(fx(TROPHY).image, x, y), t=1.0, viewport=VP)
+    spec = REG.identify(f, guess(f), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "carat"
+
+
+def test_a_trophy_popup_with_another_button_is_a_carat_dialog() -> None:
+    # A confirm (OK/Cancel) under the lettering is something that may cost: never the reward
+    image = fx(TROPHY).image.copy()
+    image[688:722, 658:710] = img(DLG / PLAYBACK)[688:722, 658:710]  # the OK label
+    f = Frame(image=image, t=1.0, viewport=VP)
+    assert LIB.find(image, "ok_button") is not None
+    spec = REG.identify(f, ScreenGuess(Screen.POPUP, 1.0), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "carat"
+
+
+def test_without_its_lettering_the_trophy_popup_is_a_carat_dialog() -> None:
+    image = fx(TROPHY).image.copy()
+    image[230:295, 360:790] = 120
+    f = Frame(image=image, t=1.0, viewport=VP)
+    spec = REG.identify(f, ScreenGuess(Screen.POPUP, 1.0), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "carat"
+
+
+def test_a_carat_dialog_guess_is_never_a_reward() -> None:
+    f = fx(TROPHY)
+    spec = REG.identify(f, ScreenGuess(Screen.CARAT_DIALOG, 1.0), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "carat"
+
+
+REWARD = {
+    "id": "trophy_won",
+    "kind": "reward",
+    "screens": ["popup"],
+    "template": "trophy_won",
+    "action": "tap",
+    "button": "close_button",
+    "verified": True,
+}
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"button": "ok_button"}, "nothing else"),
+        ({"action": "back", "button": None}, "nothing else"),
+        ({"template": None, "title": ["Trophy Won!"]}, "template only"),
+        ({"title": ["Trophy Won!"]}, "template only"),
+        ({"screens": ["dialog"]}, "a popup"),
+        ({"screens": ["popup", "dialog"]}, "a popup"),
+        ({"verified": False}, "unverified|real frame"),
+        ({"option": "playback_portrait"}, "option"),
+    ],
+)
+def test_a_reward_entry_may_only_close(tmp_path: Path, change: dict[str, object], message: str) -> None:
+    load(tmp_path, [CARAT, REWARD])
+    with pytest.raises(RegistryError, match=message):
+        load(tmp_path, [CARAT, {**REWARD, **change}])
+
+
+def test_the_unlock_requirements_and_race_playback_entries() -> None:
+    unlock = REG.get("unlock_requirements")
+    assert (unlock.kind, unlock.action, unlock.button, unlock.then) == ("info", "tap", "close_button", ("paddock",))
+    playback = REG.get("race_playback")
+    assert (playback.kind, playback.button, playback.checkbox, playback.option) == (
+        "commit",
+        "ok_button",
+        "untick",
+        "playback_portrait",
+    )
+    f = fx(PLAYBACK)
+    spec = REG.identify(f, guess(f), FakeOcr(title="Race Playback"), LIB)
+    assert spec is not None and spec.id == "race_playback"
+    f = fx("unlock_requirements/dev-m4a-1eeb44347a9b.png")
+    spec = REG.identify(f, guess(f), FakeOcr(title="Unlock Requirements"), LIB)
+    assert spec is not None and spec.id == "unlock_requirements"
+
+
+def test_the_race_playback_title_band_and_checkbox() -> None:
+    band = title_band(fx(PLAYBACK).image)
+    assert band is not None and abs(band[1] - 321) <= 2
+    assert checkbox_ticked(fx(PLAYBACK), LIB) is False  # grey tick: unticked, as it opened
+
+
+def test_option_states() -> None:
+    assert option_selected(fx(PLAYBACK), LIB, "playback_portrait") is False  # Landscape selected
+    assert option_selected(frame(PLAYBACK_PORTRAIT), LIB, "playback_portrait") is True
+    assert option_selected(fx(TICKED), LIB, "playback_portrait") is None  # no such option on the Rest confirm
+
+
+def test_ensure_option_taps_the_portrait_radio_then_verifies() -> None:
+    landscape, portrait = img(DLG / PLAYBACK), img(PLAYBACK_PORTRAIT)
+    dev = FakeDevice([landscape, landscape, portrait], VP)  # read, the actor's fresh frame, read again
+    assert ensure_option(actor(dev), dev.frame, LIB, "playback_portrait", "race_playback:option") is True
+    assert len(dev.clicks) == 1
+    p, label = dev.clicks[0]
+    assert abs(p.x * 1920 - 590) <= 6 and abs(p.y * 1080 - 458) <= 6  # the Portrait radio (owner: ref 590, 458)
+    assert label == "race_playback:option"
+
+
+def test_ensure_option_gives_up_after_two_taps_and_leaves_a_selected_one_alone() -> None:
+    dev = FakeDevice([img(DLG / PLAYBACK)], VP)
+    assert ensure_option(actor(dev), dev.frame, LIB, "playback_portrait") is False and len(dev.clicks) == 2
+    dev = FakeDevice([img(PLAYBACK_PORTRAIT)], VP)
+    assert ensure_option(actor(dev), dev.frame, LIB, "playback_portrait") is True and dev.clicks == []
+    dev = FakeDevice([img(DLG / TICKED)], VP)
+    assert ensure_option(actor(dev), dev.frame, LIB, "playback_portrait") is False and dev.clicks == []
+
+
+def test_ensure_option_never_taps_with_a_carat_on_screen() -> None:
+    dev = FakeDevice([paste_carat(img(DLG / PLAYBACK), 300, 200)], VP)  # (600, 400) would cover the option itself
+    assert option_selected(dev.frame(), LIB, "playback_portrait") is False
+    with pytest.raises(CaratBlocked):
+        ensure_option(actor(dev), dev.frame, LIB, "playback_portrait")
+    assert dev.clicks == []
+
+
+def test_only_a_commit_dialog_names_an_option(tmp_path: Path) -> None:
+    info = {"id": "x", "kind": "info", "screens": ["popup"], "title": ["X"], "action": "back", "verified": True}
+    with pytest.raises(RegistryError, match="option"):
+        load(tmp_path, [CARAT, {**info, "option": "playback_portrait"}])
+    with pytest.raises(RegistryError, match="not in the template library"):
+        load(tmp_path, [CARAT, {**REST, "option": "nope"}])

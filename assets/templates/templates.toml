@@ -446,3 +446,42 @@ search = [660, 830, 180, 120]
 box = [478, 688, 150, 34]  # 2026-11-14 115130-532 identical); tapped to recover (owner's old UmaBot and AkiraVD do the same)
 threshold = 0.85
 search = [400, 600, 310, 200]
+
+# --- Watching a race whose View Results is locked (live 2026-11-14, turn 25, G3 Shinzan Kinen; dev-m4a 15:20-15:24) ---
+# A graded race whose trophy the account doesn't have yet locks View Results: the race is watched (Race, Race Playback in
+# Portrait, the runner list's Race!, skip) and a first win shows TROPHY WON!. Scores: dev-m4a's 87 walk frames, every
+# fixture and the 2,356 labelled dev frames (dev-a, golden-b..f, dev-d, dev-m3).
+[lock_view_results]  # the padlock at the left of a locked View Results on the paddock, from dev-m4a b3d589efdc81
+box = [378, 952, 22, 25]
+threshold = 0.7  # paddocks: locked 0.98-1.0 (dev-m4a 10, golden-e 3, golden-f 2), unlocked <= 0.47 (38); elsewhere <= 0.64
+search = [360, 935, 60, 60]  # (0.76 behind the Race Playback dialog's dim, which the paddock rule never sees)
+
+[paddock_race]  # "Race" on the paddock's green Race button (watch the race), from dev-m4a b3d589efdc81
+box = [612, 975, 62, 30]
+threshold = 0.85  # dev: every paddock 1.0, locked or not; behind a dialog <= 0.71; every other frame <= 0.55
+search = [580, 945, 130, 90]
+
+[lineup_race]  # "Race!" on the runner list's button (before a watched race), from dev-m4a 27527600edae
+box = [522, 975, 64, 26]
+threshold = 0.85  # dev-m4a: the runner list 1.0 (Race! being pressed 0.56); every other frame <= 0.52
+search = [480, 940, 150, 100]
+
+[race_photo]  # the Photo button at the bottom right of the portrait race view, from dev-m4a 56cc04763b7c
+box = [728, 1008, 42, 50]
+threshold = 0.85  # dev-m4a: every race view frame 0.97-1.0 (title card, paddock intro, gate, race, finish); else <= 0.49
+search = [700, 980, 100, 100]
+
+[race_skip]  # the skip button beside Photo in the race view, from dev-m4a 56cc04763b7c; hidden while the gate opens
+box = [806, 1016, 38, 36]  # and dimmed while a skip plays (0.35-0.46); being pressed 0.85
+threshold = 0.85  # dev-m4a: shown 0.99-1.0; every other frame <= 0.63 (the concert's own skip sits at x 870)
+search = [780, 990, 90, 85]
+
+[trophy_won]  # the "TROPHY WON!" lettering of the first-win popup (a reward: carats GIVEN), from dev-m4a cbaa83e63e45
+box = [470, 236, 210, 52]
+threshold = 0.8  # dev-m4a: 1.0, 0.958 (Close being pressed; sparkles cross the letters); every other frame <= 0.37
+search = [420, 190, 310, 150]
+
+[playback_portrait]  # the phone icon and "Portrait" of the Race Playback dialog's second radio option (the radio itself
+box = [620, 433, 128, 50]  # is left out: it changes when selected), from dev-m4a 3253e1c4aa5b
+threshold = 0.85  # dev: the dialog 1.0 (dev-m4a 3, golden-e 1), fading out 0.96; every other frame <= 0.57
+search = [560, 380, 260, 160]
