@@ -157,6 +157,18 @@ def test_infirmary_decision_confirms_and_counts(tmp_path: Path, db: RunDb) -> No
     assert MemoryStore(db, career).open(PLAN.card, "grand_concert").infirmary_used == 1
 
 
+def test_infirmary_once_per_turn(tmp_path: Path, db: RunDb) -> None:
+    # old UmaBot home.py: `memory["infirmary_turn"] != t` (the same turn showing again after a visit goes on)
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    s = turn_state(turn=8, infirmary_active=True)
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, s)) == Do("infirmary")
+    assert p.next(obs(Screen.DIALOG, dialog("infirmary_confirm")), ctx(career, 8)) == Confirm()
+    assert MemoryStore(db, career).open(PLAN.card, "grand_concert").infirmary_turn == 8
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, s)) == Do("open_training")
+    assert db.decisions(career)[-1].chosen == "scan"
+
+
 def test_recreation_unregistered_falls_back_to_rest(tmp_path: Path, db: RunDb) -> None:  # plan ruling 6
     career = db.open_career()
     p = policy(tmp_path, db)
