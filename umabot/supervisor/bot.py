@@ -48,7 +48,7 @@ from umabot.supervisor.codes import ExitCode
 from umabot.supervisor.notify import Notifier
 from umabot.supervisor.recovery import Paused, Recovery
 from umabot.telemetry.anomaly import save_anomaly
-from umabot.telemetry.rundb import ResumeKind, RunDb, reconcile
+from umabot.telemetry.rundb import RACE_DAY, ResumeKind, RunDb, reconcile
 
 MAX_TURN_UNSURE = 3  # unreadable turn-screen reads in a row before the bot pauses
 BEAT_EVERY_S = 1.0  # main-loop progress is written at most this often, seconds
@@ -304,6 +304,7 @@ class Bot:
         self._seen_turn: int | None = None  # the turn this run last wrote `seen` for (or found already written)
         self._reseen = False  # an intent was cancelled: write `seen` again for the turn
         self._reconcile = True  # the next turn read goes through reconcile (start, game restart)
+        self._race_armed = True  # the next race-day screen is a new race day (re-armed by a turn or race result)
         self._unsure = 0
         self._intent: tuple[int, str] | None = None  # (turn, action) written `intended`, not yet done or cancelled
         self._screen = ""
@@ -396,6 +397,7 @@ class Bot:
             if obs is None:
                 obs = self._safely(self.nav.observe)
             self._screen = obs.screen.value
+            self._note_race_day(obs)
             if not self._record(obs):
                 obs = None  # the turn couldn't be read: look again
                 continue
@@ -590,11 +592,25 @@ class Bot:
         self._note_turn(turn, obs)
         return True
 
+    def _note_race_day(self, obs: Observation) -> None:
+        """Log each race day once: a goal-race turn shows no turn screen, so reconcile needs to know a turn went by.
+        A visit to the race list and back is the same race day; a turn screen or a race result re-arms it."""
+        if obs.dialog is not None:
+            return
+        if obs.screen is Screen.RACE_DAY:
+            if self._race_armed:
+                self.db.event(self.run_id, RACE_DAY, {"career": self.career, "after_turn": self.turn})
+                self._race_armed = False
+                self.log(f"bot: race day after turn {self.turn}")
+        elif obs.screen in (Screen.CAREER_TURN, Screen.RACE_PLACING, Screen.RESULT):
+            self._race_armed = True
+
     def _note_turn(self, turn: int, obs: Observation) -> None:
         last = self.db.last(self.career)
         if self._reconcile:
             try:
-                kind = reconcile(last, turn)
+                race_days = 0 if last is None else self.db.race_days_since(self.career, last.t)
+                kind = reconcile(last, turn, race_days)
             except Unsure as e:
                 self._pause_now(f"turn mismatch: {e} (run DB career {self.career}; nothing written)", obs)
             self._reconcile = False
@@ -605,7 +621,7 @@ class Bot:
             self.db.event(self.run_id, "resume", {"kind": kind, "turn": turn, "stored": stored, "phase": phase})
             if kind in ("continue", "redecide"):
                 self._seen_turn = turn  # already recorded
-        if last is not None and last.phase == "intended" and last.action is not None and turn == last.turn + 1:
+        if last is not None and last.phase == "intended" and last.action is not None and turn > last.turn:
             self.db.done(self.career, last.turn, last.action)  # the game moved on: the intended input landed
             self.log(f"bot: turn {last.turn}: {last.action} done (the game is on turn {turn})")
             if self._intent == (last.turn, last.action):

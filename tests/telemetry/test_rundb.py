@@ -66,6 +66,31 @@ def test_reconcile_mismatch_is_unsure() -> None:  # Review Focus 5
         assert err.value.field == "turn"
 
 
+def test_reconcile_allows_one_turn_per_race_day_in_between() -> None:
+    # Replay gate (Task 11): a goal-race turn shows the race-day screen, never the turn screen, so no turn row is
+    # written for it; after a game restart the next turn screen is 2 ahead. Each race day the bot logged counts once.
+    last = rec(turn=11, phase="done", action="train_speed")
+    assert reconcile(last, 13, race_days=1) == "next_turn"
+    assert reconcile(last, 14, race_days=2) == "next_turn"
+    with pytest.raises(Unsure, match="screen 14, stored 11"):
+        reconcile(last, 14, race_days=1)
+    with pytest.raises(Unsure, match="screen 10, stored 11"):
+        reconcile(last, 10, race_days=1)
+
+
+def test_race_days_are_counted_per_career_after_a_time(tmp_path: Path) -> None:
+    clock = Clock()
+    db = RunDb(tmp_path / "umabot.sqlite", clock=clock.now)
+    db.event("r1", "race_day", {"career": "c1", "after_turn": 11})
+    t = clock.t
+    db.event("r1", "race_day", {"career": "c1", "after_turn": 11})
+    db.event("r1", "race_day", {"career": "c2", "after_turn": 11})
+    db.event("r1", "restart", {"career": "c1"})
+    assert db.race_days_since("c1", 0.0) == 2
+    assert db.race_days_since("c1", t) == 1
+    assert db.race_days_since("c3", 0.0) == 0
+
+
 def test_open_career_ids_are_12_hex(tmp_path: Path) -> None:
     db = RunDb(tmp_path / "umabot.sqlite")
     a, b = db.open_career("first"), db.open_career()

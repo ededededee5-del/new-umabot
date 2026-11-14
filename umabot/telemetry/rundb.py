@@ -154,6 +154,10 @@ class RunDb:
             "INSERT INTO events VALUES (?, ?, ?, ?)", (run_id, self.clock(), kind, json.dumps(dict(data), default=str))
         )
 
+    def race_days_since(self, career_id: str, t: float) -> int:
+        """Race-day screens the bot logged for this career after time `t` (strictly)."""
+        return sum(1 for e in self.events(RACE_DAY, since_t=t) if e.t > t and e.data.get("career") == career_id)
+
     def events(
         self, kind: str | None = None, since_t: float | None = None, within_s: float | None = None
     ) -> list[EventRecord]:
@@ -175,12 +179,17 @@ class RunDb:
         return [EventRecord(run_id=r[0], t=r[1], kind=r[2], data=json.loads(r[3])) for r in rows]
 
 
-def reconcile(last: TurnRecord | None, screen_turn: int) -> ResumeKind:
-    """How to resume when the turn screen shows `screen_turn` and `last` is the stored record (pure)."""
+RACE_DAY = "race_day"  # event kind: the bot reached a race-day screen; data {"career", "after_turn"}
+
+
+def reconcile(last: TurnRecord | None, screen_turn: int, race_days: int = 0) -> ResumeKind:
+    """How to resume when the turn screen shows `screen_turn` and `last` is the stored record (pure). `race_days` is
+    how many race-day screens the bot logged since `last`: a goal-race turn shows no turn screen, so each one may
+    account for one more turn in between (replay gate, Task 11). Anything else is a mismatch: never a guess."""
     if last is None:
         return "fresh"
     if screen_turn == last.turn:
         return "redecide" if last.phase == "intended" else "continue"
-    if screen_turn == last.turn + 1:
+    if last.turn + 1 <= screen_turn <= last.turn + 1 + race_days:
         return "next_turn"
     raise Unsure("turn", f"screen {screen_turn}, stored {last.turn}")

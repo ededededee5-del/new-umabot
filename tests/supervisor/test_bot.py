@@ -138,6 +138,8 @@ def states() -> dict[str, np.ndarray]:
         "turn9": turn.copy(),  # the next turn (its own state: the turn reader says 9)
         "turn5": turn.copy(),  # a turn screen that reads 5
         "turn12": turn.copy(),  # a turn screen that reads 12
+        "turn10": turn.copy(),  # a turn screen that reads 10
+        "raceday": image("screens/race_day/dev-a-015a79d9a230.png"),
         "turnx": turn.copy(),  # a turn screen whose turn can't be read
         "training": image("screens/training_preview/fs-20261112-195143-760.png"),
         "skills": image("screens/skill_list/fs-20261112-195157-368.png"),
@@ -163,6 +165,8 @@ SCREENS = {
     "turn9": Screen.CAREER_TURN,
     "turn5": Screen.CAREER_TURN,
     "turn12": Screen.CAREER_TURN,
+    "turn10": Screen.CAREER_TURN,
+    "raceday": Screen.RACE_DAY,
     "turnx": Screen.CAREER_TURN,
     "training": Screen.TRAINING_PREVIEW,
     "skills": Screen.SKILL_LIST,
@@ -186,7 +190,7 @@ DIALOGS = {
     "carat": "carat",
     "session": "session_error",
 }
-TURNS = {"turn": 8, "turn9": 9, "turn5": 5, "turn12": 12}
+TURNS = {"turn": 8, "turn9": 9, "turn5": 5, "turn12": 12, "turn10": 10}
 MOVES: dict[tuple[str, str], str] = {
     ("turn", "open_training"): "training",
     ("training", "back_training"): "turn",
@@ -783,6 +787,34 @@ def test_turn_mismatch_after_a_restart_pauses(tmp_path: Path) -> None:
     assert b.pause_reason is not None and "turn mismatch" in b.pause_reason
     (career,) = r.careers()
     assert [(t, p) for t, p, _, _ in r.rows(career)] == [(8, "seen")]  # nothing overwritten
+
+
+class HoldAnywhere:
+    """Holds on whatever screen it is shown (a race day included): only the bot's own bookkeeping runs."""
+
+    def next(self, obs: Observation, ctx: BotContext) -> Step:
+        return Hold(1.0)
+
+
+def test_a_restart_after_a_race_day_resumes_on_the_turn_after_it(tmp_path: Path) -> None:
+    # Replay gate (Task 11): turn 8 was seen, turn 9 was a goal race (race-day screen, no turn screen), the game was
+    # closed and came back on turn 10. The race day the bot logged accounts for the skipped turn: no "turn mismatch".
+    r = rig(tmp_path, "turn", lifecycle="script", after={"turn": (3.0, "raceday"), "loading2": (2.0, "turn10")})
+    r.stop_at = 200.0
+    b = r.bot(HoldAnywhere(), fault=LiveFault("closed", 10.0))
+    assert b.run(resume=False) == ExitCode.STOPPED, b.pause_reason
+    assert [e.data["kind"] for e in r.db.events("resume")] == ["fresh", "next_turn"]
+    assert len(r.db.events("race_day")) == 1  # held on the race day for several looks: logged once
+    (career,) = r.careers()
+    assert [(t, p) for t, p, _, _ in r.rows(career)] == [(8, "seen"), (10, "seen")]
+
+
+def test_a_restart_two_turns_on_without_a_race_day_still_pauses(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", lifecycle="script", after={"loading2": (2.0, "turn10")})
+    r.stop_at = 300.0
+    b = r.bot(HoldAnywhere(), fault=LiveFault("closed", 10.0))
+    assert b.run(resume=False) == ExitCode.PAUSED
+    assert b.pause_reason is not None and "turn mismatch" in b.pause_reason
 
 
 def test_fault_not_fired_while_recovering(tmp_path: Path) -> None:
