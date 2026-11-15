@@ -34,6 +34,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import NoReturn
 
+import cv2
+
 from umabot.device.port import Frame
 from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
@@ -286,6 +288,7 @@ class StartPolicy:
             if self.unlit >= MAX_UNLIT:
                 self._pause(obs, "Start Career! stays greyed with the Friends slot filled (an incomplete deck?)")
             return Hold(UNSURE_WAIT_S)
+        self._save_deck(f)
         self.log("start: deck complete: Start Career!")
         return Do("start_career")
 
@@ -343,6 +346,16 @@ class StartPolicy:
         return Confirm()
 
     # --- helpers ------------------------------------------------------------------------------------------------------
+
+    def _save_deck(self, f: Frame) -> None:
+        """The Support Formation frame, kept in the run folder: the simulator needs the live deck (M6 Task 2)."""
+        ok, buf = cv2.imencode(".png", f.image)
+        if ok:
+            try:
+                self.run_dir.mkdir(parents=True, exist_ok=True)
+                (self.run_dir / "support_formation.png").write_bytes(buf.tobytes())
+            except OSError as e:
+                self.log(f"start: the Support Formation frame wasn't saved ({e})")
 
     def _unsure(self, obs: Observation, e: Unsure) -> Step:
         self.unsure += 1

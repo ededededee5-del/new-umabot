@@ -265,3 +265,10 @@ def test_same_card() -> None:
 def test_a_skip_without_its_confirm_arrives_on_the_inheritance_scene() -> None:
     # live 2026-11-15: no "skip this scene?" confirm; Quick Mode (an interrupt), then the inheritance scene
     assert set(GRAPH.edge("skip_scene").dst) == {Screen.DIALOG, Screen.EVENT_DIALOGUE}
+
+
+def test_the_deck_is_saved_before_start_career(tmp_path: Path) -> None:  # M6 Task 2: the live deck for the simulator
+    p, _ = starter(tmp_path, friend_empty=lambda f: False, start_lit=lambda f: True)
+    p.borrowed = True
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("start_career")
+    assert (tmp_path / "support_formation.png").exists()
