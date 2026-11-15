@@ -98,12 +98,11 @@ pub fn error_reply(id: Option<Value>, error: &str) -> String {
 }
 
 /// Game-client pixels (origin top-left, x right, y down) to Unity screen coordinates (origin bottom-left, y up).
-/// `None` when the point is outside the screen: a tap outside the game is refused, never clamped.
+/// `None` only for nonsense (non-finite, no screen). No bounds check: on Steam the game's UI surface is 1440x1920
+/// (portrait) while `Screen` says 1920x1080, so valid UI points fall outside it (live 2026-11-14). The bot maps its
+/// window points onto the UI surface and checks they are inside the game area; a point off every surface hits nothing.
 pub fn client_to_unity(x: f64, y: f64, width: i32, height: i32) -> Option<(f32, f32)> {
     if width <= 0 || height <= 0 || !x.is_finite() || !y.is_finite() {
-        return None;
-    }
-    if x < 0.0 || y < 0.0 || x >= f64::from(width) || y >= f64::from(height) {
         return None;
     }
     Some((x as f32, (f64::from(height) - y) as f32))
@@ -203,12 +202,11 @@ mod tests {
     }
 
     #[test]
-    fn client_to_unity_refuses_outside_and_nonsense() {
-        assert_eq!(client_to_unity(-1.0, 5.0, 1920, 1080), None);
-        assert_eq!(client_to_unity(5.0, -0.5, 1920, 1080), None);
-        assert_eq!(client_to_unity(1920.0, 5.0, 1920, 1080), None);
-        assert_eq!(client_to_unity(5.0, 1080.0, 1920, 1080), None);
+    fn client_to_unity_refuses_only_nonsense() {
+        // the UI surface is 1440x1920 while Screen is 1920x1080: a point above y=0 is valid (live 2026-11-14)
+        assert_eq!(client_to_unity(172.0, -751.0, 1920, 1080), Some((172.0, 1831.0)));
         assert_eq!(client_to_unity(f64::NAN, 5.0, 1920, 1080), None);
+        assert_eq!(client_to_unity(5.0, f64::INFINITY, 1920, 1080), None);
         assert_eq!(client_to_unity(5.0, 5.0, 0, 1080), None);
     }
 }

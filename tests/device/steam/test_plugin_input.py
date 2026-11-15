@@ -200,19 +200,23 @@ def test_nothing_listening_is_unavailable(tmp_path: Path) -> None:
 # ---- taps
 
 
-def test_tap_converts_screen_to_game_pixels_and_logs_the_object(plugin: FakePlugin, tmp_path: Path) -> None:
+def test_tap_maps_the_game_area_onto_the_ui_surface_and_logs_the_object(plugin: FakePlugin, tmp_path: Path) -> None:
+    # live 2026-11-14 (Steam, 1920x1080 client): the gift icon at client (799, 767) is UI (1157, 524) in the
+    # plugin's client pixels; the Career button at (712, 931) is (1003, 815). The window client starts at (100, 50).
     lines: list[str] = []
     t = tapper(plugin, tmp_path, lines=lines)
-    t.click((1060, 590), "training")  # window client starts at (100, 50)
-    assert [(r["x"], r["y"]) for r in plugin.taps()] == [(960.0, 540.0)]
+    t.click((100 + 799, 50 + 767), "gift")
+    t.click((100 + 712, 50 + 931), "training")
+    got = [(round(r["x"]), round(r["y"])) for r in plugin.taps()]
+    assert got == [(1157, 524), (1003, 815)]
     assert any("training" in ln and "Root/Btn" in ln for ln in lines)
 
 
-def test_tap_scales_when_unity_screen_differs_from_the_window(plugin: FakePlugin, tmp_path: Path) -> None:
-    plugin.screen = (960, 540)
-    t = tapper(plugin, tmp_path)
-    t.click((1060, 590), "x")
-    assert [(r["x"], r["y"]) for r in plugin.taps()] == [(480.0, 270.0)]
+def test_a_point_on_the_side_panel_goes_to_the_mouse(plugin: FakePlugin, tmp_path: Path) -> None:
+    mouse, lines = FakeMouse(), []
+    t = tapper(plugin, tmp_path, mouse=mouse, lines=lines)
+    t.click((100 + 1226, 50 + 240), "titles")  # the Menu panel on the right is outside the UI surface
+    assert plugin.taps() == [] and mouse.clicks == [((1326, 290), "titles")]
 
 
 def test_tap_with_nothing_under_the_point_is_logged_and_not_retried_with_the_mouse(

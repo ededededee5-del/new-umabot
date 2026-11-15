@@ -54,6 +54,10 @@ class InputConfig(_Section):
     plugin_fallback_to_mouse: bool = True  # plugin not answering: tap with the mouse (true) or stop (false)
     plugin_info_path: Path | None = None  # the plugin's port/token file; None = the umabot folder in %LOCALAPPDATA%
     plugin_timeout_s: float = Field(5.0, gt=0)  # longest wait for one plugin reply, seconds
+    # Steam layout (live 2026-11-14): the game's UI surface is 1440x1920 (portrait), drawn into the game area of the
+    # window (reference 1920x1080 client px: x 148, y 0, 810 x 1080). Taps outside it (the side panel) use the mouse.
+    plugin_ui_size: tuple[int, int] = (1440, 1920)
+    plugin_game_area: tuple[int, int, int, int] = (148, 0, 810, 1080)
 
     @model_validator(mode="after")
     def _ordered_delays(self) -> InputConfig:

@@ -34,6 +34,9 @@ MAX_REPLY_BYTES = 65536
 HOST = "127.0.0.1"  # never read from the info file: the token only ever goes to this machine
 
 
+REF_W, REF_H = 1920, 1080  # the reference client size the game area is measured in
+
+
 class PluginUnavailable(Exception):
     """No usable plugin: no info file, nothing listening, wrong token, a failed ping, a dropped connection."""
 
@@ -233,15 +236,23 @@ class PluginTapper:
         if reset is not None:
             reset()
 
-    def _to_game_pixels(self, x: int, y: int) -> tuple[float, float]:
-        """Screen pixels to the plugin's game-client pixels (origin top-left), scaled if Unity's screen differs from
-        the window's client area."""
+    def _to_game_pixels(self, x: int, y: int) -> tuple[float, float] | None:
+        """Screen pixels to the plugin's client pixels (origin top-left; the plugin flips y with Unity's Screen
+        height). On Steam the UI is a 1440x1920 surface drawn into the window's game area (live 2026-11-14, mapped
+        by hit-testing the gift, Career and footer buttons), so the point goes through that area onto the surface.
+        None: the point is outside the game area (the side panel), which the plugin can't reach."""
         r = self.window.client_rect()
         cx, cy = x - r.left, y - r.top
         if not (0 <= cx < r.width and 0 <= cy < r.height):
             raise StopRequested(f"the tap point {x},{y} is outside the game window")
-        sw, sh = self.link.screen or (r.width, r.height)
-        return cx * sw / r.width, cy * sh / r.height
+        rx, ry = cx * REF_W / r.width, cy * REF_H / r.height  # reference 1920x1080 client pixels
+        ax, ay, aw, ah = self.input_cfg.plugin_game_area
+        if not (ax <= rx < ax + aw and ay <= ry < ay + ah):
+            return None
+        uw, uh = self.input_cfg.plugin_ui_size
+        ux, from_top = (rx - ax) * uw / aw, (ry - ay) * uh / ah
+        sh = (self.link.screen or (REF_W, REF_H))[1]
+        return ux, sh - (uh - from_top)  # the plugin computes uy = sh - y
 
     def click(self, screen_xy: tuple[int, int], label: str) -> None:
         self.controls.check()
@@ -252,7 +263,14 @@ class PluginTapper:
         try:
             if not self.link.connected:
                 self.link.open()
-            gx, gy = self._to_game_pixels(x, y)
+            game = self._to_game_pixels(x, y)
+            if game is None:
+                if self.fallback_to_mouse and self.mouse is not None:
+                    self.log(f"{label} at {x},{y} is outside the game area (side panel): clicking with the mouse")
+                    self.mouse.click(screen_xy, label)
+                    return
+                raise GameUnavailable(f"the tap {label!r} at {x},{y} is outside the plugin's game area")
+            gx, gy = game
             reply = self.link.request("tap", x=round(gx, 1), y=round(gy, 1))
         except (PluginUnavailable, PluginRefused) as e:
             self._unavailable(e, screen_xy, label)
