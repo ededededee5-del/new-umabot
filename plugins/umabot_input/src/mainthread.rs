@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 use serde_json::Value;
 
 use crate::host;
+use crate::hooks;
 use crate::server::Backend;
 use crate::unity::{Host, Unity};
 
@@ -22,6 +23,7 @@ pub enum Job {
     Ping,
     Hit(f64, f64),
     Tap(f64, f64),
+    Scroll(f64, f64, f64),
 }
 
 enum State {
@@ -46,6 +48,10 @@ static UNITY: Mutex<Option<Arc<Unity>>> = Mutex::new(None);
 /// a minimised window stops it (a covered or unfocused one keeps going once runInBackground is set).
 const START_TIMEOUT: Duration = Duration::from_secs(4);
 const FINISH_TIMEOUT: Duration = Duration::from_secs(6);
+
+/// How long `back` waits for the game's input polling to take the request.
+const BACK_TIMEOUT: Duration = Duration::from_millis(1500);
+static BACK_ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
 pub fn set_host(h: Host) {
     let _ = HOST.set(h);
@@ -79,6 +85,7 @@ fn execute(job: Job) -> Result<Value, String> {
             Job::Ping => u.ping(),
             Job::Hit(x, y) => u.hit(x, y),
             Job::Tap(x, y) => u.tap(x, y),
+            Job::Scroll(x, y, dy) => u.scroll(x, y, dy),
         }
     }
 }
@@ -162,5 +169,23 @@ impl Backend for UnityBackend {
     }
     fn tap(&self, x: f64, y: f64) -> Result<Value, String> {
         run(Job::Tap(x, y))
+    }
+    fn back(&self) -> Result<Value, String> {
+        let hooks = hooks::installed();
+        if hooks.is_empty() {
+            return Err("back is unavailable: no Unity input hook could be installed (see the Hachimi log)".into());
+        }
+        // One back at a time: a second request would reset the first one's result.
+        let _one = BACK_ONE_AT_A_TIME.lock().map_err(|_| "poisoned".to_string())?;
+        hooks::BACK.request();
+        let via = hooks::BACK.wait(BACK_TIMEOUT, Duration::from_millis(2));
+        Ok(serde_json::json!({
+            "consumed": via.is_some(),
+            "via": via.map(|v| v.as_str()),
+            "hooks": hooks,
+        }))
+    }
+    fn scroll(&self, x: f64, y: f64, dy: f64) -> Result<Value, String> {
+        run(Job::Scroll(x, y, dy))
     }
 }

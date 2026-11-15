@@ -1,7 +1,8 @@
 //! The wire protocol: one JSON object per line in, one JSON object per line out. No game code here, so it is unit
 //! tested on its own.
 //!
-//! Request:  `{"token": "<hex>", "cmd": "ping" | "hit" | "tap", "x": 960, "y": 540, "id": <anything, echoed>}`
+//! Request:  `{"token": "<hex>", "cmd": "ping" | "hit" | "tap" | "back" | "scroll", "x": 960, "y": 540, "dy": 300,
+//!            "id": <anything, echoed>}` (`x`,`y` for hit/tap/scroll; `dy` for scroll only)
 //! Response: `{"ok": true, ...}` or `{"ok": false, "error": "..."}`.
 //!
 //! Before authentication nothing is answered: a malformed line, a missing token or a wrong token just closes the
@@ -19,7 +20,14 @@ pub enum Command {
     Hit { x: f64, y: f64 },
     /// Client pixels, origin top-left. pointerDown, pointerUp, pointerClick on the topmost UI object there.
     Tap { x: f64, y: f64 },
+    /// Press the game's back (Escape / right mouse button) for one frame, through the input hooks.
+    Back,
+    /// Client pixels like `Tap`; `dy` in UI pixels, positive = the content moves up (the list scrolls down).
+    Scroll { x: f64, y: f64, dy: f64 },
 }
+
+/// Largest |dy| a scroll may ask for, UI pixels (the UI surface is 1920 high: more is a bug in the caller).
+pub const MAX_SCROLL_DY: f64 = 20000.0;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Rejected {
@@ -69,6 +77,15 @@ pub fn parse_request(line: &str, token: &str) -> Result<(Command, Option<Value>)
         "tap" => {
             let (x, y) = point()?;
             Command::Tap { x, y }
+        }
+        "back" => Command::Back,
+        "scroll" => {
+            let (x, y) = point()?;
+            let dy = match obj.get("dy").and_then(Value::as_f64) {
+                Some(v) if v.is_finite() && v.abs() <= MAX_SCROLL_DY => v,
+                _ => return Err(bad(format!("\"dy\" must be a finite number within +-{MAX_SCROLL_DY}"))),
+            };
+            Command::Scroll { x, y, dy }
         }
         other => return Err(bad(format!("unknown command {other:?}"))),
     };
@@ -127,6 +144,31 @@ mod tests {
         assert_eq!(c, Command::Tap { x: 960.0, y: 540.5 });
         let (c, _) = parse_request(r#"{"token":"abc123","cmd":"hit","x":1,"y":2}"#, TOKEN).unwrap();
         assert_eq!(c, Command::Hit { x: 1.0, y: 2.0 });
+    }
+
+    #[test]
+    fn back_takes_no_arguments() {
+        let (c, id) = parse_request(r#"{"token":"abc123","cmd":"back","id":3}"#, TOKEN).unwrap();
+        assert_eq!(c, Command::Back);
+        assert_eq!(id, Some(json!(3)));
+    }
+
+    #[test]
+    fn scroll_takes_a_point_and_dy() {
+        let (c, _) = parse_request(r#"{"token":"abc123","cmd":"scroll","x":100,"y":200.5,"dy":-340}"#, TOKEN).unwrap();
+        assert_eq!(c, Command::Scroll { x: 100.0, y: 200.5, dy: -340.0 });
+    }
+
+    #[test]
+    fn scroll_rejects_a_missing_or_silly_dy() {
+        for line in [
+            r#"{"token":"abc123","cmd":"scroll","x":1,"y":2}"#,
+            r#"{"token":"abc123","cmd":"scroll","x":1,"y":2,"dy":"5"}"#,
+            r#"{"token":"abc123","cmd":"scroll","x":1,"y":2,"dy":1e9}"#,
+            r#"{"token":"abc123","cmd":"scroll","x":1,"dy":5}"#,
+        ] {
+            assert!(matches!(parse_request(line, TOKEN), Err(Rejected::Bad { .. })), "{line}");
+        }
     }
 
     #[test]

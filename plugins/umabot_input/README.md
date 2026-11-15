@@ -14,12 +14,18 @@ function this plugin needs, it refuses to start (the game runs normally, the bot
    generated at every start and written, with the port, the process id and the Hachimi version, to
    `%LOCALAPPDATA%\umabot\input_plugin.json` (your own profile folder). Every request must carry the token; a wrong or
    missing token closes the connection without a reply.
-3. Three commands, nothing else (no method names, no named actions such as "buy" or "confirm"):
+3. Five commands, nothing else (no method names, no named actions such as "buy" or "confirm"):
    - `ping`: versions, screen size, process id.
    - `hit {x, y}`: which UI object is under the point (name and hierarchy path). Taps nothing.
    - `tap {x, y}`: sends pointerDown, pointerUp and pointerClick to the topmost UI object under the point, the way
      Unity's own input module does for a mouse click. Runs on the main thread. Returns what it hit, or
      "nothing under point".
+   - `back`: the game's Back. Hooks Unity's `Input.GetKeyDownInt` / `Input.GetMouseButtonDown` internal calls through
+     Hachimi's interceptor (not `IsTriggeredBackKey`, which Hachimi hooks already) and reports Escape / right mouse
+     button as pressed for one frame. Waits up to 1.5 s and returns `{consumed, via}`; not consumed means the request
+     was cancelled and never fires later.
+   - `scroll {x, y, dy}`: finds the nearest vertical `ScrollRect` under the point and moves its content's
+     `anchoredPosition.y` by `dy` UI pixels (positive: the list scrolls down). Runs on the main thread.
 
    `x, y` are game-client pixels, origin top-left. A point outside the screen is refused, never clamped.
 

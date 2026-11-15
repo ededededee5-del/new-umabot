@@ -19,6 +19,9 @@ pub trait Backend: Send + Sync + 'static {
     fn ping(&self) -> Result<Value, String>;
     fn hit(&self, x: f64, y: f64) -> Result<Value, String>;
     fn tap(&self, x: f64, y: f64) -> Result<Value, String>;
+    /// Press back for one frame; waits (up to ~1.5 s) to see whether the game's input polling took it.
+    fn back(&self) -> Result<Value, String>;
+    fn scroll(&self, x: f64, y: f64, dy: f64) -> Result<Value, String>;
 }
 
 pub struct ServerHandle {
@@ -110,6 +113,8 @@ fn serve(mut stream: TcpStream, token: &str, backend: &dyn Backend) {
                     Command::Ping => backend.ping(),
                     Command::Hit { x, y } => backend.hit(x, y),
                     Command::Tap { x, y } => backend.tap(x, y),
+                    Command::Back => backend.back(),
+                    Command::Scroll { x, y, dy } => backend.scroll(x, y, dy),
                 }))
                 .unwrap_or_else(|_| Err("internal error (panic) while handling the command".into()));
                 match result {
@@ -135,6 +140,8 @@ mod tests {
     struct Fake {
         taps: Mutex<Vec<(f64, f64)>>,
         hits: Mutex<Vec<(f64, f64)>>,
+        backs: Mutex<usize>,
+        scrolls: Mutex<Vec<(f64, f64, f64)>>,
     }
 
     impl Backend for Fake {
@@ -151,6 +158,14 @@ mod tests {
             }
             self.taps.lock().unwrap().push((x, y));
             Ok(json!({"hit": "Btn", "path": "Root/Btn"}))
+        }
+        fn back(&self) -> Result<Value, String> {
+            *self.backs.lock().unwrap() += 1;
+            Ok(json!({"consumed": true, "via": "key"}))
+        }
+        fn scroll(&self, x: f64, y: f64, dy: f64) -> Result<Value, String> {
+            self.scrolls.lock().unwrap().push((x, y, dy));
+            Ok(json!({"scrolled": true, "scroll_rect": "Root/List", "before": 0.0, "after": dy}))
         }
     }
 
@@ -200,13 +215,34 @@ mod tests {
     }
 
     #[test]
+    fn back_and_scroll_over_a_socket() {
+        let (fake, h) = up();
+        let mut s = connect(&h);
+        let r = ask(&mut s, r#"{"token":"secret","cmd":"back","id":5}"#).unwrap();
+        assert_eq!((r["ok"].clone(), r["consumed"].clone(), r["via"].clone()), (json!(true), json!(true), json!("key")));
+        assert_eq!(r["id"], 5);
+        let r = ask(&mut s, r#"{"token":"secret","cmd":"scroll","x":100,"y":200,"dy":-50}"#).unwrap();
+        assert_eq!(r["scrolled"], true);
+        assert_eq!(*fake.backs.lock().unwrap(), 1);
+        assert_eq!(*fake.scrolls.lock().unwrap(), vec![(100.0, 200.0, -50.0)]);
+        // a scroll without dy is answered with an error and runs nothing
+        let r = ask(&mut s, r#"{"token":"secret","cmd":"scroll","x":1,"y":2}"#).unwrap();
+        assert_eq!(r["ok"], false);
+        assert_eq!(fake.scrolls.lock().unwrap().len(), 1);
+        h.stop();
+    }
+
+    #[test]
     fn wrong_token_closes_the_connection_and_runs_nothing() {
         let (fake, h) = up();
         let mut s = connect(&h);
         assert!(ask(&mut s, r#"{"token":"WRONG","cmd":"tap","x":1,"y":1}"#).is_none());
         let mut s = connect(&h);
         assert!(ask(&mut s, r#"{"cmd":"tap","x":1,"y":1}"#).is_none());
+        let mut s = connect(&h);
+        assert!(ask(&mut s, r#"{"cmd":"back"}"#).is_none());
         assert!(fake.taps.lock().unwrap().is_empty());
+        assert_eq!(*fake.backs.lock().unwrap(), 0);
         h.stop();
     }
 
