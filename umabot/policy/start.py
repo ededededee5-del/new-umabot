@@ -1,0 +1,354 @@
+"""Start a new career by itself, then hand it to the career policy (umabot run --live --trainee CARD --new-career).
+
+Ported from the owner's old UmaBot (uma_ref/own/umabot @ 68f5fb9, the owner's own code), uma_bot/game/launch.py:
+`LaunchRules.decide` (lines 561-720), `_home` (722-748) and `_final` (750-770), and `LaunchPlugin._in_career` (865-877).
+The walk, every step on a still screen the classifier named:
+
+- Home: the plain CAREER button only (career_idle; with a career in progress the same button resumes it, and a second
+  career is never started). TP must cover the career (TP_COST); below it the old bot opened Recover TP and drank one
+  Toughness 30 (never carats). Here that pauses: there is no recorded frame of the Toughness confirm or of its "Used 1
+  Toughness 30" result, and the Recover TP list itself shows a Carats row, which the carat guard rightly stops on.
+- Scenario Select: the config's scenario; another page -> the carousel's right arrow, at most MAX_ARROWS pages.
+- Trainee Select: the game reopens on the last trainee. It must be the plan's card (title and name read); another
+  trainee pauses, as in the old bot (picking from the portrait grid has no reader).
+- Legacy Select: both slots filled -> Next. Empty -> Auto-Select once (its confirm keeps "Include guests" unticked:
+  borrowing guests costs monies), as the owner did in golden-d.
+- Support Formation: the selected deck as it is (never Auto-Fill: it overwrites the saved deck). The Friends slot gets
+  the plan's borrow (TraineePlan.borrow) from the Borrow Card list: the matching row the game lends (not tagged as the
+  trainee's own character), highest level first, scrolling at most MAX_SCROLLS times. A plan without one keeps a
+  filled slot and pauses at an empty one. Start Career! must be lit (the deck complete).
+- Final Confirmation (registry career_start_confirm): Normal Career selected, the config's scenario named, TP n -> n-30
+  (Event Boost off; the navigator unticks its box before the confirm), then Confirm: 30 TP are spent.
+- The opening scene: its skip button, then "Would you like to skip this scene?" Skip ("Do not show again" kept
+  unticked); Quick Mode Settings is the registry's (Confirm). The first in-career screen hands every later look to the
+  career policy.
+
+Not ported: the run queue and the career end (the career policy's EndFlow plays the end), the Session Error and title
+walk (the registry's session_error and the graph's tap_title already do it), the outing bonus overlay (no frame).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import NoReturn
+
+from umabot.device.port import Frame
+from umabot.navigation.navigator import Observation
+from umabot.perception.classify.screens import Screen
+from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.ocr.rapid import Ocr
+from umabot.perception.readers import career_start as cs
+from umabot.perception.readers.base import Unsure
+from umabot.policy.flows.base import pause_at
+from umabot.policy.trainees.plan import TraineePlan
+from umabot.supervisor.bot import BotContext, Confirm, Do, Hold, Policy, Step
+
+MAX_ARROWS = 6  # Scenario Select pages tried (old UmaBot MAX_ARROWS)
+MAX_BORROW_OPENS = 2  # Borrow Card lists opened (old MAX_BORROWS)
+MAX_SCROLLS = 4  # drags down the Borrow Card list (old MAX_BORROW_SCROLLS)
+MAX_UNLIT = 3  # looks at a greyed Start Career! with the Friends slot filled
+MAX_UNSURE = 3  # reads refused in a row (held) before a pause
+UNSURE_WAIT_S = 1.0
+MAX_SKIPS = 3  # opening scenes skipped
+MAX_RECOVERIES = 1  # steps that ended in recovery before the career starts: one more pauses
+CAREER_IDLE = "career_idle"
+
+IN_CAREER = frozenset(
+    {
+        Screen.CAREER_TURN,
+        Screen.TRAINING_PREVIEW,
+        Screen.EVENT_DIALOGUE,
+        Screen.EVENT_CHOICE,
+        Screen.SKILL_LIST,
+        Screen.LESSONS,
+        Screen.RACE_DAY,
+        Screen.RACE_LIST,
+        Screen.PADDOCK,
+        Screen.RACE_LINEUP,
+        Screen.RACE_VIEW,
+        Screen.RACE_PLACING,
+        Screen.RESULT,
+        Screen.CONCERT,
+        Screen.CONCERT_LIVE,
+        Screen.CAREER_COMPLETE,
+        Screen.CONTINUE_CAREER,
+    }
+)
+SETUP = frozenset(
+    {
+        Screen.SCENARIO_SELECT,
+        Screen.TRAINEE_SELECT,
+        Screen.LEGACY_SELECT,
+        Screen.SUPPORT_FORMATION,
+        Screen.BORROW_CARD,
+    }
+)
+
+
+@dataclass(frozen=True)
+class StartReaders:
+    """What the career starter reads (umabot/perception/readers/career_start.py); each raises Unsure, never guesses."""
+
+    has: Callable[[Frame, str], bool]
+    tp: Callable[[Frame], int]
+    scenario: Callable[[Frame], str | None]
+    trainee: Callable[[Frame], str]
+    legacy_empty: Callable[[Frame], bool]
+    friend_empty: Callable[[Frame], bool]
+    start_lit: Callable[[Frame], bool]
+    borrow_rows: Callable[[Frame], list[cs.BorrowRow]]
+    final: Callable[[Frame], cs.FinalRead]
+
+
+def real_start_readers(lib: TemplateLibrary, ocr: Ocr) -> StartReaders:
+    return StartReaders(
+        has=lambda f, name: lib.find(f.image, name) is not None,
+        tp=lambda f: cs.read_tp(f, ocr),
+        scenario=lambda f: cs.read_scenario(f, ocr),
+        trainee=lambda f: cs.read_trainee(f, ocr),
+        legacy_empty=cs.legacy_empty,
+        friend_empty=cs.friend_empty,
+        start_lit=cs.start_lit,
+        borrow_rows=lambda f: cs.read_borrow_rows(f, ocr, lib),
+        final=lambda f: cs.read_final(f, ocr),
+    )
+
+
+def same_card(read: str, want: str) -> bool:
+    """A card or trainee read ("[Gilded Shrine to Glory] Kitasan Black") against the plan's: title and name each."""
+    (rt, rn), (wt, wn) = cs.split_card(read), cs.split_card(want)
+    return cs.same_name(rn, wn) and (not wt or cs.same_name(rt, wt))
+
+
+class StartPolicy:
+    """Walks the setup pages to Start Career! (module docstring), then is the career policy. `resumed`: the run was
+    started with --resume (a watchdog restart), so a career in progress is the one this command started: played on."""
+
+    def __init__(
+        self,
+        career: Policy,
+        plan: TraineePlan,
+        readers: StartReaders,
+        run_dir: Path,
+        *,
+        scenario: str = "grand_concert",
+        resumed: bool = False,
+        log: Callable[[str], None] = print,
+    ) -> None:
+        self.career = career
+        self.plan = plan
+        self.readers = readers
+        self.run_dir = Path(run_dir)
+        self.scenario = scenario
+        self.log = log
+        self.started = False  # the career is under way: every look goes to the career policy
+        self.pressed = resumed  # Start Career! was confirmed (by this command, before a restart when resumed)
+        self.arrows = 0
+        self.borrow_opens = 0
+        self.borrowed = False
+        self.scrolls = 0
+        self.unlit = 0
+        self.unsure = 0
+        self.skips = 0
+        self.auto_selected = False
+        self.recoveries = 0
+
+    # --- the policy ---------------------------------------------------------------------------------------------------
+
+    def next(self, obs: Observation, ctx: BotContext) -> Step:
+        if self.started:
+            return self.career.next(obs, ctx)
+        if ctx.recovered is not None:
+            self.recoveries += 1
+            if self.recoveries > MAX_RECOVERIES:
+                self._pause(obs, f"{ctx.recovered} ended in recovery again before the career started")
+            if "borrow_scroll_down" in ctx.recovered:
+                self._pause(obs, f"the Borrow Card list ended without {self.plan.borrow} ({ctx.recovered})")
+        if obs.dialog is not None:
+            return self._dialog(obs)
+        screen = obs.screen
+        if screen in IN_CAREER or (screen in (Screen.HOME, Screen.TITLE) and self.pressed):
+            return self._hand_over(obs, ctx)
+        if screen is Screen.LOADING:
+            return Hold(1.0)
+        if screen is Screen.TITLE:
+            return Do("tap_title")
+        if self.pressed and screen in SETUP:
+            self._pause(obs, f"{screen.value} after Start Career! was confirmed: the career didn't start")
+        try:
+            step = self._setup(obs)
+        except Unsure as e:
+            return self._unsure(obs, e)
+        self.unsure = 0
+        return step
+
+    def _hand_over(self, obs: Observation, ctx: BotContext) -> Step:
+        if not self.pressed:
+            self._pause(
+                obs,
+                f"{obs.screen.value} before Start Career!: a career is already running. --new-career never plays "
+                "a career it didn't start; continue it with: umabot run --live --trainee CARD",
+            )
+        self.started = True
+        self.log(f"start: the career is under way ({obs.screen.value}): the career policy plays {self.plan.card}")
+        return self.career.next(obs, ctx)
+
+    def _setup(self, obs: Observation) -> Step:
+        screen = obs.screen
+        if screen is Screen.HOME:
+            return self._home(obs)
+        if screen is Screen.SCENARIO_SELECT:
+            return self._scenario(obs)
+        if screen is Screen.TRAINEE_SELECT:
+            return self._trainee(obs)
+        if screen is Screen.LEGACY_SELECT:
+            return self._legacy(obs)
+        if screen is Screen.SUPPORT_FORMATION:
+            return self._formation(obs)
+        if screen is Screen.BORROW_CARD:
+            return self._borrow(obs)
+        if screen is Screen.OPENING:
+            return self._opening(obs)
+        self._pause(obs, f"career start: nothing to do on {screen.value}")
+
+    # --- the pages ----------------------------------------------------------------------------------------------------
+
+    def _home(self, obs: Observation) -> Step:
+        if not self.readers.has(obs.frame, CAREER_IDLE):
+            self._pause(
+                obs,
+                "Home shows a career in progress: --new-career never starts a second one "
+                "(continue it with: umabot run --live --trainee CARD)",
+            )
+        tp = self.readers.tp(obs.frame)
+        if tp < cs.TP_COST:
+            self._pause(
+                obs,
+                f"TP {tp} < {cs.TP_COST}: no career started. Refilling TP with a Toughness 30 item isn't built yet "
+                "(no recorded frame of its confirm or result); carats are never used. TP comes back 1 per 10 min",
+            )
+        self.log(f"start: Home, TP {tp}: CAREER")
+        return Do("new_career")
+
+    def _scenario(self, obs: Observation) -> Step:
+        got = self.readers.scenario(obs.frame)
+        if got == self.scenario:
+            self.log(f"start: scenario {got}: Next")
+            return Do("scenario_next")
+        if self.arrows >= MAX_ARROWS:
+            self._pause(obs, f"scenario {self.scenario} not found after {self.arrows} pages of Scenario Select")
+        self.arrows += 1
+        self.log(f"start: Scenario Select shows {got or 'another scenario'}, want {self.scenario}: next page")
+        return Do("scenario_right")
+
+    def _trainee(self, obs: Observation) -> Step:
+        got = self.readers.trainee(obs.frame)
+        if not same_card(got, self.plan.card):
+            self._pause(
+                obs,
+                f"Trainee Select shows {got!r}, the plan is {self.plan.card!r}: pick the trainee in the game, then "
+                "run the command again (the bot keeps the game's selected trainee)",
+            )
+        self.log(f"start: trainee {got}: Next")
+        return Do("trainee_next")
+
+    def _legacy(self, obs: Observation) -> Step:
+        if not self.readers.legacy_empty(obs.frame):
+            self.log("start: both legacies set: Next")
+            return Do("legacy_next")
+        if self.auto_selected:
+            self._pause(obs, "Legacy Select is still empty after Auto-Select: choose two legacies in the game")
+        self.auto_selected = True
+        self.log("start: a legacy slot is empty: Auto-Select (the owner's own legacies, no guests)")
+        return Do("legacy_auto_select")
+
+    def _formation(self, obs: Observation) -> Step:
+        f = obs.frame
+        if not self.borrowed:
+            if self.plan.borrow is None:
+                if self.readers.friend_empty(f):
+                    self._pause(obs, f"the Friends slot is empty and the plan for {self.plan.card} names no borrow")
+                self.borrowed = True  # filled already: kept as it is
+                self.log("start: no borrow in the plan; the Friends slot is filled: kept")
+            else:
+                if self.borrow_opens >= MAX_BORROW_OPENS:
+                    self._pause(obs, f"{self.plan.borrow} not borrowed after {self.borrow_opens} Borrow Card lists")
+                self.borrow_opens += 1
+                self.scrolls = 0
+                self.log(f"start: Support Formation (the selected deck kept): borrow {self.plan.borrow}")
+                return Do("open_borrow")
+        if self.readers.friend_empty(f):
+            self._pause(obs, "the Friends slot is still empty after the borrow")
+        if not self.readers.start_lit(f):
+            self.unlit += 1
+            if self.unlit >= MAX_UNLIT:
+                self._pause(obs, "Start Career! stays greyed with the Friends slot filled (an incomplete deck?)")
+            return Hold(UNSURE_WAIT_S)
+        self.log("start: deck complete: Start Career!")
+        return Do("start_career")
+
+    def _borrow(self, obs: Observation) -> Step:
+        want = self.plan.borrow
+        if want is None or self.borrowed:
+            return Do("borrow_close")
+        rows = self.readers.borrow_rows(obs.frame)
+        hits = [r for r in rows if r.lent and same_card(f"{r.title} {r.name}", want)]
+        if hits:
+            best = max(hits, key=lambda r: (r.level or 0, -r.index))
+            self.borrowed = True
+            self.log(f"start: borrow {best.title} {best.name} (Lvl {best.level or '?'}), row {best.index}")
+            return Do(f"borrow_row_{best.index}")
+        if self.scrolls >= MAX_SCROLLS:
+            self._pause(obs, f"{want} is not on the Borrow Card list ({self.scrolls} scrolls)")
+        self.scrolls += 1
+        seen = ", ".join(f"{r.title} {r.name}" for r in rows) or "no readable row"
+        self.log(f"start: {want} not in view ({seen}): scroll down")
+        return Do("borrow_scroll_down")
+
+    def _opening(self, obs: Observation) -> Step:
+        if not self.pressed:
+            self._pause(obs, "an opening scene before Start Career!")
+        if self.skips >= MAX_SKIPS:
+            self._pause(obs, f"still an opening scene after {self.skips} skips")
+        self.skips += 1
+        return Do("skip_scene")
+
+    # --- dialogs ------------------------------------------------------------------------------------------------------
+
+    def _dialog(self, obs: Observation) -> Step:
+        assert obs.dialog is not None
+        did = obs.dialog.id
+        if did == "career_start_confirm":
+            try:
+                return self._final(obs)
+            except Unsure as e:
+                return self._unsure(obs, e)
+        if did in ("legacy_auto_select", "skip_scene_confirm"):
+            return Confirm()  # the navigator unticks its box first and confirms only a dialog this run opened
+        self._pause(obs, f"career start: dialog {did} was not expected here")
+
+    def _final(self, obs: Observation) -> Step:
+        r = self.readers.final(obs.frame)
+        if r.tab != "normal":
+            self._pause(obs, f"Final Confirmation: Normal Career is not selected ({r.tab or 'unread'})")
+        if r.scenario != self.scenario:
+            self._pause(obs, f"Final Confirmation names {r.scenario or 'an unknown scenario'}, not {self.scenario}")
+        if r.tp < cs.TP_COST or r.tp - r.tp_after != cs.TP_COST:
+            self._pause(obs, f"Final Confirmation: TP {r.tp} -> {r.tp_after}, not a {cs.TP_COST} TP start")
+        self.pressed = True
+        self.unsure = 0
+        self.log(f"start: Final Confirmation: {r.scenario}, Normal Career, TP {r.tp} -> {r.tp_after}: Start Career!")
+        return Confirm()
+
+    # --- helpers ------------------------------------------------------------------------------------------------------
+
+    def _unsure(self, obs: Observation, e: Unsure) -> Step:
+        self.unsure += 1
+        if self.unsure > MAX_UNSURE:
+            self._pause(obs, f"career start: {e} ({MAX_UNSURE} reads in a row)")
+        return Hold(UNSURE_WAIT_S)
+
+    def _pause(self, obs: Observation, reason: str) -> NoReturn:
+        pause_at(self.run_dir, obs, reason)

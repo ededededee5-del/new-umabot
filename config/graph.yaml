@@ -10,7 +10,7 @@
 # start a race, a concert or a turn 30 s, waits 120 s. Template taps hit the template's centre (templates.toml).
 # Commit edges spend a turn or a choice: path-finding never uses them, only a policy's explicit request (call 7).
 
-needs_policy: [event_choice, concert, career_complete, race_day]  # left only by a commit (or by Lessons, whose Back returns to
+needs_policy: [event_choice, concert, career_complete, race_day, opening]  # left only by a commit (or by Lessons, whose Back returns to
 # the concert; Career complete, by Complete Career, Skills or Lessons; a race day, by its race: the race list's Back and
 # Skills' Back return to it, though back_races also lists career_turn, for the list opened from the turn screen). The
 # recovery ladder treats these as home: the policy goes on from them (umabot/supervisor/recovery.py, live 2026-11-14).
@@ -523,3 +523,115 @@ edges:
     tap: {template: end_lessons_button}
     to: [lessons]
     timeout_s: 15
+
+  # --- career start (umabot run --new-career; umabot/policy/start.py) ------------------------------------------------
+  # Home -> Scenario Select -> Trainee Select -> Legacy Select -> Support Formation (Borrow Card for the Friends slot)
+  # -> the Final Confirmation (registry: career_start_confirm, a commit) -> the opening scene. Frames: golden-d, the
+  # owner's Kitasan Black start (golden-d 1c2fc87d2591 .. 3ef837931b25). Points ported from the owner's old UmaBot
+  # (uma_ref/own/umabot @ 68f5fb9, uma_bot/game/launch.py: CAREER_BTN, SCENARIO_LEFT/RIGHT, FRIEND_SLOT, SF_START,
+  # BORROW_FIRST, BORROW_SCROLL; measured live there on the same 1920x1080 layout) and checked on those frames.
+  # Every page's Back leads to the page before; Scenario Select's to Home, from where only open_career goes on.
+  - id: new_career  # Home's plain CAREER button (no career in progress); the New Scenario popup may come first
+    from: home
+    tap: {template: career_idle}
+    to: [scenario_select]
+    timeout_s: 30
+    guard: career_idle  # with a career in progress the same button resumes it: never a second career
+  - id: back_scenario
+    from: scenario_select
+    tap: {template: setup_back}
+    to: [home]
+    timeout_s: 15
+  - id: scenario_next
+    from: scenario_select
+    tap: {template: next_button}
+    to: [trainee_select]
+    timeout_s: 15
+  - id: scenario_right  # the carousel's right arrow: the next scenario's page
+    from: scenario_select
+    tap: {at: [937, 493]}
+    to: [scenario_select]
+    timeout_s: 10
+    change: true
+  - id: back_trainee
+    from: trainee_select
+    tap: {template: setup_back}
+    to: [scenario_select]
+    timeout_s: 15
+  - id: trainee_next  # a fixed point (old UmaBot NEXT_BTN): golden-d's only Trainee Select frame has Next under the
+    from: trainee_select  # owner's tap sparkle, so no template could be checked on it
+    tap: {at: [550, 908]}
+    to: [legacy_select]
+    timeout_s: 15
+  - id: back_legacy
+    from: legacy_select
+    tap: {template: setup_back}
+    to: [trainee_select]
+    timeout_s: 15
+  - id: legacy_auto_select  # Auto-Select: its confirm (registry legacy_auto_select) assigns two of the owner's legacies
+    from: legacy_select
+    tap: {at: [686, 820]}
+    to: [dialog]
+    timeout_s: 15
+    opens: legacy_auto_select
+  - id: legacy_next
+    from: legacy_select
+    tap: {template: next_button}
+    to: [support_formation]
+    timeout_s: 15
+  - id: back_formation
+    from: support_formation
+    tap: {template: setup_back}
+    to: [legacy_select]
+    timeout_s: 15
+  - id: open_borrow  # the Friends slot (sixth card): the Borrow Card list, empty slot or not
+    from: support_formation
+    tap: {at: [730, 575]}
+    to: [borrow_card]
+    timeout_s: 15
+  - id: start_career  # Start Career!: opens the Final Confirmation; the policy confirms it (it spends 30 TP)
+    from: support_formation
+    tap: {at: [585, 910]}
+    to: [dialog]
+    timeout_s: 15
+    opens: career_start_confirm
+  - id: borrow_close
+    from: borrow_card
+    tap: {template: close_button}
+    to: [support_formation]
+    timeout_s: 15
+  # A row is borrowed by a tap on its name (old UmaBot BORROW_FIRST x 550, the row's middle): the n-th "Last Login"
+  # label from the top, moved up and right onto the name. The list closes on Support Formation (golden-d 4ff61d ->
+  # 6f3b6e). Rows 1-4 only: row 5 sits under the list's filter bar (golden-d f2eeef5e8690).
+  - id: borrow_row_1
+    from: borrow_card
+    tap: {template: borrow_login, index: 1, offset: [111, -46]}
+    to: [support_formation]
+    timeout_s: 15
+  - id: borrow_row_2
+    from: borrow_card
+    tap: {template: borrow_login, index: 2, offset: [111, -46]}
+    to: [support_formation]
+    timeout_s: 15
+  - id: borrow_row_3
+    from: borrow_card
+    tap: {template: borrow_login, index: 3, offset: [111, -46]}
+    to: [support_formation]
+    timeout_s: 15
+  - id: borrow_row_4
+    from: borrow_card
+    tap: {template: borrow_login, index: 4, offset: [111, -46]}
+    to: [support_formation]
+    timeout_s: 15
+  - id: borrow_scroll_down  # about three rows further down
+    from: borrow_card
+    drag: {from: [552, 820], to: [552, 420]}
+    to: [borrow_card]
+    timeout_s: 10
+    change: true
+  - id: skip_scene  # the opening scene's skip button: opens "Would you like to skip this scene?" (registry)
+    from: opening
+    tap: {template: scene_skip}
+    to: [dialog]
+    timeout_s: 15
+    opens: skip_scene_confirm

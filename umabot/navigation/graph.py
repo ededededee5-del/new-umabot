@@ -33,7 +33,9 @@ from pydantic import BaseModel, ConfigDict, ValidationError, model_validator
 from umabot.core.geometry import REF_H, REF_W
 from umabot.perception.classify.screens import Screen
 
-GUARDS = frozenset({"facility_selected", "facility_not_selected", "infirmary_active", "career_in_progress", "unlocked"})
+GUARDS = frozenset(
+    {"facility_selected", "facility_not_selected", "infirmary_active", "career_in_progress", "career_idle", "unlocked"}
+)
 REGISTRY_SCREENS = frozenset({Screen.DIALOG, Screen.POPUP, Screen.CARAT_DIALOG})
 LABEL_ONLY = frozenset({Screen.TRANSITION, Screen.UNKNOWN})
 MAX_TIMEOUT_S = {"tap": 30.0, "back": 30.0, "wait": 120.0, "drag": 30.0}  # seconds (plan M3, call 14)
@@ -80,6 +82,15 @@ class Tap(_Frozen):
     facility: Literal["speed", "stamina", "power", "guts", "wit", "selected"] | None = None
     pick: Literal["best", "top", "bottom"] = "best"  # top / bottom = the topmost / lowest of the template's matches
     index: int | None = None  # the n-th match from the top (1..5), for a template that matches several rows
+    # Reference px added to the template match's centre: tap a row beside its anchor (the Borrow Card list: the
+    # "Last Login" label marks each row; the row is tapped on its name, where the owner's old UmaBot tapped it).
+    offset: tuple[int, int] = (0, 0)
+
+    @model_validator(mode="after")
+    def _offset_rules(self) -> Tap:
+        if self.offset != (0, 0) and self.template is None:
+            raise ValueError("offset needs a template")
+        return self
 
     @model_validator(mode="after")
     def _index_rules(self) -> Tap:

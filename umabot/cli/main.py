@@ -58,6 +58,7 @@ RUNS_DIR_OVERRIDE: Path | None = None  # tests point run folders (and the run DB
 DATASETS_DIR_OVERRIDE: Path | None = None  # and the frame dataset
 LIVE_REFUSED = "Live clicks are off (safety.dry_run is true in config/umabot.yaml)."
 CLOSED_NEEDS_LIVE = "--fault closed needs --live (it closes the real game)."
+NEW_CAREER_NEEDS = "--new-career needs --trainee CARD and --live (starting a career spends 30 TP)."
 NO_GAME = "Umamusume window not found. Start the game first (with --live the bot starts it through Steam)."
 NAVIGABLE = tuple(s for s in Screen if s not in LABEL_ONLY and s not in REGISTRY_SCREENS)
 
@@ -315,9 +316,11 @@ def _bot_command(
     note: str,
     trainee: TraineePlan | None = None,
     config_file: Path | None = None,
+    new_career: bool = False,
 ) -> NoReturn:
     """Run one bot command and exit with its `ExitCode` (call 6: the watchdog restarts none of OK, PAUSED, OWNER,
-    STOPPED). Refusals happen before this (exit 1, nothing opened). Everything is logged to `<run>/log.jsonl`."""
+    STOPPED). Refusals happen before this (exit 1, nothing opened). Everything is logged to `<run>/log.jsonl`.
+    `new_career`: the career starter (umabot/policy/start.py) walks Home to Start Career! first."""
     run = new_run(_runs_dir(cfg))
     log = _run_log(run)
     live_ok = live and not cfg.safety.dry_run
@@ -335,7 +338,7 @@ def _bot_command(
             policy_for = (
                 None
                 if trainee is None
-                else _career_policy_for(cfg, run, trainee, session, live_ok, log, config_file, resume)
+                else _career_policy_for(cfg, run, trainee, session, live_ok, log, config_file, resume, new_career)
             )
 
             bot = wiring.build_bot(
@@ -362,12 +365,23 @@ def _career_policy_for(
     log: Callable[[str], None],
     config_file: Path | None,
     resume: bool = False,
+    new_career: bool = False,
 ) -> Callable[[RunDb], Policy]:
     """The career policy for `build_bot`, which builds it once the run DB is open. Without live input it is shadow.
-    On `--resume` the first commit goes through `career.confirm_commits` without a pause: resuming is the approval."""
+    On `--resume` the first commit goes through `career.confirm_commits` without a pause: resuming is the approval.
+    `new_career`: the career starter wraps it (a watchdog restart adds --resume: the career it started plays on)."""
     ocr = session.actor.ocr if isinstance(session.actor.ocr, Ocr) else Ocr()
 
     def build(db: RunDb) -> Policy:
+        career = _career(db)
+        if not new_career:
+            return career
+        from umabot.policy.start import StartPolicy, real_start_readers
+
+        readers = real_start_readers(session.actor.lib, ocr)
+        return StartPolicy(career, trainee, readers, run.dir, scenario=cfg.career.scenario, resumed=resume, log=log)
+
+    def _career(db: RunDb) -> Policy:
         extra = {} if config_file is None else {"config_file": config_file}
         return wiring.career_policy(
             cfg,
@@ -547,14 +561,25 @@ def run_cmd(
     heartbeat: HeartbeatOpt = None,
     fault: FaultOpt = None,
     config: ConfigOpt = DEFAULT_CONFIG,
+    new_career: Annotated[
+        bool,
+        typer.Option(
+            "--new-career",
+            help="Start a new career for --trainee first (Home, no career in progress, TP >= 30; needs --live)",
+        ),
+    ] = False,
 ) -> None:
     """Play. Without --trainee (M3): go to the Career turn screen and hold there, recording the turn. With --trainee
     CARD: the career policy plays that trainee's career (--live); without --live it is shadow mode: the policy decides
-    on the live window and logs what it would do (decisions with shadow = 1), and sends no input at all. An unknown,
-    unused or ambiguous card is refused before anything opens. Exit codes: 0 done (shadow: stopped with the stop key),
-    3 paused (the owner is notified; continue with --resume), 4 the owner moved the mouse, 5 the stop key, 1 refused
-    or crashed."""
+    on the live window and logs what it would do (decisions with shadow = 1), and sends no input at all. With
+    --new-career (and --live) the bot starts that career itself from Home: the plan's scenario, the game's selected
+    trainee (it must be CARD), legacies, the selected deck and the plan's borrowed card, then plays it (pauses where
+    unsure: umabot/policy/start.py). An unknown, unused or ambiguous card is refused before anything opens. Exit
+    codes: 0 done (shadow: stopped with the stop key), 3 paused (the owner is notified; continue with --resume), 4 the
+    owner moved the mouse, 5 the stop key, 1 refused or crashed."""
     cfg, lf = _bot_options(config, live, fault)
+    if new_career and (trainee is None or not live):
+        _refuse(NEW_CAREER_NEEDS)
     if trainee is None:
         _bot_command(
             lambda log: HoldPolicy(), cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=lf, note="run"
@@ -567,7 +592,7 @@ def run_cmd(
         _shadow_live(cfg, plan, config)
     _bot_command(
         None, cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=lf, note="run", trainee=plan,
-        config_file=config,
+        config_file=config, new_career=new_career,
     )  # fmt: skip
 
 

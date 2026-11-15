@@ -52,6 +52,14 @@ a tutorial event choice with no Effects button (`event_choice`); in `readers/tur
 concert box (no countdown, no performance panel yet) and turn 5, the first with the countdown; in
 `readers/training`, the performance "+6" (Composure) the old `gain_small` cut refused.
 
+Career start (`umabot run --new-career`, 2026-11-14): golden-d's two setup pages moved from `unknown` to their own
+screens, plus the rest of the owner's Kitasan Black start: `screens/scenario_select`, `trainee_select`,
+`legacy_select` (empty 284267, filled 99ca08), `support_formation` (Friends slot empty 19cfa3, Light Hello borrowed
+6f3b6e), `borrow_card` (f2eeef, 4ff61d), `opening` (the opening scene, 7689a8, f159b3); `dialogs/new_scenario`,
+`legacy_auto_select`, `deck_auto_select`, `career_start_confirm` (11aff0; 6a3a42 with the loading mark over its TP),
+`skip_scene_confirm`, `quick_mode`. No frame yet: the Recover TP confirm (Toughness 30, OK/Cancel) and its "Used 1
+Toughness 30" result, another scenario's Scenario Select page, a Trainee Select showing a trainee not in the plan.
+
 `golden-e-*` come from golden round 4 (golden-e, the Kitasan Black career, retired to dev 2026-11-13): in
 `screens/unknown`, the two Login Bonus pages (they carry the concert's fast-forward button) and the Uma Outing bonus (TAP
 where a race placing shows it); in `readers/training`, d02d8c, where card 2's hint badge bounces up over card 1's bond

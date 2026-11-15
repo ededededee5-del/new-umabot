@@ -333,6 +333,24 @@ def test_index_in_a_graph_file_names_the_edge(tmp_path: Path) -> None:
     assert g.edge("choose_top").action == Tap(template="choice_row", index=2)
 
 
+# --- career start: a tap beside a row's anchor (the Borrow Card list), the no-career guard ---------------------------
+
+
+def test_offset_moves_a_template_tap_and_needs_a_template() -> None:
+    assert Tap(template="choice_row", index=2, offset=(111, -46)).offset == (111, -46)
+    assert Tap(template="choice_row").offset == (0, 0)
+    with pytest.raises(ValueError, match="offset needs a template"):
+        Tap(at=(10, 10), offset=(5, 5))
+
+
+def test_career_idle_is_a_known_guard(tmp_path: Path) -> None:
+    def guarded(data: dict[str, Any]) -> None:
+        edge_of(data, "open_training")["guard"] = "career_idle"
+
+    g = ScreenGraph.load(variant(tmp_path, guarded), TEMPLATES, screens=SMALL)
+    assert g.edge("open_training").guard == "career_idle"
+
+
 def test_on_unknown_recover_is_default(tmp_path: Path) -> None:
     g = small()
     assert all(e.on_unknown == "recover" for e in g.edges)

@@ -15,12 +15,21 @@ rules:
   - {screen: carat_dialog, need: [carat_icon], forbid: [trophy_won], overlaps: [popup, dialog]}
   - {screen: continue_career, need: [continue_career_title], overlaps: [popup, dialog, home]}  # opens over Home
   - {screen: career_complete, need: [complete_career_button], overlaps: [popup, dialog]}  # M4 Task 12: the end of the career
+  # Career start (umabot run --new-career; golden-d). Borrow Card is a full-height list with a Close button: before popup.
+  - {screen: borrow_card, need: [borrow_card_title, close_button], overlaps: [popup]}
   - {screen: popup, need: [close_button]}
   # Recreation with a friend card in the deck opens a partner list first: friend rows, the trainee's row, Cancel. Its
   # Recreation title band is the confirm's too, so it is a screen of its own (the flow picks a row), never a dialog.
   # The confirm that a row opens shows over it with an OK (AkiraVD/uma-autoplay core/execute.py, MIT): a dialog.
   - {screen: recreation_picker, need: [cancel_button, recreation_trainee_tag], forbid: [ok_button], overlaps: [dialog]}
   - {screen: dialog, need: [cancel_button]}
+  # The setup pages carry the Home tab bar and a Next; each has its own Back (setup_back) and one label of its own.
+  - {screen: scenario_select, need: [scenario_record, setup_back]}
+  - {screen: trainee_select, need: [career_info_button, setup_back]}
+  - {screen: legacy_select, need: [legacy_tab, setup_back]}
+  - {screen: support_formation, need: [perks_button, setup_back]}
+  # The new career's opening scene: the skip button (the concert live's icon too) and the rule under the speaker's name
+  - {screen: opening, need: [scene_nameplate, scene_skip], forbid: [concert_title]}
   - {screen: title, need: [title_criware]}
   - {screen: loading, need: [now_loading]}
   - {screen: loading, need: [now_loading_wide]}  # the loading screen can fill the whole window

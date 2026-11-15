@@ -44,6 +44,12 @@ Maruzensky, per the owner) gets there anyway. Next: fill the remaining gaps by p
 answers, scoring weights), with tests and source comments. The first full career (B+ 9,560) is logged in
 `milestones/r-m4.1-live.md`.
 
+Old UmaBot port, career starter (2026-11-14): `umabot run --live --trainee CARD --new-career` walks Home -> Scenario
+Select -> Trainee Select -> Legacy Select -> Support Formation (Borrow Card) -> Final Confirmation -> the opening skip,
+then the career policy plays (umabot/policy/start.py, from uma_bot/game/launch.py). Pauses where no frame exists yet:
+TP below 30 (the Toughness 30 refill's confirm and result were never recorded), another scenario's page, a trainee
+other than the plan's. Not yet run against the live game.
+
 M4 progress, as of the drop ([plan](superpowers/plans/2026-11-13-m4-grand-concert-m4.0-m4.1.md)):
 - [x] M4.0: Grand Concert facts, rating model, career memory, scenario plugin, career policy and decision log, shadow
   mode (`umabot shadow SESSION --trainee CARD`; `umabot run --trainee CARD` without `--live`). Shadow over golden-c

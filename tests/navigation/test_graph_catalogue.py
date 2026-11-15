@@ -41,7 +41,7 @@ def test_real_graph_loads() -> None:
 
 def test_needs_policy_and_commit_edges() -> None:
     assert GRAPH.needs_policy == frozenset(
-        {Screen.EVENT_CHOICE, Screen.CONCERT, Screen.CAREER_COMPLETE, Screen.RACE_DAY}
+        {Screen.EVENT_CHOICE, Screen.CONCERT, Screen.CAREER_COMPLETE, Screen.RACE_DAY, Screen.OPENING}
     )
     # The graph's own commits; the rest (rest, race entry, lessons, skills, concerts) commit in the registry's confirm.
     choices = {f"choose_{n}" for n in range(2, 6)} | {"choose_last"}

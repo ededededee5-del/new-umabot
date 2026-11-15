@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "screens"
 LIB = ROOT / "assets" / "templates"
 
+SETUP_PAGES = ("scenario_select", "trainee_select", "legacy_select", "support_formation")
 # template name -> the fixture folders it may match (it must match at least one frame of each, and nothing elsewhere).
 # The `transition` folder holds frames caught mid-animation: any anchor may show there half-drawn, so a match in it is
 # never a failure; list `transition` only for an anchor that exists to recognise one (a splash used as a forbid).
@@ -22,7 +23,7 @@ EXPECTED = {
     "carat_icon": {"carat_dialog"},
     "career_rank_header": {"result"},  # the Career Rank screen (M4 Task 12)
     "choices_title": {"event_choice"},
-    "close_button": {"carat_dialog", "popup"},
+    "close_button": {"carat_dialog", "popup", "borrow_card"},
     "complete_career_button": {"career_complete"},
     "concert_ff": {"concert_live", "unknown"},  # unknown: the Login Bonus pages (same fast-forward button)
     "concert_success": {"result"},  # a concert result banner (plain SUCCESS)
@@ -48,10 +49,10 @@ EXPECTED = {
     "infirmary_off": {"career_turn"},
     "infirmary_off_summer": {"career_turn"},  # summer-camp turn screen only
     # The Home screen's team-rank badge and bottom tab bar; the Continue Career dialog opens over Home, lightly dimmed;
-    # the career-setup pages (unknown: not catalogued) carry them too (home forbids their Back button, setup_back).
-    "home_team_rank": {"home", "continue_career", "unknown"},
-    "home_tab": {"home", "continue_career", "unknown"},
-    "scout_tab": {"home", "continue_career", "unknown"},
+    # the career-setup pages carry them too (home forbids their Back button, setup_back).
+    "home_team_rank": {"home", "continue_career", *SETUP_PAGES},
+    "home_tab": {"home", "continue_career", *SETUP_PAGES},
+    "scout_tab": {"home", "continue_career", *SETUP_PAGES},
     "menu_button": {
         "career_turn",
         "concert",
@@ -64,7 +65,9 @@ EXPECTED = {
         "training_preview",
         "unknown",  # the Race Recommendations dialog
     },
-    "next_button": {"result", "unknown"},  # unknown: the career-setup pages' Next (result forbids setup_back)
+    # the career-setup pages' Next too (result forbids setup_back); Trainee Select's one frame has it under a sparkle,
+    # an empty Legacy Select greys it
+    "next_button": {"result", "scenario_select", "legacy_select"},
     "next_chibi": {"result"},  # the after-race Next with the trainee's chibi (alone, or beside Watch Concert)
     "now_loading": {"loading"},
     "now_loading_wide": {"loading"},  # the loading screen filling the whole window (landscape)
@@ -112,9 +115,22 @@ EXPECTED = {
     "choice_row": {"event_choice"},
     "lesson_cost": {"lessons"},
     "lesson_learnable": {"lessons"},  # the gold "Learnable!" over a lesson card (M4.2, R2)
-    # Golden round 3 (golden-d, now dev). The career-setup pages (unknown: not catalogued) have their own Back button,
-    # bottom left; it keeps them from being called home or result.
-    "setup_back": {"unknown"},
+    # Golden round 3 (golden-d, now dev). The career-setup pages have their own Back button, bottom left; it keeps them
+    # from being called home or result.
+    "setup_back": set(SETUP_PAGES),
+    # Career start (umabot run --new-career, golden-d): each setup page's own label, the Borrow Card list, the opening
+    # scene; the confirm buttons only on their tests/fixtures/dialogs/ frames.
+    "scenario_record": {"scenario_select"},
+    "career_info_button": {"trainee_select"},
+    "legacy_tab": {"legacy_select"},
+    "perks_button": {"support_formation"},
+    "borrow_card_title": {"borrow_card"},
+    "borrow_login": {"borrow_card"},
+    "scene_nameplate": {"opening"},
+    "scene_skip": {"opening", "concert_live", "unknown"},  # the concert live's skip icon too (Login Bonus pages)
+    "start_career_button": set(),
+    "skip_button": set(),
+    "quick_confirm": set(),
     "downloading": {"loading"},  # the white "Downloading NN%" screen
     "now_loading_dim": {"loading"},  # "Loadin(g)", the part of "Now Loading..." no button covers
     "choice_icon": {"event_choice"},  # the icons of the last two choice bars (every dev choice has 2 or 3)

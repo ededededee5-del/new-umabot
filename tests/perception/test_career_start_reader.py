@@ -1,0 +1,146 @@
+"""The career-setup readers (umabot run --new-career) on golden-d's frames, the owner's Kitasan Black start."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+
+from umabot.core.geometry import Rect, Viewport
+from umabot.device.port import Frame
+from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.ocr.rapid import Ocr
+from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.career_start import (
+    START_TEXT,
+    friend_empty,
+    legacy_empty,
+    parse_tp,
+    read_borrow_rows,
+    read_final,
+    read_scenario,
+    read_tp,
+    read_trainee,
+    same_name,
+    scenario_from_text,
+    split_card,
+    start_lit,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+FIX = ROOT / "tests" / "fixtures"
+LIB = TemplateLibrary(ROOT / "assets" / "templates")
+VP = Viewport(client=Rect(left=0, top=0, width=1920, height=1080), game=Rect(left=0, top=0, width=1920, height=1080))
+
+SCENARIO = "screens/scenario_select/golden-d-2bef5bd1b534.png"
+TRAINEE = "screens/trainee_select/golden-d-2ca73a7ec2bd.png"
+LEGACY_EMPTY = "screens/legacy_select/golden-d-284267f8b75d.png"
+LEGACY_FILLED = "screens/legacy_select/golden-d-99ca087b1906.png"
+FORMATION_EMPTY = "screens/support_formation/golden-d-19cfa3adc5bc.png"  # Friends slot empty, Start Career! greyed
+FORMATION_FULL = "screens/support_formation/golden-d-6f3b6e95c01b.png"  # Light Hello borrowed, Start Career! lit
+BORROW = "screens/borrow_card/golden-d-f2eeef5e8690.png"
+FINAL = "dialogs/career_start_confirm/golden-d-11aff0307f5a.png"
+FINAL_BUSY = "dialogs/career_start_confirm/golden-d-6a3a42ba95bc.png"  # the loading mark over "100"
+
+
+def fx(rel: str) -> Frame:
+    img = cv2.imread(str(FIX / rel))
+    assert img is not None, rel
+    return Frame(image=img, t=1.0, viewport=VP)
+
+
+# --- pixel tests (fast) ----------------------------------------------------------------------------------------------
+
+
+def test_legacy_slots_empty_or_filled() -> None:
+    assert legacy_empty(fx(LEGACY_EMPTY)) and not legacy_empty(fx(LEGACY_FILLED))
+
+
+def test_friends_slot_and_start_career() -> None:
+    assert friend_empty(fx(FORMATION_EMPTY)) and not start_lit(fx(FORMATION_EMPTY))
+    assert not friend_empty(fx(FORMATION_FULL)) and start_lit(fx(FORMATION_FULL))
+
+
+def test_start_career_half_lit_is_unsure() -> None:
+    f = fx(FORMATION_FULL)
+    img = f.image.copy()
+    x, y, w, h = START_TEXT
+    img[y : y + h, x : x + w] = (170, 170, 170)  # value 170: neither look
+    with pytest.raises(Unsure, match="start_career"):
+        start_lit(Frame(image=img, t=1.0, viewport=VP))
+
+
+def test_parsers() -> None:
+    assert parse_tp("100/100") == 100 and parse_tp("88 / 100") == 88
+    assert parse_tp("88") is None and parse_tp("1000/100") is None and parse_tp("CO") is None
+    assert scenario_from_text("planner suggests rekindling the Grand Concert—inspiring") == "grand_concert"
+    assert scenario_from_text("Why do Umamusume sing for their fans?") is None
+    assert split_card("[From the Ground Up] Light Hello") == ("[From the Ground Up]", "Light Hello")
+    assert split_card("Light Hello") == ("", "Light Hello")
+    assert same_name("[Q≠0]", "[Q≠0]") and same_name("KitasanBlack", "Kitasan Black")
+    assert not same_name("Kitasan Black", "Light Hello") and not same_name("", "Light Hello")
+
+
+# --- OCR (slow) ------------------------------------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def ocr() -> Ocr:
+    return Ocr()
+
+
+@pytest.mark.slow
+def test_tp_on_the_setup_pages_and_home(ocr: Ocr) -> None:
+    assert read_tp(fx(SCENARIO), ocr) == 100
+    assert read_tp(fx("screens/home/dev-m3-home-idle.png"), ocr) == 100
+    assert read_tp(fx("screens/home/dev-m3-home-kitasan.png"), ocr) == 88
+
+
+@pytest.mark.slow
+def test_scenario_and_trainee(ocr: Ocr) -> None:
+    assert read_scenario(fx(SCENARIO), ocr) == "grand_concert"
+    assert read_trainee(fx(TRAINEE), ocr) == "[Gilded Shrine to Glory] Kitasan Black"
+
+
+@pytest.mark.slow
+def test_borrow_rows(ocr: Ocr) -> None:
+    rows = read_borrow_rows(fx(BORROW), ocr, LIB)
+    assert [(r.index, r.title, r.name, r.level, r.lent) for r in rows] == [
+        (1, "[Q≠0]", "Agnes Tachyon", 50, True),
+        (2, "[Fire at My Heels]", "Kitasan Black", 50, False),  # the trainee's own character: tagged, not lent
+        (3, "[From the Ground Up]", "Light Hello", 50, True),
+        (4, "[Fire at My Heels]", "Kitasan Black", 50, False),
+    ]  # row 5 sits under the filter bar: not offered
+
+
+@pytest.mark.slow
+def test_final_confirmation(ocr: Ocr) -> None:
+    r = read_final(fx(FINAL), ocr)
+    assert (r.scenario, r.tab, r.tp, r.tp_after) == ("grand_concert", "normal", 100, 70)
+    assert r.question == "Spend 30 TP to begin training?"
+
+
+@pytest.mark.slow
+def test_final_confirmation_with_the_tp_covered_is_unsure(ocr: Ocr) -> None:
+    with pytest.raises(Unsure, match="tp"):
+        read_final(fx(FINAL_BUSY), ocr)
+
+
+@pytest.mark.slow
+def test_final_confirmation_on_independent_training(ocr: Ocr) -> None:
+    img = fx(FINAL).image.copy()
+    a = img[172:190, 280:530].copy()
+    img[172:190, 280:530] = img[172:190, 570:820]  # swap the tabs' looks
+    img[172:190, 570:820] = a
+    assert read_final(Frame(image=img, t=1.0, viewport=VP), ocr).tab == "independent"
+
+
+def test_unreadable_tp_is_unsure() -> None:
+    class Blank:
+        def read_scored(self, img: np.ndarray, box: object) -> tuple[str, float]:
+            return "", 0.0
+
+    with pytest.raises(Unsure, match="tp"):
+        read_tp(fx(SCENARIO), Blank())  # type: ignore[arg-type]
