@@ -47,6 +47,8 @@ pub struct Host {
     pub string_chars: unsafe extern "C" fn(P) -> *mut u16,
     pub string_length: unsafe extern "C" fn(P) -> i32,
     pub log: unsafe extern "C" fn(i32, *const c_char, *const c_char),
+    /// optional: Unity internal calls (stripped managed wrappers, e.g. Application.set_runInBackground in this game)
+    pub resolve_icall: Option<unsafe extern "C" fn(*const c_char) -> P>,
 }
 
 macro_rules! api {
@@ -76,6 +78,10 @@ impl Host {
                 string_chars: api!(get, "il2cpp_string_chars"),
                 string_length: api!(get, "il2cpp_string_length"),
                 log: api!(get, "log"),
+                resolve_icall: {
+                    let p = get(c"il2cpp_resolve_icall".as_ptr());
+                    if p.is_null() { None } else { Some(std::mem::transmute(p)) }
+                },
             })
         }
     }
@@ -155,6 +161,8 @@ pub struct Unity {
     // static / instance methods
     m_set_run_in_bg: P,
     m_get_run_in_bg: P,
+    ic_set_run_in_bg: P,
+    ic_get_run_in_bg: P,
     m_screen_w: P,
     m_screen_h: P,
     m_es_current: P,
@@ -209,6 +217,8 @@ impl Unity {
                 raycast_result_size: 0,
                 m_set_run_in_bg: null_mut(),
                 m_get_run_in_bg: null_mut(),
+                ic_set_run_in_bg: null_mut(),
+                ic_get_run_in_bg: null_mut(),
                 m_screen_w: null_mut(),
                 m_screen_h: null_mut(),
                 m_es_current: null_mut(),
@@ -237,9 +247,22 @@ impl Unity {
             let object = class(core, "UnityEngine", "Object")?;
             let rr = class(ui, "UnityEngine.EventSystems", "RaycastResult")?;
 
-            let need = |m: Option<P>, what: &str| m.ok_or_else(|| format!("method {what} not found"));
-            u.m_set_run_in_bg = need(u.find_method(app, "set_runInBackground", 1, None), "Application.set_runInBackground")?;
-            u.m_get_run_in_bg = need(u.find_method(app, "get_runInBackground", 0, None), "Application.get_runInBackground")?;
+            // collect every missing method, so one live start reports them all
+            let missing = std::cell::RefCell::new(Vec::<String>::new());
+            let need = |m: Option<P>, what: &str| -> Result<P, String> {
+                Ok(m.unwrap_or_else(|| {
+                    missing.borrow_mut().push(what.to_string());
+                    null_mut()
+                }))
+            };
+            // Optional: this game's build strips the managed wrappers (live 2026-11-14: "set_runInBackground not
+            // found"); the internal calls are tried instead, and without either the plugin still taps.
+            u.m_set_run_in_bg = u.find_method(app, "set_runInBackground", 1, None).unwrap_or(null_mut());
+            u.m_get_run_in_bg = u.find_method(app, "get_runInBackground", 0, None).unwrap_or(null_mut());
+            if let Some(ri) = h.resolve_icall {
+                u.ic_set_run_in_bg = ri(c"UnityEngine.Application::set_runInBackground(System.Boolean)".as_ptr());
+                u.ic_get_run_in_bg = ri(c"UnityEngine.Application::get_runInBackground()".as_ptr());
+            }
             u.m_screen_w = need(u.find_method(screen, "get_width", 0, None), "Screen.get_width")?;
             u.m_screen_h = need(u.find_method(screen, "get_height", 0, None), "Screen.get_height")?;
             u.m_es_current = need(u.find_method(es, "get_current", 0, None), "EventSystem.get_current")?;
@@ -256,6 +279,9 @@ impl Unity {
             u.m_active_and_enabled =
                 need(u.find_method(u.c_behaviour, "get_isActiveAndEnabled", 0, None), "Behaviour.get_isActiveAndEnabled")?;
 
+            if !missing.borrow().is_empty() {
+                return Err(format!("methods not found: {}", missing.borrow().join(", ")));
+            }
             // List<RaycastResult>: take the class from RaycastAll's own second parameter (a generic instance can't
             // be looked up by name).
             let list_type = (u.r.method_get_param)(u.m_es_raycast_all, 1);
@@ -426,14 +452,31 @@ impl Unity {
     }
 
     pub unsafe fn run_in_background(&self) -> Result<bool, String> {
-        unsafe { self.unbox_bool(self.invoke(self.m_get_run_in_bg, null_mut(), &mut [])?) }
+        unsafe {
+            if !self.m_get_run_in_bg.is_null() {
+                return self.unbox_bool(self.invoke(self.m_get_run_in_bg, null_mut(), &mut [])?);
+            }
+            if !self.ic_get_run_in_bg.is_null() {
+                let f: unsafe extern "C" fn() -> u8 = std::mem::transmute(self.ic_get_run_in_bg);
+                return Ok(f() != 0);
+            }
+            Err("Application.runInBackground is not reachable (method and internal call both missing)".into())
+        }
     }
 
     pub unsafe fn set_run_in_background(&self, on: bool) -> Result<(), String> {
         unsafe {
-            let mut v: u8 = on as u8;
-            self.invoke(self.m_set_run_in_bg, null_mut(), &mut [&mut v as *mut u8 as P])?;
-            Ok(())
+            if !self.m_set_run_in_bg.is_null() {
+                let mut v: u8 = on as u8;
+                self.invoke(self.m_set_run_in_bg, null_mut(), &mut [&mut v as *mut u8 as P])?;
+                return Ok(());
+            }
+            if !self.ic_set_run_in_bg.is_null() {
+                let f: unsafe extern "C" fn(u8) = std::mem::transmute(self.ic_set_run_in_bg);
+                f(on as u8);
+                return Ok(());
+            }
+            Err("Application.runInBackground is not reachable (method and internal call both missing)".into())
         }
     }
 
