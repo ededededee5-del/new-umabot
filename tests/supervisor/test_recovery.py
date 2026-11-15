@@ -1262,3 +1262,12 @@ def test_live_race_day_walk_without_policy_screens_fails_fast(tmp_path: Path) ->
     with pytest.raises(Paused):
         g.rec.recover(err)
     assert g.dev.labels[:2] == ["race_day", "back_races"] and "race_day" not in g.dev.labels[2:]
+
+
+def test_a_restart_with_no_career_in_progress_hands_home_to_the_policy(tmp_path: Path) -> None:
+    # live 2026-11-15: a new-career run lost the game before Start Career!; every restart walked Home -> Continue
+    # Career, found no career and restarted again until the restart budget ran out
+    clock = FakeClock()
+    home = obs(Screen.HOME, 30)
+    r = make(tmp_path, clock, FakeNav(clock, go=[nav_error("no_career", home)]), policy_screens=POLICY)
+    assert r.rec.recover(GameUnavailable("gone")) is home and r.lc.launches == 1

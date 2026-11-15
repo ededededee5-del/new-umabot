@@ -427,6 +427,11 @@ class Recovery:
                     # policy takes it from there (live 2026-11-14: retrying spent the whole restart budget)
                     self._last_obs = e.obs
                     return _Step(e.obs, f"the restarted game is back in the career, on {e.obs.screen.value}")
+                if e.kind == "no_career" and e.obs is not None:
+                    # Home with no career in progress (a new-career run that lost the game before Start Career!,
+                    # live 2026-11-15): the policy decides; walking on to the turn screen can only fail again
+                    self._last_obs = e.obs
+                    return _Step(e.obs, f"the restarted game is on {e.obs.screen.value} with no career in progress")
                 if e.kind == "error_dialog":
                     return _Step(None, f"while booting: {e}")
                 if e.kind in ("unknown", "unregistered_dialog"):
