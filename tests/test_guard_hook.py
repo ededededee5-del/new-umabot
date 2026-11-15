@@ -45,3 +45,58 @@ def test_reading_is_allowed(command):
 @pytest.mark.parametrize("command", BLOCKED)
 def test_running_is_blocked(command):
     assert guard.verdict(command) is not None
+
+
+# 2026-11-14, owner: reference bots may be run once their code has been checked for anything harmful. The guard
+# allows running a repo only while it is in the reviewed list with an unchanged source fingerprint.
+
+
+def _repo(tmp_path: Path, name: str = "A/good__bot") -> Path:
+    repo = tmp_path / "uma_ref" / name
+    (repo / "core").mkdir(parents=True)
+    (repo / "main.py").write_text("print('hi')\n")
+    (repo / "core" / "logic.py").write_text("X = 1\n")
+    (repo / "requirements.txt").write_text("numpy\n")
+    return repo
+
+
+def _root(tmp_path: Path) -> str:
+    return str(tmp_path / "uma_ref").replace("\\", "/")
+
+
+def test_a_reviewed_repo_may_be_run_and_its_deps_installed(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    reviewed = tmp_path / "reviewed.json"
+    guard.record(repo, reviewed, note="checked: no network, no writes outside its folder")
+    r = _root(tmp_path)
+    for cmd in [
+        f"python {r}/A/good__bot/main.py",
+        f"cd {r}/A/good__bot && python main.py",
+        f"pip install -r {r}/A/good__bot/requirements.txt",
+    ]:
+        assert guard.verdict(cmd, reviewed) is None, cmd
+
+
+def test_an_unreviewed_or_changed_repo_is_still_blocked(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    reviewed = tmp_path / "reviewed.json"
+    r = _root(tmp_path)
+    cmd = f"python {r}/A/good__bot/main.py"
+    assert "not reviewed" in (guard.verdict(cmd, reviewed) or "")
+    guard.record(repo, reviewed, note="ok")
+    (repo / "core" / "logic.py").write_text("import os; os.system('evil')\n")  # changed after the review
+    assert "changed since" in (guard.verdict(cmd, reviewed) or "")
+    _repo(tmp_path, "A/other__bot")
+    assert guard.verdict(f"python {r}/A/other__bot/main.py", reviewed) is not None
+
+
+def test_running_output_files_does_not_count_as_a_change(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    reviewed = tmp_path / "reviewed.json"
+    guard.record(repo, reviewed, note="ok")
+    (repo / "__pycache__").mkdir()
+    (repo / "__pycache__" / "main.cpython-312.pyc").write_bytes(b"x")
+    (repo / ".venv").mkdir()
+    (repo / ".venv" / "site.py").write_text("y")
+    (repo / "out.log").write_text("log")
+    assert guard.verdict(f"python {_root(tmp_path)}/A/good__bot/main.py", reviewed) is None
