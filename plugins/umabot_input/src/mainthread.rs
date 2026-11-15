@@ -23,6 +23,8 @@ pub enum Job {
     Ping,
     Hit(f64, f64),
     Tap(f64, f64),
+    /// the release of the last `Tap` (a later frame)
+    TapUp,
     Scroll(f64, f64, f64),
 }
 
@@ -85,6 +87,7 @@ fn execute(job: Job) -> Result<Value, String> {
             Job::Ping => u.ping(),
             Job::Hit(x, y) => u.hit(x, y),
             Job::Tap(x, y) => u.tap(x, y),
+            Job::TapUp => u.tap_up(),
             Job::Scroll(x, y, dy) => u.scroll(x, y, dy),
         }
     }
@@ -157,6 +160,8 @@ pub fn run(job: Job) -> Result<Value, String> {
     }
 }
 
+const TAP_HOLD_MS: u64 = 90;
+
 /// The real backend, behind the socket server.
 pub struct UnityBackend;
 
@@ -168,7 +173,14 @@ impl Backend for UnityBackend {
         run(Job::Hit(x, y))
     }
     fn tap(&self, x: f64, y: f64) -> Result<Value, String> {
-        run(Job::Tap(x, y))
+        // press, then release ~90 ms later (a few frames), like a finger: same-frame press+release made a training
+        // tile train instead of select (live 2026-11-15)
+        let down = run(Job::Tap(x, y))?;
+        if down.get("hit").is_none_or(|h| h.is_null()) {
+            return Ok(down);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(TAP_HOLD_MS));
+        run(Job::TapUp)
     }
     fn back(&self) -> Result<Value, String> {
         let hooks = hooks::installed();

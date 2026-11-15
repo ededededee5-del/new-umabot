@@ -18,6 +18,16 @@ use std::ptr::null_mut;
 use serde_json::{Value, json};
 
 use crate::host;
+
+/// The press `tap` started and `tap_up` releases (pointers kept as integers so the state is Send).
+struct Press {
+    ped_handle: u32,
+    pressed: Option<usize>,
+    click_target: Option<usize>,
+    info: Value,
+}
+
+static PRESS: std::sync::Mutex<Option<Press>> = std::sync::Mutex::new(None);
 use crate::protocol::client_to_unity;
 
 pub type P = *mut c_void;
@@ -120,6 +130,9 @@ struct Raw {
     method_get_name: unsafe extern "C" fn(P) -> *const c_char,
     method_get_param_count: unsafe extern "C" fn(P) -> u32,
     method_get_param: unsafe extern "C" fn(P, u32) -> P,
+    gchandle_new: unsafe extern "C" fn(P, bool) -> u32,
+    gchandle_get_target: unsafe extern "C" fn(u32) -> P,
+    gchandle_free: unsafe extern "C" fn(u32),
 }
 
 impl Raw {
@@ -147,6 +160,9 @@ impl Raw {
             method_get_name: sym!("il2cpp_method_get_name"),
             method_get_param_count: sym!("il2cpp_method_get_param_count"),
             method_get_param: sym!("il2cpp_method_get_param"),
+            gchandle_new: sym!("il2cpp_gchandle_new"),
+            gchandle_get_target: sym!("il2cpp_gchandle_get_target"),
+            gchandle_free: sym!("il2cpp_gchandle_free"),
         })
     }
 }
@@ -797,6 +813,8 @@ impl Unity {
             let _ = self.set(ped, "set_pointerId", &mut [&mut id as *mut i32 as P], false);
             let _ = self.set(ped, "set_rawPointerPress", &mut [go], false);
 
+            // A real tap: pointerDown now, pointerUp/Click in a later frame (`tap_up`). Same-frame down+up trained a
+            // training tile instead of selecting it (live 2026-11-15: Speed, from Stamina selected).
             // pointerDown: up the parents until something handles it.
             let mut pressed: Option<P> = None;
             let mut down_n = 0;
@@ -816,24 +834,56 @@ impl Unity {
                 }
             }
             let pressed = pressed.or(click_target);
-            let (mut up_n, mut click_n) = (0, 0);
             if let Some(p) = pressed {
                 let _ = self.set(ped, "set_pointerPress", &mut [p], false);
-                up_n = self.dispatch(p, &self.up, ped)?;
-                if click_target == Some(p) {
-                    click_n = self.dispatch(p, &self.click, ped)?;
-                }
             }
-            Ok(json!({
+            // Keep the event data alive until the release (Boehm GC; the game objects stay referenced by the scene).
+            let ped_handle = (self.r.gchandle_new)(ped, false);
+            let info = json!({
                 "hit": hit_name,
                 "path": path,
-                "tapped": click_n > 0 || up_n > 0 || down_n > 0,
                 "pressed": pressed.map(|p| self.name_of(p)),
                 "down": down_n,
-                "up": up_n,
-                "click": click_n,
                 "screen": [w, h],
-            }))
+            });
+            *PRESS.lock().unwrap() = Some(Press {
+                ped_handle,
+                pressed: pressed.map(|p| p as usize),
+                click_target: click_target.map(|p| p as usize),
+                info: info.clone(),
+            });
+            Ok(info)
+        }
+    }
+
+    /// The release of the press `tap` started: pointerUp (and pointerClick on the click target), a few frames later.
+    pub unsafe fn tap_up(&self) -> Result<Value, String> {
+        unsafe {
+            let Some(press) = PRESS.lock().unwrap().take() else {
+                return Err("no press to release".into());
+            };
+            let ped = (self.r.gchandle_get_target)(press.ped_handle);
+            let result = (|| -> Result<Value, String> {
+                if ped.is_null() {
+                    return Err("the press's event data was collected".into());
+                }
+                let (mut up_n, mut click_n) = (0, 0);
+                if let Some(p) = press.pressed {
+                    let p = p as P;
+                    up_n = self.dispatch(p, &self.up, ped)?;
+                    if press.click_target == Some(p as usize) {
+                        click_n = self.dispatch(p, &self.click, ped)?;
+                    }
+                }
+                let mut v = press.info.clone();
+                let down_n = v["down"].as_u64().unwrap_or(0);
+                v["up"] = json!(up_n);
+                v["click"] = json!(click_n);
+                v["tapped"] = json!(click_n > 0 || up_n > 0 || down_n > 0);
+                Ok(v)
+            })();
+            (self.r.gchandle_free)(press.ped_handle);
+            result
         }
     }
 
