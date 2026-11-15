@@ -48,6 +48,12 @@ class InputConfig(_Section):
     focus_settle_s: float = Field(0.2, ge=0)  # wait after bringing the game to the front, seconds
     post_click_settle_s: float = Field(0.3, ge=0)  # a frame counts as "after the last click" only this much later, s
     frame_wait_s: float = Field(3.0, gt=0)  # longest wait for such a frame before giving up, seconds
+    # Where taps go: the real mouse (SendInput), or the project's own Hachimi plugin (umabot_input.dll), which taps
+    # through the game's UI event system without moving the mouse. Escape and drags stay on the keyboard/mouse.
+    backend: Literal["mouse", "plugin"] = "mouse"
+    plugin_fallback_to_mouse: bool = True  # plugin not answering: tap with the mouse (true) or stop (false)
+    plugin_info_path: Path | None = None  # the plugin's port/token file; None = the umabot folder in %LOCALAPPDATA%
+    plugin_timeout_s: float = Field(5.0, gt=0)  # longest wait for one plugin reply, seconds
 
     @model_validator(mode="after")
     def _ordered_delays(self) -> InputConfig:
