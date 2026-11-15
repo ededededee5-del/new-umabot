@@ -22,14 +22,12 @@ use crate::host;
 /// The press `tap` started and `tap_up` releases (pointers kept as integers so the state is Send).
 struct Press {
     ped_handle: u32,
-    pressed: Option<usize>,
+    pressed: Option<u32>,  // a GC handle: the pressed object stays a valid managed object until the release
     click_target: Option<usize>,
     info: Value,
 }
 
 static PRESS: std::sync::Mutex<Option<Press>> = std::sync::Mutex::new(None);
-/// The objects the virtual pointer is over (hit and parents), for pointerEnter/Exit.
-static ENTERED: std::sync::Mutex<Vec<usize>> = std::sync::Mutex::new(Vec::new());
 use crate::protocol::client_to_unity;
 
 pub type P = *mut c_void;
@@ -232,6 +230,7 @@ pub struct Unity {
     up: Iface,
     click: Iface,
     enter: Iface,
+    f_cached_ptr: P,
     exit: Iface,
     ped_set: Setters,
     scroll: Option<ScrollApi>,
@@ -294,6 +293,7 @@ impl Unity {
                 up: Iface { method: null_mut(), type_object: null_mut() },
                 click: Iface { method: null_mut(), type_object: null_mut() },
                 enter: Iface { method: null_mut(), type_object: null_mut() },
+                f_cached_ptr: null_mut(),
                 exit: Iface { method: null_mut(), type_object: null_mut() },
                 ped_set: Setters::default(),
                 scroll: None,
@@ -306,6 +306,8 @@ impl Unity {
             let transform = class(core, "UnityEngine", "Transform")?;
             let component = class(core, "UnityEngine", "Component")?;
             let object = class(core, "UnityEngine", "Object")?;
+            // a destroyed UnityEngine.Object has m_CachedPtr 0 (checked before touching an object after a frame)
+            u.f_cached_ptr = (u.h.get_field_from_name)(object, c"m_CachedPtr".as_ptr());
             let rr = class(ui, "UnityEngine.EventSystems", "RaycastResult")?;
 
             // collect every missing method, so one live start reports them all
@@ -823,19 +825,12 @@ impl Unity {
 
             // A real tap: pointerDown now, pointerUp/Click in a later frame (`tap_up`). Same-frame down+up trained a
             // training tile instead of selecting it (live 2026-11-15: Speed, from Stamina selected).
-            // Hover first, as the input module does before a press: pointerExit to what the pointer was over and is
-            // no longer, pointerEnter to what it is over now. On PC the training tiles take their "current" tile from
-            // hover (live 2026-11-15: without it, the tile shown when the screen opened stayed the one a tap trains).
-            {
-                let mut last = ENTERED.lock().unwrap();
-                let now: Vec<usize> = chain.iter().map(|&g| g as usize).collect();
-                for &g in last.iter().filter(|g| !now.contains(g)) {
-                    let _ = self.dispatch(g as P, &self.exit, ped);
-                }
-                for &g in now.iter().filter(|g| !last.contains(g)) {
-                    let _ = self.dispatch(g as P, &self.enter, ped);
-                }
-                *last = now;
+            // Hover first: pointerEnter to what the pointer is over now (hit and parents). On PC the training tiles
+            // take their "current" tile from hover (live 2026-11-15: without it, the tile shown when the screen opened
+            // stayed the one a tap trains). No pointerExit and nothing kept between taps: keeping the previous objects
+            // crashed the game in UnityPlayer.dll once a screen change had destroyed them (live 2026-11-15, 3 crashes).
+            for &g in &chain {
+                let _ = self.dispatch(g, &self.enter, ped);
             }
             // pointerDown: up the parents until something handles it.
             let mut pressed: Option<P> = None;
@@ -870,11 +865,23 @@ impl Unity {
             });
             *PRESS.lock().unwrap() = Some(Press {
                 ped_handle,
-                pressed: pressed.map(|p| p as usize),
+                pressed: pressed.map(|p| (self.r.gchandle_new)(p, false)),
                 click_target: click_target.map(|p| p as usize),
                 info: info.clone(),
             });
             Ok(info)
+        }
+    }
+
+    /// Whether a UnityEngine.Object is still alive (its native object not destroyed).
+    unsafe fn alive(&self, obj: P) -> bool {
+        unsafe {
+            if self.f_cached_ptr.is_null() {
+                return true; // can't tell: assume alive (the field exists in every Unity version so far)
+            }
+            let mut v: usize = 0;
+            (self.h.get_field_value)(obj, self.f_cached_ptr, &mut v as *mut usize as P);
+            v != 0
         }
     }
 
@@ -890,8 +897,17 @@ impl Unity {
                     return Err("the press's event data was collected".into());
                 }
                 let (mut up_n, mut click_n) = (0, 0);
-                if let Some(p) = press.pressed {
-                    let p = p as P;
+                if let Some(handle) = press.pressed {
+                    let p = (self.r.gchandle_get_target)(handle);
+                    if p.is_null() || !self.alive(p) {
+                        // the screen changed during the press and destroyed it (a release would crash the game)
+                        let mut v = press.info.clone();
+                        v["up"] = json!(0);
+                        v["click"] = json!(0);
+                        v["tapped"] = json!(true);
+                        v["message"] = json!("the pressed object was destroyed before the release");
+                        return Ok(v);
+                    }
                     up_n = self.dispatch(p, &self.up, ped)?;
                     if press.click_target == Some(p as usize) {
                         click_n = self.dispatch(p, &self.click, ped)?;
@@ -905,6 +921,9 @@ impl Unity {
                 Ok(v)
             })();
             (self.r.gchandle_free)(press.ped_handle);
+            if let Some(h) = press.pressed {
+                (self.r.gchandle_free)(h);
+            }
             result
         }
     }
