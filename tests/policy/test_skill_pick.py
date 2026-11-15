@@ -8,9 +8,21 @@ from dataclasses import replace
 
 import pytest
 
+from tests.policy.states import turn_state
 from umabot.data.skills import apt_mult, load_catalogue
-from umabot.policy.skills.pick import BUY_PRIOR, Offer, knapsack, learned_by_drop, plan_skills, skill_value
+from umabot.policy.skills.pick import (
+    BUY_PRIOR,
+    GAIN_RATING,
+    Offer,
+    knapsack,
+    learned_by_drop,
+    plan_skills,
+    sim_course,
+    skill_gains,
+    skill_value,
+)
 from umabot.policy.trainees.plan import TraineePlan, load_plans
+from umabot.sim.skill_gain import SimUma
 
 CAT = load_catalogue()
 # Maruzensky (dev-d): Front Runner, Mile A, Sprint B, Turf A
@@ -133,3 +145,61 @@ def test_plan_skips_unknown_names_and_respects_the_budget() -> None:
 )
 def test_learned_by_drop(ticked: dict[str, int], before: int, now: int, want: set[str] | None) -> None:
     assert learned_by_drop(ticked, before, now) == want
+
+
+# --- M5 Task 6: the simulated length gain --------------------------------------------------------------------------
+
+
+def test_a_simulated_gain_adds_to_the_rating_value() -> None:
+    leader = CAT.buyable("Leader's Pride")
+    assert leader is not None
+    p = plan(skills_buy=(), skills_skip=())
+    assert GAIN_RATING == 60.0
+    assert skill_value(leader, p, set(), CAT, gain=1.0) == pytest.approx(217 * 1.1 + 60)
+    assert skill_value(leader, p, set(), CAT, gain=-0.3) == pytest.approx(217 * 1.1)  # a negative gain adds nothing
+    assert skill_value(leader, p, set(), CAT, gain=None) == pytest.approx(217 * 1.1)
+
+
+def test_the_gain_can_change_the_pick() -> None:
+    p = plan(skills_buy=(), skills_skip=())
+    offers = [Offer("Leader's Pride", 170), Offer("Moxie", 170)]  # same rating (Front A), same cost; one fits
+    assert set(plan_skills(offers, set(), 180, p, CAT)) == {"Leader's Pride"}  # a tie: the first on screen
+    assert set(plan_skills(offers, set(), 180, p, CAT, gains={"Leader's Pride": 0.2, "Moxie": 1.1})) == {"Moxie"}
+
+
+def test_the_course_follows_the_plan() -> None:
+    assert sim_course(plan()) == 10602  # Maruzensky: Turf Mile -> Tokyo 1600
+    assert sim_course(plan(surface="Turf", distance="Long")) == 10811  # Kyoto 3200
+
+
+class ClockSim:
+    def __init__(self, clock: list[float]) -> None:
+        self.clock = clock
+        self.asked: list[int] = []
+        self.last_error = ""
+
+    def known(self, skill_id: int) -> bool:
+        return True
+
+    def gain(self, course_id: int, uma: SimUma, skill_id: int) -> float | None:
+        self.asked.append(skill_id)
+        self.clock[0] += 40.0  # each call takes 40 s
+        return 0.5
+
+
+def test_skill_gains_stops_at_its_time_budget() -> None:
+    clock = [0.0]
+    sim = ClockSim(clock)
+    offers = [Offer("Leader's Pride", 162), Offer("Moxie", 180), Offer("Triple 7s", 160), Offer("Speed Eater", 160)]
+    state = turn_state(turn=73)
+    gains, errors = skill_gains(
+        offers, plan(skills_buy=(), skills_skip=()), state, CAT, sim, budget_s=90.0, clock=lambda: clock[0]
+    )
+    assert len(sim.asked) == 3 and len(gains) == 3  # asked at 0, 40, 80 s; not at 120
+    assert errors == {"Speed Eater": "time budget spent"}
+
+
+def test_skill_gains_without_a_state_asks_nothing() -> None:
+    sim = ClockSim([0.0])
+    assert skill_gains([Offer("Moxie", 180)], plan(), None, CAT, sim) == ({}, {})
+    assert sim.asked == []

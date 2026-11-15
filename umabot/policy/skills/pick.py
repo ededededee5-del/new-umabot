@@ -14,15 +14,27 @@ skill by its aptitude-adjusted rating, as here; its tier and weight terms (race 
 
 from __future__ import annotations
 
-from collections.abc import Collection, Sequence
+import time
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
+from functools import cache
 from itertools import combinations
+from pathlib import Path
 
+import yaml
+
+from umabot.core.config import ROOT
+from umabot.core.state import TurnState
 from umabot.data.skills import Catalogue, SkillInfo, apt_mult, matches_aptitudes
 from umabot.policy.trainees.plan import TraineePlan
+from umabot.sim.skill_gain import GainSim, SimUma
 
 BUY_PRIOR = 50.0  # rating points added to a skill on the trainee plan's skills_buy list
 SKILL_RULE = "GC-SKILL-01"
+# M5 Task 6: rating points per バ身 of mean simulated gain (uma-skill-tools, ADR 0009) on the plan's course. A starting
+# weight: a white's ~0.4-0.6 adds 25-35 to its ~240, so the rating still leads; tuned in M6.
+GAIN_RATING = 60.0
+SIM_COURSES = ROOT / "config" / "sim_courses.yaml"
 
 Item = tuple[float, int, "Offer"]  # (value, on-screen order, offer)
 
@@ -45,8 +57,11 @@ def owned_versions(owned: Collection[str], cat: Catalogue) -> set[str]:
     return out
 
 
-def skill_value(info: SkillInfo, plan: TraineePlan, owned: Collection[str], cat: Catalogue) -> float | None:
-    """The rating this purchase adds (plus the plan prior), or None when it is never bought."""
+def skill_value(
+    info: SkillInfo, plan: TraineePlan, owned: Collection[str], cat: Catalogue, gain: float | None = None
+) -> float | None:
+    """The rating this purchase adds (plus the plan prior and GAIN_RATING per バ身 of simulated gain), or None when it
+    is never bought."""
     if info.name in plan.skills_skip:
         return None
     if info.negative:
@@ -57,6 +72,8 @@ def skill_value(info: SkillInfo, plan: TraineePlan, owned: Collection[str], cat:
     m = apt_mult(info, plan.aptitudes)
     have = [s.grade for s in cat.lower(info) if s.name in owned]
     value = (info.grade - max(have, default=0)) * m + (BUY_PRIOR if listed else 0.0)
+    if gain is not None:
+        value += GAIN_RATING * max(gain, 0.0)
     return value if value > 0 else None
 
 
@@ -84,7 +101,12 @@ def knapsack(groups: Sequence[Sequence[Item]], budget: int) -> list[Item]:
 
 
 def plan_skills(
-    offers: Sequence[Offer], owned: Collection[str], budget: int, plan: TraineePlan, cat: Catalogue
+    offers: Sequence[Offer],
+    owned: Collection[str],
+    budget: int,
+    plan: TraineePlan,
+    cat: Catalogue,
+    gains: Mapping[str, float] | None = None,
 ) -> dict[str, float]:
     """{name: value} of the best set of offered skills for `budget` points. Deterministic for the same inputs."""
     have = owned_versions(owned, cat)
@@ -93,7 +115,7 @@ def plan_skills(
         info = cat.buyable(offer.name)
         if info is None or offer.name in have or offer.cost <= 0:
             continue
-        v = skill_value(info, plan, have, cat)
+        v = skill_value(info, plan, have, cat, (gains or {}).get(offer.name))
         if v is not None:
             groups.setdefault(info.group, []).append((v, i, offer))
     chosen = knapsack(list(groups.values()), budget)
@@ -113,3 +135,59 @@ def learned_by_drop(ticked: dict[str, int], before: int, now: int) -> set[str] |
         set(c) for k in range(1, len(names) + 1) for c in combinations(names, k) if sum(ticked[n] for n in c) == drop
     ]
     return fits[0] if len(fits) == 1 else None
+
+
+@cache
+def _courses(path: Path = SIM_COURSES) -> dict[tuple[str, str], int]:
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return {(surface, distance): int(cid) for surface, row in raw.items() for distance, cid in row.items()}
+
+
+def sim_course(plan: TraineePlan) -> int | None:
+    """The course skills are simulated on: config/sim_courses.yaml by the plan's surface and distance."""
+    return _courses().get((plan.surface, plan.distance))
+
+
+def skill_gains(
+    offers: Sequence[Offer],
+    plan: TraineePlan,
+    state: TurnState | None,
+    cat: Catalogue,
+    sim: GainSim,
+    budget_s: float = 90.0,
+    clock: Callable[[], float] = time.monotonic,
+) -> tuple[dict[str, float], dict[str, str]]:
+    """({name: mean バ身 gain}, {name: why there is none}) for the offers, on the plan's course with the trainee's
+    current stats. Stops asking once `budget_s` is spent (about 4 s a skill uncached). Without a turn read or a course,
+    nothing is asked: the shop then values by rating alone."""
+    course = sim_course(plan)
+    if state is None or course is None:
+        return {}, {}
+    st = state.stats
+    uma = SimUma(
+        speed=st["speed"],
+        stamina=st["stamina"],
+        power=st["power"],
+        guts=st["guts"],
+        wit=st["wit"],
+        style=plan.style,
+        distance_apt=plan.aptitude(plan.distance),
+        surface_apt=plan.aptitude(plan.surface),
+        style_apt=plan.aptitude(plan.style),
+    )
+    gains: dict[str, float] = {}
+    errors: dict[str, str] = {}
+    start = clock()
+    for offer in offers:
+        info = cat.buyable(offer.name)
+        if info is None or info.negative or offer.name in plan.skills_skip or not sim.known(info.id):
+            continue
+        if clock() - start >= budget_s:
+            errors[offer.name] = "time budget spent"
+            continue
+        g = sim.gain(course, uma, info.id)
+        if g is None:
+            errors[offer.name] = sim.last_error
+        else:
+            gains[offer.name] = g
+    return gains, errors

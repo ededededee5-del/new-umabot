@@ -18,6 +18,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from functools import cached_property
 from pathlib import Path
+from typing import Protocol
 
 from umabot.core.config import ROOT
 
@@ -61,6 +62,16 @@ class SimUma:
 
     def key(self) -> str:
         return json.dumps(asdict(self), sort_keys=True)
+
+
+class GainSim(Protocol):
+    """What the skill shop needs from a simulator (SkillGainSim, or a test fake)."""
+
+    last_error: str
+
+    def known(self, skill_id: int) -> bool: ...
+
+    def gain(self, course_id: int, uma: SimUma, skill_id: int) -> float | None: ...
 
 
 def bucket(uma: SimUma, step: int = 100) -> SimUma:

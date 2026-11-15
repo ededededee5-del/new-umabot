@@ -29,6 +29,8 @@ from umabot.policy.decisions import config_hash, playbook_commit
 from umabot.policy.readers import real_readers
 from umabot.policy.scenarios import SCENARIOS_DIR, load_scenario
 from umabot.policy.trainees.plan import TraineePlan
+from umabot.sim.skill_gain import ROOT_DIR as SIM_ROOT
+from umabot.sim.skill_gain import SkillGainSim
 from umabot.supervisor.bot import Beats, Bot, LiveFault, Policy
 from umabot.supervisor.heartbeat import Heartbeat
 from umabot.supervisor.notify import build_notifiers
@@ -194,4 +196,5 @@ def career_policy(
         playbook_commit=playbook_commit(),
         approved_commits=approved_commits,
         log=log,
+        skill_sim=SkillGainSim() if cfg.career.sim_skills and (SIM_ROOT / "node_modules").exists() else None,
     )

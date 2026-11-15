@@ -30,6 +30,7 @@ from umabot.policy.memory import MemoryMismatch, MemoryStore
 from umabot.policy.readers import CareerReaders
 from umabot.policy.scenarios.base import ScenarioPolicy
 from umabot.policy.trainees.plan import TraineePlan
+from umabot.sim.skill_gain import GainSim
 from umabot.supervisor.bot import BotContext, Confirm, Do, Step
 from umabot.telemetry.rundb import RunDb
 
@@ -39,7 +40,7 @@ MAX_STEPS_PER_TURN = 600
 MAX_RECOVERIES_PER_EDGE = 1  # the same edge recovered more often than this in one turn pauses
 
 
-def default_flows() -> dict[Screen, Flow]:
+def default_flows(skill_sim: GainSim | None = None) -> dict[Screen, Flow]:
     nav = NavFlow()
     race = RaceFlow()
     event = EventFlow()
@@ -69,7 +70,7 @@ def default_flows() -> dict[Screen, Flow]:
         Screen.HOME: end,  # Done once the career is finished; otherwise the nav flow's way to the turn screen
         Screen.CONTINUE_CAREER: nav,
         Screen.LOADING: nav,
-        Screen.SKILL_LIST: SkillsFlow(),  # M4.3 (was BackFlow: no skills bought)
+        Screen.SKILL_LIST: SkillsFlow(skill_sim),  # M4.3 (was BackFlow: no skills bought); M5: simulated gains
         Screen.LESSONS: lessons,
         Screen.RECREATION_PICKER: RecreationFlow(),
     }
@@ -110,6 +111,7 @@ class CareerPolicy:
         playbook_commit: str = "unknown",
         approved_commits: int = 0,
         log: Callable[[str], None] = print,
+        skill_sim: GainSim | None = None,
     ) -> None:
         self.scenario = scenario
         self.plan = plan
@@ -119,7 +121,7 @@ class CareerPolicy:
         self.graph = graph
         self.run_dir = Path(run_dir)
         self.shadow = shadow
-        self.flows: Mapping[Screen, Flow] = default_flows() if flows is None else flows
+        self.flows: Mapping[Screen, Flow] = default_flows(skill_sim) if flows is None else flows
         self.dialog_flows: Mapping[str, Flow] = default_dialog_flows() if dialog_flows is None else dialog_flows
         self.config_hash = config_hash
         self.playbook_commit = playbook_commit

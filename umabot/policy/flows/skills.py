@@ -38,7 +38,8 @@ from umabot.navigation.navigator import Observation
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.skills import same_skill
 from umabot.policy.flows.base import FlowContext, PendingTick, SkillVisit, pause
-from umabot.policy.skills.pick import SKILL_RULE, Offer, learned_by_drop, plan_skills
+from umabot.policy.skills.pick import SKILL_RULE, Offer, learned_by_drop, plan_skills, skill_gains
+from umabot.sim.skill_gain import GainSim
 from umabot.supervisor.bot import Cancel, Confirm, Do, Hold, Step
 
 CONFIRM_DIALOG = "skill_confirm"
@@ -63,7 +64,11 @@ VISIT_RULE = "M4.3-SKILL-VISIT"
 
 class SkillsFlow:
     """`skill_list` -> scan, tick, Confirm, Back; `skill_confirm` -> Confirm only the ticked set; Skills Learned ->
-    the navigator closes it."""
+    the navigator closes it. With `sim` (and `career.sim_skills`), the plan adds each offer's simulated length gain
+    (M5 Task 6); without one, or where the simulator gives no answer, skills are valued by rating alone."""
+
+    def __init__(self, sim: GainSim | None = None) -> None:
+        self.sim = sim
 
     def step(self, obs: Observation, fx: FlowContext) -> Step:
         if obs.dialog is not None:
@@ -123,7 +128,12 @@ class SkillsFlow:
         owned = v.owned | set(fx.store.memory.skills_bought)
         offers = [Offer(n, c) for n, c in v.offers.items()]
         budget = read.points - SKILL_RESERVE
-        v.want = plan_skills(offers, owned, budget, fx.plan, load_catalogue())
+        cat = load_catalogue()
+        gains: dict[str, float] = {}
+        errors: dict[str, str] = {}
+        if self.sim is not None and fx.cfg.sim_skills:
+            gains, errors = skill_gains(offers, fx.plan, fx.store.memory.last_state, cat, self.sim)
+        v.want = plan_skills(offers, owned, budget, fx.plan, cat, gains)
         fx.decisions.write(
             fx.ctx.turn,
             obs.screen.value,
@@ -137,6 +147,8 @@ class SkillsFlow:
                 "values": {n: round(x, 1) for n, x in v.want.items()},
                 "scrolls": v.scrolls,
                 "skipped": list(read.skipped),
+                "gains": {n: round(g, 2) for n, g in gains.items()},
+                "sim_errors": errors,
             },
         )
         v.phase = "buy" if v.want else "done"

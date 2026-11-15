@@ -168,6 +168,7 @@ class CareerConfig(_Section):
     confirm_commits: bool = False  # true = pause before every commit, the decision in the reason (a watch-it mode)
     use_alarm_clocks: bool = True  # alarm clocks may be spent on a retry (carats never are)
     buy_skills: bool = True  # spend skill points (M4.3, GC-SKILL-01); false = the skill list is only backed out of
+    sim_skills: bool = True  # value skills by simulated length gain too (M5, uma-skill-tools); false = rating only
 
 
 class PacketsConfig(_Section):

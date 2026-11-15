@@ -1,0 +1,12 @@
+# The course the skill shop simulates a skill on (M5 Task 6, umabot/policy/skills/pick.py `sim_course`): one G1 course
+# per surface and distance, by uma-skill-tools' course id (tools/sim/uma-skill-tools/data/course_data.json).
+Turf:
+  Sprint: 10901  # Hanshin 1200
+  Mile: 10602    # Tokyo 1600 (Yasuda Kinen)
+  Medium: 10606  # Tokyo 2400 (Japan Cup)
+  Long: 10811    # Kyoto 3200 (Tenno Sho Spring)
+Dirt:
+  Sprint: 10610  # Tokyo 1400
+  Mile: 10611    # Tokyo 1600 (February Stakes)
+  Medium: 10612  # Tokyo 2100
+  Long: 10613    # Tokyo 2400 (the longest dirt course in the table; no Long dirt course exists)

@@ -19,6 +19,7 @@ from tests.policy.states import turn_state
 from umabot.core.config import ROOT, CareerConfig
 from umabot.core.geometry import Rect, Viewport
 from umabot.core.state import FacilityRead, SkillConfirmRead, SkillListRead, SkillRow, TurnState
+from umabot.data.skills import load_catalogue
 from umabot.device.port import Frame
 from umabot.navigation.dialogs import DialogRegistry, DialogSpec
 from umabot.navigation.graph import ScreenGraph
@@ -34,6 +35,7 @@ from umabot.policy.memory import CareerMemory, MemoryStore
 from umabot.policy.readers import CareerReaders
 from umabot.policy.scenarios import load_scenario
 from umabot.policy.trainees.plan import load_plans
+from umabot.sim.skill_gain import GainSim, SimUma
 from umabot.supervisor.bot import BotContext, Cancel, Confirm, Do, Hold, Step
 from umabot.telemetry.rundb import RunDb
 
@@ -102,7 +104,7 @@ def db(tmp_path: Path) -> RunDb:
 
 
 class Setup:
-    def __init__(self, tmp_path: Path, db: RunDb, cfg: CareerConfig | None = None) -> None:
+    def __init__(self, tmp_path: Path, db: RunDb, cfg: CareerConfig | None = None, sim: GainSim | None = None) -> None:
         self.db = db
         self.career = db.open_career()
         self.list: SkillListRead | Exception = TOP
@@ -142,6 +144,7 @@ class Setup:
             GRAPH,
             tmp_path / "run",
             log=lambda s: None,
+            skill_sim=sim,
         )
 
     def memory(self) -> CareerMemory:
@@ -391,3 +394,41 @@ def test_skills_at_end_opens_the_list_once(tmp_path: Path, db: RunDb) -> None:
     assert skills_at_end(o, fx) == Do("career_complete_skills")
     assert fx.scratch.skill_visit is not None and fx.scratch.skill_visit.where == "end"
     assert skills_at_end(o, fx) is None  # once
+
+
+# --- M5 Task 6: the simulated gain in the plan ------------------------------------------------------------------------
+
+
+class FakeSim:
+    """Gains by skill id; every call is recorded."""
+
+    def __init__(self, gains: dict[int, float | None]) -> None:
+        self.gains = gains
+        self.calls: list[tuple[int, SimUma, int]] = []
+        self.last_error = ""
+
+    def known(self, skill_id: int) -> bool:
+        return skill_id in self.gains
+
+    def gain(self, course_id: int, uma: SimUma, skill_id: int) -> float | None:
+        self.calls.append((course_id, uma, skill_id))
+        g = self.gains[skill_id]
+        self.last_error = "" if g is not None else "timeout after 20 s"
+        return g
+
+
+def test_the_plan_decision_carries_the_simulated_gains(tmp_path: Path, db: RunDb) -> None:
+    cat = load_catalogue()
+    ids = {n: cat.buyable(n).id for n in ("Leader's Pride", "Moxie", "Triple 7s", "Chasing After You")}  # type: ignore[union-attr]
+    sim = FakeSim(
+        {ids["Leader's Pride"]: 0.5, ids["Moxie"]: None, ids["Triple 7s"]: 2.0, ids["Chasing After You"]: 0.1}
+    )
+    s = Setup(tmp_path, db, sim=sim)
+    s.open()
+    s.on_list(TOP)
+    s.on_list(BOTTOM)
+    row = next(r for r in db.decisions(s.career) if r.chosen.startswith("skills:"))
+    assert row.inputs["gains"] == {"Leader's Pride": 0.5, "Triple 7s": 2.0, "Chasing After You": 0.1}
+    assert row.inputs["sim_errors"] == {"Moxie": "timeout after 20 s"}
+    course, uma, _ = sim.calls[0]
+    assert course == 10602 and uma.style == "Front"  # Maruzensky: Turf Mile -> Tokyo 1600; Front Runner
