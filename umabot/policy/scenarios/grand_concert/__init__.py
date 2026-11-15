@@ -145,6 +145,9 @@ class GrandConcert:
             hint_value=e.hint_value,
             sp_rating=sc.sp_rating,
             halve_above=sc.halve_above,
+            bond_value=e.bond_value,
+            low_energy_below=e.low_energy_below,
+            low_energy_mult=e.low_energy_mult,
         )
 
     def event_overrides(self) -> tuple[EventOverride, ...]:

@@ -2,17 +2,21 @@
 
 On the event text the flow only advances (after tapping each toggle at most once per turn, so a toggle that does not
 change never loops). On a choice screen it reads the panel, scores the choices and taps the pick. When the panel can't
-be shown or read, or a choice isn't understood, it takes the top choice and says so: the decision is `default`, the
-career's `event_defaults` counts it and the frame is saved as `event_default` (design call 1).
+be shown or read, it reads the title and the row labels alone, so an override or the events database can still
+answer. When neither can, or a choice isn't understood and the database has no match, it takes the top choice and says
+so: the decision is `default`, the career's `event_defaults` counts it and the frame is saved as `event_default`
+(design call 1).
 """
 
 from __future__ import annotations
 
-from umabot.core.state import EventRead
+from umabot.core.state import EventChoice, EventRead
 from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
 from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.event import MIN_CHOICES
 from umabot.policy.events.chooser import EventChooser, EventPick
+from umabot.policy.events.database import EventDatabase
 from umabot.policy.events.menu import menu_choice
 from umabot.policy.flows.base import FlowContext
 from umabot.policy.value.rating import RatingTables
@@ -56,9 +60,11 @@ class EventFlow:
                 fx.scratch.effects_shown = True
                 return Do("show_effects")
             why = f"unsure: {e}"
+            ev = self._bare(obs, fx)  # the title and the rows: enough for an override or the events database
         pick = self._get_chooser(fx).choose(ev, fx.store.memory.last_state)
         if pick.layer == "default":
-            menu = self._menu(obs, fx)
+            labels = tuple(c.label for c in ev.choices) if ev is not None and why else None
+            menu = self._menu(obs, fx, labels, ev.title if ev is not None else "")
             if menu is not None:
                 return menu
         last = pick.layer == "default" and fx.scratch.default_choices % 2 == 1
@@ -73,13 +79,30 @@ class EventFlow:
         # back and the top ("Yep!") ends it. Anything longer stops at MAX_STEPS_PER_TURN.
         return Do("choose_last") if last else Do(CHOICE_EDGES[pick.index - 1])
 
-    def _menu(self, obs: Observation, fx: FlowContext) -> Step | None:
-        """A menu event answered by its row labels (the Grand Concert tutorial), or None."""
+    @staticmethod
+    def _bare(obs: Observation, fx: FlowContext) -> EventRead | None:
+        """The event without its panel: the banner's title and each row's label, no effects (`parsed=False`), or None
+        when either can't be read."""
         try:
+            title = fx.readers.event_title(obs.frame)
             labels = fx.readers.choice_labels(obs.frame)
         except Unsure:
             return None
-        found = menu_choice(labels)
+        if not MIN_CHOICES <= len(labels) <= len(CHOICE_EDGES):
+            return None
+        choices = tuple(EventChoice(index=i, label=lab, effects=(), parsed=False) for i, lab in enumerate(labels, 1))
+        return EventRead(title=title, choices=choices)
+
+    def _menu(
+        self, obs: Observation, fx: FlowContext, labels: tuple[str, ...] | None = None, title: str = ""
+    ) -> Step | None:
+        """A menu event answered by its row labels (the Grand Concert tutorial), or None."""
+        if labels is None:
+            try:
+                labels = fx.readers.choice_labels(obs.frame)
+            except Unsure:
+                return None
+        found = menu_choice(labels, title)
         if found is None or found[0] > len(CHOICE_EDGES):
             return None
         index, rule = found
@@ -96,7 +119,11 @@ class EventFlow:
     def _get_chooser(self, fx: FlowContext) -> EventChooser:
         if self._chooser is None:
             self._chooser = EventChooser(
-                RatingTables.load(), fx.scenario.event_weights(), fx.scenario.event_overrides()
+                RatingTables.load(),
+                fx.scenario.event_weights(),
+                fx.scenario.event_overrides(),
+                database=EventDatabase.load(),
+                trainee=(fx.plan.card, fx.plan.character),
             )
         return self._chooser
 
@@ -116,6 +143,8 @@ class EventFlow:
             ]
         if pick.values:
             inputs["values"] = list(pick.values)
+        if pick.source is not None:
+            inputs["database"] = pick.source
         if why:
             inputs["why"] = why
         elif pick.layer == "default":

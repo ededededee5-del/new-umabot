@@ -81,6 +81,9 @@ class EventsConfig(_Frozen):
     mood_value: float
     token_value: float
     hint_value: float
+    bond_value: float = Field(ge=0)
+    low_energy_below: int = Field(ge=0, le=100)
+    low_energy_mult: float = Field(ge=0)
 
 
 class GCConfig(_Frozen):

@@ -20,10 +20,12 @@ from umabot.policy.flows.event import CHOICE_EDGES
 from umabot.policy.memory import MemoryStore
 from umabot.policy.readers import CareerReaders
 from umabot.policy.scenarios import load_scenario
+from umabot.policy.trainees.plan import TraineePlan, load_plans
 from umabot.supervisor.bot import Do
 from umabot.telemetry.rundb import RunDb
 
 WALL0 = 1_700_000_000.0
+MARUZENSKY = next(p for p in load_plans() if p.card == "[Hot☆Summer Night] Maruzensky")
 
 
 @pytest.fixture
@@ -62,6 +64,8 @@ def make(
     skip_quick: Callable[[Frame], SkipQuick] | None = None,
     present: frozenset[str] = frozenset({"effects_button"}),
     choice_labels: Callable[[Frame], tuple[str, ...]] | None = None,
+    event_title: Callable[[Frame], str] | None = None,
+    plan: TraineePlan = PLAN,
 ) -> CareerPolicy:
     def unused(f: Frame, expect: str | None = None) -> object:
         raise Unsure("unused", "not read here")
@@ -73,6 +77,8 @@ def make(
         kw["skip_quick"] = skip_quick
     if choice_labels is not None:
         kw["choice_labels"] = choice_labels
+    if event_title is not None:
+        kw["event_title"] = event_title
     readers = CareerReaders(
         turn_state=unused,  # type: ignore[arg-type]
         facility=unused,  # type: ignore[arg-type]
@@ -80,7 +86,7 @@ def make(
         **kw,  # type: ignore[arg-type]
     )
     return CareerPolicy(
-        load_scenario("grand_concert"), PLAN, readers, db, CareerConfig(), GRAPH, tmp_path / "run", log=lambda s: None
+        load_scenario("grand_concert"), plan, readers, db, CareerConfig(), GRAPH, tmp_path / "run", log=lambda s: None
     )
 
 
@@ -232,6 +238,41 @@ def test_an_unread_menu_is_answered_by_its_words(tmp_path: Path, db: RunDb) -> N
     row = db.decisions(career)[-1]
     assert (row.layer, row.chosen, row.rules) == ("override", "choice:1", ["menu_confirm"])
     assert not anomalies(tmp_path, "event_default")  # a rule, not a default
+
+
+def test_an_unread_panel_is_answered_from_the_title_and_rows(tmp_path: Path, db: RunDb) -> None:
+    # the old UmaBot's fixed answers need only the title: Light Hello's "Embrace Those Emotions!" keeps her outings
+    career = db.open_career()
+    p = make(
+        tmp_path,
+        db,
+        event=raises(Unsure("moving")),  # type: ignore[arg-type]
+        choice_labels=lambda f: ("I'd be glad to!", "Sorry, I'm a little strapped for time..."),
+        event_title=lambda f: "Embrace Those Emotions!",
+    )
+    assert p.next(obs(Screen.EVENT_CHOICE), ctx(career, 8)) == Do("choose_top")
+    row = db.decisions(career)[-1]
+    assert (row.layer, row.rules) == ("override", ["M4-EVENT-LIGHT-HELLO"])
+    assert not anomalies(tmp_path, "event_default")
+
+
+def test_an_unread_panel_is_scored_from_the_database(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = make(
+        tmp_path,
+        db,
+        event=raises(Unsure("moving")),  # type: ignore[arg-type]
+        choice_labels=lambda f: ("A filling soup", "A slow-cooked stew"),
+        event_title=lambda f: "Let's Cook!",
+        plan=MARUZENSKY,
+    )
+    s = turn_state(turn=8, energy=30)
+    p._open(obs(Screen.EVENT_CHOICE), ctx(career, 8, s))
+    p._store.update(last_state=s)  # type: ignore[union-attr]
+    assert p.next(obs(Screen.EVENT_CHOICE), ctx(career, 8, s)) == Do("choose_2")  # energy +10, guts +10 at 30%
+    row = db.decisions(career)[-1]
+    assert (row.layer, row.rules, row.inputs["database"]) == ("value", ["EVENT-DATABASE"], "Let's Cook! (Maruzensky)")
+    assert not anomalies(tmp_path, "event_default")
 
 
 def test_skip_on_but_not_x2_taps_up_to_x2_twice_at_most(tmp_path: Path, db: RunDb) -> None:
