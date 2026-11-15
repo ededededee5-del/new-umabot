@@ -28,6 +28,8 @@ struct Press {
 }
 
 static PRESS: std::sync::Mutex<Option<Press>> = std::sync::Mutex::new(None);
+/// GC handles to the objects the virtual pointer is over (hit and parents), for pointerExit on the next tap.
+static ENTERED: std::sync::Mutex<Vec<u32>> = std::sync::Mutex::new(Vec::new());
 use crate::protocol::client_to_unity;
 
 pub type P = *mut c_void;
@@ -829,8 +831,28 @@ impl Unity {
             // take their "current" tile from hover (live 2026-11-15: without it, the tile shown when the screen opened
             // stayed the one a tap trains). No pointerExit and nothing kept between taps: keeping the previous objects
             // crashed the game in UnityPlayer.dll once a screen change had destroyed them (live 2026-11-15, 3 crashes).
-            for &g in &chain {
-                let _ = self.dispatch(g, &self.enter, ped);
+            {
+                // pointerExit to what the pointer was over and no longer is, then pointerEnter to what it is over now,
+                // as the input module does (without exits the training tiles kept an old "current" tile: a tap on the
+                // selected Wit didn't train, live 2026-11-15). The previous objects are held by GC handles and
+                // checked alive first: sending to a destroyed one crashed the game in UnityPlayer.dll.
+                let mut last = ENTERED.lock().unwrap();
+                let now: Vec<usize> = chain.iter().map(|&g| g as usize).collect();
+                let mut prev: Vec<usize> = Vec::new();
+                for &h in last.iter() {
+                    let g = (self.r.gchandle_get_target)(h);
+                    if !g.is_null() && self.alive(g) {
+                        prev.push(g as usize);
+                    }
+                    (self.r.gchandle_free)(h);
+                }
+                for &g in prev.iter().filter(|g| !now.contains(g)) {
+                    let _ = self.dispatch(g as P, &self.exit, ped);
+                }
+                for &g in now.iter().filter(|g| !prev.contains(g)) {
+                    let _ = self.dispatch(g as P, &self.enter, ped);
+                }
+                *last = chain.iter().map(|&g| (self.r.gchandle_new)(g, false)).collect();
             }
             // pointerDown: up the parents until something handles it.
             let mut pressed: Option<P> = None;
