@@ -2,7 +2,10 @@
 
 The value is the current-stat form (plan ruling 15): the rating gain of the stat points, the skill points, minus the
 failure cost, plus the goal-ready push (value/goal_ready.py) for Stamina, Speed and Power short of what the placing goal
-races ahead need. Projection, bond and Light Hello terms are M4.3. Every number comes from the scenario's config.
+races ahead need. With `scorer.old_bot.enabled` the old UmaBot's terms join it (value/old_bot.py): the stat value
+blends the old target value (early) into the rating gain (late), the cap keeps room for the finale, bond and hint
+terms per support card, the facility's energy, a dearer failure at low energy, and a Rest worth more than every
+training is taken. Projection and Light Hello terms are M4.3. Every number comes from the scenario's config.
 """
 
 from __future__ import annotations
@@ -16,12 +19,14 @@ from umabot.policy.trainees.goals import GoalRace, goal_races
 from umabot.policy.trainees.plan import TraineePlan
 from umabot.policy.types import Candidate, Removed, TurnDecision
 from umabot.policy.value.goal_ready import GOAL_STATS, floor_for, goal_ready_value, weight_for
+from umabot.policy.value.old_bot import FINALE_FROM, energy_points, rank_share, stat_points, support_points
 from umabot.policy.value.rating import RatingTables
 
 FACILITIES = ("speed", "stamina", "power", "guts", "wit")
 WEAK_TURN_RULE = "M4-WEAK-TURN"  # the weak-turn rule of spec 4.3 step 7 (no playbook id)
 CAMP_PREP_RULE = "GC-ENERGY-03"
 NO_CANDIDATE_RULE = "M4-NO-CANDIDATE"  # every training removed without a removing rule to cite (cannot happen today)
+REST_EV_RULE = "M4-REST-EV"  # old UmaBot decide/home.py `_rest_beats_training` (68f5fb9): Rest beats every training
 
 
 class TurnDecider:
@@ -46,6 +51,7 @@ class TurnDecider:
     def train_terms(self, state: TurnState, read: FacilityRead) -> dict[str, float]:
         """The value terms of training this facility, in rating points."""
         w = self.weights
+        ob = w.old_bot if w.old_bot.enabled else None
         terms: dict[str, float] = {}
         for s in STATS:
             g = read.gains[s]
@@ -54,14 +60,31 @@ class TurnDecider:
             p = state.stats[s]
             full = max(0, min(g, w.halve_above - p))  # the part of the gain up to the halving line
             eff = full + (g - full) // 2  # what the game adds: half of the part above it
-            after = min(p + eff, state.caps[s])
-            terms[f"stat:{s}"] = float(self.rating.sst(after) - self.rating.sst(p))
+            cap = state.caps[s]
+            if ob is not None and state.turn < FINALE_FROM:
+                cap = max(p, cap - ob.finale_stat_reserve)  # old: keep room for what the finale races still give
+            after = min(p + eff, cap)
+            value = float(self.rating.sst(after) - self.rating.sst(p))
+            if ob is not None:  # old goal 'rank': target value early, rating value late (value/old_bot.py)
+                share = rank_share(state.turn, ob)
+                points = stat_points(s, after - p, p, self.plan.targets.get(s), ob)
+                value = (1 - share) * points * ob.points_to_rating + share * value
+            terms[f"stat:{s}"] = value
             push = self._goal_ready(s, state.turn, p, after)
             if push:
                 terms[f"goal:{s}"] = push
         if read.gains["sp"]:
             terms["sp"] = w.sp_rating * read.gains["sp"]
         terms["fail"] = -w.fail_cost * read.failure
+        if ob is not None:
+            if read.failure and state.energy < ob.low_energy_below:
+                terms["fail"] *= ob.low_energy_failure_mult
+            bond, hint = support_points(read, state.turn, ob)
+            if bond:
+                terms["bond"] = bond * ob.points_to_rating
+            if hint:
+                terms["hint"] = hint * ob.points_to_rating
+            terms["energy"] = energy_points(read.facility, read.level, state.energy, ob) * ob.points_to_rating
         return terms
 
     def _goal_ready(self, stat: str, turn: int, cur: int, after: int) -> float:
@@ -74,6 +97,9 @@ class TurnDecider:
         points = goal_ready_value(after - cur, cur, floor, weight_for(stat, w), w.escalate)
         if not points:
             return 0.0
+        if self.weights.old_bot.enabled:
+            # with the old terms on, the stat value is in old points too: the old bot added the push to it unblended
+            return points * self.weights.old_bot.points_to_rating
         per_point = (self.rating.sst(after) - self.rating.sst(cur)) / (after - cur)
         return points * per_point
 
@@ -99,6 +125,10 @@ class TurnDecider:
         if self.scenario.camp_prep(state, st):
             return self._recover(state, st, reads, CAMP_PREP_RULE, scored, removed)
         best = max(c.value for c in scored)
+        rest = self.scenario.rest_value(state, st)
+        if rest is not None and rest > best:  # old `_rest_beats_training`: a Rest is worth more than any training
+            c = Candidate(kind="rest", value=rest, rules=(REST_EV_RULE,))
+            return TurnDecision(chosen=c, layer="gate", candidates=(*scored, c), removed=tuple(removed), rules=c.rules)
         if best < self.scenario.weak_turn(st):
             return self._recover(state, st, reads, WEAK_TURN_RULE, scored, removed)
         pick = self._break_tie([c for c in scored if best - c.value <= self.weights.tie_margin], reads)

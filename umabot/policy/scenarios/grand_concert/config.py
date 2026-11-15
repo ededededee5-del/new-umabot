@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from umabot.core.state import Mood
+from umabot.core.state import STATS, Mood
 
 CONFIG_YAML = Path(__file__).parent / "config.yaml"
 
@@ -29,6 +29,60 @@ class GoalReadyConfig(_Frozen):
     escalate: float = Field(ge=0)
 
 
+class OldBotConfig(_Frozen):
+    """The old UmaBot's training terms (umabot/policy/value/old_bot.py); the names are the old WEIGHTS keys."""
+
+    enabled: bool
+    points_to_rating: float = Field(gt=0)
+    need_weight: float = Field(ge=0)
+    overflow_weight: float = Field(ge=0)
+    stat_weight: dict[str, float]
+    wit_soft_cap: int = Field(ge=0)
+    untargeted_weight: float = Field(ge=0)
+    rank_from_turn: int = Field(ge=1, le=78)
+    rank_full_turn: int = Field(ge=1, le=78)
+    finale_stat_reserve: int = Field(ge=0)
+    bond_weight: float = Field(ge=0)
+    bond_cap: int = Field(ge=0, le=100)
+    early_turns: int = Field(ge=1)
+    bond_late_factor: float = Field(ge=0, le=1)
+    hint_weight: float = Field(ge=0)
+    train_energy_weight: float = Field(ge=0)
+    facility_energy: dict[str, tuple[int, ...]]
+    low_energy_failure_mult: float = Field(ge=1)
+    low_energy_below: int = Field(ge=0, le=100)
+    failure_cutoff: int = Field(ge=0, le=99)
+    failure_cutoff_exceptional: int = Field(ge=0, le=99)
+    exceptional_friendship: int = Field(ge=1, le=6)
+    failure_cutoff_finale: int = Field(ge=0, le=99)
+    hard_failure_cap: int = Field(ge=0, le=99)
+    rest_energy_value: float = Field(ge=0)
+    rest_mood_weight: float = Field(ge=0)
+    rest_odds: tuple[tuple[int, int, int], ...]
+    pre_summer_energy: int = Field(ge=0, le=100)
+
+    @field_validator("stat_weight", "facility_energy")
+    @classmethod
+    def _per_stat(cls, v: dict[str, object]) -> dict[str, object]:
+        if set(v) != set(STATS):
+            raise ValueError(f"needs exactly {STATS}, got {sorted(v)}")
+        return v
+
+    @field_validator("facility_energy")
+    @classmethod
+    def _five_levels(cls, v: dict[str, tuple[int, ...]]) -> dict[str, tuple[int, ...]]:
+        if any(len(row) != 5 for row in v.values()):
+            raise ValueError("facility_energy needs one value per level 1-5")
+        return v
+
+    @field_validator("rest_odds")
+    @classmethod
+    def _odds(cls, v: tuple[tuple[int, int, int], ...]) -> tuple[tuple[int, int, int], ...]:
+        if sum(p for p, _, _ in v) != 100:
+            raise ValueError("rest_odds percentages must sum to 100")
+        return v
+
+
 class ScorerConfig(_Frozen):
     sp_rating: float
     fail_cost: float
@@ -36,6 +90,7 @@ class ScorerConfig(_Frozen):
     tie_margin: float
     weak_turn: dict[str, float]
     goal_ready: GoalReadyConfig
+    old_bot: OldBotConfig
 
 
 class GatesConfig(_Frozen):
@@ -95,3 +150,8 @@ class GCConfig(_Frozen):
     @classmethod
     def load(cls, path: Path = CONFIG_YAML) -> GCConfig:
         return cls.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+    def with_old_bot(self, enabled: bool) -> GCConfig:
+        """This config with the old UmaBot's terms on or off (to compare the two)."""
+        ob = self.scorer.old_bot.model_copy(update={"enabled": enabled})
+        return self.model_copy(update={"scorer": self.scorer.model_copy(update={"old_bot": ob})})

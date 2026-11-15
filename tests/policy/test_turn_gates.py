@@ -10,6 +10,7 @@ from umabot.core.state import Goal, Mood, TurnState
 from umabot.policy.memory import CareerMemory
 from umabot.policy.planner.turn import TurnDecider
 from umabot.policy.scenarios.grand_concert import GrandConcert
+from umabot.policy.scenarios.grand_concert.config import GCConfig
 from umabot.policy.trainees.plan import load_plans
 from umabot.policy.types import TurnDecision
 from umabot.policy.value.rating import RatingTables
@@ -67,11 +68,17 @@ def test_finale_still_takes_the_infirmary() -> None:
 # --- the turn before summer camp (old home.py: `t in PRE_SUMMER_TURNS` rest and recreation) ------------------------
 
 
-def test_turn_before_camp_rests_under_70_energy() -> None:
+def test_turn_before_camp_rests_under_57_energy() -> None:
+    # old Grand Concert tuning pre_summer_energy 57 (scorer.old_bot); the old default 70 (gates) with the terms off
+    off = TurnDecider(
+        GrandConcert(cfg=GCConfig.load().with_old_bot(False)), RatingTables.load(), DECIDER.plan, GC.scorer
+    )
     for turn in (36, 60):
-        d = gate(turn_state(turn=turn, energy=65))
+        d = gate(turn_state(turn=turn, energy=56))
         assert d is not None and d.chosen.kind == "rest" and d.rules == ("M4-PRE-CAMP-REST",), turn
-        assert gate(turn_state(turn=turn, energy=70)) is None
+        assert gate(turn_state(turn=turn, energy=57)) is None
+        d = off.before_scan(turn_state(turn=turn, energy=65), off.scenario.scenario_state(turn_state(turn=turn)), MEM)
+        assert d is not None and d.rules == ("M4-PRE-CAMP-REST",)
     assert gate(turn_state(turn=35, energy=65)) is None  # two turns before camp: GC-ENERGY-03 after the scan
 
 

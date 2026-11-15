@@ -10,6 +10,7 @@ from umabot.policy.memory import CareerMemory
 from umabot.policy.planner.turn import TurnDecider
 from umabot.policy.scenarios.base import ScenarioState
 from umabot.policy.scenarios.grand_concert import GrandConcert
+from umabot.policy.scenarios.grand_concert.config import GCConfig
 from umabot.policy.trainees.plan import load_plans
 from umabot.policy.value.rating import RatingTables
 
@@ -24,7 +25,7 @@ def sst(v: int) -> int:
 
 
 def decider() -> TurnDecider:
-    gc = GrandConcert()
+    gc = GrandConcert(cfg=GCConfig.load().with_old_bot(False))  # the rating model alone (old-bot terms: their own file)
     return TurnDecider(gc, RATING, PLAN, gc.scorer)
 
 
