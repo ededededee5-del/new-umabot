@@ -88,7 +88,7 @@ TITLE_X = (340, 770)  # reference px: the title text box read by OCR (inside the
 # Button-row anchors and where their button's top border is, relative to the match's top (reference px):
 BUTTON_ROW = (("cancel_button", -16), ("close_button", 0), ("ok_button", -16))
 PROMPT_GAP = 2  # px left out above the button's top border before scanning
-PROMPT_SCAN = 120  # px scanned upward
+PROMPT_SCAN = 180  # px scanned upward (live 2026-11-15: "Exit without learning skills?" sits at -164..-140)
 PROMPT_X = (300, 810)  # reference px: where ink is counted (the dialog body, clear of its edges)
 INK_MIN_PX = 4  # a row with at least this many ink pixels is part of a text line
 PROMPT_MIN_H = 8  # px: a shorter ink run is a rule, an icon edge or noise, not a line of text

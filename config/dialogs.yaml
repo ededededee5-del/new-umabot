@@ -330,6 +330,18 @@ dialogs:
     button: close_button
     then: [career_turn]
     verified: true
+  # Back on the skill list with skills ticked but not learned (live 2026-11-15, plugin run: the bot resumed on a list
+  # it hadn't opened and backed out): title "Confirm", "Exit without learning skills?" well above Cancel / OK. OK only
+  # drops the unconfirmed ticks (nothing is spent; the points stay), so as an interrupt it is tapped.
+  - id: skills_exit_unlearned
+    kind: info
+    screens: [dialog]
+    title: ["Confirm"]
+    text: ["Exit without learning skills?"]
+    action: tap
+    button: ok_button
+    then: [career_turn, race_day, career_complete]
+    verified: true
   - id: skills_learned
     kind: info
     screens: [popup]
