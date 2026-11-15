@@ -103,6 +103,7 @@ class PolicyPlayer:
         self.chooser = EventChooser(rating_tables(), self.scenario.event_weights(), self.scenario.event_overrides())
         self.stats = PlayerStats()
         self.trace: list[tuple[int, str, str, tuple[str, ...]]] = []  # (turn, what, chosen, rules)
+        self.turns: dict[int, TurnState] = {}  # the turn screen as the live reader would see it, by turn (M6)
 
     # ------------------------------------------------------------ reads
     def goal_of(self, car: C.Career) -> Goal | None:
@@ -270,6 +271,7 @@ class PolicyPlayer:
 
     def _turn(self, car: C.Career, memory: CareerMemory, planner: GoalPlanner) -> CareerMemory:
         state = self.turn_state(car)
+        self.turns[car.turn] = state
         goal = self.goal_of(car)
         memory = memory.model_copy(update={"turn": car.turn, "last_state": state, "goal": goal, "fans": car.fans})
         if car.goal_race_today() is not None:  # race day: the goal race (RaceFlow)

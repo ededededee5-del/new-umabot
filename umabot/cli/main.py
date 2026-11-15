@@ -998,6 +998,52 @@ def event_report(
             typer.echo(f"    {n:>4} x {why}")
 
 
+@app.command("sim-calibrate")
+def sim_calibrate(
+    career: Annotated[list[str], typer.Option(help="Live career id (a prefix is enough); repeat for several")],
+    trainee: Annotated[str, typer.Option(help="Trainee card (a unique part of the name is enough)")],
+    careers: Annotated[int, typer.Option(help="Simulated careers")] = 100,
+    seed: Annotated[int, typer.Option(help="First seed")] = 1,
+    deck: Annotated[str, typer.Option(help="plan | 'id-or-name:lb;...' (six cards)")] = "plan",
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Live careers (the run DB's turn reads) against simulated ones at checkpoint turns (M6): live / simulated
+    median per stat, skill points and energy, and the fit score (mean |log ratio|, 0 = a perfect match)."""
+    import sqlite3
+
+    from umabot.sim.calibrate import KEYS, compare, fit_score, live_curve, sim_curve
+
+    cfg = _load(config)
+    db = _run_db(cfg)
+    con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+    ids = []
+    for prefix in career:
+        row = con.execute("SELECT career_id FROM careers WHERE career_id LIKE ?", (prefix + "%",)).fetchone()
+        if row is None:
+            con.close()
+            raise typer.BadParameter(f"no career {prefix!r} in {db}")
+        ids.append(row[0])
+    con.close()
+    lives = [live_curve(db, cid) for cid in ids]
+    sim, ended = sim_curve(trainee, careers, seed, None if deck == "plan" else _sim_deck(deck, 4, trainee))
+    rows = compare(lives, sim, checkpoints=range(1, 79))  # every turn both have; the table shows one in six
+    typer.echo(
+        f"{len(ids)} live careers, {careers} simulated ({ended} ended early); live / simulated p50 (in p10-p90: *)"
+    )
+    typer.echo("turn  " + "  ".join(f"{k[:7]:>14}" for k in KEYS))
+    shown = sorted({r.turn for r in rows})
+    for t in [t for i, t in enumerate(shown) if i % 6 == 0 or t == shown[-1]]:
+        cells = []
+        for k in KEYS:
+            rs = [r for r in rows if r.turn == t and r.key == k]
+            cells.append(
+                " ".join(f"{r.ratio:4.2f}{'*' if r.inside else ' '}" for r in rs)
+                + (f" ({int(rs[0].sim.p50)})" if rs else "")
+            )
+        typer.echo(f"{t:>4}  " + "  ".join(f"{c:>14}" for c in cells))
+    typer.echo(f"fit score {fit_score(rows):.3f} (mean |log live/sim p50|; 0 = a perfect match)")
+
+
 @app.command("sim")
 def sim_cmd(
     trainee: Annotated[str, typer.Option("--trainee", help="Trainee card (a unique part of the name is enough)")],
