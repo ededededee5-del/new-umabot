@@ -30,8 +30,8 @@ Owner decisions, 2026-11-13:
 - **M4 targets Our Grand Concert, not URA.** It's the owner's main scenario, and all perception data is Grand Concert.
 - **What "good" means:** consistent S (rating ≥ 14,500) and S+ (≥ 15,900) on Grand Concert careers. This is M4 and M6's success measure: median final rating over a benchmark set of careers.
 - **URA, Unity Cup, Make a New Track and Grand Masters (M8) reuse other bots' code from uma_ref.** The owner calls
-  them lower priority ("get us lower rank umas"). The CLAUDE.md licence rule still applies: MIT code may be copied
-  with attribution; GPL and unlicensed code is ideas only.
+  them lower priority ("get us lower rank umas"). (Superseded 2026-11-14: the owner allows copying code of any
+  licence, with a source comment; see CLAUDE.md.)
 - **M4 design approved as written** (`docs/superpowers/specs/2026-11-13-m4-grand-concert-design.md`): hybrid
   decision core; M4 exits at ≥ 8/10 careers S or better, median ≥ 14,500, ≥ 3/10 S+, and consistent S+ is M6's bar;
   benchmark on Kitasan Black plus two setups the owner picks; the owner (or Claude in development) starts each career

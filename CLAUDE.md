@@ -8,7 +8,7 @@ A screen-reading bot that plays Career mode in Umamusume: Pretty Derby (Steam, G
 - Screen capture and mouse/keyboard only. No memory reading, injection, or talking to game servers.
 - When the bot is unsure (unknown screen, OCR number fails sanity checks), it stops and saves the frame. It never guesses.
 - master.mdb is opened read-only, from a copy.
-- Copy code from other bots only when it clearly helps: AkiraVD/uma-autoplay files written by AkiraVD (MIT, keep attribution). No code from GPL projects (uma-tools/Umalator) or unlicensed ones (samsulpanjul); ideas only.
+- Code from any reference bot may be copied, whatever its licence (MIT, GPL, AGPL, unlicensed): the owner's decision, 2026-11-14, for this private personal project. Keep a comment naming the source repo and file on everything copied, and don't publish or share the bot without checking those licences first.
 
 ## Which skill or command to use when
 
@@ -46,7 +46,7 @@ The GSD skills are not used in this project. They overlap with superpowers.
 
 - `C:\Users\edede\uma_ref\A` (~60 bots), `C` (helpers, OCR, event tools), `D` (data, simulators), `INDEX.json` (licence, platform per repo).
 - `C:\Users\edede\uma_ref\own\umabot`: the owner's old UmaBot (fresh build chosen over it; borrow code only).
-- Copying code is allowed (personal project). Add a comment naming the source repo and file.
+- Copying code is allowed from any of them, any licence (personal project). Add a comment naming the source repo and file. Reading is fine; running anything from uma_ref still isn't (untrusted downloads).
 - Owner's reference material (2026-11-13): `docs/reference/README.md`. It covers per-trainee Grand Concert plans (`data/trainee_guide.xlsx` → `data/trainee_plans.json`), game formulas and the rating table (`docs/reference/game-knowledge/`), and Erzzy's Global reference document. M4 decisions use these.
 
 ## Game facts
