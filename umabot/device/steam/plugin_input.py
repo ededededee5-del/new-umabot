@@ -96,6 +96,7 @@ class PluginLink:
         self._token = ""
         self._next_id = 0
         self.screen: tuple[int, int] | None = None  # the game's Unity screen size, from the last ping or tap
+        self.pid: int | None = None  # the game process the link was opened to
 
     @property
     def connected(self) -> bool:
@@ -106,6 +107,7 @@ class PluginLink:
         self.close()
         info = read_info(self.info_path)
         self._token = info["token"]
+        self.pid = info["pid"]
         try:
             self._conn = self._connect(info["port"], self.timeout_s)
         except OSError as e:
@@ -147,6 +149,32 @@ class PluginLink:
             self._buf += chunk
         line, _, self._buf = self._buf.partition(b"\n")
         return line
+
+    def call(
+        self, cmd: str, wait_s: float = 30.0, sleep: Callable[[float], None] = time.sleep, **fields: Any
+    ) -> dict[str, Any]:
+        """`request`, opening the link first if needed. When the link breaks and the game has since been restarted
+        (the info file names another process: live 2026-11-15, recovery restarted the game under the bot), reopen to
+        the new process (waiting up to `wait_s` for its plugin) and send once more: the old process can't have
+        received it. A break with the same process is raised, never retried (the command may have reached it)."""
+        if not self.connected:
+            self.open()
+        try:
+            return self.request(cmd, **fields)
+        except PluginUnavailable as first:
+            old = self.pid
+            deadline = time.monotonic() + wait_s
+            while True:
+                try:
+                    info = read_info(self.info_path)
+                    if info["pid"] != old:
+                        self.open()
+                        return self.request(cmd, **fields)
+                except PluginUnavailable:
+                    pass
+                if time.monotonic() >= deadline:
+                    raise first
+                sleep(1.0)
 
     def request(self, cmd: str, **fields: Any) -> dict[str, Any]:
         """Send one command and return its reply. `PluginUnavailable` = the link broke (closed; call `open` again);
@@ -275,7 +303,7 @@ class PluginTapper:
                     return
                 raise GameUnavailable(f"the tap {label!r} at {x},{y} is outside the plugin's game area")
             gx, gy = game
-            reply = self.link.request("tap", x=round(gx, 1), y=round(gy, 1))
+            reply = self.link.call("tap", x=round(gx, 1), y=round(gy, 1))
         except (PluginUnavailable, PluginRefused) as e:
             self._unavailable(e, screen_xy, label)
             return
@@ -316,7 +344,7 @@ class PluginTapper:
                 self._drag_fallback(start_xy, end_xy, label, "the drag starts outside the game area (side panel)")
                 return
             dy = self._drag_to_ui_dy(start_xy[1], end_xy[1])
-            reply = self.link.request("scroll", x=round(game[0], 1), y=round(game[1], 1), dy=round(dy, 1))
+            reply = self.link.call("scroll", x=round(game[0], 1), y=round(game[1], 1), dy=round(dy, 1))
         except (PluginUnavailable, PluginRefused) as e:
             self._drag_fallback(start_xy, end_xy, label, f"plugin scroll failed: {e}")
             return
@@ -361,7 +389,7 @@ class PluginTapper:
         try:
             if not self.link.connected:
                 self.link.open()
-            reply = self.link.request("back")
+            reply = self.link.call("back")
         except (PluginUnavailable, PluginRefused) as e:
             self._key_fallback(key, label, f"plugin back failed: {e}")
             return

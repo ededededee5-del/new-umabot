@@ -503,3 +503,31 @@ def test_the_default_backend_is_the_mouse() -> None:
     cfg = UmabotConfig()
     assert cfg.input.backend == "mouse" and cfg.input.plugin_fallback_to_mouse is True
     assert cfg.safety.dry_run is True
+
+
+def test_a_link_broken_by_a_game_restart_reconnects_to_the_new_process(tmp_path: Path) -> None:
+    # live 2026-11-15: recovery restarted the game under the bot; the old connection died (10054)
+    old = FakePlugin(pid=1)
+    info = old.info_file(tmp_path / "input_plugin.json")
+    link = PluginLink(info, timeout_s=2.0)
+    link.open()
+    old.stop()
+    link._conn.close()  # type: ignore[union-attr]  # the old process is gone: its socket is dead
+    new = FakePlugin(pid=2)
+    new.info_file(info)
+    try:
+        reply = link.call("ping", sleep=lambda s: None, wait_s=2.0)
+        assert reply.get("pid") == 2 and link.pid == 2
+    finally:
+        new.stop()
+
+
+def test_a_broken_link_to_the_same_process_is_not_retried(tmp_path: Path) -> None:
+    p = FakePlugin(pid=7)
+    info = p.info_file(tmp_path / "input_plugin.json")
+    link = PluginLink(info, timeout_s=2.0)
+    link.open()
+    p.stop()
+    link._conn.close()  # type: ignore[union-attr]
+    with pytest.raises(PluginUnavailable):
+        link.call("tap", x=1.0, y=1.0, sleep=lambda s: None, wait_s=0.0)
