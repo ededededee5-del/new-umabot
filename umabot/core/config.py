@@ -160,6 +160,13 @@ class CareerConfig(_Section):
     buy_skills: bool = True  # spend skill points (M4.3, GC-SKILL-01); false = the skill list is only backed out of
 
 
+class PacketsConfig(_Section):
+    """Packet recording from the CarrotBlender plugin (owner-approved 2026-11-14); redacted, never raw."""
+
+    enabled: bool = False  # true = `umabot run` records packets.jsonl in the run folder alongside the bot
+    port: int = Field(17229, ge=1, le=65535)  # UDP port on 127.0.0.1 the plugin sends to
+
+
 class UmabotConfig(_Section):
     safety: SafetyConfig = SafetyConfig()
     input: InputConfig = InputConfig()
@@ -171,6 +178,7 @@ class UmabotConfig(_Section):
     nav: NavConfig = NavConfig()
     recovery: RecoveryConfig = RecoveryConfig()
     career: CareerConfig = CareerConfig()
+    packets: PacketsConfig = PacketsConfig()
 
 
 def load_config(path: Path = DEFAULT_PATH) -> UmabotConfig:

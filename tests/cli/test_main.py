@@ -818,3 +818,51 @@ def test_replay_command_refuses_an_unknown_fault_kind(monkeypatch: pytest.Monkey
     args = ["replay", "mini", "--faults", "frozen,meteor", "--config", cfg_file(tmp_path, True)]
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 1 and "meteor" in result.output
+
+
+def packets_cfg(tmp_path: Path, enabled: bool, port: int) -> str:
+    p = tmp_path / "bot.yaml"
+    p.write_text(
+        "safety:\n  dry_run: true\npackets:\n  enabled: "
+        + ("true" if enabled else "false")
+        + f"\n  port: {port}\n"
+        + FAST,
+        encoding="utf-8",
+    )
+    return str(p)
+
+
+def _free_udp_port() -> int:
+    import socket
+
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.bind(("127.0.0.1", 0))
+    port: int = s.getsockname()[1]
+    s.close()
+    return port
+
+
+def test_run_records_packets_when_enabled(bot_session: dict[str, object], tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["run", "--config", packets_cfg(tmp_path, True, _free_udp_port())])
+    assert result.exit_code == 5, result.output
+    assert len(list((tmp_path / "runs").glob("*/packets.jsonl"))) == 1
+    assert any(m.startswith("packets: recording to") for m in run_logs(tmp_path))
+
+
+def test_run_does_not_listen_by_default(bot_session: dict[str, object], tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["run", "--config", packets_cfg(tmp_path, False, _free_udp_port())])
+    assert result.exit_code == 5, result.output
+    assert list((tmp_path / "runs").glob("*/packets.jsonl")) == []
+
+
+def test_run_goes_on_when_the_packet_port_is_taken(bot_session: dict[str, object], tmp_path: Path) -> None:
+    from umabot.device.packets import PacketListener
+
+    held = PacketListener(0)
+    held.start()
+    try:
+        result = CliRunner().invoke(app, ["run", "--config", packets_cfg(tmp_path, True, held.port)])
+    finally:
+        held.stop()
+    assert result.exit_code == 5, result.output
+    assert any("not recording" in m for m in run_logs(tmp_path))
