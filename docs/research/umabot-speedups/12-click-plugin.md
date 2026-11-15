@@ -202,5 +202,5 @@ So the bot can press Back and scroll lists with no keyboard or mouse. Plugin com
 - Last stop: **Rewards Collected** after the career lists "Carats Amount 100" (carats given). Its registry entry says
   a row with the carat icon makes it the carat entry, with only the owner deciding. So the bot Escaped and paused.
   It wasn't changed overnight. **Owner decision needed:** treat this popup like TROPHY WON! (identified by its
-  lettering, carat icons only in its icon column, Close only)? A draft exists (not committed): a template for the
+  lettering, carat icons only in its icon column, Close only)? The change was drafted and then reverted: a template for the
   title, a per-entry reward area `REWARD_AREAS`, and tests that a carat icon anywhere else still pauses.
