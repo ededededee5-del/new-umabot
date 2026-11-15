@@ -5,7 +5,7 @@ A screen-reading bot that plays Career mode in Umamusume: Pretty Derby (Steam, G
 ## Hard rules
 
 - **Never spend carats.** Any confirm dialog with a carat cost gets Cancel, and the bot pauses. TP, alarm clocks and items may be spent.
-- Screen capture and mouse/keyboard only. No memory reading, injection, or talking to game servers.
+- Input is mouse/keyboard only, and the bot never talks to game servers. State comes from screen capture, and (owner's decision, 2026-11-14) also from the game's own decrypted messages captured by game mods: Hachimi Edge with the CarrotBlender plugin (Global), CarrotJuicer and similar packet-capture plugins, plus UmaLauncher. The owner installs these game-side files themselves; Claude never installs, updates or copies them into the game folder. CarrotBlender is a Discord-only binary with no public source: the owner accepts that it can't be reviewed. The bot only reads the files they write; screen reading stays as the fallback for when a game update breaks the hook. The owner knows the mods are against the game's terms (account risk). This exception covers those game-side files only; it is not a bypass of the uma_ref review rule.
 - When the bot is unsure (unknown screen, OCR number fails sanity checks), it stops and saves the frame. It never guesses.
 - master.mdb is opened read-only, from a copy.
 - Code from any reference bot may be copied, whatever its licence (MIT, GPL, AGPL, unlicensed): the owner's decision, 2026-11-14, for this private personal project. Keep a comment naming the source repo and file on everything copied, and don't publish or share the bot without checking those licences first.

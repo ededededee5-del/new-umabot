@@ -1,0 +1,466 @@
+[
+  {
+    "name": "UmaAi",
+    "url": "https://github.com/hzyhhzy/UmaAi",
+    "category": "planner",
+    "license": "MIT",
+    "status": "unmaintained since early 2026",
+    "guard": "review+pin; offline only",
+    "milestones": [
+      "M6",
+      "M8"
+    ],
+    "note": "Sim + MCTS + NN pipeline; branches grandMasters, LArc, UAF, Cook, Cook2, Legend; reads thisTurn.json / URA dir / websocket"
+  },
+  {
+    "name": "UmaSimulator (fork)",
+    "url": "https://github.com/xulai1001/UmaSimulator",
+    "category": "planner",
+    "license": "MIT",
+    "status": "fork; last noted 2024-06",
+    "guard": "review+pin",
+    "milestones": [
+      "M6",
+      "M8"
+    ],
+    "note": "Source used by UmaGrandMaster"
+  },
+  {
+    "name": "UmaGrandMaster",
+    "url": "https://github.com/KevinPoteau/UmaGrandMaster",
+    "category": "planner",
+    "license": "see repo (credits UmaAi MIT)",
+    "status": "active",
+    "guard": "review+pin",
+    "milestones": [
+      "M8"
+    ],
+    "note": "JS Grand Masters career sim; test oracle"
+  },
+  {
+    "name": "CarrotJuicer",
+    "url": "https://github.com/CNA-Bld/CarrotJuicer",
+    "category": "packets",
+    "license": "see repo",
+    "status": "original no longer works on current JP",
+    "guard": "allowed (owner-approved game mod)",
+    "milestones": [
+      "M8",
+      "M9"
+    ],
+    "note": "Decrypted msgpack capture; race_scenario per-frame data"
+  },
+  {
+    "name": "Riru-CarrotJuicer",
+    "url": "https://github.com/CNA-Bld/Riru-CarrotJuicer",
+    "category": "packets",
+    "license": "see repo",
+    "status": "old",
+    "guard": "allowed (owner-approved game mod)",
+    "milestones": [
+      "M8",
+      "M9"
+    ],
+    "note": "Android/Magisk version"
+  },
+  {
+    "name": "CarrotBlender (Global)",
+    "url": "https://discord.gg/xd4EbvKBaf",
+    "category": "packets",
+    "license": "n/a (Discord binary)",
+    "status": "distributed on Discord",
+    "guard": "allowed (owner-approved exception; unreviewed Discord binary)",
+    "milestones": [
+      "M8",
+      "M9"
+    ],
+    "note": "Required by UmaLauncher Global; listed on https://github.com/qwcan/UmaLauncher"
+  },
+  {
+    "name": "Hachimi Edge",
+    "url": "https://hachimi.vyxie.maid.zone/",
+    "category": "packets",
+    "license": "see repo",
+    "status": "active",
+    "guard": "allowed (owner-approved game mod)",
+    "milestones": [
+      "M8",
+      "M9"
+    ],
+    "note": "Mod + plugin system; Global Steam supported"
+  },
+  {
+    "name": "UmaLauncher",
+    "url": "https://github.com/KevinVG207/UmaLauncher",
+    "category": "packets",
+    "license": "see repo",
+    "status": "active",
+    "guard": "allowed (owner-approved game mod)",
+    "milestones": [
+      "M6"
+    ],
+    "note": "Training logs gzip -> CSV"
+  },
+  {
+    "name": "UmamusumeResponseAnalyzer",
+    "url": "https://gitee.com/wang-ming97/UmamusumeResponseAnalyzer",
+    "category": "packets",
+    "license": "GPL-3.0",
+    "status": "JP",
+    "guard": "allowed (owner-approved game mod)",
+    "milestones": [
+      "M6"
+    ],
+    "note": "UmaAi reads its data dir"
+  },
+  {
+    "name": "Hakuraku",
+    "url": "https://github.com/SSHZ-ORG/hakuraku",
+    "category": "data",
+    "license": "see repo",
+    "status": "active",
+    "guard": "review+pin",
+    "milestones": [
+      "M5",
+      "M9"
+    ],
+    "note": "Packet viewer, race_scenario parser, umdb/generate_db.py"
+  },
+  {
+    "name": "rockisch/umamusu-utils",
+    "url": "https://github.com/rockisch/umamusu-utils",
+    "category": "data",
+    "license": "MIT",
+    "status": "—",
+    "guard": "review+pin",
+    "milestones": [
+      "M5"
+    ],
+    "note": "master.mdb + asset extraction"
+  },
+  {
+    "name": "kairusds/umamusu-utils",
+    "url": "https://github.com/kairusds/umamusu-utils",
+    "category": "data",
+    "license": "not stated",
+    "status": "JP-focused",
+    "guard": "review; check license",
+    "milestones": [
+      "M5"
+    ],
+    "note": "decrypt_meta/assets, dump_meta"
+  },
+  {
+    "name": "rusty_uma_extractor",
+    "url": "https://docs.rs/crate/rusty_uma_extractor/0.1.0",
+    "category": "data",
+    "license": "see crate",
+    "status": "Global, Linux",
+    "guard": "review+pin",
+    "milestones": [
+      "M5"
+    ],
+    "note": "Rust master.mdb queries"
+  },
+  {
+    "name": "zephyr mdb notes",
+    "url": "https://git.sunturtle.xyz/zephyr/horse",
+    "category": "data",
+    "license": "see repo",
+    "status": "active",
+    "guard": "read-only reference",
+    "milestones": [
+      "M5"
+    ],
+    "note": "mdb notes + SQL dumps by date/region"
+  },
+  {
+    "name": "UmaMusumeAPI",
+    "url": "https://github.com/SimpleSandman/UmaMusumeAPI",
+    "category": "data",
+    "license": "see repo",
+    "status": "archived 2025-10-30",
+    "guard": "reference only",
+    "milestones": [
+      "M5"
+    ],
+    "note": "Schema/views over mdb"
+  },
+  {
+    "name": "umamusu.wiki Lua modules",
+    "url": "https://gitlab.com/umamusume-wiki/lua-modules",
+    "category": "data",
+    "license": "see repo",
+    "status": "active",
+    "guard": "reference",
+    "milestones": [
+      "M5"
+    ],
+    "note": "Query logic for skills/support events"
+  },
+  {
+    "name": "UmatoMusume",
+    "url": "https://github.com/akarindt/UmatoMusume",
+    "category": "data",
+    "license": "MIT",
+    "status": "archived 2025-11-13",
+    "guard": "review+pin",
+    "milestones": [
+      "M5"
+    ],
+    "note": "GameTora/Game8 crawler + event JSON; OCR fuzzy match"
+  },
+  {
+    "name": "GameTora Training Event Helper",
+    "url": "https://gametora.com/umamusume/training-event-helper",
+    "category": "data",
+    "license": "site",
+    "status": "active",
+    "guard": "scrape politely",
+    "milestones": [
+      "M5"
+    ],
+    "note": "Event outcomes (crowd-sourced)"
+  },
+  {
+    "name": "Game8 Event Choice Checker",
+    "url": "https://game8.co/games/Umamusume-Pretty-Derby/archives/539000",
+    "category": "data",
+    "license": "site",
+    "status": "active",
+    "guard": "scrape politely",
+    "milestones": [
+      "M5"
+    ],
+    "note": "Event outcomes"
+  },
+  {
+    "name": "umapyoi.net API",
+    "url": "https://umapyoi.net/",
+    "category": "data",
+    "license": "site",
+    "status": "active",
+    "guard": "—",
+    "milestones": [
+      "M10"
+    ],
+    "note": "Characters/outfits/music"
+  },
+  {
+    "name": "Umalator (Global)",
+    "url": "https://alpha123.github.io/uma-tools/umalator-global",
+    "category": "race-sim",
+    "license": "GPL-3.0",
+    "status": "active",
+    "guard": "already planned",
+    "milestones": [
+      "M5",
+      "M9"
+    ],
+    "note": ""
+  },
+  {
+    "name": "VFalator",
+    "url": "https://kachi-dev.github.io/uma-tools/umalator-global",
+    "category": "race-sim",
+    "license": "GPL-3.0 (fork)",
+    "status": "active",
+    "guard": "review+pin",
+    "milestones": [
+      "M5",
+      "M9"
+    ],
+    "note": "RNG-free compare, pacemaker, wit variance"
+  },
+  {
+    "name": "Torena Sim",
+    "url": "https://github.com/jalbarrang/torena-sim",
+    "category": "race-sim",
+    "license": "GPL-3.0-only",
+    "status": "active",
+    "guard": "review+pin",
+    "milestones": [
+      "M5",
+      "M9"
+    ],
+    "note": "Rust/WASM deterministic engine; mdb+GameTora pipeline"
+  },
+  {
+    "name": "mee1080 race sim (EN)",
+    "url": "https://kachi-dev.github.io/umasim-en/race",
+    "category": "race-sim",
+    "license": "see repo",
+    "status": "active",
+    "guard": "—",
+    "milestones": [
+      "M9"
+    ],
+    "note": "Stamina-focused"
+  },
+  {
+    "name": "umalytics emulator",
+    "url": "https://umalytics.pages.dev/emulator",
+    "category": "race-sim",
+    "license": "site",
+    "status": "active",
+    "guard": "reference",
+    "milestones": [
+      "M9"
+    ],
+    "note": "Hidden skill modifiers, multi-activation corner skills"
+  },
+  {
+    "name": "Race Mechanics doc",
+    "url": "https://docs.google.com/document/u/0/d/15VzW9W2tXBBTibBRbZ8IVpW6HaMX8H0RP03kq6Az7Xg/mobilebasic",
+    "category": "race-sim",
+    "license": "doc",
+    "status": "—",
+    "guard": "reference",
+    "milestones": [
+      "M9"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Umaplay",
+    "url": "https://github.com/Magody/Umaplay",
+    "category": "bot",
+    "license": "not stated",
+    "status": "archived 2026-04-24",
+    "guard": "review+pin",
+    "milestones": [
+      "M7",
+      "M8"
+    ],
+    "note": "YOLO+PaddleOCR, ADB mode, Unity Cup"
+  },
+  {
+    "name": "UAT-Global-Server",
+    "url": "https://github.com/TomerGamerTV/UAT-Global-Server",
+    "category": "bot",
+    "license": "see repo",
+    "status": "active",
+    "guard": "review+pin",
+    "milestones": [
+      "M7",
+      "M8"
+    ],
+    "note": "Emulator background play; URA+Aoharu"
+  },
+  {
+    "name": "umamusume-auto-train-emulator",
+    "url": "https://github.com/shiro102/umamusume-auto-train-emulator",
+    "category": "bot",
+    "license": "see repo",
+    "status": "—",
+    "guard": "review+pin",
+    "milestones": [
+      "M7"
+    ],
+    "note": "OCR failure-% misread example"
+  },
+  {
+    "name": "auto-derby",
+    "url": "https://github.com/natescarlet/auto-derby",
+    "category": "bot",
+    "license": "MIT",
+    "status": "old",
+    "guard": "review+pin",
+    "milestones": [
+      "M7"
+    ],
+    "note": "Plugin system"
+  },
+  {
+    "name": "uma-club-helper-bot",
+    "url": "https://github.com/JohnDoeAntler/uma-club-helper-bot",
+    "category": "vision",
+    "license": "see repo",
+    "status": "—",
+    "guard": "review+pin",
+    "milestones": [
+      "M10"
+    ],
+    "note": "Veteran screenshot parsing"
+  },
+  {
+    "name": "Void event helper / optimizer",
+    "url": "https://daftuyda.moe/",
+    "category": "vision",
+    "license": "site",
+    "status": "active",
+    "guard": "reference",
+    "milestones": [
+      "M5",
+      "M6"
+    ],
+    "note": ""
+  },
+  {
+    "name": "Icarus",
+    "url": "https://github.com/Promizero/Umamusume-Icarus",
+    "category": "bot",
+    "license": "Proprietary",
+    "status": "obfuscated exe",
+    "guard": "not blocked; closed source, nothing to reuse",
+    "milestones": [],
+    "note": "API bot; own warning about account risk"
+  },
+  {
+    "name": "Room Match guide",
+    "url": "https://gamewith.net/uma-musume/69724",
+    "category": "live-testing",
+    "license": "site",
+    "status": "—",
+    "guard": "owner OK per run",
+    "milestones": [
+      "M9"
+    ],
+    "note": "Trainers Cup custom course"
+  },
+  {
+    "name": "Independent Training guide",
+    "url": "https://uma.guide/guides/independent-training",
+    "category": "live-testing",
+    "license": "site",
+    "status": "—",
+    "guard": "—",
+    "milestones": [
+      "M7",
+      "M8"
+    ],
+    "note": ""
+  },
+  {
+    "name": "tscon trick",
+    "url": "https://forum.ui.vision/t/xclick-doesnt-work-on-vps-when-not-looking/6092/9",
+    "category": "live-testing",
+    "license": "forum",
+    "status": "—",
+    "guard": "—",
+    "milestones": [
+      "M7"
+    ],
+    "note": "Keep desktop rendering after RDP disconnect"
+  },
+  {
+    "name": "Cygames enforcement notice (via GameWith)",
+    "url": "https://gamewith.net/uma-musume/69588",
+    "category": "risk",
+    "license": "site",
+    "status": "2025-07-09",
+    "guard": "—",
+    "milestones": [],
+    "note": "External tools/bots -> suspension"
+  },
+  {
+    "name": "rentry uma-resources index",
+    "url": "https://rentry.co/uma-resources",
+    "category": "index",
+    "license": "site",
+    "status": "active",
+    "guard": "—",
+    "milestones": [],
+    "note": "Master list of community tools"
+  }
+]
