@@ -28,6 +28,8 @@ struct Press {
 }
 
 static PRESS: std::sync::Mutex<Option<Press>> = std::sync::Mutex::new(None);
+/// The objects the virtual pointer is over (hit and parents), for pointerEnter/Exit.
+static ENTERED: std::sync::Mutex<Vec<usize>> = std::sync::Mutex::new(Vec::new());
 use crate::protocol::client_to_unity;
 
 pub type P = *mut c_void;
@@ -229,6 +231,8 @@ pub struct Unity {
     down: Iface,
     up: Iface,
     click: Iface,
+    enter: Iface,
+    exit: Iface,
     ped_set: Setters,
     scroll: Option<ScrollApi>,
     scroll_err: String,
@@ -289,6 +293,8 @@ impl Unity {
                 down: Iface { method: null_mut(), type_object: null_mut() },
                 up: Iface { method: null_mut(), type_object: null_mut() },
                 click: Iface { method: null_mut(), type_object: null_mut() },
+                enter: Iface { method: null_mut(), type_object: null_mut() },
+                exit: Iface { method: null_mut(), type_object: null_mut() },
                 ped_set: Setters::default(),
                 scroll: None,
                 scroll_err: String::new(),
@@ -373,6 +379,8 @@ impl Unity {
             u.down = u.iface(ui, "IPointerDownHandler", "OnPointerDown")?;
             u.up = u.iface(ui, "IPointerUpHandler", "OnPointerUp")?;
             u.click = u.iface(ui, "IPointerClickHandler", "OnPointerClick")?;
+            u.enter = u.iface(ui, "IPointerEnterHandler", "OnPointerEnter")?;
+            u.exit = u.iface(ui, "IPointerExitHandler", "OnPointerExit")?;
 
             // Property setters on the event data. Best effort except `position`, which the raycast needs.
             for (name, argc) in [
@@ -815,6 +823,20 @@ impl Unity {
 
             // A real tap: pointerDown now, pointerUp/Click in a later frame (`tap_up`). Same-frame down+up trained a
             // training tile instead of selecting it (live 2026-11-15: Speed, from Stamina selected).
+            // Hover first, as the input module does before a press: pointerExit to what the pointer was over and is
+            // no longer, pointerEnter to what it is over now. On PC the training tiles take their "current" tile from
+            // hover (live 2026-11-15: without it, the tile shown when the screen opened stayed the one a tap trains).
+            {
+                let mut last = ENTERED.lock().unwrap();
+                let now: Vec<usize> = chain.iter().map(|&g| g as usize).collect();
+                for &g in last.iter().filter(|g| !now.contains(g)) {
+                    let _ = self.dispatch(g as P, &self.exit, ped);
+                }
+                for &g in now.iter().filter(|g| !last.contains(g)) {
+                    let _ = self.dispatch(g as P, &self.enter, ped);
+                }
+                *last = now;
+            }
             // pointerDown: up the parents until something handles it.
             let mut pressed: Option<P> = None;
             let mut down_n = 0;
