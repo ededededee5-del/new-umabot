@@ -7,9 +7,11 @@ moves and the game needn't be in front. This module is the bot's side:
   by pinging, and sends line-delimited JSON requests.
 - `PluginTapper`: the same `click / drag / press` interface as `SendInputMouse`. A click runs the non-mouse checks
   (stop and pause keys, dry run), then sends one `tap`. The cursor checks (failsafe corner, owner moved the mouse)
-  and the game-in-front check do not apply: no cursor is moved. Escape (`press`) and drags stay on the real mouse and
-  keyboard backend, which keeps all its own checks. When the plugin can't be reached, a click falls back to that
-  mouse if the config allows it, else raises `GameUnavailable`.
+  and the game-in-front check do not apply: no cursor is moved. Escape (`press`) is a `back` (the plugin makes the
+  game's input polling see Escape for one frame) and a drag is a `scroll` (the plugin moves the list under the start
+  point); both check the stop keys and dry run first. When the plugin can't be reached, or a back wasn't read or
+  there is no list to scroll, they fall back to the real keyboard / mouse backend (which keeps all its own checks)
+  if the config allows it. A click falls back to the mouse the same way, else raises `GameUnavailable`.
 
 All decisions stay in the bot: the carat guard in `Actor` runs before any of this, exactly as for the mouse.
 """
@@ -220,6 +222,8 @@ class PluginTapper:
         self.log = log
         self._gate: Callable[[], bool] | None = None  # False = drop the tap (e.g. the app switched to dry run)
         self.taps: list[tuple[tuple[int, int], str, str]] = []  # (screen xy, label, what the plugin hit)
+        self.backs: list[tuple[str, str]] = []  # (label, "key" | "mouse"): backs the game read through the plugin
+        self.scrolls: list[tuple[tuple[int, int], tuple[int, int], str, float]] = []  # (start, end, label, UI dy)
 
     @property
     def gate(self) -> Callable[[], bool] | None:
@@ -293,17 +297,88 @@ class PluginTapper:
             return
         raise GameUnavailable(f"the input plugin is not available ({err}) and the mouse fallback is off") from err
 
+    def _can_fall_back(self) -> bool:
+        return self.fallback_to_mouse and self.mouse is not None
+
     def drag(self, start_xy: tuple[int, int], end_xy: tuple[int, int], label: str) -> None:
-        """The plugin has no drag: scrolling uses the real mouse (and its checks)."""
-        if self.mouse is None:
-            raise GameUnavailable("dragging needs the mouse backend, which is not set up")
-        self.mouse.drag(start_xy, end_xy, label)
+        """A drag is a `scroll`: the plugin moves the content of the list under the start point by the drag's
+        vertical distance (a finger moving up scrolls the list down). With no list there, no plugin, or a start
+        point off the game area, it falls back to the real mouse drag when allowed, else `GameUnavailable`."""
+        self.controls.check()
+        if self._gate is not None and not self._gate():
+            self.log(f"scroll {label} dropped: switched to dry run")
+            return
+        try:
+            if not self.link.connected:
+                self.link.open()
+            game = self._to_game_pixels(*start_xy)
+            if game is None:
+                self._drag_fallback(start_xy, end_xy, label, "the drag starts outside the game area (side panel)")
+                return
+            dy = self._drag_to_ui_dy(start_xy[1], end_xy[1])
+            reply = self.link.request("scroll", x=round(game[0], 1), y=round(game[1], 1), dy=round(dy, 1))
+        except (PluginUnavailable, PluginRefused) as e:
+            self._drag_fallback(start_xy, end_xy, label, f"plugin scroll failed: {e}")
+            return
+        if not reply.get("scrolled"):
+            self._drag_fallback(start_xy, end_xy, label, str(reply.get("message") or "no ScrollRect under point"))
+            return
+        moved = f"{reply.get('before')} -> {reply.get('after')}"
+        self.log(f"scroll {label} by {dy:.0f} UI px -> {reply.get('scroll_rect')} ({moved})")
+        self.scrolls.append((start_xy, end_xy, label, dy))
+        self.sleep(self.rng.uniform(self.input_cfg.min_delay_s, self.input_cfg.max_delay_s))
+
+    def _drag_to_ui_dy(self, y0: int, y1: int) -> float:
+        """A vertical screen distance (start y minus end y: an upward drag is positive) in UI-surface pixels, the
+        same mapping as `_to_game_pixels` (window client -> 1920x1080 reference -> game area -> UI surface)."""
+        r = self.window.client_rect()
+        _, _, _, ah = self.input_cfg.plugin_game_area
+        _, uh = self.input_cfg.plugin_ui_size
+        return float((y0 - y1) * (REF_H / r.height) * (uh / ah))
+
+    def _drag_fallback(self, start_xy: tuple[int, int], end_xy: tuple[int, int], label: str, why: str) -> None:
+        if self._can_fall_back():
+            assert self.mouse is not None
+            self.log(f"{why}; dragging {label} with the mouse instead")
+            self.mouse.drag(start_xy, end_xy, label)
+            return
+        raise GameUnavailable(f"can't scroll {label!r} through the plugin ({why}) and the mouse fallback is off")
 
     def press(self, key: str, label: str) -> None:
-        """Escape stays on the keyboard path."""
-        if self.mouse is None:
-            raise GameUnavailable("pressing a key needs the keyboard backend, which is not set up")
-        self.mouse.press(key, label)
+        """Escape goes through the plugin's `back`: it makes the game's own input polling see Escape (or the right
+        mouse button) for one frame, so no key reaches the keyboard and the game needn't be in front. If nothing
+        consumed it, or the plugin is unavailable or refused, the keyboard presses Escape instead when allowed.
+        Other keys always use the keyboard backend."""
+        if key != "escape":
+            if self.mouse is None:
+                raise GameUnavailable("pressing a key needs the keyboard backend, which is not set up")
+            self.mouse.press(key, label)
+            return
+        self.controls.check()
+        if self._gate is not None and not self._gate():
+            self.log(f"key {key} ({label}) dropped: switched to dry run")
+            return
+        try:
+            if not self.link.connected:
+                self.link.open()
+            reply = self.link.request("back")
+        except (PluginUnavailable, PluginRefused) as e:
+            self._key_fallback(key, label, f"plugin back failed: {e}")
+            return
+        if not reply.get("consumed"):
+            self._key_fallback(key, label, "the game did not read the back press")
+            return
+        self.log(f"back {label} via {reply.get('via')}")
+        self.backs.append((label, str(reply.get("via"))))
+        self.sleep(self.rng.uniform(self.input_cfg.min_delay_s, self.input_cfg.max_delay_s))
+
+    def _key_fallback(self, key: str, label: str, why: str) -> None:
+        if self._can_fall_back():
+            assert self.mouse is not None
+            self.log(f"{why}; pressing {key} ({label}) on the keyboard instead")
+            self.mouse.press(key, label)
+            return
+        raise GameUnavailable(f"can't press {key} ({label}) via the plugin ({why}) and the keyboard fallback is off")
 
 
 def make_tapper(

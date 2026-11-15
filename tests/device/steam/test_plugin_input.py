@@ -33,6 +33,10 @@ class FakePlugin:
         self.requests: list[dict[str, Any]] = []
         self.tap_reply: dict[str, Any] = {"hit": "Btn", "path": "Root/Btn", "pressed": "Btn"}
         self.fail_tap: str | None = None
+        self.back_reply: dict[str, Any] = {"consumed": True, "via": "key"}
+        self.fail_back: str | None = None
+        self.scroll_reply: dict[str, Any] = {"scrolled": True, "scroll_rect": "Root/List", "before": 0.0, "after": 1.0}
+        self.fail_scroll: str | None = None
         self.hold_connections = False
         plugin = self
 
@@ -57,6 +61,16 @@ class FakePlugin:
                             reply = {"ok": False, "error": plugin.fail_tap, "id": req.get("id")}
                         else:
                             reply.update(plugin.tap_reply, screen=list(plugin.screen))
+                    elif cmd == "back":
+                        if plugin.fail_back:
+                            reply = {"ok": False, "error": plugin.fail_back, "id": req.get("id")}
+                        else:
+                            reply.update(plugin.back_reply)
+                    elif cmd == "scroll":
+                        if plugin.fail_scroll:
+                            reply = {"ok": False, "error": plugin.fail_scroll, "id": req.get("id")}
+                        else:
+                            reply.update(plugin.scroll_reply, screen=list(plugin.screen))
                     else:
                         reply = {"ok": False, "error": "unknown command", "id": req.get("id")}
                     self.wfile.write(json.dumps(reply).encode() + b"\n")
@@ -71,6 +85,9 @@ class FakePlugin:
 
     def taps(self) -> list[dict[str, Any]]:
         return [r for r in self.requests if r["cmd"] == "tap"]
+
+    def sent(self, cmd: str) -> list[dict[str, Any]]:
+        return [r for r in self.requests if r["cmd"] == cmd]
 
     def info_file(self, path: Path, pid: int | None = None) -> Path:
         path.write_text(json.dumps({"port": self.port, "token": self.token, "pid": pid or self.pid}), encoding="utf-8")
@@ -269,21 +286,172 @@ def test_dry_run_gate_sends_nothing(plugin: FakePlugin, tmp_path: Path) -> None:
     assert any("dry run" in ln for ln in lines)
 
 
-# ---- Escape and drags stay on the mouse/keyboard backend
+# ---- back (Escape) goes through the plugin
 
 
-def test_escape_and_drag_go_to_the_real_input(plugin: FakePlugin, tmp_path: Path) -> None:
+def test_escape_is_a_back_through_the_plugin_and_the_keyboard_stays_untouched(
+    plugin: FakePlugin, tmp_path: Path
+) -> None:
+    mouse, lines = FakeMouse(), []
+    t = tapper(plugin, tmp_path, mouse=mouse, lines=lines)
+    t.press("escape", "back")
+    assert len(plugin.sent("back")) == 1 and mouse.presses == []
+    assert t.backs == [("back", "key")]
+    assert any("back" in ln and "via key" in ln for ln in lines)
+
+
+def test_back_not_consumed_falls_back_to_the_keyboard(plugin: FakePlugin, tmp_path: Path) -> None:
+    plugin.back_reply = {"consumed": False, "via": None}
+    mouse, lines = FakeMouse(), []
+    t = tapper(plugin, tmp_path, mouse=mouse, lines=lines)
+    t.press("escape", "back")
+    assert len(plugin.sent("back")) == 1 and mouse.presses == [("escape", "back")]
+    assert any("keyboard instead" in ln for ln in lines)
+
+
+def test_back_not_consumed_without_fallback_raises(plugin: FakePlugin, tmp_path: Path) -> None:
+    plugin.back_reply = {"consumed": False, "via": None}
+    mouse = FakeMouse()
+    t = tapper(plugin, tmp_path, mouse=mouse, fallback=False)
+    with pytest.raises(GameUnavailable, match="fallback is off"):
+        t.press("escape", "back")
+    assert mouse.presses == []
+
+
+def test_back_refused_falls_back_to_the_keyboard(plugin: FakePlugin, tmp_path: Path) -> None:
+    plugin.fail_back = "back is unavailable: no Unity input hook could be installed"
     mouse = FakeMouse()
     t = tapper(plugin, tmp_path, mouse=mouse)
     t.press("escape", "back")
-    t.drag((1, 2), (3, 4), "scroll")
-    assert mouse.presses == [("escape", "back")] and mouse.drags == [((1, 2), (3, 4), "scroll")]
-    assert plugin.taps() == []
+    assert mouse.presses == [("escape", "back")]
 
 
-def test_press_without_a_keyboard_backend_is_unavailable(plugin: FakePlugin, tmp_path: Path) -> None:
+def test_back_with_the_plugin_gone_falls_back_to_the_keyboard(plugin: FakePlugin, tmp_path: Path) -> None:
+    mouse = FakeMouse()
+    t = tapper(plugin, tmp_path, mouse=mouse)
+    plugin.stop()
+    t.link.close()
+    t.press("escape", "back")
+    assert mouse.presses == [("escape", "back")]
+
+
+def test_back_with_the_plugin_gone_and_no_fallback_raises(plugin: FakePlugin, tmp_path: Path) -> None:
+    mouse = FakeMouse()
+    t = tapper(plugin, tmp_path, mouse=mouse, fallback=False)
+    plugin.stop()
+    t.link.close()
+    with pytest.raises(GameUnavailable, match="fallback is off"):
+        t.press("escape", "back")
+    assert mouse.presses == []
+
+
+def test_back_checks_the_stop_key_and_dry_run_first(plugin: FakePlugin, tmp_path: Path) -> None:
+    keys, mouse, lines = NoKeys(), FakeMouse(), []
+    t = tapper(plugin, tmp_path, mouse=mouse, keys=keys, lines=lines)
+    keys.stop = True
+    with pytest.raises(StopRequested):
+        t.press("escape", "back")
+    keys.stop = False
+    t.gate = lambda: False
+    t.press("escape", "back")
+    assert plugin.sent("back") == [] and mouse.presses == []
+    assert any("dry run" in ln for ln in lines)
+
+
+def test_other_keys_use_the_keyboard_backend(plugin: FakePlugin, tmp_path: Path) -> None:
+    mouse = FakeMouse()
+    tapper(plugin, tmp_path, mouse=mouse).press("space", "x")
+    assert mouse.presses == [("space", "x")] and plugin.sent("back") == []
+
+
+def test_press_of_another_key_without_a_keyboard_backend_is_unavailable(plugin: FakePlugin, tmp_path: Path) -> None:
+    with pytest.raises(GameUnavailable):
+        tapper(plugin, tmp_path, mouse=None).press("space", "x")
+
+
+def test_an_unconsumed_back_without_a_keyboard_backend_raises(plugin: FakePlugin, tmp_path: Path) -> None:
+    plugin.back_reply = {"consumed": False, "via": None}
     with pytest.raises(GameUnavailable):
         tapper(plugin, tmp_path, mouse=None).press("escape", "back")
+
+
+# ---- drag is a scroll
+
+
+def test_a_drag_up_is_a_positive_scroll_mapped_to_ui_pixels(plugin: FakePlugin, tmp_path: Path) -> None:
+    mouse, lines = FakeMouse(), []
+    t = tapper(plugin, tmp_path, mouse=mouse, lines=lines)
+    # client starts at (100, 50), 1920x1080 reference: the game area is 810x1080, the UI surface 1440x1920
+    t.drag((100 + 500, 50 + 800), (100 + 500, 50 + 500), "skills")
+    (req,) = plugin.sent("scroll")
+    assert mouse.drags == []
+    assert req["dy"] == pytest.approx(300 * 1920 / 1080, abs=0.1)  # 300 screen px up = 533 UI px, content moves up
+    assert req["x"] == pytest.approx((500 - 148) * 1440 / 810, abs=0.1)
+    assert any("skills" in ln and "Root/List" in ln for ln in lines)
+    assert t.scrolls[0][3] == pytest.approx(300 * 1920 / 1080)
+
+
+def test_a_drag_down_is_a_negative_scroll(plugin: FakePlugin, tmp_path: Path) -> None:
+    t = tapper(plugin, tmp_path, mouse=FakeMouse())
+    t.drag((400, 300), (400, 400), "up")
+    assert plugin.sent("scroll")[0]["dy"] < 0
+
+
+def test_the_scroll_mapping_follows_the_window_size(plugin: FakePlugin, tmp_path: Path) -> None:
+    t = tapper(plugin, tmp_path, mouse=FakeMouse(), window=FakeWindow(Rect(left=0, top=0, width=960, height=540)))
+    t.drag((300, 300), (300, 200), "half")  # 100 px in a half-size window = 200 reference px = 355.6 UI px
+    assert plugin.sent("scroll")[0]["dy"] == pytest.approx(355.6, abs=0.1)
+
+
+def test_no_scroll_rect_falls_back_to_the_mouse_drag(plugin: FakePlugin, tmp_path: Path) -> None:
+    plugin.scroll_reply = {"scrolled": False, "message": "no ScrollRect under point"}
+    mouse, lines = FakeMouse(), []
+    t = tapper(plugin, tmp_path, mouse=mouse, lines=lines)
+    t.drag((500, 700), (500, 300), "skills")
+    assert mouse.drags == [((500, 700), (500, 300), "skills")]
+    assert any("no ScrollRect" in ln and "mouse instead" in ln for ln in lines)
+
+
+def test_no_scroll_rect_without_fallback_raises(plugin: FakePlugin, tmp_path: Path) -> None:
+    plugin.scroll_reply = {"scrolled": False, "message": "no ScrollRect under point"}
+    mouse = FakeMouse()
+    t = tapper(plugin, tmp_path, mouse=mouse, fallback=False)
+    with pytest.raises(GameUnavailable, match="fallback is off"):
+        t.drag((500, 700), (500, 300), "skills")
+    assert mouse.drags == []
+
+
+def test_a_refused_scroll_falls_back_to_the_mouse_drag(plugin: FakePlugin, tmp_path: Path) -> None:
+    plugin.fail_scroll = "scrolling is not available: ScrollRect not found"
+    mouse = FakeMouse()
+    tapper(plugin, tmp_path, mouse=mouse).drag((500, 700), (500, 300), "skills")
+    assert mouse.drags == [((500, 700), (500, 300), "skills")]
+
+
+def test_a_drag_starting_on_the_side_panel_uses_the_mouse(plugin: FakePlugin, tmp_path: Path) -> None:
+    mouse = FakeMouse()
+    t = tapper(plugin, tmp_path, mouse=mouse)
+    t.drag((100 + 1226, 50 + 600), (100 + 1226, 50 + 300), "log")
+    assert plugin.sent("scroll") == [] and len(mouse.drags) == 1
+
+
+def test_scroll_checks_the_stop_key_and_dry_run_first(plugin: FakePlugin, tmp_path: Path) -> None:
+    keys, mouse, lines = NoKeys(), FakeMouse(), []
+    t = tapper(plugin, tmp_path, mouse=mouse, keys=keys, lines=lines)
+    keys.stop = True
+    with pytest.raises(StopRequested):
+        t.drag((500, 700), (500, 300), "skills")
+    keys.stop = False
+    t.gate = lambda: False
+    t.drag((500, 700), (500, 300), "skills")
+    assert plugin.sent("scroll") == [] and mouse.drags == []
+    assert any("dry run" in ln for ln in lines)
+
+
+def test_a_failed_scroll_without_a_mouse_backend_raises(plugin: FakePlugin, tmp_path: Path) -> None:
+    plugin.scroll_reply = {"scrolled": False, "message": "no ScrollRect under point"}
+    with pytest.raises(GameUnavailable):
+        tapper(plugin, tmp_path, mouse=None).drag((500, 700), (500, 300), "skills")
 
 
 # ---- fallback

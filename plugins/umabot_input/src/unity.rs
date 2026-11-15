@@ -49,6 +49,11 @@ pub struct Host {
     pub log: unsafe extern "C" fn(i32, *const c_char, *const c_char),
     /// optional: Unity internal calls (stripped managed wrappers, e.g. Application.set_runInBackground in this game)
     pub resolve_icall: Option<unsafe extern "C" fn(*const c_char) -> P>,
+    /// optional: Hachimi's interceptor (MinHook), for the input hooks behind `back`
+    pub hachimi_instance: Option<unsafe extern "C" fn() -> P>,
+    pub get_interceptor: Option<unsafe extern "C" fn(P) -> P>,
+    /// `interceptor_hook(interceptor, original, hook) -> trampoline` (null on failure)
+    pub interceptor_hook: Option<unsafe extern "C" fn(P, P, P) -> P>,
 }
 
 macro_rules! api {
@@ -80,6 +85,18 @@ impl Host {
                 log: api!(get, "log"),
                 resolve_icall: {
                     let p = get(c"il2cpp_resolve_icall".as_ptr());
+                    if p.is_null() { None } else { Some(std::mem::transmute(p)) }
+                },
+                hachimi_instance: {
+                    let p = get(c"hachimi_instance".as_ptr());
+                    if p.is_null() { None } else { Some(std::mem::transmute(p)) }
+                },
+                get_interceptor: {
+                    let p = get(c"hachimi_get_interceptor".as_ptr());
+                    if p.is_null() { None } else { Some(std::mem::transmute(p)) }
+                },
+                interceptor_hook: {
+                    let p = get(c"interceptor_hook".as_ptr());
                     if p.is_null() { None } else { Some(std::mem::transmute(p)) }
                 },
             })
@@ -143,6 +160,20 @@ struct Iface {
     type_object: P,
 }
 
+/// What `scroll` needs (best effort: without it the taps still work).
+struct ScrollApi {
+    /// `typeof(UnityEngine.UI.ScrollRect)`, for GetComponent(Type).
+    type_object: P,
+    get_content: P,
+    f_content: P,
+    f_vertical: P,
+    stop_movement: P,
+    get_anchored: P,
+    set_anchored: P,
+    ic_get_anchored: P,
+    ic_set_anchored: P,
+}
+
 #[derive(Default)]
 struct Setters {
     by_name: HashMap<&'static str, P>,
@@ -183,6 +214,8 @@ pub struct Unity {
     up: Iface,
     click: Iface,
     ped_set: Setters,
+    scroll: Option<ScrollApi>,
+    scroll_err: String,
 }
 
 // Raw pointers into the game's metadata: valid for the process lifetime, only used on the main thread.
@@ -241,6 +274,8 @@ impl Unity {
                 up: Iface { method: null_mut(), type_object: null_mut() },
                 click: Iface { method: null_mut(), type_object: null_mut() },
                 ped_set: Setters::default(),
+                scroll: None,
+                scroll_err: String::new(),
             };
             let app = class(core, "UnityEngine", "Application")?;
             let screen = class(core, "UnityEngine", "Screen")?;
@@ -342,7 +377,62 @@ impl Unity {
             if !u.ped_set.by_name.contains_key("set_position") {
                 return Err("PointerEventData.set_position not found".into());
             }
+            match u.load_scroll(core, ui) {
+                Ok(s) => u.scroll = Some(s),
+                Err(e) => {
+                    host::warn(&format!("scroll is disabled: {e}"));
+                    u.scroll_err = e;
+                }
+            }
             Ok(u)
+        }
+    }
+
+    /// ScrollRect and RectTransform pieces for `scroll`. Managed wrappers are tried first, then the field
+    /// (`m_Content`) / internal calls, because this game strips many wrappers.
+    unsafe fn load_scroll(&self, core: P, ui: P) -> Result<ScrollApi, String> {
+        unsafe {
+            let h = &self.h;
+            let sr = (h.get_class)(ui, c"UnityEngine.UI".as_ptr(), c"ScrollRect".as_ptr());
+            if sr.is_null() {
+                return Err("class UnityEngine.UI.ScrollRect not found".into());
+            }
+            let rt = (h.get_class)(core, c"UnityEngine".as_ptr(), c"RectTransform".as_ptr());
+            if rt.is_null() {
+                return Err("class UnityEngine.RectTransform not found".into());
+            }
+            let type_object = (self.r.type_get_object)((self.r.class_get_type)(sr));
+            if type_object.is_null() {
+                return Err("no Type object for ScrollRect".into());
+            }
+            let get_content = self.find_method(sr, "get_content", 0, None).unwrap_or(null_mut());
+            let f_content = (h.get_field_from_name)(sr, c"m_Content".as_ptr());
+            if get_content.is_null() && f_content.is_null() {
+                return Err("ScrollRect.content is unreachable (get_content and m_Content both missing)".into());
+            }
+            let mut s = ScrollApi {
+                type_object,
+                get_content,
+                f_content,
+                f_vertical: (h.get_field_from_name)(sr, c"m_Vertical".as_ptr()),
+                stop_movement: self.find_method(sr, "StopMovement", 0, None).unwrap_or(null_mut()),
+                get_anchored: self.find_method(rt, "get_anchoredPosition", 0, None).unwrap_or(null_mut()),
+                set_anchored: self.find_method(rt, "set_anchoredPosition", 1, None).unwrap_or(null_mut()),
+                ic_get_anchored: null_mut(),
+                ic_set_anchored: null_mut(),
+            };
+            if let Some(ri) = h.resolve_icall {
+                s.ic_get_anchored =
+                    ri(c"UnityEngine.RectTransform::get_anchoredPosition_Injected(UnityEngine.Vector2&)".as_ptr());
+                s.ic_set_anchored =
+                    ri(c"UnityEngine.RectTransform::set_anchoredPosition_Injected(UnityEngine.Vector2&)".as_ptr());
+            }
+            if (s.get_anchored.is_null() && s.ic_get_anchored.is_null())
+                || (s.set_anchored.is_null() && s.ic_set_anchored.is_null())
+            {
+                return Err("RectTransform.anchoredPosition is unreachable (property and internal calls missing)".into());
+            }
+            Ok(s)
         }
     }
 
@@ -504,6 +594,9 @@ impl Unity {
                 "hachimi_built_for": host::HACHIMI_BUILT_FOR,
                 "screen": [w, h],
                 "run_in_background": self.run_in_background().unwrap_or(false),
+                "back_hooks": crate::hooks::installed(),
+                "back_frame": if crate::hooks::uses_frame_count() { "frame" } else { "20ms" },
+                "scroll": self.scroll.is_some(),
                 "pid": std::process::id(),
             }))
         }
@@ -616,12 +709,13 @@ impl Unity {
         }
     }
 
-    /// Components of `go` that implement `iface` and are active and enabled (`ShouldSendToComponent`).
-    unsafe fn handlers(&self, go: P, iface: &Iface) -> Result<Vec<P>, String> {
+    /// Components of `go` of the type (or an interface it implements), non-null. Uses GetComponents(Type), else
+    /// GetComponent(Type) (managed, then its internal call): at most one in that case.
+    unsafe fn components_of(&self, go: P, type_object: P) -> Result<Vec<P>, String> {
         unsafe {
             let mut found: Vec<P> = Vec::new();
             if !self.m_get_components.is_null() {
-                let arr = self.invoke(self.m_get_components, go, &mut [iface.type_object])?;
+                let arr = self.invoke(self.m_get_components, go, &mut [type_object])?;
                 if !arr.is_null() {
                     let len = *((arr as *const usize).add(3));
                     let data = (arr as *const P).add(4);
@@ -630,16 +724,22 @@ impl Unity {
                     }
                 }
             } else if !self.m_get_component.is_null() {
-                found.push(self.invoke(self.m_get_component, go, &mut [iface.type_object])?);
+                found.push(self.invoke(self.m_get_component, go, &mut [type_object])?);
             } else {
                 let f: unsafe extern "C" fn(P, P) -> P = std::mem::transmute(self.ic_get_component);
-                found.push(f(go, iface.type_object));
+                found.push(f(go, type_object));
             }
+            found.retain(|c| !c.is_null());
+            Ok(found)
+        }
+    }
+
+    /// Components of `go` that implement `iface` and are active and enabled (`ShouldSendToComponent`).
+    unsafe fn handlers(&self, go: P, iface: &Iface) -> Result<Vec<P>, String> {
+        unsafe {
+            let found = self.components_of(go, iface.type_object)?;
             let mut out = Vec::new();
             for c in found {
-                if c.is_null() {
-                    continue;
-                }
                 let class = (self.r.object_get_class)(c);
                 if (self.r.class_is_assignable_from)(self.c_behaviour, class) {
                     let on = self.invoke(self.m_active_and_enabled, c, &mut []).and_then(|b| self.unbox_bool(b));
@@ -732,6 +832,102 @@ impl Unity {
                 "down": down_n,
                 "up": up_n,
                 "click": click_n,
+                "screen": [w, h],
+            }))
+        }
+    }
+
+    unsafe fn anchored(&self, s: &ScrollApi, rect: P) -> Result<[f32; 2], String> {
+        unsafe {
+            let mut managed_err = None;
+            if !s.get_anchored.is_null() {
+                match self.invoke(s.get_anchored, rect, &mut []) {
+                    Ok(b) if !b.is_null() => return Ok(*((self.h.unbox)(b) as *const [f32; 2])),
+                    Ok(_) => managed_err = Some("get_anchoredPosition returned null".to_string()),
+                    Err(e) => managed_err = Some(e),
+                }
+            }
+            if !s.ic_get_anchored.is_null() {
+                let f: unsafe extern "C" fn(P, *mut [f32; 2]) = std::mem::transmute(s.ic_get_anchored);
+                let mut v = [0f32; 2];
+                f(rect, &mut v);
+                return Ok(v);
+            }
+            Err(managed_err.unwrap_or_else(|| "anchoredPosition is unreachable".into()))
+        }
+    }
+
+    unsafe fn set_anchored(&self, s: &ScrollApi, rect: P, mut v: [f32; 2]) -> Result<(), String> {
+        unsafe {
+            let mut managed_err = None;
+            if !s.set_anchored.is_null() {
+                match self.invoke(s.set_anchored, rect, &mut [v.as_mut_ptr() as P]) {
+                    Ok(_) => return Ok(()),
+                    Err(e) => managed_err = Some(e),
+                }
+            }
+            if !s.ic_set_anchored.is_null() {
+                let f: unsafe extern "C" fn(P, *const [f32; 2]) = std::mem::transmute(s.ic_set_anchored);
+                f(rect, &v);
+                return Ok(());
+            }
+            Err(managed_err.unwrap_or_else(|| "anchoredPosition is unreachable".into()))
+        }
+    }
+
+    /// The nearest ScrollRect at or above `go` that scrolls vertically: (component, its game object).
+    unsafe fn scroll_rect_above(&self, s: &ScrollApi, go: P) -> Result<Option<(P, P)>, String> {
+        unsafe {
+            for g in self.chain(go) {
+                let Some(&sr) = self.components_of(g, s.type_object)?.first() else { continue };
+                if !s.f_vertical.is_null() {
+                    let mut vertical: u8 = 1;
+                    (self.h.get_field_value)(sr, s.f_vertical, &mut vertical as *mut u8 as P);
+                    if vertical == 0 {
+                        continue; // a horizontal-only list inside the one we want
+                    }
+                }
+                return Ok(Some((sr, g)));
+            }
+            Ok(None)
+        }
+    }
+
+    /// Scroll the list under the point by moving its content's `anchoredPosition.y` by `dy` UI pixels (positive: the
+    /// content moves up, the list scrolls down).
+    pub unsafe fn scroll(&self, x: f64, y: f64, dy: f64) -> Result<Value, String> {
+        unsafe {
+            let s = self.scroll.as_ref().ok_or_else(|| format!("scrolling is not available: {}", self.scroll_err))?;
+            let (w, h) = self.screen_size()?;
+            let (ux, uy) = client_to_unity(x, y, w, h)
+                .ok_or_else(|| format!("point {x},{y} is outside the {w}x{h} game screen"))?;
+            let none = || json!({"scrolled": false, "message": "no ScrollRect under point", "screen": [w, h]});
+            let (_ped, hit) = self.raycast(ux, uy)?;
+            let Some((go, _)) = hit else { return Ok(none()) };
+            let Some((sr, sr_go)) = self.scroll_rect_above(s, go)? else { return Ok(none()) };
+
+            let content = if !s.get_content.is_null() {
+                self.invoke(s.get_content, sr, &mut [])?
+            } else {
+                let mut c: P = null_mut();
+                (self.h.get_field_value)(sr, s.f_content, &mut c as *mut P as P);
+                c
+            };
+            let path = self.path_of(&self.chain(sr_go));
+            if content.is_null() {
+                return Ok(json!({"scrolled": false, "message": "the ScrollRect has no content", "scroll_rect": path}));
+            }
+            let before = self.anchored(s, content)?;
+            if !s.stop_movement.is_null() {
+                let _ = self.invoke(s.stop_movement, sr, &mut []); // kill inertia so the move is the whole story
+            }
+            self.set_anchored(s, content, [before[0], before[1] + dy as f32])?;
+            let after = self.anchored(s, content).unwrap_or([before[0], before[1] + dy as f32]);
+            Ok(json!({
+                "scrolled": true,
+                "scroll_rect": path,
+                "before": before[1],
+                "after": after[1],
                 "screen": [w, h],
             }))
         }

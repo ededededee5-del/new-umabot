@@ -4,15 +4,20 @@
 //!   * sets `UnityEngine.Application.runInBackground = true`, so the game keeps running when it isn't the front window;
 //!   * listens on 127.0.0.1 (never anything else) for line-delimited JSON from the bot, every request carrying a
 //!     random token written to `%LOCALAPPDATA%\umabot\input_plugin.json`;
-//!   * answers `ping`, `hit {x,y}` (what UI object is under the point) and `tap {x,y}` (send pointerDown, pointerUp
-//!     and pointerClick to it, the way Unity's own input module does for a mouse click).
+//!   * answers `ping`, `hit {x,y}` (what UI object is under the point), `tap {x,y}` (send pointerDown, pointerUp
+//!     and pointerClick to it, the way Unity's own input module does for a mouse click), `back` (Escape / right
+//!     mouse button for one frame, through hooks on Unity's input calls) and `scroll {x,y,dy}` (move the content of
+//!     the ScrollRect under the point).
 //! It makes no decisions and has no named actions: it can't "buy" or "confirm" anything, only tap a point. The carat
 //! guard and every other rule stay in the bot. See README.md.
 
+pub mod backkey;
 pub mod host;
 pub mod protocol;
 pub mod server;
 
+#[cfg(windows)]
+pub mod hooks;
 #[cfg(windows)]
 pub mod mainthread;
 #[cfg(windows)]
@@ -48,6 +53,12 @@ mod entry {
             return INIT_OK;
         }
         mainthread::set_host(h);
+        // Input hooks for `back`. A failure is logged and the rest of the plugin (taps, scroll) still works.
+        let hooked = catch_unwind(|| unsafe { crate::hooks::install(&h) }).unwrap_or_else(|_| {
+            host::error("back: installing the input hooks panicked; `back` is disabled");
+            0
+        });
+        host::info(&format!("{hooked} input hook(s) installed"));
 
         let token = match host::random_token() {
             Ok(t) => t,

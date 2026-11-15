@@ -125,5 +125,53 @@ On branch `worktree-agent-a0bf211982d7af4c6`; nothing has run in the real game y
 - **Taps:** gift icon → Presents opened (`pressed: Present`, down/up/click 1/1/1); Close → closed. No mouse movement.
 - **Covered window:** the same two taps with another window in front of the game: both worked, checked through
   background (PrintWindow) captures; the game was never brought to the front.
-- Still open: Escape/back through the plugin (keyboard path needs the game in front), drags (skill-list scroll), a
-  full bot session on `input.backend: plugin`, minimised window behaviour (expected: refused, not delayed).
+- Still open: a full bot session on `input.backend: plugin`, minimised window behaviour (expected: refused, not
+  delayed). Back and scroll are built (below) but not yet run in the game.
+
+## Back and scroll (built 2026-11-15, not yet run in the game)
+
+So the bot can press Back and scroll lists with no keyboard or mouse. Plugin commands `back` and `scroll`.
+
+- **Back.** `IsTriggeredBackKey` is hooked by Hachimi and MinHook can't hook a target twice, so the plugin hooks
+  Unity's input internal calls through Hachimi's interceptor (`hachimi_instance` -> `hachimi_get_interceptor` ->
+  `interceptor_hook`, keeping the trampoline): `UnityEngine.Input::GetKeyDownInt(UnityEngine.KeyCode)` (true for
+  Escape, 27) and `UnityEngine.Input::GetMouseButtonDown(System.Int32)` (true for button 1, right click = back on PC).
+  Everything else goes to the original. A `back` command arms a request; the first hooked query for Escape / button 1
+  opens the back frame (`Time.frameCount` via icall `UnityEngine.Time::get_frameCount()`; a 20 ms window if that is
+  missing), and until the frame ends both report true, then the request is spent. `back` waits up to 1.5 s and
+  returns `{consumed, via: "key"|"mouse"|null, hooks}`; an unconsumed request is cancelled, so it can't fire late.
+  No hook installed -> `back` is an error. Hooks go in at start; a failed one is logged, the rest still works.
+  The state machine (`backkey.rs`) is pure atomics and unit tested; `hooks.rs` is the FFI. `ping` now also reports
+  `back_hooks`, `back_frame` ("frame" or "20ms") and `scroll` (bool).
+- **Scroll.** `scroll {x, y, dy}`: raycast at the point, walk up from the hit to the nearest
+  `UnityEngine.UI.ScrollRect` that scrolls vertically (`GetComponent(Type)` fallbacks as for pointer handlers), call
+  `StopMovement`, then add `dy` to its content's `anchoredPosition.y` (content via `get_content`, else the
+  `m_Content` field; Vector2 via the managed property, else the internal calls
+  `RectTransform::get/set_anchoredPosition_Injected(UnityEngine.Vector2&)`). Runs on the main thread. Replies
+  `{scrolled: true, scroll_rect: path, before, after}` or `{scrolled: false, message: "no ScrollRect under point"}`.
+  Unity's own `LateUpdate` clamps or springs back according to the list's movement type.
+- **Bot side** (`PluginTapper`): `press("escape")` sends `back`; consumed -> logged; not consumed, refused or plugin
+  unavailable -> the keyboard (`SendInputMouse.press`) when `plugin_fallback_to_mouse`, else `GameUnavailable`. Other
+  keys stay on the keyboard backend. `drag(start, end)` sends `scroll` at the start point, with `dy` = the vertical
+  screen distance mapped to UI pixels by the same mapping as taps (window client -> 1920x1080 reference -> UI
+  surface), positive for a drag upward (as a finger scrolls the list down). No ScrollRect, refused, unavailable or a
+  start point on the side panel -> the mouse drag when allowed, else `GameUnavailable`. Both run the stop-key check and
+  the dry-run gate first, like a tap. `python tools/plugin_probe.py back` and `scroll X Y DY` do them by hand.
+- **Tests:** Rust (protocol, back-frame state machine incl. frame/time windows and wait/cancel, back and scroll over a
+  socket) and Python against the fake plugin server (back consumed / not consumed / refused / plugin gone, scroll
+  mapping and sign, window-size scaling, fallbacks, dry run and stop key send nothing).
+
+### Live checks for back and scroll
+
+1. `python tools/plugin_probe.py ping`: `back_hooks` should list `key` and `mouse`; if one is missing the Hachimi log
+   says which icall name was not found or could not be hooked (MinHook refuses a target something else hooked).
+2. Open a dialog or sub-screen the game closes with Escape; `back`. Expect `consumed: true`. If `consumed: false`, the
+   game does not poll these two icalls (new Input System, or its own wrapper): find what `IsTriggeredBackKey` reads.
+   Check Escape is not also doing something else that frame (double trigger), and that `back` on the Home screen
+   opens the quit/exit prompt at most (never confirms it).
+3. Skill list or any long list: `hit` a row to get a point, then `scroll X Y 300` and `scroll X Y -300`. Check the
+   direction (positive = list scrolls down), that `after` differs from `before`, that the list's visible rows and
+   scrollbar update (virtualised lists need `onValueChanged`, which `LateUpdate` fires), and how far a bot drag maps.
+4. The unknowns: `m_Content` / `m_Vertical` field names, that `Vector2` by pointer is right for the managed setter
+   (the internal-call route is the fallback), `Time.frameCount` icall name, and whether `GetKeyDownInt` is inlined so
+   the hook never fires. A native crash on the first `back` would mean a wrong signature: recheck the icall's arguments.
