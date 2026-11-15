@@ -6,6 +6,7 @@ import json
 import statistics
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -975,6 +976,26 @@ def _sim_deck(deck: str, lb: int, card: str) -> list[tuple[int | str, int]]:
             key, tail = item, str(lb)
         out.append((int(key) if key.isdigit() else key, int(tail)))
     return out
+
+
+@app.command("event-report")
+def event_report(
+    career: Annotated[str | None, typer.Option(help="One career id (default: every career, newest first)")] = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Each career's unknown-event rate (M5 exit: < 2 %): event choices that fell to the top-choice default."""
+    from umabot.telemetry.event_report import TARGET, event_stats
+
+    cfg = _load(config)
+    stats = event_stats(_run_db(cfg), career)
+    if not stats:
+        typer.echo("no event decisions")
+        return
+    typer.echo(f"career        total  default    rate  (target < {TARGET:.0%})")
+    for s in stats:
+        typer.echo(f"{s.career_id[:12]:<12} {s.total:>6} {s.default:>8} {s.rate:>7.1%}")
+        for why, n in Counter(s.defaults).most_common(5):
+            typer.echo(f"    {n:>4} x {why}")
 
 
 @app.command("sim")
