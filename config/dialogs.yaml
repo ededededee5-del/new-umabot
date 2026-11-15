@@ -440,6 +440,29 @@ dialogs:
     then: [loading, home]
     verified: true
 
+  # Full-screen splash pages with no buttons, named by their lettering and closed by a tap on it (the whole page
+  # takes the tap; nothing under it spends anything). live 2026-11-15: after the career start's inheritance scene, "11
+  # Turns to Reach Goal / Start!" waits for a tap (the bot restarted the game over it); mid-career the same splash moves
+  # on by itself (dev-m4a 2b05dd3198fb), and a tap only ends it sooner.
+  - id: goal_splash
+    kind: info
+    screens: [unknown]
+    template: goal_splash
+    action: tap
+    button: goal_splash
+    then: [career_turn, race_day, event_dialogue]
+    verified: true
+  # After a game restart (live 2026-11-15 101147; golden-e d41f8c625850): "Let's Go! Uma Outing! / Outing Login Bonus",
+  # TAP. Tapped by hand once; the next page was Home.
+  - id: outing_login_bonus
+    kind: info
+    screens: [unknown]
+    template: outing_bonus
+    action: tap
+    button: outing_bonus
+    then: [home]
+    verified: true
+
   # --- reward: GIVES carats (named before the carat check: umabot/navigation/dialogs.py, step 0) ------------------------
   # A first win of a graded race (dev-m4a cbaa83e63e45, over the race result): "TROPHY WON!", "First Win: Carats Amount
   # 30", Close. The carat icon is a reward here. Named only by its lettering, no Cancel or OK, and every carat icon

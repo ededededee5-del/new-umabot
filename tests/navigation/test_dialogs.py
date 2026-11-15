@@ -726,3 +726,30 @@ def test_no_dialog_after_finish_names_a_forbidden_button() -> None:
     # Reroll Sparks (TP), Edit Team, the summary's Change: none is ever a registry button.
     buttons = {s.button for s in REG.specs}
     assert "reroll_sparks" not in buttons and REG.get("career_complete_popup").button == "close_button"
+
+
+# --- career-start and after-restart splash pages (live 2026-11-15) ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("dialog_id", "name"),
+    [("goal_splash", "live-20261115-093532"), ("outing_login_bonus", "live-20261115-101147")],
+)
+def test_the_splash_pages_are_named_by_their_lettering_and_tapped_there(dialog_id: str, name: str) -> None:
+    f = fx(f"{dialog_id}/{name}.png")
+    ocr = FakeOcr()
+    spec = REG.identify(f, ScreenGuess(Screen.UNKNOWN, 0.0), ocr, LIB)
+    assert spec is not None and spec.id == dialog_id and ocr.boxes == []  # the template names it: no OCR read
+    assert (spec.kind, spec.action, spec.button) == ("info", "tap", spec.template)
+    assert LIB.find(f.image, spec.button) is not None
+
+
+def test_the_mid_career_goal_splash_is_named_too() -> None:  # dev-m4a 2b05dd3198fb: "1 Turn to Reach Goal"
+    from umabot.perception.dataset import Dataset
+
+    root = ROOT / "datasets"
+    if not (root / "sessions.json").exists():
+        pytest.skip("no datasets/")
+    f = Frame(image=Dataset(root).image("2b05dd3198fb"), t=1.0, viewport=VP)
+    spec = REG.identify(f, ScreenGuess(Screen.UNKNOWN, 0.0), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "goal_splash"

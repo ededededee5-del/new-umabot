@@ -260,3 +260,8 @@ def test_same_card() -> None:
     assert same_card("[Gilded Shrine to Glory] KitasanBlack", KITASAN.card)
     assert not same_card("[Crane's Ambition] Kitasan Black", KITASAN.card)
     assert not same_card("[Gilded Shrine to Glory] Satono Diamond", KITASAN.card)
+
+
+def test_a_skip_without_its_confirm_arrives_on_the_inheritance_scene() -> None:
+    # live 2026-11-15: no "skip this scene?" confirm; Quick Mode (an interrupt), then the inheritance scene
+    assert set(GRAPH.edge("skip_scene").dst) == {Screen.DIALOG, Screen.EVENT_DIALOGUE}

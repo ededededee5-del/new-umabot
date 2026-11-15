@@ -35,6 +35,8 @@ EXPECTED = {
     "end_lessons_button": {"career_complete"},
     "end_skills_button": {"career_complete"},
     "finish_button": set(),  # only on the Complete Career confirm (tests/fixtures/dialogs)
+    "goal_splash": set(),  # the "Turns to Reach Goal" splash: only in tests/fixtures/dialogs
+    "outing_bonus": {"unknown"},  # the Uma Outing login page (golden-e d41f8c625850 in screens/unknown)
     "event_banner": {"event_choice", "event_dialogue"},  # support-card events only
     "gain_plus": {"training_preview"},
     # The same red '!' marks a facility with a hint and a turn-screen button when something is new (race_day fixture,

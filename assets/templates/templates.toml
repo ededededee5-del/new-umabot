@@ -626,3 +626,16 @@ search = [440, 930, 230, 110]  # golden-d a6ce221312a3); else <= 0.53. The regis
 box = [350, 18, 395, 70]
 threshold = 0.8  # every dev-d REWARDS page 0.88-1.0 (Rewards Collected opening over one 0.79); else <= 0.51
 search = [300, 0, 500, 120]
+
+# --- career-start and after-restart splash pages (live 2026-11-15; registry goal_splash, outing_login_bonus) ----------
+
+[goal_splash]  # "to Reach Goal" of the "N Turn(s) to Reach Goal / Start!" splash (career start: waits for a tap; mid-career
+# it moves on by itself), live 2026-11-15 093532; the number and the plural s are left out
+box = [586, 492, 250, 50]
+threshold = 0.85  # own 1.0, the mid-career "1 Turn" splash (dev-m4a 2b05dd3198fb) 0.93; fixtures + every 8th dev frame <= 0.31
+search = [420, 452, 500, 130]
+
+[outing_bonus]  # "Outing Login Bonus" lettering of the Uma Outing login page, live 2026-11-15 101147
+box = [290, 385, 485, 50]
+threshold = 0.85  # own 1.0, an older capture (screens/unknown golden-e d41f8c625850) 0.96; fixtures + every 8th dev frame <= 0.35
+search = [250, 345, 565, 130]

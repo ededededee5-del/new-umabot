@@ -649,7 +649,9 @@ edges:
   - id: skip_scene  # the opening scene's skip button: opens "Would you like to skip this scene?" (registry)
     from: opening
     tap: {template: scene_skip}
-    to: [dialog]
+    # live 2026-11-15: the skip went straight to Quick Mode Settings (an interrupt) and the inheritance scene, with no
+    # "skip this scene?" confirm; that scene (event_dialogue) is an arrival too
+    to: [dialog, event_dialogue]
     timeout_s: 15
     opens: skip_scene_confirm
   # After the Career Rank (dev-d, the owner's walk to Home): the Sparks list. Its Confirm opens "Keep this set of
