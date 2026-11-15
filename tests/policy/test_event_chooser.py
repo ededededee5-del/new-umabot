@@ -225,3 +225,11 @@ def test_victory_takes_the_branch_choice() -> None:
     # energy -15 against -5 or -20 at even odds (-12.5 on average).
     pick = gc_chooser().choose(bare("Victory!", 2), STATE)
     assert (pick.index, pick.layer, pick.rules) == (2, "override", ("M5-EVENT-VICTORY",))
+
+
+def test_branch_effects_count_by_their_chance() -> None:
+    def half(n: int) -> Effect:
+        return Effect(kind="energy", key="energy", amount=n, chance=0.5)
+
+    e = ev(choice(1, energy(-15)), choice(2, half(-5), half(-20)))
+    assert chooser().choose(e, STATE).index == 2  # -12.5 beats -15

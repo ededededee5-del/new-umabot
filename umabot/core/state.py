@@ -168,6 +168,7 @@ class Effect(_Frozen):
     kind: Literal["stat", "energy", "sp", "mood", "perf", "hint", "bond", "other"]
     key: str  # a stat or performance key, "energy", "sp", "mood", "hint", the bonded card's name, or "random"
     amount: int
+    chance: float = Field(1.0, gt=0.0, le=1.0)  # under a "Branch N" header: 1 / the number of branches (M5 Task 1)
 
 
 class EventChoice(_Frozen):

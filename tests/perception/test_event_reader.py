@@ -14,6 +14,7 @@ from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.event import (
+    _choice,
     effects_label,
     parse_effect,
     read_choice_labels,
@@ -254,3 +255,30 @@ def test_reads_the_cook_event_labels() -> None:
 def test_skip_x2_reads_the_second_arrow(name: str, x2: bool) -> None:
     # live 2026-11-14: x2 (both arrows white) skips whole events; x1 (second arrow dark) pages through them
     assert read_skip_quick(fx(name), LIB).skip_x2 is x2
+
+
+# --- M5 Task 1: "Branch N" groups (live 2026-11-15, the post-race Victory! panel) ----------------------------------
+
+
+def test_branch_groups_share_their_chance() -> None:
+    lines = [("Branch 1", 0.99), ("Energy -5", 0.99), ("Branch 2", 0.99), ("Energy -20", 0.99)]
+    c = _choice(2, "Let's take this energy", lines, last_y=800)
+    assert c.parsed
+    assert [(e.key, e.amount, e.chance) for e in c.effects] == [("energy", -5, 0.5), ("energy", -20, 0.5)]
+
+
+@pytest.mark.parametrize("header", ["Branch l", "Branch I", "Branch1"])
+def test_branch_header_ocr_variants(header: str) -> None:
+    c = _choice(1, "x", [(header, 0.99), ("Energy -5", 0.99)], last_y=800)
+    assert c.parsed and c.effects[0].chance == 1.0  # a lone branch is certain
+
+
+def test_a_branch_cut_by_the_panel_bottom_is_unparsed() -> None:
+    c = _choice(2, "x", [("Branch 1", 0.99), ("Energy -5", 0.99)], last_y=930)  # TRUNCATED_BELOW is 922
+    assert not c.parsed
+
+
+def test_effects_label_marks_a_branch_chance() -> None:
+    half = Effect(kind="energy", key="energy", amount=-5, chance=0.5)
+    ev = EventRead(title="Victory!", choices=(EventChoice(index=1, label="a", effects=(half,), parsed=True),))
+    assert effects_label(ev) == "1:energy-5@0.5"

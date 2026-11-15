@@ -72,6 +72,9 @@ _L = r"[lI1|]"  # OCR reads the l of "lvl" as I or 1
 _HINT = re.compile(rf"^(?P<name>.*?)\s*hint\s*[lIv1|]*s?\s*{_SIGNED}$", re.IGNORECASE)
 _BOND = re.compile(rf"^friendship\s+with\s+(?P<name>.+?)\s*{_SIGNED}$", re.IGNORECASE)
 _RANDOM = re.compile(r"^randomly\b|\bor\b", re.IGNORECASE)
+# "Branch 1", "Branch 2" (one random outcome each, equally likely: the post-race Victory! panel, live 2026-11-15); OCR
+# reads the 1 as l, I or |, and may drop the space
+BRANCH_HEADER = re.compile(r"^branch\s*[1-9lI|]$", re.IGNORECASE)
 # lines that are not effects: the "No Hint Lvls" tag of a skill card, and a note like "(Prevented by Migraine)"
 _NOISE = re.compile(rf"^(no\s*hint\s*{_L}[vlI]*s?|\(.*\))$", re.IGNORECASE)
 
@@ -115,7 +118,11 @@ def effects_label(ev: EventRead) -> str:
         if not c.parsed:
             parts.append(f"{c.index}:?")
             continue
-        toks = [f"{e.kind if e.kind in ('bond', 'hint') else e.key}{e.amount:+d}" for e in c.effects]
+        toks = [
+            f"{e.kind if e.kind in ('bond', 'hint') else e.key}{e.amount:+d}"
+            + (f"@{e.chance:g}" if e.chance != 1 else "")
+            for e in c.effects
+        ]
         parts.append(f"{c.index}:{','.join(toks)}")
     return "|".join(parts)
 
@@ -302,15 +309,20 @@ def read_event(frame: Frame, ocr: Ocr, lib: TemplateLibrary) -> EventRead:
 def _choice(index: int, label: str, lines: list[tuple[str, float]], last_y: int) -> EventChoice:
     effects: list[Effect] = []
     ok = bool(lines) and last_y < TRUNCATED_BELOW
+    branches = sum(1 for text, _ in lines if BRANCH_HEADER.match(_clean(text)))
+    chance = 1.0  # effects before any branch header are certain; under one, 1 / the number of branches
     for text, score in lines:
         text = _clean(text)
         if _NOISE.match(text):
+            continue
+        if BRANCH_HEADER.match(text):
+            chance = 1.0 / branches
             continue
         e = parse_effect(text) if score >= EFFECT_MIN_SCORE else None
         if e is None or e.kind == "other":
             ok = False
         if e is not None:
-            effects.append(e)
+            effects.append(e.model_copy(update={"chance": chance}) if chance != 1.0 else e)
     return EventChoice(index=index, label=label, effects=tuple(effects), parsed=ok and bool(effects))
 
 

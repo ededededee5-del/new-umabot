@@ -153,7 +153,7 @@ class EventChooser:
         return None
 
     def _value(self, effects: Sequence[Effect], state: TurnState) -> float:
-        return sum(self._effect(e, state) for e in effects)
+        return sum(e.chance * self._effect(e, state) for e in effects)  # a branch's effects at its odds
 
     def _effect(self, e: Effect, state: TurnState) -> float:
         w = self.weights
