@@ -22,8 +22,10 @@ from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.skills import (
+    POINTS,
     _Skip,
     cost_fits,
+    lone_zero,
     read_skill_confirm,
     read_skill_list,
     resolve,
@@ -242,13 +244,31 @@ def test_a_list_frame_is_no_confirm(ocr: Ocr) -> None:
 
 
 @pytest.mark.slow
-def test_a_weak_points_read_counts_only_when_it_is_the_expected_number(ocr: Ocr) -> None:
+def test_a_weak_points_read_counts_when_it_is_the_expected_number(ocr: Ocr, monkeypatch: pytest.MonkeyPatch) -> None:
     """Live 2026-11-15: after ticking the last skill the orange "0" read at 0.50. The flow knows what the tick should
-    leave (points before minus the cost); a weak read that says exactly that is the cross-check;
-    anything else is Unsure."""
+    leave; a weak read that says exactly that is the cross-check. Without it (and without the lone-zero shape) a weak
+    read is Unsure."""
+    import umabot.perception.readers.skills as mod
+
     frame = fx(FIX / "screens" / "skill_list" / "plugin-finale-sp0-ticked.png")
+    assert read_skill_list(frame, ocr, LIB).points == 0  # the shape says 0
+    monkeypatch.setattr(mod, "lone_zero", lambda img, box: False)
     with pytest.raises(Unsure, match="skill points"):
         read_skill_list(frame, ocr, LIB)
     with pytest.raises(Unsure, match="skill points"):
         read_skill_list(frame, ocr, LIB, expect_points=99)
     assert read_skill_list(frame, ocr, LIB, expect_points=0).points == 0
+
+
+@pytest.mark.parametrize(
+    ("name", "zero"),
+    [
+        ("plugin-career-end-sp0.png", True),  # live 2026-11-15: a lone "0" OCR reads at 0.50
+        ("plugin-finale-sp0-ticked.png", True),
+        ("fs-20261112-195157-368.png", False),  # 191
+        ("dev-m4a-career-end-learn.png", False),
+    ],
+)
+def test_a_lone_zero_is_told_by_its_shape(name: str, zero: bool) -> None:
+    img = cv2.imread(str(FIX / "screens" / "skill_list" / name))
+    assert lone_zero(img, POINTS) is zero

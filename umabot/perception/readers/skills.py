@@ -144,12 +144,48 @@ def _hint(text: str, score: float) -> int | None:
     return int(m.group(1))
 
 
-def _points(text: str, score: float, expect: int | None) -> int:
+# A lone "0" (live 2026-11-15: OCR reads it at 0.50 every time): the orange ink in the points box is one blob, the size
+# of a digit, with one hole in its middle taking a good share of it. No other digit has that (6, 9, 4 have a smaller
+# hole off centre; 8 has two).
+ZERO_INK_S, ZERO_INK_V = 120, 150  # HSV: the orange digits (the bar behind them is grey: low saturation)
+ZERO_MIN_AREA = 20  # px: smaller ink blobs are specks
+ZERO_H = (18, 34)  # px: a digit's height on the bar
+ZERO_ASPECT = (0.5, 0.95)  # its width over its height
+ZERO_HOLE_SHARE = 0.2  # the hole's area over the blob's box, at least
+ZERO_HOLE_OFF = 0.2  # the hole's centre within this share of the box's size from the box's centre
+
+
+def lone_zero(img: np.ndarray, box: Box) -> bool:
+    x, y, w, h = box
+    hsv = cv2.cvtColor(img[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
+    ink = ((hsv[..., 1] >= ZERO_INK_S) & (hsv[..., 2] >= ZERO_INK_V)).astype(np.uint8)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(ink)
+    blobs = [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] >= ZERO_MIN_AREA]
+    if len(blobs) != 1:
+        return False
+    bx, by, bw, bh, _ = (int(v) for v in stats[blobs[0]])
+    if not (ZERO_H[0] <= bh <= ZERO_H[1] and ZERO_ASPECT[0] <= bw / bh <= ZERO_ASPECT[1]):
+        return False
+    blob = (labels[by : by + bh, bx : bx + bw] == blobs[0]).astype(np.uint8)
+    contours, hierarchy = cv2.findContours(blob, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    holes = [c for c, hh in zip(contours, hierarchy[0], strict=True) if hh[3] >= 0]
+    if len(holes) != 1:
+        return False
+    hx, hy, hw, hh_ = cv2.boundingRect(holes[0])
+    if hw * hh_ < ZERO_HOLE_SHARE * bw * bh:
+        return False
+    return abs(hx + hw / 2 - bw / 2) <= ZERO_HOLE_OFF * bw and abs(hy + hh_ / 2 - bh / 2) <= ZERO_HOLE_OFF * bh
+
+
+def _points(img: np.ndarray, text: str, score: float, expect: int | None) -> int:
     try:
         return number_from(text, score, 0, MAX_SP, "skill points").value
     except Unsure:
-        if expect is not None and parse_number(text, 0, MAX_SP) == expect:
+        value = parse_number(text, 0, MAX_SP)
+        if expect is not None and value == expect:
             return expect
+        if value == 0 and lone_zero(img, POINTS):
+            return 0
         raise
 
 
@@ -184,7 +220,7 @@ def read_skill_list(
             assert py is not None
             boxes += [(COST_X, py, COST_W, COST_H), (HINT_X, ny, HINT_W, HINT_H)]
     reads = iter(ocr.read_texts_scored(img, boxes))
-    points = _points(*next(reads), expect_points)
+    points = _points(img, *next(reads), expect_points)
     out: list[SkillRow] = []
     skipped: list[str] = []
     for ny, state, plus, _ in rows:
