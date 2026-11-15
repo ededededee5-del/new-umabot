@@ -78,6 +78,26 @@ class CareerConfig:
     # per-facility scale on every gain of that facility (old: data/live_gain_scale.json measured Wit ~18% higher and
     # the others ~5% lower live than simulated, 11-07/08, Maruzensky's deck); empty = 1.0
     gain_scale: dict[str, float] = field(default_factory=dict)
+    # M6 calibration: the inheritance at the career start (Global: before turn 1), display points. ASSUMPTION: the
+    # owner's Kitasan legacies, live 2026-11-15 ("Speed +26, Stamina +26, Guts +5, Wit +12"); other legacies differ
+    inherit_start: dict[str, int] = field(
+        default_factory=lambda: {"speed": 26, "stamina": 26, "power": 0, "guts": 5, "wit": 12}
+    )
+    # M6 calibration: skill hints the simulator otherwise lacks. ASSUMPTION: the owner's Kitasan legacies' white sparks
+    # (Support Formation frame, 2026-11-15; the start inheritance hinted A Kiss for Courage +2 and Chasing After You
+    # +1 live); each gets a hint level with `legacy_hint_prob` at every inheritance (the start, then INHERIT_TURNS)
+    legacy_sparks: tuple[str, ...] = (
+        "A Kiss for Courage",
+        "Chasing After You",
+        "Firm Conditions ○",
+        "Maverick ○",
+        "Corner Adept ○",
+        "Victory Cheer!",
+    )
+    legacy_hint_prob: float = 0.5
+    # hints from the cards' own events, per deck card per career (spread evenly over the turns). ASSUMPTION: fitted
+    # to the live careers' skill buys (17-21 a career): 2 -> 14.7, 4 -> 15.8, 8 -> 17.1, 12 -> 17.6 (M6 report)
+    event_hints: float = 8.0
     # M6: the trainee's potential level (1-5): her own skills with need_rank <= it are on the skill list (rank 0
     # always). ASSUMPTION: 1 (the live Kitasan list showed her rank-0 skills, none of rank 2-5)
     potential: int = 1
@@ -137,6 +157,10 @@ class Career:
             s: M.add_stat(0, tr.base_stats[s] + int(sum(c.get(f"init_{s}") for c in self.deck)), self.caps[s])
             for s in STATS
         }
+        for s, v in cfg.inherit_start.items():
+            self._add(s, int(v))
+        self.hint_levels: dict[int, int] = {}  # skill id -> hint level (the skill list's discount)
+        self._legacy_hints()
         self.bond = [min(100, int(c.get("init_bond"))) for c in self.deck]
         self.noncard_bond = dict.fromkeys(NONCARDS, 0)
         self.energy, self.max_energy = 100, 100
@@ -155,7 +179,6 @@ class Career:
         self.board: dict[str, list[int | str]] = {s: [] for s in STATS}
         self.hints: set[int] = set()
         self._began: int | None = None
-        self.hint_levels: dict[int, int] = {}  # skill id -> hint level (the skill list's discount)
         # Skills the trainee has: only what she buys. M6 calibration (live 2026-11-15): her own rank-0 skills (the
         # plan's "innate" ones) are FOR SALE on the Global skill list, not owned (the live bot bought Early Lead and
         # Long Straightaways at turn 11); `skill_offers` lists them
@@ -295,6 +318,9 @@ class Career:
         self._began = self.turn
         self.board = {s: [] for s in STATS}
         self.hints = set()
+        for i, c in enumerate(self.deck):  # the cards' own events (M6 calibration: `event_hints` per card per career)
+            if c.hint_skills and self.rng.random() < self.cfg.event_hints / 72.0:
+                self.hint_random_skill(i)
         self.gc.open_turn()
         slots: list[str | None] = [*STATS, None]
         for i, c in enumerate(self.deck):
@@ -368,6 +394,15 @@ class Career:
     def options(self) -> dict[str, Preview]:
         self.begin_turn()
         return {s: self.preview(s) for s in STATS}
+
+    def _legacy_hints(self) -> None:
+        """An inheritance: each legacy spark skill gets a hint level with `legacy_hint_prob` (M6 calibration)."""
+        # an inherited unique shares its name with the unique: the buyable id (it has a cost) is the one hinted
+        by_name = {info.name: sid for sid, info in skills_by_id().items() if info.base_cost is not None}
+        for name in self.cfg.legacy_sparks:
+            sid = by_name.get(name)
+            if sid is not None and self.rng.random() < self.cfg.legacy_hint_prob:
+                self.hint_levels[sid] = min(M.MAX_HINT_LEVEL, self.hint_levels.get(sid, 0) + 1)
 
     def hint_random_skill(self, card: int | None = None) -> None:
         """A hint: +1 (+ the card's Hint Levels) to one skill the card can teach (any deck card when None)."""
@@ -542,6 +577,7 @@ class Career:
                 return
             goal.status = "met"
         if t in M.INHERIT_TURNS:
+            self._legacy_hints()
             for s, v in self.cfg.inherit_stats.items():
                 self._add(s, int(v))
             self.log.append((t, f"inheritance {self.cfg.inherit_stats}"))

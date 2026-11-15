@@ -217,7 +217,9 @@ RACE_P90_SHIFT = math.exp(1.2816 * RACE_NOISE_SIGMA)
 # ASSUMPTION (old calibration, URA, docs/simulator.md): auto-derby's expected-stat curves are far stricter than career
 # rivals (at 1.0 the old default rules failed Special Week's Classic Derby top-5 in 71% of careers, 3 retries included).
 # 1.8: ~80% of careers complete and the median rating sat at uma.moe's real median for her URA careers.
-RACE_SCORE_SCALE = 1.8
+# M6 calibration (2026-11-15, Grand Concert, the owner's live deck): 1.8 lost a goal race in 19 % of simulated careers,
+# the live careers lost none (3 of 3, 14 races each); 2.2 -> 96 % complete, 2.6 -> 100 %: 2.4.
+RACE_SCORE_SCALE = 2.4
 
 
 def interpolate(x: float, pts: Sequence[tuple[float, float]]) -> float:

@@ -60,3 +60,36 @@ def test_the_trainee_skill_set_is_on_the_skill_list_at_her_potential() -> None:
     assert {"Early Lead", "Long Straightaways ○", "Focus"} <= names and "Leader's Pride" not in names
     names4 = {n for n, _ in C.Career(tr, C.CareerConfig(potential=4), seed=1).skill_offers()}
     assert "Leader's Pride" in names4 and "Blast Forward" not in names4  # rank 5 needs potential 5
+
+
+def test_the_career_start_inheritance_adds_its_stats_before_turn_1() -> None:
+    # live 2026-11-15 (Kitasan, the owner's legacies): "Their legacies live on! ... Speed +26, Stamina +26, Guts +5,
+    # Wit +12" before the first turn
+    from umabot.sim import career as C
+    from umabot.sim.data import trainee
+
+    tr = trainee("Gilded Shrine")
+    plain = C.Career(tr, C.CareerConfig(inherit_start={}), seed=1).display_stats()
+    start = C.Career(tr, C.CareerConfig(), seed=1).display_stats()
+    assert {s: start[s] - plain[s] for s in plain} == {"speed": 26, "stamina": 26, "power": 0, "guts": 5, "wit": 12}
+
+
+def test_the_race_scale_is_calibrated_to_the_live_grand_concert_careers() -> None:
+    # M6: 1.8 lost a goal race in 19 % of simulated careers with the live deck; live careers lost none (3 of 3,
+    # 14 races each); 2.2 -> 96 % complete, 2.6 -> 100 %: 2.4
+    from umabot.sim import mechanics as M
+
+    assert M.RACE_SCORE_SCALE == 2.4
+
+
+def test_legacy_sparks_and_support_events_add_skill_hints() -> None:
+    # M6: live careers bought 17-21 skills from a list fed by the legacies' sparks and the cards' events; the
+    # simulator (training hints only) bought ~8 and kept ~1,600 points
+    from umabot.sim import career as C
+    from umabot.sim.data import trainee
+
+    tr = trainee("Gilded Shrine")
+    none = C.Career(tr, C.CareerConfig(legacy_sparks=(), event_hints=0.0), seed=1)
+    sparks = C.Career(tr, C.CareerConfig(legacy_sparks=("A Kiss for Courage",), legacy_hint_prob=1.0), seed=1)
+    assert "A Kiss for Courage" not in {n for n, _ in none.skill_offers()}
+    assert "A Kiss for Courage" in {n for n, _ in sparks.skill_offers()}  # the start inheritance hints it
