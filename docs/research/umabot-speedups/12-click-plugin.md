@@ -62,3 +62,53 @@ the user can read. The plugin is a dumb tapper. It only taps a point, never "buy
 
 CLAUDE.md "Input is mouse/keyboard only" becomes: mouse/keyboard, or taps sent through the game's own UI event
 system by the project's own Hachimi plugin. Either way the bot never talks to game servers itself.
+
+## What was built (2026-11-14)
+
+On branch `worktree-agent-a0bf211982d7af4c6`; nothing has run in the real game yet.
+
+- **Plugin crate** `plugins/umabot_input/` (Rust, cdylib `umabot_input.dll`, README with the install steps). Built
+  against Hachimi Edge 0.33.1, plugin API 3. It exports `hachimi_init_v3`, takes its functions from Hachimi by name
+  through `get_api` (a name Hachimi doesn't know gives null and the plugin refuses to start, which is the version
+  check; it also refuses when the announced API version isn't 3), and uses: `il2cpp_resolve_symbol`,
+  `il2cpp_get_assembly_image`, `il2cpp_get_class`, `il2cpp_object_new`, `il2cpp_unbox`,
+  `il2cpp_get_field_from_name`, `il2cpp_get_field_value`, `il2cpp_class_get_methods`, `il2cpp_get_main_thread`,
+  `il2cpp_schedule_on_thread`, `il2cpp_string_chars`, `il2cpp_string_length`, `log`. The rest of the IL2CPP C API
+  (`il2cpp_runtime_invoke`, `il2cpp_object_get_virtual_method`, ...) is reached through `il2cpp_resolve_symbol`.
+- **Server:** TCP 127.0.0.1 only (17230, or any free port if busy; optional `umabot_input.json` beside the DLL),
+  random 32-byte token per start in `%LOCALAPPDATA%\umabot\input_plugin.json` (port, token, pid, Hachimi version).
+  Commands `ping`, `hit`, `tap`; a wrong token closes the connection without a reply. A job that hasn't started on
+  the main thread within 4 s is cancelled and never runs later.
+- **ExecuteHierarchy:** it is a generic method and can't be called through the IL2CPP C API, so the plugin does what
+  it does with non-generic calls: `EventSystem.current.RaycastAll`, then `GameObject.GetComponents(Type)` per object
+  up the parents and the interface methods (`OnPointerDown/Up/Click`) on components that are active and enabled.
+- **Bot side:** `umabot/device/steam/plugin_input.py` (`PluginLink`, `PluginTapper`, `make_tapper`), config
+  `input.backend: mouse | plugin` (default mouse), `plugin_fallback_to_mouse` (default true), `plugin_info_path`,
+  `plugin_timeout_s`. Wired in `open_session`: the plugin backend only exists in a live run (a dry run still uses
+  `DryRunMouse` and never connects). The `Actor` is unchanged, so the carat guard and click-region rules apply as
+  before. Checks kept: stop/pause keys, dry-run gate. Dropped (no cursor moves): failsafe corner, owner-moved-mouse,
+  game-in-front, point-owned-by-game. Escape and drags stay on `SendInputMouse` (drags move the real mouse).
+  Plugin unreachable at start or mid-run: the click falls back to the mouse if allowed, else `GameUnavailable`. A tap
+  the plugin refuses (point outside the screen, main thread stalled) is `GameUnavailable` and is not retried with
+  the mouse. "Nothing under point" is logged, not an error.
+- **Tests:** 21 Rust tests (protocol, auth over real sockets, coordinate conversion, info file) and 21 Python tests
+  against a fake local plugin server (auth, ping, tap, hit, scaling, fallback, dry run sends nothing, stop key).
+
+## Live checks still needed
+
+1. **The first tap on a real button.** `python tools/plugin_probe.py ping|hit X Y|tap X Y` talks to the plugin by
+   hand. Run `hit` on a known button (a Training tile or the Back button) and check the
+   path looks like the game's UI; then `tap` it and confirm the game reacts. Unknowns: that `RaycastResult`'s first
+   field is `m_GameObject`, that `Behaviour.isActiveAndEnabled` and the `PointerEventData` setters exist in this Unity
+   (2022.3), and that the game's buttons are plain uGUI pointer handlers. If a tap reports `down: 0, up: 0,
+   click: 0`, the object under the point has no handler: look at its path. If buttons need pointerEnter/Exit, add them.
+2. **Coordinates.** Confirm `Screen.width/height` equals the window's client size (the bot scales if not) and that a
+   tap at a button's centre hits that button (y flip).
+3. **Escape/back** still goes through the keyboard path, which needs the game in front. A plugin route for the back
+   key is not built.
+4. **Window covered or unfocused.** After `runInBackground`, does the game keep rendering and answering taps when
+   another window is in front? When minimised, the plugin should answer "main thread did not pick the job up" (and
+   nothing is sent late).
+5. **Crash safety.** Watch for any native crash on the first few taps; the plugin cannot catch SEH faults.
+6. **Owner stop control** (see Safety): tell the owner before the first live plugin run that moving the mouse no
+   longer stops the bot.

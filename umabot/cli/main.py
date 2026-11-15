@@ -134,6 +134,7 @@ def open_session(cfg: UmabotConfig, live: bool) -> Session:
     from umabot.device.steam.device import ScreenMouse, SteamDevice
     from umabot.device.steam.hotkeys import Controls
     from umabot.device.steam.input import DryRunMouse, SendInputMouse
+    from umabot.device.steam.plugin_input import make_tapper
     from umabot.device.steam.window import GameWindow
     from umabot.perception.match.templates import TemplateLibrary
     from umabot.perception.ocr.rapid import Ocr
@@ -160,6 +161,9 @@ def open_session(cfg: UmabotConfig, live: bool) -> Session:
         mouse: ScreenMouse
         if live_ok:
             mouse = SendInputMouse(window, cfg.safety, cfg.input, controls, log=typer.echo)
+            if cfg.input.backend == "plugin":
+                # Taps go through the Hachimi plugin; the mouse object stays for Escape, drags and the fallback.
+                mouse = make_tapper(window, cfg.input, controls, mouse, log=typer.echo)
         else:
             mouse = DryRunMouse(log=lambda s: typer.echo(f"{s} (dry run)"))
         device = SteamDevice(window, capturer, mouse, cfg.input, ref_width=cfg.game.ref_width)

@@ -1,0 +1,19 @@
+[package]
+name = "umabot_input"
+version = "0.1.0"
+edition = "2024"
+description = "Umabot's Hachimi Edge plugin: taps the game through Unity's UI event system (localhost only)."
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+# panic stays "unwind": every FFI entry point catches panics, which needs unwinding.
