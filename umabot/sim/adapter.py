@@ -244,16 +244,24 @@ class PolicyPlayer:
     # ------------------------------------------------------------ one career
     def play(self, car: C.Career) -> dict[str, object]:
         memory = CareerMemory(career_id=f"sim-{car.seed}", trainee=car.plan.card, scenario=self.scenario.name)
+        return self.finish(car, memory)
+
+    def finish(self, car: C.Career, memory: CareerMemory, first_action: str | None = None) -> dict[str, object]:
+        """Play `car` to its end from where it is (after `first_action` on the turn already begun, if given)."""
         planner = GoalPlanner(car.plan, self.scenario.races)
+        mem = [memory]
 
         def concert(c: C.Career) -> None:  # ConcertFlow: Lessons once, then the concert
-            last = memory.last_state
+            last = mem[0].last_state
             self.spend_lessons(c, last.energy if last is not None else None)
 
         car.before_concert = concert
+        if first_action is not None:
+            car.step(first_action, choose_event=self.choose_event)
         while not car.done:
             car.begin_turn()
-            memory = self._turn(car, memory, planner)
+            mem[0] = self._turn(car, mem[0], planner)
+        memory = mem[0]
         # EndFlow: Lessons once at Career complete, then the skill list once (skills_at_end)
         self.spend_lessons(car, None)
         if self.buy_skills:
@@ -332,12 +340,19 @@ def play_career(
     scenario: GrandConcert | None = None,
     buy_skills: bool = True,
     cfg: Mapping[str, object] | None = None,
+    rollouts: int = 0,
 ) -> tuple[dict[str, object], PolicyPlayer]:
-    """One career with the new policy. Returns (result, player) so callers can read the trace."""
+    """One career with the new policy (`rollouts` > 0: the M6 rollout decider). Returns (result, player) so callers
+    can read the trace."""
     from umabot.sim.data import deck_from, plan_deck, trainee
 
     tr = trainee(card)
     specs = deck if deck is not None else [(n, 4) for n in plan_deck(tr.plan.card)]
     ccfg = C.CareerConfig(deck=deck_from(specs, tr.plan.character), **dict(cfg or {}))  # type: ignore[arg-type]
-    player = PolicyPlayer(scenario, buy_skills)
+    if rollouts > 0:
+        from umabot.sim.rollout import RolloutPlayer
+
+        player: PolicyPlayer = RolloutPlayer(scenario, buy_skills, rollouts=rollouts)
+    else:
+        player = PolicyPlayer(scenario, buy_skills)
     return player.play(C.Career(tr, ccfg, seed=seed)), player

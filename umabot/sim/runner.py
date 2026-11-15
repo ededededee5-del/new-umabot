@@ -39,6 +39,7 @@ class SimConfig:
     overrides: dict[str, Any] = field(default_factory=dict)  # nested, merged over config.yaml
     sim: dict[str, Any] = field(default_factory=dict)  # Career config keys (race_scale, gc_hello_rate, ...)
     buy_skills: bool = True
+    rollouts: int = 0  # M6: rollouts per candidate (`sim.rollouts=N`); 0 = the greedy policy
 
     def scenario(self) -> GrandConcert:
         raw = yaml.safe_load(CONFIG_YAML.read_text(encoding="utf-8"))
@@ -75,21 +76,32 @@ def build_config(name: str, file: Path | None = None, sets: Sequence[str] = (), 
             raise ValueError(f"--set needs key=value, got {item!r}")
         key, value = item.split("=", 1)
         _set(tree, key.strip(), yaml.safe_load(value))
-    sim = tree.pop("sim", {}) or {}
-    cfg = SimConfig(name=name, overrides=tree, sim=dict(sim), buy_skills=buy_skills)
+    sim = dict(tree.pop("sim", {}) or {})
+    rollouts = int(sim.pop("rollouts", 0))
+    cfg = SimConfig(name=name, overrides=tree, sim=sim, buy_skills=buy_skills, rollouts=rollouts)
     cfg.scenario()  # validate now: an unknown key fails before any career runs
     return cfg
 
 
+def _one(args: tuple[str, int, SimConfig, list[tuple[int | str, int]] | None]) -> dict[str, Any]:
+    card, seed, cfg, deck = args
+    res, _ = play_career(
+        card, seed, deck=deck, scenario=cfg.scenario(), buy_skills=cfg.buy_skills, cfg=cfg.sim, rollouts=cfg.rollouts
+    )
+    return res
+
+
 def run_many(
-    card: str, seeds: Iterable[int], cfg: SimConfig, deck: list[tuple[int | str, int]] | None = None
+    card: str, seeds: Iterable[int], cfg: SimConfig, deck: list[tuple[int | str, int]] | None = None, jobs: int = 1
 ) -> list[dict[str, Any]]:
-    scenario = cfg.scenario()
-    out = []
-    for seed in seeds:
-        res, _ = play_career(card, seed, deck=deck, scenario=scenario, buy_skills=cfg.buy_skills, cfg=cfg.sim)
-        out.append(res)
-    return out
+    """One result per seed, in seed order; `jobs` > 1 runs careers in that many processes (same results)."""
+    work = [(card, s, cfg, deck) for s in seeds]
+    if jobs <= 1:
+        return [_one(w) for w in work]
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(max_workers=jobs) as pool:
+        return list(pool.map(_one, work))
 
 
 def _pct(xs: Sequence[float], q: float) -> float:

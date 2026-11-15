@@ -1060,6 +1060,7 @@ def sim_cmd(
     deck: Annotated[str, typer.Option("--deck", help="plan | budget | 'id-or-name:lb;...' (six cards)")] = "plan",
     lb: Annotated[int, typer.Option("--lb", help="Limit break for --deck plan/budget")] = 4,
     json_out: Annotated[Path | None, typer.Option("--json", help="Write every career result here")] = None,
+    jobs: Annotated[int, typer.Option("--jobs", min=1, help="Careers run in this many processes")] = 1,
 ) -> None:
     """Simulate Grand Concert careers with the new policy (offline, no game) and print the summary.
 
@@ -1077,11 +1078,11 @@ def sim_cmd(
         typer.echo(f"sim: {e}")
         raise typer.Exit(1) from e
     seeds = range(seed, seed + careers)
-    ra = run_many(trainee, seeds, a, cards)
+    ra = run_many(trainee, seeds, a, cards, jobs)
     typer.echo(format_summary(summarize(ra), f"A {trainee}"))
     out: dict[str, object] = {"A": ra}
     if b is not None:
-        rb = run_many(trainee, seeds, b, cards)
+        rb = run_many(trainee, seeds, b, cards, jobs)
         typer.echo(format_summary(summarize(rb), f"B {trainee}"))
         typer.echo(format_compare(compare(ra, rb), "A", "B"))
         out["B"] = rb
