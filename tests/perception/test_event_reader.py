@@ -148,9 +148,11 @@ def test_performance_effect() -> None:  # golden-c d60caa7138be
 
 
 @pytest.mark.slow
-def test_random_branches_are_unparsed() -> None:  # golden-b 7e337a7ea531: "Branch 1 / Branch 2", random skill
+def test_random_branches_read_at_their_odds() -> None:  # golden-b 7e337a7ea531: "Branch 1 / Branch 2", random skill
+    # M5 Task 2: was unparsed in M4; the shared race-grade and random-skill lines no longer block a choice
     ev = read_event(fx("golden-b-7e337a7ea531.png"), OCR, LIB)
-    assert [c.parsed for c in ev.choices] == [False, False]
+    assert ev.title == "Solid Showing" and [c.parsed for c in ev.choices] == [True, True]
+    assert effects_label(ev) == "1:energy-20|2:energy-10@0.5,energy-30@0.5"
 
 
 @pytest.mark.slow
