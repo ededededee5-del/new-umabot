@@ -184,3 +184,23 @@ So the bot can press Back and scroll lists with no keyboard or mouse. Plugin com
 - `scroll` on the Missions list (`PartsMissionList/BottomListBaseL/ScrollView`): dy 600 moved the content 0 → 600 and
   the list showed later rows: positive dy scrolls down, as designed.
 - Everything a bot session needs now goes through the plugin except the side panel (Menu/Log), which keeps the mouse.
+
+## Virtual mouse and the first plugin career (2026-11-15, overnight, unattended)
+
+- The PC training menu reads the mouse itself, so EventSystem taps selected a tile but never trained it. `vtap`
+  (commit b768209) hooks `Input.GetMouseButtonDown/GetMouseButton/GetMouseButtonUp(0)` and
+  `get_mousePosition_Injected`, and reports a 5-frame press at the window point. Training through the plugin now
+  works: test career 78ff236629ca (Kitasan Black, Grand Concert) ran from turn 9 to the end with the game covered.
+- Result: **rank A+, rating 13,591** (stat score 8,637). The Sparks were kept (Confirm, never Reroll).
+- Stops met and fixed on the way (each frame saved, nothing guessed):
+  - gold "boosted" gain digits after a chevron ("+10", "+2"): the gain font was recut from 1,919 dev samples, with
+    gold 0/1/2 and a second chevron variant. Gold 4/5/6/8/9 still have no variant and will stop the bot safely
+    when first seen;
+  - a lone "0" skill-points read (OCR 0.50): cross-checked against what a tick or a Learn should leave, or told by
+    its shape;
+  - "Exit without learning skills?": registered (OK drops unconfirmed ticks; it spends nothing).
+- Last stop: **Rewards Collected** after the career lists "Carats Amount 100" (carats given). Its registry entry says
+  a row with the carat icon makes it the carat entry, with only the owner deciding. So the bot Escaped and paused.
+  It wasn't changed overnight. **Owner decision needed:** treat this popup like TROPHY WON! (identified by its
+  lettering, carat icons only in its icon column, Close only)? A draft exists (not committed): a template for the
+  title, a per-entry reward area `REWARD_AREAS`, and tests that a carat icon anywhere else still pauses.
