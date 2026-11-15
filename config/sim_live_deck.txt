@@ -1,0 +1,3 @@
+# The owner's live Kitasan deck (Support Formation frame, 2026-11-15; levels 30/35/30/40/26, Light Hello borrowed at 50):
+# name:limit break, ';'-separated. `umabot sim --deck live` reads the last line.
+[Planned Perfection] Riko Kashimoto:0;[Dream Big!] Tokai Teio:1;[Cute + Cute = ?] Mayano Top Gun:1;[Special Dreamers!] Satono Diamond:2;[Nothing Hard Work Can't Solve!] Daiwa Scarlet:1;[From the Ground Up] Light Hello:4

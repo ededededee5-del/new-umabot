@@ -963,9 +963,12 @@ def bench_perception(
 
 
 def _sim_deck(deck: str, lb: int, card: str) -> list[tuple[int | str, int]]:
-    """`plan` / `budget` (the trainee plan's decks, every card at --lb) or six `id-or-name[:lb]` separated by `;`."""
+    """`plan` / `budget` (the trainee plan's decks, every card at --lb), `live` (config/sim_live_deck.txt) or six
+    `id-or-name[:lb]` separated by `;`."""
     from umabot.sim.data import plan_deck, trainee
 
+    if deck == "live":  # the owner's deck as recorded (M6 calibration)
+        deck = (ROOT / "config" / "sim_live_deck.txt").read_text(encoding="utf-8").strip().splitlines()[-1]
     if deck in ("plan", "main", "budget"):
         names = plan_deck(trainee(card).plan.card, "budget" if deck == "budget" else "main")
         return [(n, lb) for n in names]
