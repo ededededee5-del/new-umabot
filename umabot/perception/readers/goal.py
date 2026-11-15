@@ -17,7 +17,7 @@ _FIRST_WORD = r"[1TtlIi]st"  # "1st" as OCR reads it
 _RUN = re.compile(r"^run\s+in\s+(?P<race>.+)$", re.IGNORECASE)
 _FIRST = re.compile(rf"^place\s+{_FIRST_WORD}\s+in\s+(?P<race>.+)$", re.IGNORECASE)
 _TOP = re.compile(r"^place\s+top\s*(?P<n>\d{1,2})\s+in\s+(?P<race>.+)$", re.IGNORECASE)
-_FANS = re.compile(r"^earn\s+(?P<n>\d[\d,]*)\s+fans?$", re.IGNORECASE)
+_FANS = re.compile(r"^earn\s+(?P<n>\d[\d,]*)\s+f?ans?$", re.IGNORECASE)  # OCR can drop the f (live 2026-11-15)
 
 # OCR confusions seen in race names on the dev frames, each as (misread, right): golden-c baa61e72e858 "ORA Finale
 # Quallfier", golden-e 30d62e6ea736 "Osaka Hal", dev-a 4e141edc0023 "Asanl Hal F.S.". Whole words only.

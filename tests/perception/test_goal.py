@@ -26,6 +26,7 @@ def race(name: str, place: int | None) -> Goal:
         ("Earn 5000 fans", Goal(kind="fans", race=None, place=None, fans=5000)),  # golden-d 47c45a0942dd
         ("Earn 5,000 fans", Goal(kind="fans", race=None, place=None, fans=5000)),
         ("Earn 15,000 Fans", Goal(kind="fans", race=None, place=None, fans=15000)),
+        ("Earn 5000 ans", Goal(kind="fans", race=None, place=None, fans=5000)),  # OCR drops the f (live 2026-11-15)
     ],
 )
 def test_parse_goal(text: str, goal: Goal) -> None:
