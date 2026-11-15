@@ -416,18 +416,27 @@ def make_tapper(
     mouse: ScreenMouse,
     log: Callable[[str], None] = print,
     link: PluginLink | None = None,
+    start_wait_s: float = 60.0,
+    sleep: Callable[[float], None] = time.sleep,
 ) -> ScreenMouse:
-    """The input for `input.backend: plugin`: a connected `PluginTapper`, or `mouse` itself when the plugin isn't
-    reachable and falling back is allowed (checked once, here; later failures fall back per tap)."""
+    """The input for `input.backend: plugin`: always a `PluginTapper`. The plugin may not be up yet (the game is
+    still booting: live 2026-11-15, the whole run then went to the mouse and restarted the game): wait up to
+    `start_wait_s` for it; if it still isn't there, each tap connects on demand and falls back per tap."""
     link = link or PluginLink(input_cfg.plugin_info_path, input_cfg.plugin_timeout_s)
-    try:
-        link.open()
-    except PluginUnavailable as e:
-        if input_cfg.plugin_fallback_to_mouse:
-            log(f"input plugin not available ({e}); using the mouse")
-            return mouse
-        raise GameUnavailable(f"the input plugin is not available ({e}) and the mouse fallback is off") from e
-    log(f"input plugin connected (screen {link.screen})")
+    deadline = time.monotonic() + start_wait_s
+    while True:
+        try:
+            link.open()
+            log(f"input plugin connected (screen {link.screen})")
+            break
+        except PluginUnavailable as e:
+            if time.monotonic() >= deadline:
+                if not input_cfg.plugin_fallback_to_mouse:
+                    msg = f"the input plugin is not available ({e}) and the mouse fallback is off"
+                    raise GameUnavailable(msg) from e
+                log(f"input plugin not available yet ({e}); taps connect on demand, falling back to the mouse per tap")
+                break
+            sleep(2.0)
     return PluginTapper(
         window, input_cfg, controls, link, mouse=mouse, fallback_to_mouse=input_cfg.plugin_fallback_to_mouse, log=log
     )

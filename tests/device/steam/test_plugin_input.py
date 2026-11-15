@@ -477,17 +477,20 @@ def test_plugin_going_away_without_fallback_raises(plugin: FakePlugin, tmp_path:
     assert mouse.clicks == []
 
 
-def test_make_tapper_falls_back_to_the_mouse_when_there_is_no_plugin(tmp_path: Path) -> None:
+def test_make_tapper_without_a_plugin_yet_taps_with_the_mouse_per_tap(tmp_path: Path) -> None:
+    # live 2026-11-15: the game was still booting; the plugin may come up later, so the run isn't handed to the mouse
     cfg = InputConfig(backend="plugin", plugin_info_path=tmp_path / "missing.json")
     mouse = FakeMouse()
-    got = make_tapper(FakeWindow(), cfg, NoKeys(), mouse, log=lambda s: None)
-    assert got is mouse
+    got = make_tapper(FakeWindow(), cfg, NoKeys(), mouse, log=lambda s: None, start_wait_s=0, sleep=lambda s: None)
+    assert isinstance(got, PluginTapper)
+    got.click((500, 500), "x")
+    assert mouse.clicks == [((500, 500), "x")]
 
 
 def test_make_tapper_without_fallback_raises(tmp_path: Path) -> None:
     cfg = InputConfig(backend="plugin", plugin_info_path=tmp_path / "missing.json", plugin_fallback_to_mouse=False)
     with pytest.raises(GameUnavailable, match="fallback is off"):
-        make_tapper(FakeWindow(), cfg, NoKeys(), FakeMouse(), log=lambda s: None)
+        make_tapper(FakeWindow(), cfg, NoKeys(), FakeMouse(), log=lambda s: None, start_wait_s=0, sleep=lambda s: None)
 
 
 def test_make_tapper_connects_when_the_plugin_is_there(plugin: FakePlugin, tmp_path: Path) -> None:
