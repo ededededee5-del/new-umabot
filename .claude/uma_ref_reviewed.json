@@ -9,6 +9,11 @@
     "note": "hakuraku @2c6deef read: React/TS web app + umdb python (sqlite read, writes ../public/data only); no runtime downloads, no binaries; MIT; reviewed 2026-11-14",
     "reviewed": "2026-11-14"
   },
+  "D/alpha123__uma-skill-tools": {
+    "fingerprint": "67d1d86fa47503291411501f39a6bdfb8c2e14b3e35ba2f8197f78156ff985b4",
+    "note": "uma-skill-tools @8b3f5e2 read 2026-11-15 (M5 Task 4): TS race solver + CLI (gain/compare/dump/speedguts read JSON files named on the command line); network only in tools/basinnhyou.ts (Google Sheets API, not copied); no child processes, eval or Function; fs writes only in test/regression to user-given paths; .pl data makers open master.mdb read-only; .py plot helpers read stdin/args only; lockfile has no install scripts. Own copy in tools/sim/uma-skill-tools without basinnhyou.ts and the google packages.",
+    "reviewed": "2026-11-15"
+  },
   "D/hzyhhzy__UmaAi": {
     "fingerprint": "6cd02aee6577a5a19fa2409ed1d74a12c5867ab0b319e5ff0b6756e8194a32f9",
     "note": "UmaAi branch UAF @5c310dd (Jun 2024) read: C++/C#/py sources, no harmful network/process/memory code; websocket only to 127.0.0.1:4693; reads UmamusumeResponseAnalyzer thisTurn.json; onnxruntime.dll MS-signed; NN weights present (db/model.onnx, model.txt, model_traced.pt); MIT; reviewed 2026-11-14",
