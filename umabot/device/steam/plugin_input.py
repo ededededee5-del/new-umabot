@@ -98,6 +98,7 @@ class PluginLink:
         self._next_id = 0
         self.screen: tuple[int, int] | None = None  # the game's Unity screen size, from the last ping or tap
         self.pid: int | None = None  # the game process the link was opened to
+        self.vmouse = False  # from the last ping: the plugin can click through a virtual mouse (vtap)
         self._last_use = 0.0  # monotonic time of the last request on this link
 
     @property
@@ -128,6 +129,7 @@ class PluginLink:
             problems.append("the info file is from another game process")
         if self.screen is None:
             problems.append("no screen size in the ping")
+        self.vmouse = bool(reply.get("vmouse"))  # the virtual mouse is installed (vtap)
         if problems:
             self.close()
             raise PluginUnavailable("the plugin's ping was not right: " + "; ".join(problems))
@@ -303,14 +305,25 @@ class PluginTapper:
             if not self.link.connected:
                 self.link.open()
             game = self._to_game_pixels(x, y)
-            if game is None:
+            if self.link.vmouse:
+                # The virtual mouse (live 2026-11-15): the game's own input sees a press at the window point, so the
+                # PC training tiles (which read the mouse themselves) and the side panel work like a real click.
+                r = self.window.client_rect()
+                sw, sh = self.link.screen or (REF_W, REF_H)
+                wx, wy = (x - r.left) * sw / r.width, (y - r.top) * sh / r.height
+                gx, gy = game if game is not None else (0.0, 0.0)
+                reply = self.link.call("vtap", wx=round(wx, 1), wy=round(wy, 1), x=round(gx, 1), y=round(gy, 1))
+                if not reply.get("tapped"):
+                    raise GameUnavailable(f"the virtual click {label!r} was not picked up by the game: {reply}")
+            elif game is None:
                 if self.fallback_to_mouse and self.mouse is not None:
                     self.log(f"{label} at {x},{y} is outside the game area (side panel): clicking with the mouse")
                     self.mouse.click(screen_xy, label)
                     return
                 raise GameUnavailable(f"the tap {label!r} at {x},{y} is outside the plugin's game area")
-            gx, gy = game
-            reply = self.link.call("tap", x=round(gx, 1), y=round(gy, 1))
+            else:
+                gx, gy = game
+                reply = self.link.call("tap", x=round(gx, 1), y=round(gy, 1))
         except (PluginUnavailable, PluginRefused) as e:
             self._unavailable(e, screen_xy, label)
             return

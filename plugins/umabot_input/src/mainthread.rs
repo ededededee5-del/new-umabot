@@ -9,7 +9,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::host;
 use crate::hooks;
@@ -25,6 +25,8 @@ pub enum Job {
     Tap(f64, f64),
     /// the release of the last `Tap` (a later frame)
     TapUp,
+    /// focus + report before a virtual-mouse click
+    VTapPrep(f64, f64),
     Scroll(f64, f64, f64),
 }
 
@@ -88,6 +90,7 @@ fn execute(job: Job) -> Result<Value, String> {
             Job::Hit(x, y) => u.hit(x, y),
             Job::Tap(x, y) => u.tap(x, y),
             Job::TapUp => u.tap_up(),
+            Job::VTapPrep(x, y) => u.vtap_prepare(x, y),
             Job::Scroll(x, y, dy) => u.scroll(x, y, dy),
         }
     }
@@ -181,6 +184,26 @@ impl Backend for UnityBackend {
         }
         std::thread::sleep(std::time::Duration::from_millis(TAP_HOLD_MS));
         run(Job::TapUp)
+    }
+    fn vtap(&self, wx: f64, wy: f64, x: f64, y: f64) -> Result<Value, String> {
+        if !crate::hooks::vmouse_ready() {
+            return Err("the virtual mouse hooks are not installed".into());
+        }
+        let mut info = run(Job::VTapPrep(x, y))?;
+        let h = info["screen_h"].as_f64().unwrap_or(1080.0);
+        crate::vmouse::begin(wx as f32, (h - wy) as f32);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_millis(3000);
+        while !crate::vmouse::is_idle() && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        let done = crate::vmouse::is_idle();
+        if !done {
+            info["stuck_in"] = json!(crate::vmouse::phase_name());
+            crate::vmouse::cancel();
+        }
+        info["virtual"] = json!(true);
+        info["tapped"] = json!(done);
+        Ok(info)
     }
     fn back(&self) -> Result<Value, String> {
         let hooks = hooks::installed();

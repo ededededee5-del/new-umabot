@@ -20,6 +20,9 @@ pub enum Command {
     Hit { x: f64, y: f64 },
     /// Client pixels, origin top-left. pointerDown, pointerUp, pointerClick on the topmost UI object there.
     Tap { x: f64, y: f64 },
+    /// A click through the virtual mouse: (wx, wy) window-client pixels (origin top-left) for the mouse position;
+    /// (x, y) the same point in `Tap`'s client pixels, used only to report what is under it.
+    VTap { wx: f64, wy: f64, x: f64, y: f64 },
     /// Press the game's back (Escape / right mouse button) for one frame, through the input hooks.
     Back,
     /// Client pixels like `Tap`; `dy` in UI pixels, positive = the content moves up (the list scrolls down).
@@ -79,6 +82,14 @@ pub fn parse_request(line: &str, token: &str) -> Result<(Command, Option<Value>)
             Command::Tap { x, y }
         }
         "back" => Command::Back,
+        "vtap" => {
+            let (x, y) = point()?;
+            let get = |k: &str| match obj.get(k).and_then(Value::as_f64) {
+                Some(v) if v.is_finite() => Ok(v),
+                _ => Err(bad(format!("\"{k}\" must be a finite number"))),
+            };
+            Command::VTap { wx: get("wx")?, wy: get("wy")?, x, y }
+        }
         "scroll" => {
             let (x, y) = point()?;
             let dy = match obj.get("dy").and_then(Value::as_f64) {

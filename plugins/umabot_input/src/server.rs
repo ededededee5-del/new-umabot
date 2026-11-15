@@ -22,6 +22,9 @@ pub trait Backend: Send + Sync + 'static {
     /// Press back for one frame; waits (up to ~1.5 s) to see whether the game's input polling took it.
     fn back(&self) -> Result<Value, String>;
     fn scroll(&self, x: f64, y: f64, dy: f64) -> Result<Value, String>;
+    fn vtap(&self, _wx: f64, _wy: f64, _x: f64, _y: f64) -> Result<Value, String> {
+        Err("vtap is not supported".into())
+    }
 }
 
 pub struct ServerHandle {
@@ -115,6 +118,7 @@ fn serve(mut stream: TcpStream, token: &str, backend: &dyn Backend) {
                     Command::Tap { x, y } => backend.tap(x, y),
                     Command::Back => backend.back(),
                     Command::Scroll { x, y, dy } => backend.scroll(x, y, dy),
+                    Command::VTap { wx, wy, x, y } => backend.vtap(wx, wy, x, y),
                 }))
                 .unwrap_or_else(|_| Err("internal error (panic) while handling the command".into()));
                 match result {

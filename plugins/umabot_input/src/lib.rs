@@ -12,6 +12,7 @@
 //! guard and every other rule stay in the bot. See README.md.
 
 pub mod backkey;
+pub mod vmouse;
 pub mod host;
 pub mod protocol;
 pub mod server;

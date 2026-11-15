@@ -21,6 +21,69 @@ pub static BACK: BackState = BackState::new();
 static TRAMP_KEY: AtomicUsize = AtomicUsize::new(0);
 static TRAMP_MOUSE: AtomicUsize = AtomicUsize::new(0);
 static FRAME_COUNT: AtomicUsize = AtomicUsize::new(0);
+// the virtual mouse (vmouse.rs): GetMouseButton, GetMouseButtonUp, mousePosition (GetMouseButtonDown is TRAMP_MOUSE)
+static TRAMP_HELD: AtomicUsize = AtomicUsize::new(0);
+static TRAMP_UP: AtomicUsize = AtomicUsize::new(0);
+static TRAMP_POS: AtomicUsize = AtomicUsize::new(0);
+
+/// Whether every hook the virtual mouse needs is in (and frames can be counted).
+pub fn vmouse_ready() -> bool {
+    [&TRAMP_MOUSE, &TRAMP_HELD, &TRAMP_UP, &TRAMP_POS, &FRAME_COUNT].iter().all(|s| s.load(Ordering::SeqCst) != 0)
+}
+
+fn frame_now() -> i32 {
+    let f = FRAME_COUNT.load(Ordering::SeqCst);
+    if f == 0 {
+        return 0;
+    }
+    let get: unsafe extern "C" fn() -> i32 = unsafe { std::mem::transmute(f) };
+    unsafe { get() }
+}
+
+unsafe extern "C" fn hook_mouse_held(button: i32) -> u8 {
+    catch_unwind(|| {
+        if button == 0 && crate::vmouse::query_held(frame_now()) {
+            return 1;
+        }
+        let t = TRAMP_HELD.load(Ordering::SeqCst);
+        if t == 0 {
+            return 0;
+        }
+        let orig: unsafe extern "C" fn(i32) -> u8 = unsafe { std::mem::transmute(t) };
+        unsafe { orig(button) }
+    })
+    .unwrap_or(0)
+}
+
+unsafe extern "C" fn hook_mouse_up(button: i32) -> u8 {
+    catch_unwind(|| {
+        if button == 0 && crate::vmouse::query_up(frame_now()) {
+            return 1;
+        }
+        let t = TRAMP_UP.load(Ordering::SeqCst);
+        if t == 0 {
+            return 0;
+        }
+        let orig: unsafe extern "C" fn(i32) -> u8 = unsafe { std::mem::transmute(t) };
+        unsafe { orig(button) }
+    })
+    .unwrap_or(0)
+}
+
+unsafe extern "C" fn hook_mouse_pos(out: *mut [f32; 3]) {
+    let _ = catch_unwind(|| {
+        let t = TRAMP_POS.load(Ordering::SeqCst);
+        if t != 0 {
+            let orig: unsafe extern "C" fn(*mut [f32; 3]) = unsafe { std::mem::transmute(t) };
+            unsafe { orig(out) };
+        }
+        if let Some((x, y)) = crate::vmouse::position()
+            && !out.is_null()
+        {
+            unsafe { *out = [x, y, 0.0] };
+        }
+    });
+}
 
 /// Which hooks are in: for `ping` and for refusing `back` when there is none.
 pub fn installed() -> Vec<&'static str> {
@@ -66,6 +129,9 @@ unsafe extern "C" fn hook_key_down(code: i32) -> u8 {
 unsafe extern "C" fn hook_mouse_down(button: i32) -> u8 {
     catch_unwind(|| {
         if button == MOUSE_RIGHT && BACK.query(Via::Mouse, stamp()) {
+            return 1;
+        }
+        if button == 0 && crate::vmouse::query_down(frame_now()) {
             return 1;
         }
         let t = TRAMP_MOUSE.load(Ordering::SeqCst);
@@ -127,6 +193,24 @@ pub unsafe fn install(h: &Host) -> usize {
             "Input.GetMouseButtonDown",
             hook_mouse_down as P,
             &TRAMP_MOUSE,
+        );
+        put(
+            c"UnityEngine.Input::GetMouseButton(System.Int32)".as_ptr(),
+            "Input.GetMouseButton",
+            hook_mouse_held as P,
+            &TRAMP_HELD,
+        );
+        put(
+            c"UnityEngine.Input::GetMouseButtonUp(System.Int32)".as_ptr(),
+            "Input.GetMouseButtonUp",
+            hook_mouse_up as P,
+            &TRAMP_UP,
+        );
+        put(
+            c"UnityEngine.Input::get_mousePosition_Injected(UnityEngine.Vector3&)".as_ptr(),
+            "Input.get_mousePosition_Injected",
+            hook_mouse_pos as P,
+            &TRAMP_POS,
         );
         n
     }

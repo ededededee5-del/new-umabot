@@ -30,6 +30,7 @@ class FakePlugin:
 
     def __init__(self, token: str = TOKEN, screen: tuple[int, int] = (1920, 1080), pid: int = 4242) -> None:
         self.token, self.screen, self.pid = token, screen, pid
+        self.vmouse = False
         self.requests: list[dict[str, Any]] = []
         self.tap_reply: dict[str, Any] = {"hit": "Btn", "path": "Root/Btn", "pressed": "Btn"}
         self.fail_tap: str | None = None
@@ -53,7 +54,13 @@ class FakePlugin:
                     cmd = req.get("cmd")
                     reply: dict[str, Any] = {"ok": True, "id": req.get("id")}
                     if cmd == "ping":
-                        reply.update(plugin="umabot_input", plugin_api=3, pid=plugin.pid, screen=list(plugin.screen))
+                        reply.update(
+                            plugin="umabot_input",
+                            plugin_api=3,
+                            pid=plugin.pid,
+                            screen=list(plugin.screen),
+                            vmouse=plugin.vmouse,
+                        )
                     elif cmd == "hit":
                         reply.update(hit="Btn", path="Root/Btn", screen=list(plugin.screen))
                     elif cmd == "tap":
@@ -66,6 +73,8 @@ class FakePlugin:
                             reply = {"ok": False, "error": plugin.fail_back, "id": req.get("id")}
                         else:
                             reply.update(plugin.back_reply)
+                    elif cmd == "vtap":
+                        reply.update(hit="Btn", path="Root/Btn", tapped=True, virtual=True)
                     elif cmd == "scroll":
                         if plugin.fail_scroll:
                             reply = {"ok": False, "error": plugin.fail_scroll, "id": req.get("id")}
@@ -544,3 +553,14 @@ def test_an_idle_link_is_reopened_before_a_command(plugin: FakePlugin, tmp_path:
     pings = len(plugin.sent("ping"))
     link.call("hit", x=1.0, y=1.0)
     assert len(plugin.sent("ping")) == pings + 1 and len(plugin.sent("hit")) == 1
+
+
+def test_with_the_virtual_mouse_a_tap_sends_window_coordinates(plugin: FakePlugin, tmp_path: Path) -> None:
+    # live 2026-11-15: the PC training tiles read the mouse themselves; the virtual mouse clicks at the window point,
+    # side panel included. The window client starts at (100, 50).
+    plugin.vmouse = True
+    t = tapper(plugin, tmp_path)
+    t.click((100 + 712, 50 + 931), "training")
+    t.click((100 + 1226, 50 + 240), "titles")  # the side panel: also through the virtual mouse
+    got = [(r["wx"], r["wy"], round(r["x"]), round(r["y"])) for r in plugin.sent("vtap")]
+    assert got == [(712.0, 931.0, 1003, 815), (1226.0, 240.0, 0, 0)] and plugin.taps() == []

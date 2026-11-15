@@ -53,6 +53,7 @@ pub struct Host {
     pub unbox: unsafe extern "C" fn(P) -> P,
     pub get_field_from_name: unsafe extern "C" fn(P, *const c_char) -> P,
     pub get_field_value: unsafe extern "C" fn(P, P, P),
+    pub set_field_value: Option<unsafe extern "C" fn(P, P, P)>,
     pub class_get_methods: unsafe extern "C" fn(P, *mut P) -> P,
     pub get_main_thread: unsafe extern "C" fn() -> P,
     pub schedule_on_thread: unsafe extern "C" fn(P, unsafe extern "C" fn()),
@@ -89,6 +90,10 @@ impl Host {
                 unbox: api!(get, "il2cpp_unbox"),
                 get_field_from_name: api!(get, "il2cpp_get_field_from_name"),
                 get_field_value: api!(get, "il2cpp_get_field_value"),
+                set_field_value: {
+                    let p = get(c"il2cpp_set_field_value".as_ptr());
+                    if p.is_null() { None } else { Some(std::mem::transmute(p)) }
+                },
                 class_get_methods: api!(get, "il2cpp_class_get_methods"),
                 get_main_thread: api!(get, "il2cpp_get_main_thread"),
                 schedule_on_thread: api!(get, "il2cpp_schedule_on_thread"),
@@ -631,6 +636,7 @@ impl Unity {
                 "screen": [w, h],
                 "run_in_background": self.run_in_background().unwrap_or(false),
                 "back_hooks": crate::hooks::installed(),
+                "vmouse": crate::hooks::vmouse_ready(),
                 "back_frame": if crate::hooks::uses_frame_count() { "frame" } else { "20ms" },
                 "scroll": self.scroll.is_some(),
                 "pid": std::process::id(),
@@ -725,6 +731,32 @@ impl Unity {
                 None if required => Err(format!("PointerEventData.{setter} not found")),
                 None => Ok(()),
             }
+        }
+    }
+
+    /// Before a virtual-mouse click: tell the EventSystem it has focus (Unity's input module ignores the mouse in an
+    /// unfocused window) and report what is under the mapped point (x, y). Clicks nothing itself.
+    pub unsafe fn vtap_prepare(&self, x: f64, y: f64) -> Result<Value, String> {
+        unsafe {
+            let es = self.invoke(self.m_es_current, null_mut(), &mut [])?;
+            let mut focus_set = false;
+            if !es.is_null()
+                && let Some(set) = self.h.set_field_value
+            {
+                let class = (self.r.object_get_class)(es);
+                let f = (self.h.get_field_from_name)(class, c"m_HasFocus".as_ptr());
+                if !f.is_null() {
+                    let mut yes: u8 = 1;
+                    set(es, f, &mut yes as *mut u8 as P);
+                    focus_set = true;
+                }
+            }
+            let (w, h) = self.screen_size()?;
+            let mut v = self.hit(x, y)?;
+            v["focus_set"] = json!(focus_set);
+            v["screen_h"] = json!(h);
+            v["screen_w"] = json!(w);
+            Ok(v)
         }
     }
 
