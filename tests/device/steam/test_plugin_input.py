@@ -534,3 +534,13 @@ def test_a_broken_link_to_the_same_process_is_not_retried(tmp_path: Path) -> Non
     link._conn.close()  # type: ignore[union-attr]
     with pytest.raises(PluginUnavailable):
         link.call("tap", x=1.0, y=1.0, sleep=lambda s: None, wait_s=0.0)
+
+
+def test_an_idle_link_is_reopened_before_a_command(plugin: FakePlugin, tmp_path: Path) -> None:
+    # live 2026-11-15: the plugin drops connections idle for 120 s; reopen first so nothing is resent
+    link = PluginLink(plugin.info_file(tmp_path / "i.json"), timeout_s=2.0)
+    link.open()
+    link._last_use -= 1000  # long idle
+    pings = len(plugin.sent("ping"))
+    link.call("hit", x=1.0, y=1.0)
+    assert len(plugin.sent("ping")) == pings + 1 and len(plugin.sent("hit")) == 1

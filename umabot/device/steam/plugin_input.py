@@ -36,6 +36,7 @@ MAX_REPLY_BYTES = 65536
 HOST = "127.0.0.1"  # never read from the info file: the token only ever goes to this machine
 
 
+IDLE_REOPEN_S = 90.0  # reopen a link idle this long (the plugin drops idle connections at 120 s)
 REF_W, REF_H = 1920, 1080  # the reference client size the game area is measured in
 
 
@@ -97,6 +98,7 @@ class PluginLink:
         self._next_id = 0
         self.screen: tuple[int, int] | None = None  # the game's Unity screen size, from the last ping or tap
         self.pid: int | None = None  # the game process the link was opened to
+        self._last_use = 0.0  # monotonic time of the last request on this link
 
     @property
     def connected(self) -> bool:
@@ -157,6 +159,10 @@ class PluginLink:
         (the info file names another process: live 2026-11-15, recovery restarted the game under the bot), reopen to
         the new process (waiting up to `wait_s` for its plugin) and send once more: the old process can't have
         received it. A break with the same process is raised, never retried (the command may have reached it)."""
+        # The plugin closes a connection idle for 120 s (live 2026-11-15: a long recovery left the link idle and the
+        # next tap hit a reset connection). Reopen first instead: nothing is sent twice.
+        if self.connected and time.monotonic() - self._last_use > IDLE_REOPEN_S:
+            self.close()
         if not self.connected:
             self.open()
         try:
@@ -183,6 +189,7 @@ class PluginLink:
             raise PluginUnavailable("not connected to the plugin")
         assert self._conn is not None
         self._next_id += 1
+        self._last_use = time.monotonic()
         payload = {"token": self._token, "cmd": cmd, "id": self._next_id, **fields}
         try:
             self._conn.sendall(json.dumps(payload).encode("utf-8") + b"\n")
