@@ -60,6 +60,7 @@ class Trainee:
     card_id: int
     base_stats: dict[str, int]
     growth: dict[str, int]  # percent per stat
+    skills: tuple[tuple[int, int], ...] = ()  # (skill id, need_rank): data/sim/trainee_skills.json (M6)
 
 
 def _read_json(path: Path) -> Any:
@@ -159,7 +160,9 @@ def trainee(card: str) -> Trainee:
     if stars not in base:
         raise ValueError(f"{plan.card}: no {stars}-star base stats in data/sim/trainees.json")
     growth = {GROWTH_KEYS[k]: int(v) for k, v in (row.get("growth_bonus_pct") or {}).items()}
-    return Trainee(plan, int(row["card_id"]), dict(base[stars]), growth)
+    skills_file = SIM_DIR / "trainee_skills.json"
+    own = _read_json(skills_file)["values"].get(str(row["card_id"]), []) if skills_file.exists() else []
+    return Trainee(plan, int(row["card_id"]), dict(base[stars]), growth, tuple((int(a), int(b)) for a, b in own))
 
 
 @cache

@@ -48,6 +48,18 @@ def trainees(con: sqlite3.Connection) -> dict[str, dict[str, dict[str, int]]]:
     return out
 
 
+def trainee_skills(con: sqlite3.Connection) -> dict[str, list[list[int]]]:
+    """Each trainee card's own skills: available_skill_set rows (skill id, need_rank = the potential level it needs;
+    0 = from the start), keyed by card id (M6: the simulated skill list)."""
+    out: dict[str, list[list[int]]] = {}
+    for card, sid, rank in con.execute(
+        "SELECT available_skill_set_id, skill_id, need_rank FROM available_skill_set"
+        " ORDER BY available_skill_set_id, id"
+    ):
+        out.setdefault(str(card), []).append([int(sid), int(rank)])
+    return out
+
+
 def support_cards(con: sqlite3.Connection) -> list[dict[str, object]]:
     cards: list[dict[str, object]] = []
     q = (
@@ -136,6 +148,10 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     docs = {
         "trainees.json": ("master.mdb card_rarity_data speed/stamina/pow/guts/wiz by rarity", trainees(con)),
+        "trainee_skills.json": (
+            "master.mdb available_skill_set by card id: [skill_id, need_rank (potential level; 0 = from the start)]",
+            trainee_skills(con),
+        ),
         "support_cards.json": (
             "master.mdb support_card_data + support_card_effect_table (columns: level 1, 5, 10 ... 50; -1 = no "
             "change) + support_card_unique_effect + single_mode_hint_gain; names text_data 75/77",

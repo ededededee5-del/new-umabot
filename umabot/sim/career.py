@@ -37,7 +37,6 @@ from umabot.sim.data import (
     Trainee,
     catalogue,
     facts,
-    plan_game,
     races_on,
     rating_tables,
     skills_by_id,
@@ -79,6 +78,9 @@ class CareerConfig:
     # per-facility scale on every gain of that facility (old: data/live_gain_scale.json measured Wit ~18% higher and
     # the others ~5% lower live than simulated, 11-07/08, Maruzensky's deck); empty = 1.0
     gain_scale: dict[str, float] = field(default_factory=dict)
+    # M6: the trainee's potential level (1-5): her own skills with need_rank <= it are on the skill list (rank 0
+    # always). ASSUMPTION: 1 (the live Kitasan list showed her rank-0 skills, none of rank 2-5)
+    potential: int = 1
 
 
 @dataclass
@@ -154,7 +156,10 @@ class Career:
         self.hints: set[int] = set()
         self._began: int | None = None
         self.hint_levels: dict[int, int] = {}  # skill id -> hint level (the skill list's discount)
-        self.owned: list[str] = list(_innate(tr))  # skills the trainee has: innate, then bought
+        # Skills the trainee has: only what she buys. M6 calibration (live 2026-11-15): her own rank-0 skills (the
+        # plan's "innate" ones) are FOR SALE on the Global skill list, not owned (the live bot bought Early Lead and
+        # Long Straightaways at turn 11); `skill_offers` lists them
+        self.owned: list[str] = []
         self.bought: list[str] = []
         self.unique_level = min(MAX_UNIQUE_LEVEL, tr.plan.stars)
         self.goals = _goals(tr)
@@ -580,10 +585,15 @@ class Career:
 
     # ------------------------------------------------------------ skills and rating
     def skill_offers(self) -> list[tuple[str, int]]:
-        """The skill list: every hinted skill not owned, at its discounted cost (name, cost)."""
+        """The skill list: the trainee's own skills her potential unlocks and every hinted skill, not owned, at its
+        discounted cost (name, cost)."""
         cat = catalogue()
         out = []
-        for sid, level in sorted(self.hint_levels.items()):
+        levels = dict(self.hint_levels)
+        for sid, rank in self.trainee.skills:
+            if rank <= self.cfg.potential:
+                levels.setdefault(sid, 0)
+        for sid, level in sorted(levels.items()):
             info = skills_by_id().get(sid)
             if info is None or info.base_cost is None or info.name in self.owned:
                 continue
@@ -684,13 +694,6 @@ def _goals(tr: Trainee) -> list[Goal]:
         if race is not None:
             out.append(Goal(turn, "finale", f"{name} (win)", race, 1))
     return sorted(out, key=lambda g: g.turn)
-
-
-def _innate(tr: Trainee) -> tuple[str, ...]:
-    """The plan's innate skills (the `game` block; they count in the rating from the start)."""
-    cat = catalogue()
-    names = plan_game(tr.plan.card).get("innate_skills") or []
-    return tuple(str(n) for n in names if cat.buyable(str(n)) is not None)
 
 
 def _buyable_id(sid: int) -> bool:
