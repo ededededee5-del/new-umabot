@@ -1,0 +1,27 @@
+{
+  "D/KevinPoteau__UmaGrandMaster": {
+    "fingerprint": "83a80cabd2e8ba47bf1450810f35c8870e83f33b9997a33e277d69ad27f18e06",
+    "note": "UmaGrandMaster @b405177 read: static JS sim (js/*.js) + playtest.mjs; only network is Google Fonts link; no eval/fetch; no licence file (README says adapted from UmaAi MIT); reviewed 2026-11-14",
+    "reviewed": "2026-11-14"
+  },
+  "D/SSHZ-ORG__hakuraku": {
+    "fingerprint": "177d453bdab3c7c954dd110ff705f27377238bf45181ab119b2143d80fa4feea",
+    "note": "hakuraku @2c6deef read: React/TS web app + umdb python (sqlite read, writes ../public/data only); no runtime downloads, no binaries; MIT; reviewed 2026-11-14",
+    "reviewed": "2026-11-14"
+  },
+  "D/hzyhhzy__UmaAi": {
+    "fingerprint": "6cd02aee6577a5a19fa2409ed1d74a12c5867ab0b319e5ff0b6756e8194a32f9",
+    "note": "UmaAi branch UAF @5c310dd (Jun 2024) read: C++/C#/py sources, no harmful network/process/memory code; websocket only to 127.0.0.1:4693; reads UmamusumeResponseAnalyzer thisTurn.json; onnxruntime.dll MS-signed; NN weights present (db/model.onnx, model.txt, model_traced.pt); MIT; reviewed 2026-11-14",
+    "reviewed": "2026-11-14"
+  },
+  "D/hzyhhzy__UmaAi__grandMasters": {
+    "fingerprint": "201c604464ed2f669a79912d62ee42a50c9baa1f05f29672b5c3c57ed04892bb",
+    "note": "UmaAi branch grandMasters @1125dc1 (Aug 2023, worktree) read: same checks as UAF, no harmful code, no committed dll/NN weights; MIT; reviewed 2026-11-14",
+    "reviewed": "2026-11-14"
+  },
+  "D/rockisch__umamusu-utils": {
+    "fingerprint": "ede605c3b594072622d4ef4cf3efd697022c89603931e091e98c8d33837cf8ed",
+    "note": "umamusu-utils @a25b725 read: python reads master.mdb/meta and game dat files, writes ./storage only; no network used (download stub); deps aiohttp lz4 pefile unitypy from PyPI; MIT; open master.mdb from a COPY (sqlite3.connect is read-write); reviewed 2026-11-14",
+    "reviewed": "2026-11-14"
+  }
+}
