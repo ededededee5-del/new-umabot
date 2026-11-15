@@ -112,3 +112,18 @@ On branch `worktree-agent-a0bf211982d7af4c6`; nothing has run in the real game y
 5. **Crash safety.** Watch for any native crash on the first few taps; the plugin cannot catch SEH faults.
 6. **Owner stop control** (see Safety): tell the owner before the first live plugin run that moving the mouse no
    longer stops the bot.
+
+## Live results (2026-11-14, Home screen, owner present)
+
+- Three Unity methods are stripped in this game: `Application.set_runInBackground` (internal call used instead,
+  `run_in_background: true` confirmed), `GameObject.GetComponents(Type)` (`GetComponent(Type)` used instead).
+- **Coordinates:** Unity's `Screen` says 1920x1080, but the UI surface the EventSystem raycasts is **1440x1920
+  (portrait)**, drawn into the window's game area (x 148, 810x1080 at 1920x1080 client). Found with a grid of `hit`s;
+  checked on the gift, Career and footer buttons. The bot maps window points through the game area
+  (`input.plugin_game_area`, `input.plugin_ui_size`). The right-hand side panel (Menu, Log) is not on that surface:
+  points there use the mouse.
+- **Taps:** gift icon → Presents opened (`pressed: Present`, down/up/click 1/1/1); Close → closed. No mouse movement.
+- **Covered window:** the same two taps with another window in front of the game: both worked, checked through
+  background (PrintWindow) captures; the game was never brought to the front.
+- Still open: Escape/back through the plugin (keyboard path needs the game in front), drags (skill-list scroll), a
+  full bot session on `input.backend: plugin`, minimised window behaviour (expected: refused, not delayed).
