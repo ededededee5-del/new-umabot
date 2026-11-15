@@ -37,7 +37,14 @@ Owner decisions, 2026-11-13:
   benchmark on Kitasan Black plus two setups the owner picks; the owner (or Claude in development) starts each career
   and the bot pauses after a bad-start give-up; the career simulator moves to M6.
 
-M4 progress ([plan](superpowers/plans/2026-11-13-m4-grand-concert-m4.0-m4.1.md)):
+Owner decision, 2026-11-14: **the M4 milestone and its benchmark exit bar are dropped.** The owner's reason: the
+benchmark only stretches the time to completion, and porting the old UmaBot's Grand Concert code (which reached S+ on
+Maruzensky, per the owner) gets there anyway. Next: fill the remaining gaps by porting the old UmaBot v3.3.62
+(career starter `launch.py`, post-Finish screens, alarm-clock retry, Recreation picker, Grand Concert final, fixed event
+answers, scoring weights), with tests and source comments. The first full career (B+ 9,560) is logged in
+`milestones/r-m4.1-live.md`.
+
+M4 progress, as of the drop ([plan](superpowers/plans/2026-11-13-m4-grand-concert-m4.0-m4.1.md)):
 - [x] M4.0: Grand Concert facts, rating model, career memory, scenario plugin, career policy and decision log, shadow
   mode (`umabot shadow SESSION --trainee CARD`; `umabot run --trainee CARD` without `--live`). Shadow over golden-c
   and golden-e: every Career turn beat decided, 0 refused.
