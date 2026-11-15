@@ -1,4 +1,4 @@
-# Cut by tools/cut_glyphs.py from 1915 labelled samples on dev sessions dev-a, dev-d, dev-m3, dev-m4a, golden-b, golden-c, golden-d, golden-e, golden-f. Each glyph lists the frames its variant was cut from.
+# Cut by tools/cut_glyphs.py from 1919 labelled samples on dev sessions dev-a, dev-d, dev-m3, dev-m4a, golden-b, golden-c, golden-d, golden-e, golden-f. Each glyph lists the frames its variant was cut from.
 name = "gain"
 kind = "plus"
 
@@ -10,19 +10,28 @@ plus_slack = 3
 max_digits = 3
 
 [thresholds]
-# from 1915 dev samples: lowest true score per char {'+': 0.966, '0': 0.976, '1': 0.952, '2': 0.961, '3': 0.957, '4': 0.965, '5': 0.96, '6': 0.958, '7': 0.955, '8': 0.958, '9': 0.953, '^': 0.905},
+# from 1919 dev samples: lowest true score per char {'+': 0.966, '0': 0.976, '1': 0.952, '2': 0.961, '3': 0.957, '4': 0.965, '5': 0.96, '6': 0.958, '7': 0.955, '8': 0.958, '9': 0.953, '^': 0.915},
 # smallest lead of a true digit over the runner-up 0.142,
 # highest best score in an empty slot 0.395,
-# largest pixel difference of a true glyph 11.7
+# largest pixel difference of a true glyph 15.5
 margin = 0.112
 absent = 0.445
-max_diff = 23.4
-prefix_absent = 0.367  # highest chevron score before a gain with none on dev 0.317, plus 0.05
+max_diff = 31.0
+prefix_absent = 0.379  # highest chevron score before a gain with none on dev 0.329, plus 0.05
 accept = { "+" = 0.9, "0" = 0.9, "1" = 0.9, "2" = 0.9, "3" = 0.9, "4" = 0.9, "5" = 0.9, "6" = 0.9, "7" = 0.9, "8" = 0.9, "9" = 0.9, "^" = 0.9 }
 
 [[glyph]]
 char = "^"
 file = "chevron_0.png"
+dx = -29
+dy = -3
+sources = ["616b8308d0ed"]
+
+# hand-added 2026-11-15: the previous cut, kept as a second chevron variant (one variant didn't cover both the
+# golden "+37" and the Finale "+2"; cut_glyphs.py keeps one chevron).
+[[glyph]]
+char = "^"
+file = "chevron_1.png"
 dx = -30
 dy = -13
 sources = ["410abaea0fbd", "9600b7e0378e", "59c7ba1de0bd", "df7d2329b4a7"]
@@ -47,6 +56,13 @@ file = "plus_2.png"
 dx = -5
 dy = 0
 sources = ["5bdd6d6cd570"]
+
+[[glyph]]
+char = "+"
+file = "plus_3.png"
+dx = -6
+dy = 0
+sources = ["616b8308d0ed"]
 
 [[glyph]]
 char = "0"
@@ -96,6 +112,13 @@ file = "2_1.png"
 dx = 1
 dy = -4
 sources = ["397785d28d74"]
+
+[[glyph]]
+char = "2"
+file = "2_2.png"
+dx = 0
+dy = -5
+sources = ["616b8308d0ed"]
 
 [[glyph]]
 char = "3"
@@ -221,4 +244,4 @@ char = "9"
 file = "9_2.png"
 dx = -1
 dy = -5
-sources = ["56264547c643", "8ce9858f45ce", "2f8b3c6a5193", "749573e1b07d", "7b766b439a8d", "09c9262a57aa", "9492ec1fd7a3", "036ab29229e7", "a1c3e00022ec", "436981107028", "0bb5c219c524", "52704ab50d39", "e2ee3bf81f6b", "e79e7783f2a3", "c870fc129389", "ac83c4f62b8d", "294a5524b49e", "39442176605b", "041fa2dfe53a", "0aec7b231b3e", "c2746fc910fa", "61abf08c8f2d", "e825750fcae5", "040f6a757c07", "f850fe049c07", "ca5a22333ad7", "bbad228e1ad2", "d74786235a69", "da4495140bdf", "80635e25b301", "28b7e812730d", "22fb0ee1a036", "f0b53e8e7e36", "5dc328022e59", "b40dd3a473de", "915f31ffcd8b", "1f8090832794", "c56306d7cd24", "a79ce804cc0b"]
+sources = ["56264547c643", "8ce9858f45ce", "2f8b3c6a5193", "749573e1b07d", "7b766b439a8d", "616b8308d0ed", "09c9262a57aa", "9492ec1fd7a3", "036ab29229e7", "a1c3e00022ec", "436981107028", "0bb5c219c524", "52704ab50d39", "e2ee3bf81f6b", "e79e7783f2a3", "c870fc129389", "ac83c4f62b8d", "294a5524b49e", "39442176605b", "041fa2dfe53a", "0aec7b231b3e", "c2746fc910fa", "61abf08c8f2d", "e825750fcae5", "040f6a757c07", "f850fe049c07", "ca5a22333ad7", "bbad228e1ad2", "d74786235a69", "da4495140bdf", "80635e25b301", "28b7e812730d", "22fb0ee1a036", "f0b53e8e7e36", "5dc328022e59", "b40dd3a473de", "915f31ffcd8b", "1f8090832794", "c56306d7cd24", "a79ce804cc0b"]
