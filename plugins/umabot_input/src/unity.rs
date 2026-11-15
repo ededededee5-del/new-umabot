@@ -234,6 +234,8 @@ pub struct Unity {
     enter: Iface,
     f_cached_ptr: P,
     exit: Iface,
+    /// optional (IPointerMoveHandler, Unity 2021+): None-like when method is null
+    moved: Iface,
     ped_set: Setters,
     scroll: Option<ScrollApi>,
     scroll_err: String,
@@ -297,6 +299,7 @@ impl Unity {
                 enter: Iface { method: null_mut(), type_object: null_mut() },
                 f_cached_ptr: null_mut(),
                 exit: Iface { method: null_mut(), type_object: null_mut() },
+                moved: Iface { method: null_mut(), type_object: null_mut() },
                 ped_set: Setters::default(),
                 scroll: None,
                 scroll_err: String::new(),
@@ -385,6 +388,11 @@ impl Unity {
             u.click = u.iface(ui, "IPointerClickHandler", "OnPointerClick")?;
             u.enter = u.iface(ui, "IPointerEnterHandler", "OnPointerEnter")?;
             u.exit = u.iface(ui, "IPointerExitHandler", "OnPointerExit")?;
+            // A real mouse also sends pointerMove (Unity 2021+); the PC training tiles may track the tile under the
+            // pointer from it. Optional: an older uGUI has no IPointerMoveHandler.
+            if let Ok(m) = u.iface(ui, "IPointerMoveHandler", "OnPointerMove") {
+                u.moved = m;
+            }
 
             // Property setters on the event data. Best effort except `position`, which the raycast needs.
             for (name, argc) in [
@@ -851,6 +859,11 @@ impl Unity {
                 }
                 for &g in now.iter().filter(|g| !prev.contains(g)) {
                     let _ = self.dispatch(g as P, &self.enter, ped);
+                }
+                if !self.moved.method.is_null() {
+                    for &g in now.iter() {
+                        let _ = self.dispatch(g as P, &self.moved, ped);
+                    }
                 }
                 *last = chain.iter().map(|&g| (self.r.gchandle_new)(g, false)).collect();
             }
