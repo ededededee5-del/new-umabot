@@ -108,10 +108,14 @@ dialogs:
     checkbox: untick
     then: [event_dialogue, event_choice, career_turn, race_day]
     verified: true
+  # The "Do not show again" box as well as the title: the partner picker (screens.yaml recreation_picker; golden-e
+  # 13f4abc196b8) has the same Recreation title band and no box; caught as a dialog mid-fade it must stay unnamed. The
+  # box, not OK: OK is hidden by sparkles while pressed (golden-e e102fdb57aae, the confirm over the picker).
   - id: recreation_confirm
     kind: commit
     screens: [dialog]
     title: ["Recreation"]
+    template: checkbox
     action: back
     button: ok_button
     checkbox: untick

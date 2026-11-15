@@ -122,3 +122,13 @@ golden-b `9e2e3857a83e` (Corner Adept ○ priced 162, Corner Recovery ○ ticked
 with its white, 126 + 180 = 306). `readers/skill_confirm/`: also golden-b `1602c34c5fe2` and golden-c `63dfe62d63b8`
 (two and three skills).
 
+## Recreation's partner picker (2026-11-14)
+
+Recreation with a friend support card in the deck opens a partner list before the "Go on a fun outing?" confirm.
+`screens/recreation_picker/`: the owner's frames golden-e `13f4abc196b8` (Kitasan Black: Riko Kashimoto and Light Hello
+rows, 0 chevrons each, the trainee's row) and golden-f `9681b18c5ff2` (Light Hello at 1 chevron), and two frames copied
+from AkiraVD/uma-autoplay (MIT, Copyright 2026 AkiraVD) `tests/fixtures/recreation/`: `akiravd-panel_riko_step3.png`
+(one friend row, 3 of 5 chevrons) and `akiravd-panel_light_hello_complete.png` (a spent chain: greyed row, "Event
+Complete!", takes no taps). Same Steam Global 1920x1080 layout. `dialogs/recreation_confirm/golden-e-e102fdb57aae.png`:
+the confirm the owner's row tap opened, over the picker, its OK being pressed (sparkles hide OK; the checkbox shows).
+

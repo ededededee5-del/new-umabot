@@ -22,6 +22,7 @@ from umabot.policy.flows.event import EventFlow
 from umabot.policy.flows.lessons import LessonsFlow
 from umabot.policy.flows.nav import NavFlow
 from umabot.policy.flows.race import RaceFlow
+from umabot.policy.flows.recreation import RecreationFlow
 from umabot.policy.flows.skills import SkillsFlow
 from umabot.policy.flows.train_scan import TrainScanFlow
 from umabot.policy.flows.turn import DIALOG_ACTION, ConfirmFlow, TurnFlow
@@ -65,6 +66,7 @@ def default_flows() -> dict[Screen, Flow]:
         Screen.LOADING: nav,
         Screen.SKILL_LIST: SkillsFlow(),  # M4.3 (was BackFlow: no skills bought)
         Screen.LESSONS: lessons,
+        Screen.RECREATION_PICKER: RecreationFlow(),
     }
 
 

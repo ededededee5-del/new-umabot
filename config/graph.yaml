@@ -87,13 +87,40 @@ edges:
     to: [dialog]
     timeout_s: 15
     opens: rest_recreation_confirm
-  # With partner outings available, Recreation first opens a chooser (not in the recordings: unregistered -> pause).
+  # With a friend card in the deck, Recreation first opens the partner picker (golden-e 13f4abc196b8, golden-f
+  # 9681b18c5ff2): one row per friend card, the trainee's row, Cancel. A row opens the usual confirm, over the picker
+  # (golden-e 0a269e0daaa9, e102fdb57aae). Rows are 122 px apart; each is tapped at x 552 (the old UmaBot's first row
+  # (552, 370); AkiraVD/uma-autoplay, MIT: 30 px above the "Event Progress" label's centre). The recreation flow picks
+  # the row from the reader, which refuses rows off these three slots.
   - id: recreation
     from: career_turn
     tap: {template: recreation_button}
+    to: [dialog, recreation_picker]
+    timeout_s: 15
+    opens: recreation_confirm
+  - id: recreation_row_1
+    from: recreation_picker
+    tap: {at: [552, 370]}
     to: [dialog]
     timeout_s: 15
     opens: recreation_confirm
+  - id: recreation_row_2
+    from: recreation_picker
+    tap: {at: [552, 492]}
+    to: [dialog]
+    timeout_s: 15
+    opens: recreation_confirm
+  - id: recreation_row_3
+    from: recreation_picker
+    tap: {at: [552, 614]}
+    to: [dialog]
+    timeout_s: 15
+    opens: recreation_confirm
+  - id: recreation_picker_cancel
+    from: recreation_picker
+    tap: {template: cancel_button}
+    to: [career_turn]
+    timeout_s: 15
   - id: infirmary  # the template also matches the greyed button: the guard checks it is active
     from: career_turn
     tap: {template: infirmary_button}

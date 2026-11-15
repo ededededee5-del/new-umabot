@@ -22,7 +22,9 @@ from umabot.policy.types import Candidate, TurnDecision
 from umabot.supervisor.bot import Cancel, Confirm, Do, Go, Step
 
 GATE_EDGES = ("rest", "recreation", "rest_recreation", "infirmary")  # a gate's action kind is its graph edge's id
-NO_RECREATION_RULE = "M4-NO-RECREATION"  # Recreation opened a dialog nobody knows (plan ruling 6): Rest instead
+# Recreation opened a dialog nobody knows (plan ruling 6): Rest instead. Its partner picker is a screen of its own now
+# (umabot/policy/flows/recreation.py); this stays for anything else Recreation might open.
+NO_RECREATION_RULE = "M4-NO-RECREATION"
 # the dialog each action opens -> the action it belongs to, and the memory counter a confirmed one bumps
 DIALOG_ACTION = {
     "rest_confirm": "rest",

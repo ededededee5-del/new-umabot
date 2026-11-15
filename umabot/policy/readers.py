@@ -35,6 +35,7 @@ from umabot.perception.readers.event import read_choice_labels, read_event, read
 from umabot.perception.readers.goal import parse_goal
 from umabot.perception.readers.lessons import read_lesson_confirm, read_lessons
 from umabot.perception.readers.race_list import read_banner_name, read_race_list
+from umabot.perception.readers.recreation import RecreationPickerRead, read_recreation_picker
 from umabot.perception.readers.skills import read_skill_confirm, read_skill_list
 from umabot.perception.readers.training import read_facility
 from umabot.perception.readers.turn import read_turn
@@ -87,6 +88,10 @@ class CareerReaders:
     skill_confirm: Callable[[Frame], SkillConfirmRead] = field(default_factory=lambda: not_built("skill_confirm"))
     # the lost-goal-race retry offer: None while no Try Again button is seen (always, until TRY_AGAIN_TEMPLATE exists)
     try_again: Callable[[Frame], RetryOffer | None] = _no_try_again
+    # Recreation's partner picker: its friend rows (spent or not) and the trainee's row
+    recreation_picker: Callable[[Frame], RecreationPickerRead] = field(
+        default_factory=lambda: not_built("recreation_picker")
+    )
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
@@ -185,4 +190,5 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         skill_list=skill_list,
         skill_confirm=skill_confirm,
         try_again=try_again,
+        recreation_picker=lambda frame: read_recreation_picker(frame, lib),
     )
