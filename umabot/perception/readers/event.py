@@ -76,7 +76,8 @@ _BOND = re.compile(rf"^friendship\s+with\s+(?P<name>.+?)\s*{_SIGNED}$", re.IGNOR
 _RANDOM = re.compile(r"^randomly\b|\bor\b", re.IGNORECASE)
 # "Branch 1", "Branch 2" (one random outcome each, equally likely: the post-race Victory! panel, live 2026-11-15); OCR
 # reads the 1 as l, I or |, and may drop the space
-BRANCH_HEADER = re.compile(r"^branch\s*[1-9lI|]$", re.IGNORECASE)
+BRANCH_HEADER = re.compile(r"^branch\s*(?P<n>[1-9lI|])$", re.IGNORECASE)
+_NUMBERS = re.compile(rf"[+{_MINUSES}]?\d+")  # the amounts in a line: shared lines must agree on them exactly
 # lines that are not effects: the "No Hint Lvls" tag of a skill card, and a note like "(Prevented by Migraine)"
 _NOISE = re.compile(rf"^(no\s*hint\s*{_L}[vlI]*s?|\(.*\))$", re.IGNORECASE)
 
@@ -340,7 +341,8 @@ def shared_unknown(unknown: Sequence[Sequence[str]]) -> set[int]:
     every other choice. A choice without unknown lines isn't listed, nor one with a random-outcome line."""
 
     def found(line: str, other: Sequence[str]) -> bool:
-        return any(fuzz.ratio(line.lower(), o.lower()) >= SHARED_MATCH for o in other)
+        nums = _NUMBERS.findall(line)  # "All stats +10" is not "All stats +20", however close the text
+        return any(_NUMBERS.findall(o) == nums and fuzz.ratio(line.lower(), o.lower()) >= SHARED_MATCH for o in other)
 
     out = set()
     for i, mine in enumerate(unknown):
@@ -355,7 +357,11 @@ def shared_unknown(unknown: Sequence[Sequence[str]]) -> set[int]:
 def _choice(index: int, label: str, lines: list[tuple[str, float]], last_y: int) -> EventChoice:
     effects: list[Effect] = []
     ok = bool(lines) and last_y < TRUNCATED_BELOW
-    branches = sum(1 for text, _ in lines if BRANCH_HEADER.match(_clean(text)))
+    headers = [m["n"] for text, _ in lines if (m := BRANCH_HEADER.match(_clean(text)))]
+    branches = len(headers)
+    # numbered 1..n in order, and never just one: a lone "Branch 1" means the rest is cut off (final review, M5)
+    if headers and ([1 if h in "lI|" else int(h) for h in headers] != list(range(1, branches + 1)) or branches < 2):
+        ok = False
     chance = 1.0  # effects before any branch header are certain; under one, 1 / the number of branches
     for text, score in lines:
         text = _clean(text)

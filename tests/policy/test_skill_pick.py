@@ -192,11 +192,17 @@ def test_skill_gains_stops_at_its_time_budget() -> None:
     sim = ClockSim(clock)
     offers = [Offer("Leader's Pride", 162), Offer("Moxie", 180), Offer("Triple 7s", 160), Offer("Speed Eater", 160)]
     state = turn_state(turn=73)
-    gains, errors = skill_gains(
-        offers, plan(skills_buy=(), skills_skip=()), state, CAT, sim, budget_s=90.0, clock=lambda: clock[0]
-    )
-    assert len(sim.asked) == 3 and len(gains) == 3  # asked at 0, 40, 80 s; not at 120
-    assert errors == {"Speed Eater": "time budget spent"}
+    gains, errors = skill_gains(offers, plan(skills_buy=(), skills_skip=()), state, CAT, sim, clock=lambda: clock[0])
+    # the default budget (45 s) plus one call's timeout (20 s) stays under the watchdog's 90 s: asked at 0 and 40 s
+    assert len(sim.asked) == 2 and len(gains) == 2
+    assert errors == {"Triple 7s": "time budget spent", "Speed Eater": "time budget spent"}
+
+
+def test_skill_gains_asks_only_about_skills_the_points_can_buy() -> None:
+    sim = ClockSim([0.0])
+    offers = [Offer("Leader's Pride", 162), Offer("Moxie", 180)]
+    gains, _ = skill_gains(offers, plan(skills_buy=(), skills_skip=()), turn_state(turn=73), CAT, sim, points=170)
+    assert set(gains) == {"Leader's Pride"}
 
 
 def test_skill_gains_without_a_state_asks_nothing() -> None:

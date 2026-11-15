@@ -116,7 +116,10 @@ class SkillGainSim:
             return None
         uma = bucket(uma)
         key = (course_id, uma.key(), skill_id, self.nsamples)
-        con = self._db()
+        try:
+            con = self._db()
+        except sqlite3.Error:  # a broken or locked cache file: simulate without it (final review, M5)
+            return self._simulate(course_id, uma, skill_id)
         try:
             row = con.execute(
                 "SELECT mean FROM gains WHERE course_id=? AND uma_key=? AND skill_id=? AND nsamples=?", key
@@ -128,6 +131,8 @@ class SkillGainSim:
                 con.execute("INSERT OR REPLACE INTO gains VALUES (?, ?, ?, ?, ?)", (*key, mean))
                 con.commit()
             return mean
+        except sqlite3.Error:
+            return self._simulate(course_id, uma, skill_id)
         finally:
             con.close()
 
@@ -141,7 +146,7 @@ class SkillGainSim:
         return con
 
     def _simulate(self, course_id: int, uma: SimUma, skill_id: int) -> float | None:
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             horse = Path(tmp) / "uma.json"
             horse.write_text(json.dumps(uma.to_json()), encoding="utf-8")
             argv = [
@@ -164,7 +169,7 @@ class SkillGainSim:
             except subprocess.TimeoutExpired:
                 self.last_error = f"timeout after {self.timeout_s:g} s"
                 return None
-            except (OSError, subprocess.CalledProcessError) as e:
+            except (OSError, ValueError, subprocess.CalledProcessError) as e:  # ValueError: undecodable output
                 self.last_error = f"simulator failed: {e}"
                 return None
         m = _MEAN.search(out)
@@ -175,6 +180,14 @@ class SkillGainSim:
 
     def _run(self, argv: list[str]) -> str:
         done = subprocess.run(
-            argv, cwd=self.root, capture_output=True, text=True, encoding="utf-8", timeout=self.timeout_s, check=True
+            argv,
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=self.timeout_s,
+            check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),  # no console window over the game (notify.py)
         )
         return done.stdout

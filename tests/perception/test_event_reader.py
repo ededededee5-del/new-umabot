@@ -270,10 +270,20 @@ def test_branch_groups_share_their_chance() -> None:
     assert [(e.key, e.amount, e.chance) for e in c.effects] == [("energy", -5, 0.5), ("energy", -20, 0.5)]
 
 
-@pytest.mark.parametrize("header", ["Branch l", "Branch I", "Branch1"])
+@pytest.mark.parametrize("header", ["Branch l", "Branch I", "Branch|"])
 def test_branch_header_ocr_variants(header: str) -> None:
-    c = _choice(1, "x", [(header, 0.99), ("Energy -5", 0.99)], last_y=800)
-    assert c.parsed and c.effects[0].chance == 1.0  # a lone branch is certain
+    lines = [(header, 0.99), ("Energy -5", 0.99), ("Branch2", 0.99), ("Energy -20", 0.99)]
+    c = _choice(1, "x", lines, last_y=800)
+    assert c.parsed and [e.chance for e in c.effects] == [0.5, 0.5]
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [("Branch 1",), ("Branch 1", "Branch 3"), ("Branch 2", "Branch 1")],  # a lone one: the rest cut off; out of order
+)
+def test_branch_headers_must_be_numbered_one_to_n(headers: tuple[str, ...]) -> None:
+    lines = [x for h in headers for x in ((h, 0.99), ("Energy -5", 0.99))]
+    assert not _choice(2, "x", lines, last_y=800).parsed
 
 
 def test_a_branch_cut_by_the_panel_bottom_is_unparsed() -> None:
@@ -303,6 +313,14 @@ def test_an_ocr_slip_in_a_shared_line_still_matches() -> None:
 def test_a_line_only_one_choice_has_stays_unknown() -> None:
     assert shared_unknown([SHARED, [SHARED[0]]]) == {1}  # choice 2's line is in choice 1; not the other way round
     assert shared_unknown([["Get Practice Poor status"], []]) == set()
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [("All stats +10", "All stats +20"), ("Maximum Energy +4", "Maximum Energy +8"), ("Stamina +10", "Stamina +20")],
+)
+def test_lines_that_differ_in_a_number_are_not_shared(a: str, b: str) -> None:  # final review, critical
+    assert shared_unknown([[a], [b]]) == set()
 
 
 def test_a_random_line_is_never_neutral() -> None:

@@ -35,6 +35,9 @@ SKILL_RULE = "GC-SKILL-01"
 # weight: a white's ~0.4-0.6 adds 25-35 to its ~240, so the rating still leads; tuned in M6.
 GAIN_RATING = 60.0
 SIM_COURSES = ROOT / "config" / "sim_courses.yaml"
+# Seconds of simulating per shop visit. Checked before each call, so one more call (its 20 s timeout) can follow:
+# 45 + 20 stays well under the watchdog's hang_s (90 s) with nothing beating in between (final review, M5).
+SIM_BUDGET_S = 45.0
 
 Item = tuple[float, int, "Offer"]  # (value, on-screen order, offer)
 
@@ -154,12 +157,13 @@ def skill_gains(
     state: TurnState | None,
     cat: Catalogue,
     sim: GainSim,
-    budget_s: float = 90.0,
+    budget_s: float = SIM_BUDGET_S,
     clock: Callable[[], float] = time.monotonic,
+    points: int | None = None,
 ) -> tuple[dict[str, float], dict[str, str]]:
     """({name: mean バ身 gain}, {name: why there is none}) for the offers, on the plan's course with the trainee's
-    current stats. Stops asking once `budget_s` is spent (about 4 s a skill uncached). Without a turn read or a course,
-    nothing is asked: the shop then values by rating alone."""
+    current stats, for the offers `points` can buy. Stops asking once `budget_s` is spent (about 4 s a skill
+    uncached). Without a turn read or a course, nothing is asked: the shop then values by rating alone."""
     course = sim_course(plan)
     if state is None or course is None:
         return {}, {}
@@ -182,6 +186,8 @@ def skill_gains(
         info = cat.buyable(offer.name)
         if info is None or info.negative or offer.name in plan.skills_skip or not sim.known(info.id):
             continue
+        if points is not None and offer.cost > points:
+            continue  # the points can't buy it: not worth a simulation
         if clock() - start >= budget_s:
             errors[offer.name] = "time budget spent"
             continue

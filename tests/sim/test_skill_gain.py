@@ -91,3 +91,48 @@ def test_the_uma_file_format() -> None:
 def test_the_real_tool_gives_a_number(tmp_path: Path) -> None:
     g = SkillGainSim(cache=tmp_path / "gain.sqlite", nsamples=50).gain(10606, UMA, KNOWN)
     assert isinstance(g, float) and g > 0
+
+
+# --- final review fixes ----------------------------------------------------------------------------------------------
+
+MEAN = "mean:\t{}\n"
+
+
+def test_a_broken_cache_still_simulates(tmp_path: Path) -> None:
+    s = SkillGainSim(cache=tmp_path, runner=FakeRunner(MEAN.format(0.84)))  # a folder: sqlite can't open it
+    assert s.gain(10606, UMA, KNOWN) == 0.84
+
+
+def test_undecodable_output_is_no_gain(tmp_path: Path) -> None:
+    s = sim(tmp_path, FakeRunner(UnicodeDecodeError("utf-8", bytes([255]), 0, 1, "invalid start byte")))
+    assert s.gain(10606, UMA, KNOWN) is None and s.last_error
+
+
+def test_a_temp_folder_cleanup_error_is_ignored(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Windows: an antivirus scan can hold the temp uma file; its cleanup must not raise into the skill shop
+    import tempfile
+
+    real = tempfile.TemporaryDirectory
+    kwargs: list[dict[str, object]] = []
+
+    def recording(*a: object, **kw: object) -> tempfile.TemporaryDirectory[str]:
+        kwargs.append(kw)
+        return real(*a, **kw)  # type: ignore[call-overload,no-any-return]
+
+    monkeypatch.setattr(tempfile, "TemporaryDirectory", recording)
+    assert sim(tmp_path, FakeRunner(MEAN.format(0.3))).gain(10606, UMA, KNOWN) == 0.3
+    assert kwargs == [{"ignore_cleanup_errors": True}]
+
+
+def test_node_runs_without_a_console_window_and_decodes_leniently(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: dict[str, object] = {}
+
+    def run(argv: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
+        seen.update(kw)
+        return subprocess.CompletedProcess(argv, 0, MEAN.format(0.1), "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    assert SkillGainSim(cache=tmp_path / "g.sqlite").gain(10606, UMA, KNOWN) == 0.1
+    assert seen["creationflags"] == subprocess.CREATE_NO_WINDOW and seen["errors"] == "replace"
