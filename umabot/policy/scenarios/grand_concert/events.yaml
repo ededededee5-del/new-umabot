@@ -1,6 +1,71 @@
 # Grand Concert event overrides (playbook GC-EVENT-*): a choice fixed by rule, matched by event title or choice label
-# (rapidfuzz ratio >= 90). M4.3 adds the rest; M4.1 has the tutorial only.
+# (rapidfuzz ratio >= 90; titles compared without punctuation or symbols). The first override that holds wins.
+# Conditions (all optional): `choices` (how many on screen), `energy_max` (percent), `turn_min` / `turn_max`;
+# `enabled: false` keeps an override for comparison without using it.
 overrides:
   - label: "No, I think I'm okay."  # the scenario tutorial asks whether to hear the rules again: no
     choice: 2
     rule: GC-EVENT-07
+
+  # The owner's old UmaBot's fixed answers: C:/Users/edede/uma_ref/own/umabot @ 68f5fb9,
+  # uma_bot/game/decide/events.py `choose_event` (lines 66-110) and uma_bot/game/knowledge.py (NEW_YEAR_ENERGY_MAX,
+  # ACUPUNCTURIST, ACUPUNCTURIST_LATE_TURN, LIGHT_HELLO_OUTINGS_EVENT). Titles are the Global ones in data/events.json.
+
+  # New Year: energy unless it's nearly full, then the stats; never the bottom skill points (old 11_video_rules A7).
+  # Resolutions (Classic, Jan): stats +25 / energy +20 / SP +20. Shrine Visit (Senior, Jan): energy +30 / all +5 / SP +35.
+  - title: "New Year's Resolutions"
+    choices: 3
+    energy_max: 80  # old NEW_YEAR_ENERGY_MAX: above this the energy would be wasted
+    choice: 2
+    rule: M4-EVENT-NEW-YEAR
+  - title: "New Year's Resolutions"
+    choices: 3
+    choice: 1
+    rule: M4-EVENT-NEW-YEAR
+  - title: "New Year's Shrine Visit"
+    choices: 3
+    energy_max: 80
+    choice: 1
+    rule: M4-EVENT-NEW-YEAR
+  - title: "New Year's Shrine Visit"
+    choices: 3
+    choice: 2
+    rule: M4-EVENT-NEW-YEAR
+
+  # Infirmary events (old 11_video_rules A7): "Get Well Soon!" 2nd option has a chance of Practice Perfect.
+  - title: "Get Well Soon!"
+    choices: 2
+    choice: 2
+    rule: M4-EVENT-INFIRMARY
+  - title: "Don't Overdo It!"
+    choices: 2
+    choice: 1
+    rule: M4-EVENT-INFIRMARY
+
+  # Community advice (old `skip_extra_training`, off by default in the old bot and in its Grand Concert tuning):
+  # take the break and keep the energy. The panel's value decides while this is off.
+  - title: "Extra Training"
+    choices: 2
+    choice: 2
+    rule: M4-EVENT-EXTRA-TRAINING
+    enabled: false
+
+  # Light Hello's "Embrace Those Emotions!": A keeps her five outings, B closes them for good.
+  - title: "Embrace Those Emotions!"
+    choices: 2
+    choice: 1
+    rule: M4-EVENT-LIGHT-HELLO
+
+  # The Acupuncturist (on-screen order: stats, recovery, energy, charm, decline): Charm early in a run; the recovery
+  # skills (about 320 SP) once they can be used, from turn 49 (old ACUPUNCTURIST_LATE_TURN). The game then asks
+  # "reconsider?": the menu step accepts (umabot/policy/events/menu.py).
+  - title: "Just an Acupuncturist, No Worries!"
+    choices: 5
+    turn_max: 48
+    choice: 4
+    rule: M4-EVENT-ACUPUNCTURIST
+  - title: "Just an Acupuncturist, No Worries!"
+    choices: 5
+    turn_min: 49
+    choice: 2
+    rule: M4-EVENT-ACUPUNCTURIST

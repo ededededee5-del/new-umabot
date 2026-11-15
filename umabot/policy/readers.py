@@ -30,7 +30,7 @@ from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.career_rank import read_career_rank
 from umabot.perception.readers.concert import read_concert_result
-from umabot.perception.readers.event import read_choice_labels, read_event, read_skip_quick
+from umabot.perception.readers.event import read_choice_labels, read_event, read_skip_quick, read_title
 from umabot.perception.readers.goal import parse_goal
 from umabot.perception.readers.lessons import read_lesson_confirm, read_lessons
 from umabot.perception.readers.race_list import read_banner_name, read_race_list
@@ -75,6 +75,9 @@ class CareerReaders:
     # M4.3: the skill list (points, rows in view, scroll ends, Confirm lit) and its "Learn the above skills?" confirm
     skill_list: Callable[[Frame], SkillListRead] = field(default_factory=lambda: not_built("skill_list"))
     skill_confirm: Callable[[Frame], SkillConfirmRead] = field(default_factory=lambda: not_built("skill_confirm"))
+    # the event's title alone (the banner): with `choice_labels`, what the overrides and the events database need when
+    # the Effects panel can't be read
+    event_title: Callable[[Frame], str] = field(default_factory=lambda: not_built("event_title"))
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
@@ -150,6 +153,9 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
     def skill_confirm(frame: Frame) -> SkillConfirmRead:
         return read_skill_confirm(frame, ocr, lib)
 
+    def event_title(frame: Frame) -> str:
+        return read_title(frame, ocr, lib)
+
     return CareerReaders(
         turn_state=turn_state,
         facility=facility,
@@ -166,4 +172,5 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         lesson_confirm=lesson_confirm,
         skill_list=skill_list,
         skill_confirm=skill_confirm,
+        event_title=event_title,
     )

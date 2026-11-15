@@ -16,6 +16,7 @@ from umabot.policy.scenarios.grand_concert.config import GCConfig
 from umabot.policy.scenarios.grand_concert.facts import GCFacts, load_facts
 from umabot.policy.scenarios.grand_concert.state import GCState
 from umabot.policy.types import ActionKind, Candidate, Removed, TurnDecision
+from umabot.policy.value.old_bot import FINALE_FROM, failure_cutoff, rainbow_cards, rest_points
 
 __all__ = ["GCConfig", "GCState", "GrandConcert"]
 
@@ -27,6 +28,7 @@ REST_FLOOR_RULE = "M4-REST-FLOOR"
 PRE_CAMP_REST_RULE = "M4-PRE-CAMP-REST"
 PRE_CAMP_MOOD_RULE = "M4-PRE-CAMP-MOOD"
 PRE_GOAL_MOOD_RULE = "M4-PRE-GOAL-MOOD"
+FAIL_CUTOFF_RULE = "M4-FAIL-CUTOFF"  # old score_training: over the failure cutoff (value/old_bot.py failure_cutoff)
 
 
 def _gate(kind: ActionKind, rule: str) -> TurnDecision:
@@ -95,7 +97,8 @@ class GrandConcert:
             return _gate("rest_recreation", "GC-ENERGY-04") if st.camp else _gate("recreation", "GC-ENERGY-06")
         # old home.py: `t in PRE_SUMMER_TURNS`: rest below pre_summer_energy, then lift the mood (pre_summer_mood)
         if self._camp_next(turn) and not st.camp:
-            if state.energy < g.pre_camp_energy_min:
+            ob = self.cfg.scorer.old_bot  # old Grand Concert tuning: pre_summer_energy 57 (default 70)
+            if state.energy < (ob.pre_summer_energy if ob.enabled else g.pre_camp_energy_min):
                 return _gate("rest", PRE_CAMP_REST_RULE)
             if state.mood <= g.pre_camp_mood_max:
                 return _gate("recreation", PRE_CAMP_MOOD_RULE)
@@ -113,6 +116,11 @@ class GrandConcert:
         gain = sum(v for k, v in read.gains.items() if k != "sp")
         if read.failure >= g.failure_max or gain < g.failure_ratio * read.failure:
             return Removed(key=c.key, rule="GC-TRAIN-10", why=f"failure {read.failure}% against {gain} stat gain")
+        ob = self.cfg.scorer.old_bot
+        if ob.enabled:
+            cut = failure_cutoff(st.turn, rainbow_cards(read), ob)
+            if read.failure > cut:
+                return Removed(key=c.key, rule=FAIL_CUTOFF_RULE, why=f"failure {read.failure}% over the {cut}% cutoff")
         if read.facility == "power" and len(read.performance_gain) < 2:
             return Removed(key=c.key, rule="GC-TRAIN-09", why="power without a rainbow (under 2 performance types)")
         return None
@@ -136,6 +144,15 @@ class GrandConcert:
         g = self.cfg.gates
         return state.turn in g.camp_prep_turns and state.energy < g.camp_energy_min
 
+    def rest_value(self, state: TurnState, st: ScenarioState) -> float | None:
+        """Old UmaBot `_rest_beats_training` (decide/home.py, 68f5fb9): a Rest's expected value, never in camp (its
+        Rest is Rest & Recreation), the finale (energy has nothing left to be saved for) or the turn before a
+        guaranteed energy event."""
+        ob = self.cfg.scorer.old_bot
+        if not ob.enabled or st.camp or st.turn >= FINALE_FROM or st.turn + 1 in self.cfg.gates.energy_event_turns:
+            return None
+        return rest_points(state.energy, ob) * ob.points_to_rating
+
     def event_weights(self) -> EventWeights:
         e, sc = self.cfg.events, self.cfg.scorer
         return EventWeights(
@@ -145,6 +162,9 @@ class GrandConcert:
             hint_value=e.hint_value,
             sp_rating=sc.sp_rating,
             halve_above=sc.halve_above,
+            bond_value=e.bond_value,
+            low_energy_below=e.low_energy_below,
+            low_energy_mult=e.low_energy_mult,
         )
 
     def event_overrides(self) -> tuple[EventOverride, ...]:

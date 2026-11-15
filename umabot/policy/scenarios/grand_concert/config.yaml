@@ -24,6 +24,43 @@ scorer:
     stat_turns: 20          # turns; the Speed/Power window and ramp length
     stat_margin: 1.05       # margin above the Speed/Power table
     escalate: 5.0           # weight x (1 + this x the share of the floor still missing); 3 lost to Wit live 11-08
+  old_bot:            # the old UmaBot's training terms the rating model lacks (value/old_bot.py). Source: uma_ref/own/
+                      # umabot @ 68f5fb9: GC = data/rank_weights_grand_concert.json (sim tuning 2026-11-08/10, the
+                      # weights it played Grand Concert 'rank' careers with), WB = uma_bot/game/rules_base.py WEIGHTS.
+                      # Old values in old score units (stat points); `enabled: false` turns every term off to compare.
+    enabled: true
+    points_to_rating: 4.0     # rating points per old score point (WB rating_scale 0.25: "a stat point is worth about 4")
+    need_weight: 1.0028       # GC; per stat point while below the trainee's target
+    overflow_weight: 0.1424   # GC; per stat point past the target (diminishing returns)
+    stat_weight: {speed: 1.5371, stamina: 0.9277, power: 2.0048, guts: 0.1513, wit: 1.486}  # GC
+    wit_soft_cap: 765         # GC; Wit's target never above this (WB: returns fall off past ~600)
+    untargeted_weight: 0.4715 # GC; per point of a stat without a target
+    rank_from_turn: 48        # WB; target value only up to here ("rating from turn 1 failed the Classic goals")
+    rank_full_turn: 72        # WB; rating value only from here, blended in between
+    finale_stat_reserve: 45   # WB; stat points kept under the cap for the three finale races (15 each) before turn 73
+    bond_weight: 6.7505       # GC; per support card whose bond is under bond_cap, times the phase factor
+    bond_cap: 82              # GC; bond bar percent; above it a card no longer needs friendship
+    early_turns: 17           # GC; the bond weight fades linearly to bond_late_factor by this turn
+    bond_late_factor: 0.2573  # GC
+    hint_weight: 5.2268       # GC; per support card showing a skill hint
+    train_energy_weight: 1.065  # GC; per energy point a facility costs (-) or gives (+, Wit), times the urgency
+    facility_energy:          # energy change per facility level 1-5 (old data/scenarios.json, Grand Concert, GameTora)
+      speed: [-19, -20, -21, -23, -25]
+      stamina: [-20, -21, -22, -24, -26]
+      power: [-20, -21, -22, -24, -26]
+      guts: [-20, -21, -22, -24, -26]
+      wit: [5, 5, 5, 5, 5]
+    low_energy_failure_mult: 3.4682  # GC; the failure cost times this below low_energy_below
+    low_energy_below: 40      # percent energy; old plan.rest_energy 30 + 10
+    failure_cutoff: 7         # GC; percent; no training above this ...
+    failure_cutoff_exceptional: 20  # WB; ... except up to this with exceptional_friendship friendship cards
+    exceptional_friendship: 2       # WB
+    failure_cutoff_finale: 20       # WB; turns 73-78
+    hard_failure_cap: 20      # WB HARD_FAILURE_CAP: never above this, whatever a weight says
+    rest_energy_value: 0.25   # WB; per energy point a Rest gives (the part under 100), times its urgency
+    rest_mood_weight: 3.4781  # GC event_mood_weight: the 3% Night Owl roll's mood step
+    rest_odds: [[25, 70, 0], [62, 50, 0], [10, 30, 0], [3, 30, -1]]  # old knowledge.REST_ODDS: % / energy / mood
+    pre_summer_energy: 57     # GC; percent; the turn before camp rests below this (replaces gates.pre_camp_energy_min)
 gates:
   failure_max: 40            # percent; GC-TRAIN-10 removes a training at or above this
   failure_ratio: 2.0         # GC-TRAIN-10 removes a training whose stat gains sum to less than ratio x failure percent
@@ -46,3 +83,8 @@ events:
   mood_value: 40.0    # rating points per mood step
   token_value: 1.0    # rating points per token (M4.2 shadow prices replace it)
   hint_value: 15.0    # rating points per skill hint level
+  # from the owner's old UmaBot (uma_bot/game/rules_base.py WEIGHTS, decide/events.py score_effects, commit 68f5fb9);
+  # old score units x 4 rating points (old rating_scale 0.25: "a mid-range stat point is worth about 4")
+  bond_value: 1.2       # rating points per bond point (old event_bond_weight 0.3)
+  low_energy_below: 50  # percent; below this an energy gain counts low_energy_mult times (old `e < 50`)
+  low_energy_mult: 1.5  # old event_low_energy_mult

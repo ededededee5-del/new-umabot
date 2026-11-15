@@ -23,6 +23,14 @@ def test_curly_apostrophe_and_ocr_bar() -> None:
     assert menu_choice(("No, I think |'m okay.", "Yes")) == (1, "menu_exit")
 
 
+def test_acupuncturist_reconsider_is_accepted() -> None:
+    # old UmaBot (decide/events.py): the game asks again after a pick; accept, or it comes back forever
+    labels = ("Let's reconsider...", "Sure, go ahead!")
+    assert menu_choice(labels, title="Just an Acupuncturist, No Worries!") == (2, "menu_reconsider")
+    assert menu_choice(labels, title="Some Other Event") is None
+    assert menu_choice(labels) is None
+
+
 def test_an_ordinary_event_is_not_a_menu() -> None:
     assert menu_choice(("A filling soup that can be made in a jiffy!", "A slow-cooked stew!")) is None
     assert menu_choice(()) is None

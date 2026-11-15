@@ -25,15 +25,24 @@ EXIT_PHRASES = (
 # "Are you sure?" after leaving: the answer that agrees. The idea (not code) is uma-auto-plus's tutorialTwoOptionChoice
 # (GPL-3.0, ideas only): a two-option tutorial whose first option starts with "yep" takes it.
 CONFIRM_PHRASES = ("yep",)
+# The Acupuncturist asks "reconsider?" after a pick: the choice without "reconsider" accepts it, or the question comes
+# back forever. From the old UmaBot (uma_bot/game/decide/events.py `choose_event`, after Umaplay's 'reconsider'
+# loop), which asked it only inside that event.
+RECONSIDER = "reconsider"
+RECONSIDER_EVENT = ("acupuncturist", "no worries")  # words of the event's title
 
 
 def _norm(label: str) -> str:
     return label.lower().replace("\u2019", "'").replace("|", "i").strip()
 
 
-def menu_choice(labels: tuple[str, ...]) -> tuple[int, str] | None:
+def menu_choice(labels: tuple[str, ...], title: str = "") -> tuple[int, str] | None:
     """(1-based choice, rule) when a label leaves or confirms leaving a menu; None when none does."""
     norm = [_norm(lab) for lab in labels]
+    if all(w in _norm(title) for w in RECONSIDER_EVENT) and any(RECONSIDER in lab for lab in norm):
+        for i, lab in enumerate(norm, 1):
+            if RECONSIDER not in lab:
+                return i, "menu_reconsider"
     for i, lab in enumerate(norm, 1):
         if any(lab.startswith(p) for p in CONFIRM_PHRASES):
             return i, "menu_confirm"

@@ -92,7 +92,7 @@ def test_concert_in_mismatch_is_unsure() -> None:  # Review Focus 5 sibling: tur
 
 
 def test_failure_gate() -> None:
-    gc, st = GrandConcert(), gstate(30)
+    gc, st = GrandConcert(cfg=GCConfig.load().with_old_bot(False)), gstate(30)  # the old 7% cutoff: test_old_bot_terms
     removed = gc.train_filter(cand("wit"), read("wit", gains_sum=10, failure=6), st)
     assert removed is not None and removed.rule == "GC-TRAIN-10"
     removed = gc.train_filter(cand("speed"), read("speed", gains_sum=30, failure=40), st)

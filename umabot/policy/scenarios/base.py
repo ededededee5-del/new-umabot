@@ -12,6 +12,7 @@ from umabot.policy.events.chooser import EventOverride, EventWeights
 from umabot.policy.memory import CareerMemory
 from umabot.policy.types import Candidate, Removed, TurnDecision
 from umabot.policy.value.goal_ready import GoalReadyWeights
+from umabot.policy.value.old_bot import OldBotWeights
 
 
 class ScenarioState(BaseModel):
@@ -42,6 +43,9 @@ class ScorerWeights(Protocol):
 
     @property
     def goal_ready(self) -> GoalReadyWeights: ...  # the goal-ready training floors
+
+    @property
+    def old_bot(self) -> OldBotWeights: ...  # the old UmaBot's training terms (value/old_bot.py)
 
 
 class RaceWeights(Protocol):
@@ -84,6 +88,11 @@ class ScenarioPolicy(Protocol):
 
     def camp_prep(self, state: TurnState, st: ScenarioState) -> bool:
         """The turn is a camp-preparation turn and the energy is below what camp needs (GC-ENERGY-03)."""
+        ...
+
+    def rest_value(self, state: TurnState, st: ScenarioState) -> float | None:
+        """A Rest's expected value this turn in rating points, to weigh against the best training; None when Rest
+        isn't weighed this turn."""
         ...
 
     def event_weights(self) -> EventWeights:

@@ -14,6 +14,7 @@ from umabot.core.state import STATS, FacilityRead
 from umabot.policy.memory import CareerMemory
 from umabot.policy.planner.turn import TurnDecider
 from umabot.policy.scenarios.grand_concert import GrandConcert
+from umabot.policy.scenarios.grand_concert.config import GCConfig
 from umabot.policy.trainees.goals import GoalRace, goal_races, goal_turn, load_race_distances, parse_goal
 from umabot.policy.trainees.plan import find_plan, load_plans
 from umabot.policy.value.goal_ready import (
@@ -25,7 +26,8 @@ from umabot.policy.value.goal_ready import (
 )
 from umabot.policy.value.rating import RatingTables
 
-GC = GrandConcert()
+# the goal-ready push on the rating model alone (with the old-bot terms: test_old_bot_terms.py)
+GC = GrandConcert(cfg=GCConfig.load().with_old_bot(False))
 W = GC.scorer.goal_ready
 RATING = RatingTables.load()
 MEM = CareerMemory(career_id="c1", trainee="t", scenario="grand_concert")

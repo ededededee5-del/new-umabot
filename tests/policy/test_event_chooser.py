@@ -5,6 +5,7 @@ from __future__ import annotations
 from tests.policy.states import turn_state
 from umabot.core.state import STATS, Effect, EventChoice, EventRead, Mood
 from umabot.policy.events.chooser import EventChooser, EventOverride, EventWeights
+from umabot.policy.events.database import EventDatabase
 from umabot.policy.scenarios import load_scenario
 from umabot.policy.value.rating import RatingTables
 
@@ -114,3 +115,105 @@ def test_the_grand_concert_plugin_supplies_the_tutorial_override() -> None:
     e = ev(choice(1, label="Yes, I'd like to know more."), choice(2, label="No, I think I'm okay."), title="Tutorial")
     pick = c.choose(e, STATE)
     assert (pick.index, pick.layer, pick.rules) == (2, "override", ("GC-EVENT-07",))
+
+
+def test_bond_counts_at_its_weight_and_energy_more_when_low() -> None:
+    w = WEIGHTS.model_copy(update={"bond_value": 1.2, "low_energy_below": 50, "low_energy_mult": 1.5})
+    e = ev(choice(1, Effect(kind="bond", key="Riko", amount=5)), choice(2, energy(10)))
+    low = EventChooser(RATING, w, ()).choose(e, turn_state(turn=8, energy=49))
+    high = EventChooser(RATING, w, ()).choose(e, turn_state(turn=8, energy=50))
+    assert low.values == (6.0, 60.0)  # 5 bond x 1.2; 10 energy x 4.0 x 1.5
+    assert high.values == (6.0, 40.0)
+
+
+# --- the old UmaBot's fixed answers (uma_bot/game/decide/events.py @ 68f5fb9), ported as conditional overrides ------
+
+
+def gc_chooser(**kw: object) -> EventChooser:
+    gc = load_scenario("grand_concert")
+    return EventChooser(RATING, gc.event_weights(), gc.event_overrides(), **kw)  # type: ignore[arg-type]
+
+
+def bare(title: str, n: int) -> EventRead:
+    """What the flow builds when the panel can't be read: the title and the rows, no effects."""
+    return ev(*(choice(i, parsed=False) for i in range(1, n + 1)), title=title)
+
+
+def test_new_year_resolutions_takes_energy_unless_nearly_full() -> None:
+    e = bare("New Year's Resolutions", 3)
+    low = gc_chooser().choose(e, turn_state(turn=25, energy=80))
+    high = gc_chooser().choose(e, turn_state(turn=25, energy=81))
+    assert (low.index, low.layer, low.rules) == (2, "override", ("M4-EVENT-NEW-YEAR",))
+    assert (high.index, high.layer) == (1, "override")  # the stats, never the skill points
+
+
+def test_new_year_shrine_visit_has_energy_on_top() -> None:
+    e = bare("New Year's Shrine Visit", 3)
+    assert gc_chooser().choose(e, turn_state(turn=49, energy=50)).index == 1
+    assert gc_chooser().choose(e, turn_state(turn=49, energy=95)).index == 2
+
+
+def test_new_year_without_a_state_takes_the_stats() -> None:
+    # the old bot's `energy is not None and energy <= NEW_YEAR_ENERGY_MAX`: unread energy takes the stats option
+    assert gc_chooser().choose(bare("New Year's Shrine Visit", 3), None).index == 2
+
+
+def test_infirmary_events() -> None:
+    assert gc_chooser().choose(bare("Get Well Soon!", 2), STATE).index == 2  # a chance of Practice Perfect
+    assert gc_chooser().choose(bare("Don't Overdo It!", 2), STATE).index == 1
+
+
+def test_light_hello_keeps_her_outings() -> None:
+    pick = gc_chooser().choose(bare("Embrace Those Emotions!", 2), STATE)
+    assert (pick.index, pick.layer, pick.rules) == (1, "override", ("M4-EVENT-LIGHT-HELLO",))
+
+
+def test_acupuncturist_charm_early_recovery_late() -> None:
+    e = bare("Just an Acupuncturist, No Worries!", 5)  # the title's star is not read
+    assert gc_chooser().choose(e, turn_state(turn=48)).index == 4
+    assert gc_chooser().choose(e, turn_state(turn=49)).index == 2
+
+
+def test_extra_training_override_is_off_like_the_old_default() -> None:
+    gc = load_scenario("grand_concert")
+    (o,) = [o for o in gc.event_overrides() if o.title == "Extra Training"]
+    assert not o.enabled  # old skip_extra_training defaulted to False
+    e = ev(choice(1, energy(-5), stat("speed", 5)), choice(2, energy(5)), title="Extra Training")
+    assert gc_chooser().choose(e, STATE).layer == "value"
+
+
+def test_override_needs_the_choice_count() -> None:
+    assert gc_chooser().choose(bare("Get Well Soon!", 3), STATE).layer == "default"
+
+
+# --- the events database fills a choice the panel couldn't read ------------------------------------------------------
+
+MARUZENSKY = ("[Hot☆Summer Night] Maruzensky", "Maruzensky")
+
+
+def test_database_scores_an_unread_panel() -> None:
+    db = EventDatabase.load()
+    e = bare("Let's Cook!", 2)  # Maruzensky: speed +20 | energy +10, guts +10
+    pick = gc_chooser(database=db, trainee=MARUZENSKY).choose(e, turn_state(turn=8, energy=40))
+    assert pick.layer == "value" and pick.rules == ("EVENT-DATABASE",)
+    assert pick.index == 2  # 10 energy at energy 40 and guts +10 beat speed +20 at 100
+    assert pick.source == "Let's Cook! (Maruzensky)"
+
+
+def test_database_fills_only_the_unparsed_choices() -> None:
+    db = EventDatabase.load()
+    e = ev(choice(1, stat("speed", 99)), choice(2, parsed=False), title="Let's Cook!")
+    pick = gc_chooser(database=db, trainee=MARUZENSKY).choose(e, turn_state(turn=8, energy=40))
+    assert pick.index == 1  # the panel's +99 speed is what the screen says, not the database's +20
+
+
+def test_database_miss_is_still_the_default() -> None:
+    db = EventDatabase.load()
+    pick = gc_chooser(database=db, trainee=MARUZENSKY).choose(bare("No Such Event Here", 2), STATE)
+    assert pick.layer == "default"
+
+
+def test_database_refuses_another_trainees_event() -> None:
+    db = EventDatabase.load()
+    kitasan = ("[Gilded Shrine to Glory] Kitasan Black", "Kitasan Black")
+    assert gc_chooser(database=db, trainee=kitasan).choose(bare("Let's Cook!", 2), STATE).layer == "default"
