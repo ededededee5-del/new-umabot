@@ -69,7 +69,7 @@ extend-exclude = [
     "umabot/runner.py", "umabot/actor.py", "umabot/config.py", "umabot/__main__.py", "umabot/__init__.py",
     "tests/app", "tests/platform", "tests/safety", "tests/screens", "tests/vision", "tests/tools",
     "tests/test_config.py", "tests/test_runner.py", "tests/test_guard_hook.py", "tools/export_roster.py",
-    "tools/merge_roster.py", "tools/spikes", ".claude", "docs", "*.md",
+    "tools/merge_roster.py", "tools/spikes", "tools/sim/uma-skill-tools", ".claude", "docs", "*.md",
 ]
 
 [tool.ruff.lint]

@@ -15,3 +15,4 @@ umabot/app/web/user/
 *.egg-info/
 datasets/
 plugins/umabot_input/target/
+tools/sim/uma-skill-tools/node_modules/

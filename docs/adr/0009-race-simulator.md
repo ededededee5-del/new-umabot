@@ -11,3 +11,6 @@
   own multi-runner estimate, designed in M9.
 - Consequences: Node.js becomes a dependency for skill valuation. If the owner reads the GPL differently, the fallback
   is hand-tuned skill weights from master.mdb data.
+
+- Amended 2026-11-15 (M5 Task 4): the copy in `tools/sim/uma-skill-tools/` comes from the reference folder after a
+  recorded harm review (owner, 2026-11-14), not a fresh fetch; see its UMABOT.md.
