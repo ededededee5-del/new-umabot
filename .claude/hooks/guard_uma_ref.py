@@ -110,6 +110,8 @@ def _runs_something(command: str) -> str | None:
 
 
 def verdict(command: str, reviewed: Path = REVIEWED) -> str | None:
+    # this guard's own file name ends in "uma_ref.py": running it (e.g. --record) is not running a downloaded bot
+    command = re.sub(r"guard_uma_ref\.py", "guard_hook.py", command, flags=re.IGNORECASE)
     if not UMA_REF.search(command):
         return None
     why = _runs_something(command)

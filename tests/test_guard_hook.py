@@ -90,6 +90,11 @@ def test_an_unreviewed_or_changed_repo_is_still_blocked(tmp_path: Path) -> None:
     assert guard.verdict(f"python {r}/A/other__bot/main.py", reviewed) is not None
 
 
+def test_recording_a_review_with_the_guard_itself_is_allowed() -> None:
+    cmd = "python -I .claude/hooks/guard_uma_ref.py --record C:/Users/edede/uma_ref/A/x --note checked"
+    assert guard.verdict(cmd) is None
+
+
 def test_running_output_files_does_not_count_as_a_change(tmp_path: Path) -> None:
     repo = _repo(tmp_path)
     reviewed = tmp_path / "reviewed.json"
