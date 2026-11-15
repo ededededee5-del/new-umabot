@@ -27,7 +27,11 @@ A dialog that is still there, unchanged, after its input gets `dialog_timeout_s`
 two taps) and read again on the frame the button is tapped on; still ticked or unreadable → cancel and pause (the
 owner's settings must not change). A dialog's `option` (Race Playback: Portrait) is selected the same way
 (`ensure_option`) and read again on that frame; unselected or unreadable → cancel and pause. The button is sent once,
-never re-sent. Any other dialog is cancelled and refused.
+never re-sent. Any other dialog is cancelled and refused. A commit dialog whose confirm `opens` another (the Grand
+Concert's Start opens Confirm Playback) arrives on that one, which is then this run's `opened`, for the policy to
+confirm in turn.
+An info dialog with `checkbox: untick` (the Epithet after a career) gets its box unticked and read again on a settled
+frame before its button is tapped; still ticked or unreadable → save the frame and pause, nothing else sent.
 A reward popup (TROPHY WON!) met while waiting gets its Close through `Actor.tap` with its reward row as the one area
 where a carat icon may show (umabot/navigation/dialogs.py, step 0).
 `back(label)`: Escape only; never while a confident career_turn or Home frame shows; at most twice until a known screen
@@ -73,7 +77,7 @@ from umabot.navigation.watch import (
     thumb,
 )
 from umabot.perception.classify.screens import Screen, ScreenGuess
-from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.match.templates import Match, TemplateLibrary
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.training import FACILITY_PTS
 from umabot.telemetry.anomaly import save_anomaly
@@ -323,16 +327,21 @@ class Navigator:
             raise self._fail("no_target", now, f"{spec.id}: no {spec.button} to confirm with")
         self._tap(ref_to_norm(*m.center), f"{spec.id}:{spec.button}", confirm=True)
         then = frozenset(spec.then)
+        follow = spec.opens  # the commit dialog this confirm opens over it (Grand Concert: Confirm Playback)
 
         def arrived(o: Observation) -> bool:
+            if follow is not None and o.dialog is not None and o.dialog.id == follow:
+                return True
             gone = o.dialog is None or o.dialog.id != spec.id
             return gone and (o.screen in then if then else o.dialog is None)
 
         def ours(o: Observation) -> bool:  # an info popup the confirm leads to (Skills Learned) is an arrival
-            return o.dialog is not None and o.dialog.kind == "info" and o.screen in then
+            if o.dialog is None:
+                return False
+            return o.dialog.id == follow or (o.dialog.kind == "info" and o.screen in then)
 
         try:
-            return self._wait(arrived, self.cfg.stuck_after_s, ours=ours)
+            out = self._wait(arrived, self.cfg.stuck_after_s, ours=ours)
         except _TimedOut as t:
             last = t.obs
             stuck = last is not None and last.dialog is not None and last.dialog.id == spec.id
@@ -341,6 +350,9 @@ class Navigator:
             ) from None
         finally:
             self.opened = None
+        if follow is not None and out.dialog is not None and out.dialog.id == follow:
+            self.opened = follow  # opened by this run's confirm: the policy confirms it next (or cancels it)
+        return out
 
     def _checkbox_pause(self, obs: Observation, what: str) -> NoReturn:
         """The owner's "Do not show again" setting must not change: cancel the dialog, save the frame, pause."""
@@ -535,10 +547,42 @@ class Navigator:
                 allowed = reward_area(obs.frame.image, spec, self.lib)
                 if allowed is None:
                     raise self._fail("no_target", obs, f"dialog {spec.id}: its reward row is not where it was")
+            if spec.checkbox == "untick":  # the Epithet dialog: its box unticked first, read again before the tap
+                ready = self._untick_before_tap(obs, spec, button)
+                if ready is None:
+                    return None  # it moved on after the box was unticked: the wait looks again
+                m, th = ready
             self.log(f"nav: interrupt {spec.id} ({spec.kind}): tap {button}")
             self._tap(ref_to_norm(*m.center), f"{spec.id}:{button}", carats_allowed_in=allowed)
         inputs[spec.id] = n + 1
         return _Sent(spec.id, th, self.clock())
+
+    def _untick_before_tap(self, obs: Observation, spec: DialogSpec, button: str) -> tuple[Match, np.ndarray] | None:
+        """An info dialog with "Do not show again" (Epithet): untick the box (`ensure_unticked`, at most two taps),
+        then read it again on a settled frame. Returns the button's match on that frame and its thumbnail, or None
+        when the dialog is gone by then. Still ticked or unreadable: save the frame and pause, sending nothing else
+        (no Escape: this dialog has no Cancel, and the owner's setting must not change)."""
+        try:
+            unticked = ensure_unticked(self.actor, self._settled_frame, self.lib, f"{spec.id}:checkbox")
+        except CaratBlocked:
+            self._carat(None)
+        if not unticked:
+            raise self._pause(
+                f"checkbox: 'Do not show again' still ticked or unreadable after 2 taps on {spec.id}", obs
+            )
+        f = self._settled_frame()
+        guess = self.perception.classify(f)
+        if guess.screen is Screen.CARAT_DIALOG:
+            self._carat(Observation(f, guess))
+        now = Observation(f, guess, self.perception.identify(f, guess))
+        if now.dialog is None or now.dialog.id != spec.id:
+            return None
+        if checkbox_ticked(f, self.lib) is not False:  # a late tap can tick it again after it read grey
+            raise self._pause(f"checkbox: 'Do not show again' ticked again (or unreadable) on {spec.id}", now)
+        m = self.lib.find(f.image, button)
+        if m is None:
+            raise self._fail("no_target", now, f"dialog {spec.id}: no {button} to tap after its box was unticked")
+        return m, self._thumb(f.image)
 
     # --- edges -------------------------------------------------------------------------------------------------------
 

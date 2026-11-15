@@ -456,3 +456,45 @@ def test_the_trophy_won_popup_is_a_popup_not_a_carat_dialog() -> None:
 def test_the_unlock_requirements_and_race_playback_dialogs() -> None:
     assert screen_of(dialog_fixture("unlock_requirements", "dev-m4a-1eeb44347a9b")) is Screen.POPUP
     assert screen_of(dialog_fixture("race_playback", "dev-m4a-3253e1c4aa5b")) is Screen.DIALOG
+
+
+# --- the Grand Concert finale (live 2026-11-14, dev-m4a) and the screens after Finish (dev-d) -------------------------
+
+
+def test_on_stage_needs_its_button() -> None:
+    img = fixture("on_stage", "dev-m4a-72d5744ea662")
+    img[560:680, 460:640] = 120  # the ON STAGE! lettering
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_the_grand_concert_live_is_known_by_its_photo_button() -> None:
+    img = fixture("grand_live", "dev-m4a-889a657982f6")  # the stage and a lyric line; no skip, no fast-forward
+    assert LIB.find(img, "concert_ff") is None and LIB.find(img, "race_photo") is None
+    img[995:1065, 790:870] = 0  # the Photo button
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_the_sparks_screen_needs_both_its_buttons() -> None:
+    img = fixture("sparks", "dev-d-2b9653a7a158")
+    no_reroll = img.copy()
+    no_reroll[955:1010, 330:520] = 255
+    assert screen_of(no_reroll) is Screen.UNKNOWN
+    no_confirm = img.copy()
+    no_confirm[965:1015, 620:750] = 120
+    assert screen_of(no_confirm) is Screen.UNKNOWN
+
+
+def test_the_keep_sparks_confirm_is_a_dialog_over_the_sparks() -> None:
+    assert screen_of(dialog_fixture("sparks_keep", "dev-d-8bfee3ed1309")) is Screen.DIALOG
+
+
+def test_a_rewards_page_is_a_result_once_its_next_shows() -> None:
+    assert screen_of(fixture("rewards", "dev-d-7fa15e4ec27d")) is Screen.REWARDS  # counters running: no Next
+    assert screen_of(fixture("result", "dev-d-f2b74a481daf")) is Screen.RESULT  # the same page with its Next
+    img = fixture("rewards", "dev-d-7fa15e4ec27d")
+    img[10:100, 340:760] = 200  # the REWARDS lettering
+    assert screen_of(img) is Screen.UNKNOWN
+
+
+def test_the_epithet_dialog_is_no_screen_of_its_own() -> None:  # the registry names it on an unknown frame
+    assert screen_of(dialog_fixture("epithet", "dev-d-57cb98bff1cf")) is Screen.UNKNOWN

@@ -16,8 +16,9 @@ from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
 from umabot.perception.readers.base import Unsure
 from umabot.policy.flows.base import Flow, FlowContext, first_present, pause
-from umabot.supervisor.bot import Confirm, Do, Step
+from umabot.supervisor.bot import Confirm, Do, Hold, Step
 
+LIVE_WAIT_S = 3.0  # the Grand Concert live: look again this often until its result shows
 CONCERT_START_EDGES = ("grand_concert_start", "concert_start")  # the finale's button first: it names itself
 NEXT_EDGES = ("result_next", "result_next_chibi")
 CONCERT_RULE = "GC-CONCERT-02"  # the lesson step first (M4.2), then Concert
@@ -25,7 +26,12 @@ LESSONS_BUTTON = "concert_lessons"  # "Lessons" on the concert screen (graph edg
 
 
 class ConcertFlow:
-    """`concert` -> start it; its confirm dialog -> Confirm; `concert_live` -> fast-forward to the result."""
+    """`concert` -> start it; its confirm dialog -> Confirm; `concert_live` -> fast-forward to the result.
+
+    The Grand Concert finale (live 2026-11-14, the owner's walk, dev-m4a 17:12-17:16): its Start opens Confirm
+    Playback (Confirm: the navigator selects Portrait first); `on_stage` -> ON STAGE! (never its Back, which returns to
+    the dialog); `grand_live` -> hold while the live plays (no skip, about two minutes); then GREAT SUCCESS -> result.
+    """
 
     def step(self, obs: Observation, fx: FlowContext) -> Step:
         if obs.dialog is not None:
@@ -33,6 +39,12 @@ class ConcertFlow:
         if obs.screen is Screen.CONCERT_LIVE:
             fx.scratch.concert = True
             return Do("concert_ff")
+        if obs.screen is Screen.ON_STAGE:
+            fx.scratch.concert = True
+            return Do("on_stage")
+        if obs.screen is Screen.GRAND_LIVE:
+            fx.scratch.concert = True
+            return Hold(LIVE_WAIT_S)
         return self._start(obs, fx)
 
     def _start(self, obs: Observation, fx: FlowContext) -> Step:

@@ -1401,3 +1401,181 @@ def test_a_carat_elsewhere_on_a_reward_popup_is_never_tapped(tmp_path: Path) -> 
     with pytest.raises(CaratPause):
         r.nav.observe()
     assert r.dev.clicks == [] and r.dev.keys == [("escape", "cancel carat")]
+
+
+# --- the Grand Concert finale and the end of the career (live 2026-11-14; dev-m4a, dev-d) -----------------------------
+
+
+@cache
+def epithet_ticked() -> np.ndarray:
+    """The Epithet frame with its "Do not show again" box ticked: the ticked Rest confirm's box pasted over it."""
+    img = image("dialogs/epithet/dev-d-57cb98bff1cf.png").copy()
+    lib = TemplateLibrary(TEMPLATES)
+    src = image("dialogs/rest_confirm/golden-b-f5af51ef2ada.png")
+    a, b = lib.find(src, "checkbox"), lib.find(img, "checkbox")
+    assert a is not None and b is not None
+    (ax, ay, w, h), (bx, by) = a.box, b.box[:2]
+    img[by : by + h, bx : bx + w] = src[ay : ay + h, ax : ax + w]
+    return img
+
+
+def finale_states() -> dict[str, np.ndarray | Sequence[np.ndarray]]:
+    return {
+        "concert": image("buttons/concert/golden-c-8303e288a55a.png"),  # the finale's concert screen
+        "cstart": image("dialogs/concert_start/dev-a-4904f274ba18.png"),
+        "cplay_l": image("dialogs/concert_playback/dev-m4a-34ce90a9f2c6.png"),  # Landscape selected, as it opened
+        "cplay_p": image("dialogs/concert_playback/dev-m4a-1dd386743fbe.png"),  # Portrait selected
+        "onstage": image("screens/on_stage/dev-m4a-72d5744ea662.png"),
+        "epithet": image("dialogs/epithet/dev-d-57cb98bff1cf.png"),  # "Do not show again" unticked (grey)
+        "epithet_t": epithet_ticked(),
+        "keep": image("dialogs/sparks_keep/dev-d-8bfee3ed1309.png"),
+        "summary": image("dialogs/career_summary/dev-d-6f4ea5823c07.png"),
+        "rank": image("screens/result/dev-d-db7e45f37c6a.png"),
+    }
+
+
+FINALE_SCREENS = {
+    "concert": Screen.CONCERT,
+    "cstart": Screen.DIALOG,
+    "cplay_l": Screen.DIALOG,
+    "cplay_p": Screen.DIALOG,
+    "onstage": Screen.ON_STAGE,
+    "keep": Screen.DIALOG,
+    "summary": Screen.POPUP,
+    "rank": Screen.RESULT,
+}
+FINALE_DIALOGS = {
+    "cstart": "concert_start",
+    "cplay_l": "concert_playback",
+    "cplay_p": "concert_playback",
+    "epithet": "epithet",
+    "epithet_t": "epithet",
+    "keep": "sparks_keep",
+    "summary": "career_summary",
+}
+
+
+def finale_rig(tmp_path: Path, start: str, moves: Mapping[tuple[str, str], str], **kw: object) -> Rig:
+    return rig(
+        tmp_path,
+        start,
+        moves,
+        screens=FINALE_SCREENS,
+        dialogs=FINALE_DIALOGS,
+        extra=finale_states(),  # type: ignore[arg-type]
+        **kw,
+    )
+
+
+def test_the_finale_frames_read_as_the_tests_say() -> None:
+    from umabot.navigation.dialogs import option_selected
+
+    lib = TemplateLibrary(TEMPLATES)
+    vp = ScriptDevice(states(), "turn").viewport
+    fr = finale_states()
+    assert option_selected(Frame(fr["cplay_l"], 0.0, vp), lib, "concert_portrait") is False  # type: ignore[arg-type]
+    assert option_selected(Frame(fr["cplay_p"], 0.0, vp), lib, "concert_portrait") is True  # type: ignore[arg-type]
+    assert checkbox_ticked(Frame(fr["epithet"], 0.0, vp), lib) is False  # type: ignore[arg-type]
+    assert checkbox_ticked(Frame(fr["epithet_t"], 0.0, vp), lib) is True  # type: ignore[arg-type]
+
+
+def test_the_grand_concert_start_opens_confirm_playback_which_is_the_runs_own(tmp_path: Path) -> None:
+    # Live 2026-11-14, turn 72: Start opened Confirm Playback, unregistered, and the run paused. Now the confirm arrives
+    # on it and the navigator keeps it as this run's dialog: Portrait selected, then OK (the owner's walk).
+    r = finale_rig(
+        tmp_path,
+        "cstart",
+        {
+            ("cstart", "concert_start:start_button"): "cplay_l",
+            ("cplay_l", "concert_playback:option"): "cplay_p",
+            ("cplay_p", "concert_playback:ok_button"): "onstage",
+        },
+    )
+    r.nav.opened = "concert_start"  # as grand_concert_start leaves it
+    opened = r.nav.confirm(r.nav.observe())
+    assert opened.dialog is not None and opened.dialog.id == "concert_playback"
+    assert r.nav.opened == "concert_playback" and r.dev.keys == []  # not Escaped as a stray commit dialog
+    out = r.nav.confirm(opened)
+    assert r.dev.labels == ["concert_start:start_button", "concert_playback:option", "concert_playback:ok_button"]
+    x, y = r.dev.clicks[1][0].x * 1920, r.dev.clicks[1][0].y * 1080
+    assert abs(x - 590) <= 6 and abs(y - 612) <= 6  # the Portrait radio (dev-m4a 1dd386743fbe: ref 590, 612)
+    assert out.screen is Screen.ON_STAGE and r.nav.opened is None and r.dev.keys == []
+
+
+def test_confirm_playback_already_on_portrait_is_just_confirmed(tmp_path: Path) -> None:  # the game remembers it
+    r = finale_rig(
+        tmp_path,
+        "cstart",
+        {("cstart", "concert_start:start_button"): "cplay_p", ("cplay_p", "concert_playback:ok_button"): "onstage"},
+    )
+    r.nav.opened = "concert_start"
+    r.nav.confirm(r.nav.confirm(r.nav.observe()))
+    assert r.dev.labels == ["concert_start:start_button", "concert_playback:ok_button"]
+
+
+def test_confirm_playback_stuck_on_landscape_is_cancelled_and_paused(tmp_path: Path) -> None:
+    # Escape closes Confirm Playback onto the Confirmation, and that (no longer this run's) onto the concert screen.
+    r = finale_rig(
+        tmp_path,
+        "cstart",
+        {
+            ("cstart", "concert_start:start_button"): "cplay_l",
+            ("cplay_l", "cancel concert_playback"): "cstart",
+            ("cstart", "cancel concert_start"): "concert",
+        },
+        ignore={"concert_playback:option": 99},
+    )
+    r.nav.opened = "concert_start"
+    opened = r.nav.confirm(r.nav.observe())
+    with pytest.raises(PauseRequested, match="option"):
+        r.nav.confirm(opened)
+    assert not any(lb.endswith(":ok_button") for lb in r.dev.labels) and saved(tmp_path, "option")
+    assert r.dev.keys == [("escape", "cancel concert_playback"), ("escape", "cancel concert_start")]
+    assert r.dev.state == "concert"
+
+
+def test_confirm_playback_the_run_did_not_open_is_escaped(tmp_path: Path) -> None:  # e.g. a resume lands on it
+    r = finale_rig(tmp_path, "cplay_l", {("cplay_l", "cancel concert_playback"): "rank"})
+    obs = r.nav.observe()
+    assert r.dev.keys == [("escape", "cancel concert_playback")] and r.dev.clicks == []
+    assert obs.screen is Screen.RESULT
+
+
+def test_the_epithet_is_confirmed_with_its_box_left_unticked(tmp_path: Path) -> None:  # dev-d 57cb98bff1cf
+    r = finale_rig(tmp_path, "epithet", {("epithet", "epithet:epithet_confirm"): "rank"})
+    obs = r.nav.observe()
+    assert r.dev.labels == ["epithet:epithet_confirm"] and obs.screen is Screen.RESULT  # grey box: never tapped
+    button = TemplateLibrary(TEMPLATES).find(finale_states()["epithet"], "epithet_confirm")  # type: ignore[arg-type]
+    assert button is not None and r.dev.clicks[0][0] == ref_to_norm(*button.center) and r.dev.keys == []
+
+
+def test_a_ticked_epithet_box_is_unticked_before_its_confirm(tmp_path: Path) -> None:
+    r = finale_rig(
+        tmp_path,
+        "epithet_t",
+        {("epithet_t", "epithet:checkbox"): "epithet", ("epithet", "epithet:epithet_confirm"): "rank"},
+    )
+    obs = r.nav.observe()
+    assert r.dev.labels == ["epithet:checkbox", "epithet:epithet_confirm"] and obs.screen is Screen.RESULT
+
+
+def test_an_epithet_box_that_stays_ticked_pauses_with_nothing_else_sent(tmp_path: Path) -> None:
+    r = finale_rig(tmp_path, "epithet_t", {}, ignore={"epithet:checkbox": 99})
+    with pytest.raises(PauseRequested, match="checkbox"):
+        r.nav.observe()
+    assert r.dev.labels == ["epithet:checkbox", "epithet:checkbox"] and r.dev.keys == []  # no Confirm!, no Escape
+    assert saved(tmp_path, "pause")
+
+
+def test_the_sparks_confirm_arrives_on_the_summary_popup_closed_on_the_next_look(tmp_path: Path) -> None:
+    r = finale_rig(
+        tmp_path,
+        "keep",
+        {("keep", "sparks_keep:sparks_confirm"): "summary", ("summary", "career_summary:close_button"): "rank"},
+    )
+    r.nav.opened = "sparks_keep"  # as keep_sparks leaves it
+    out = r.nav.confirm(r.nav.observe())
+    assert out.dialog is not None and out.dialog.id == "career_summary" and r.nav.opened is None
+    after = r.nav.observe()
+    assert r.dev.labels == ["sparks_keep:sparks_confirm", "career_summary:close_button"]
+    assert after.screen is Screen.RESULT and r.dev.keys == []

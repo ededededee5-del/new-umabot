@@ -53,6 +53,7 @@ class TurnScratch:
     concert_counted: bool = False  # that banner has been read and counted
     end_logged: bool = False  # the Career complete gate decision is written
     rank_unsure: int = 0  # Career Rank reads refused in a row
+    rewards_holds: int = 0  # looks at a REWARDS page with no Next yet, held, since the last tap
     # M4.2: Grand Concert lessons
     lessons_opened: set[str] = field(default_factory=set)  # where Lessons was opened this turn: turn, concert, end
     lesson_pick: PendingLesson | None = None  # the card tapped, until its Learn confirm is answered

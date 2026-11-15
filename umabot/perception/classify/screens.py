@@ -44,6 +44,10 @@ class Screen(StrEnum):
     DIALOG = "dialog"  # a modal with Cancel (Rest, Recreation, Race Details, Lessons and concert confirmations)
     CONCERT = "concert"
     CONCERT_LIVE = "concert_live"
+    ON_STAGE = "on_stage"  # the big ON STAGE! button before the Grand Concert live (Back bottom left: never tapped)
+    GRAND_LIVE = "grand_live"  # the Grand Concert live in portrait: Photo and the menu only, plays ~2 min by itself
+    SPARKS = "sparks"  # after the Career Rank: the Sparks list, Reroll Sparks (costs TP: never) and Confirm
+    REWARDS = "rewards"  # a REWARDS page after the career with no Next yet (its counters are still running)
     CAREER_COMPLETE = (
         "career_complete"  # the end of the career: Skills / Complete Career / Lessons over the Career Profile
     )

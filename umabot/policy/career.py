@@ -44,10 +44,15 @@ def default_flows() -> dict[Screen, Flow]:
     event = EventFlow()
     concert = ConcertFlow()
     lessons = LessonsFlow()
+    end = EndFlow()
     return {
         Screen.CONCERT: concert,
         Screen.CONCERT_LIVE: concert,
-        Screen.CAREER_COMPLETE: EndFlow(),
+        Screen.ON_STAGE: concert,
+        Screen.GRAND_LIVE: concert,
+        Screen.CAREER_COMPLETE: end,
+        Screen.SPARKS: end,
+        Screen.REWARDS: end,
         Screen.CAREER_TURN: TurnFlow(),
         Screen.TRAINING_PREVIEW: TrainScanFlow(),
         Screen.RACE_DAY: race,
@@ -56,11 +61,11 @@ def default_flows() -> dict[Screen, Flow]:
         Screen.RACE_LINEUP: race,
         Screen.RACE_VIEW: race,
         Screen.RACE_PLACING: race,
-        Screen.RESULT: ResultFlow(EndFlow(), fallback=race),  # the race flow's Next step for any other result
+        Screen.RESULT: ResultFlow(end, fallback=race),  # the race flow's Next step for any other result
         Screen.EVENT_DIALOGUE: event,
         Screen.EVENT_CHOICE: event,
         Screen.TITLE: nav,
-        Screen.HOME: nav,
+        Screen.HOME: end,  # Done once the career is finished; otherwise the nav flow's way to the turn screen
         Screen.CONTINUE_CAREER: nav,
         Screen.LOADING: nav,
         Screen.SKILL_LIST: SkillsFlow(),  # M4.3 (was BackFlow: no skills bought)
@@ -75,7 +80,10 @@ def default_dialog_flows() -> dict[str, Flow]:
         "race_entry": RaceFlow(),
         "race_playback": RaceFlow(),
         "concert_start": ConcertFlow(),
+        "concert_playback": ConcertFlow(),  # the Grand Concert's Confirm Playback, opened by its Start
         "complete_career_confirm": EndFlow(),
+        "sparks_keep": EndFlow(),
+        "career_summary": EndFlow(),  # the Sparks confirm's arrival: held, so the navigator's next look closes it
         "lesson_confirm": LessonsFlow(),
         "skill_confirm": SkillsFlow(),
         "skills_learned": SkillsFlow(),  # the Learn's arrival: held, so the navigator's next look closes it

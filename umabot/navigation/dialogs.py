@@ -25,7 +25,10 @@ Kinds and actions (plan Interfaces; checked at load, `RegistryError` names the e
 - info (popups, Race Recommendations, the Inspiration GO!): back, tap `button`, or wait.
 - reward (TROPHY WON!): tap `close_button` and nothing else, identified by a template, verified (step 0 above).
 A commit dialog may also name an `option`: a radio option (template of its icon and label; the radio sits RADIO_DX to
-its left) that must read selected before its confirm (Race Playback: Portrait).
+its left) that must read selected before its confirm (Race Playback: Portrait), and `opens`: the commit dialog its
+confirm opens over it (the Grand Concert's Start opens Confirm Playback), which is then the run's own to confirm.
+An info dialog that taps its button may name `checkbox: untick` (the Epithet dialog after a career): the box is
+unticked before the tap, the same way as before a commit's confirm.
 Entries without a real frame (`verified: false`) may only pause or restart (call 8): a click on an unseen dialog is a
 guess.
 """
@@ -133,6 +136,9 @@ class DialogSpec(BaseModel):
     checkbox: Literal["untick"] | None = None
     option: str | None = None  # a commit dialog's radio option (template) that must be selected before its confirm
     then: tuple[Screen, ...] = ()  # screens the action may lead to; empty = whatever was under the dialog
+    # A commit dialog whose confirm opens another commit dialog over it (the Grand Concert's Start opens Confirm
+    # Playback): that one is then this run's own, confirmed by the policy like any dialog an edge opened.
+    opens: str | None = None
     verified: bool
 
 
@@ -163,10 +169,13 @@ def _check(spec: DialogSpec, first: bool, templates: Collection[str]) -> None:
             raise fail("a commit dialog needs its confirm button")
         if spec.action != "back":
             raise fail("a commit dialog met as an interrupt is cancelled (action back); only a policy confirms it")
-    elif spec.checkbox is not None:
-        raise fail("only a commit dialog has a checkbox to untick (before its confirm)")
+    elif spec.checkbox is not None and not (spec.kind == "info" and spec.action == "tap"):
+        # The Epithet dialog after a career: an info dialog whose only button is tapped once its box is unticked.
+        raise fail("only a commit dialog, or an info dialog that taps its button, has a checkbox to untick")
     elif spec.option is not None:
         raise fail("only a commit dialog has an option to select (before its confirm)")
+    if spec.opens is not None and (spec.kind != "commit" or spec.opens == spec.id):
+        raise fail("only a commit dialog's confirm may open another (commit) dialog")
     if spec.kind == "reward":
         # Recognised before the carat check (a reward shows the carat icon): so it may do one thing only.
         if spec.action != "tap" or spec.button not in REWARD_BUTTONS:
@@ -292,6 +301,10 @@ class DialogRegistry:
             specs.append(spec)
         if not specs:
             raise RegistryError(f"{path}: no dialogs")
+        kinds = {s.id: s.kind for s in specs}
+        for spec in specs:
+            if spec.opens is not None and kinds.get(spec.opens) != "commit":
+                raise RegistryError(f"dialog {spec.id}: opens {spec.opens!r}, which is not a commit dialog here")
         return cls(specs, log)
 
     def get(self, dialog_id: str) -> DialogSpec:
