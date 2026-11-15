@@ -101,6 +101,10 @@ def test_reads_a_success_banner(rel: str) -> None:  # golden-c 2c571e23b288, gol
     assert read_concert_result(fx(rel), LIB) == "success"
 
 
+def test_reads_a_great_success_banner() -> None:  # dev-m4a 78a7eb045195: the Grand Concert finale, live 2026-11-14
+    assert read_concert_result(fx("screens/result/dev-m4a-78a7eb045195.png"), LIB) == "great_success"
+
+
 def test_a_race_result_is_no_concert_result() -> None:
     with pytest.raises(Unsure, match="concert_result"):
         read_concert_result(fx(RACE_RESULT), LIB)

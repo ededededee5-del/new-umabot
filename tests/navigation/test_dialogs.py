@@ -650,3 +650,79 @@ def test_the_recreation_picker_is_never_taken_for_the_recreation_confirm() -> No
     confirm = fx("recreation_confirm/dev-a-39b19a3cf03b.png")
     spec = REG.identify(confirm, guess(confirm), FakeOcr(title="Recreation"), LIB)
     assert spec is not None and spec.id == "recreation_confirm"
+
+
+# --- the Grand Concert finale (live 2026-11-14, dev-m4a) and the dialogs after Finish (dev-d) -------------------------
+
+
+def test_an_info_dialog_that_taps_may_untick_its_box_first(tmp_path: Path) -> None:  # the Epithet
+    tap = {"id": "x", "kind": "info", "screens": ["unknown"], "title": ["X"], "action": "tap", "button": "ok_button"}
+    load(tmp_path, [CARAT, {**tap, "checkbox": "untick", "verified": True}])
+    with pytest.raises(RegistryError, match="checkbox"):  # Escaped, not tapped: nothing to untick for
+        load(tmp_path, [CARAT, {**tap, "action": "back", "checkbox": "untick", "verified": True}])
+
+
+def test_only_a_commit_dialog_opens_another_commit_dialog(tmp_path: Path) -> None:
+    second = {**REST, "id": "second", "title": ["Second"]}
+    load(tmp_path, [CARAT, {**REST, "opens": "second"}, second])
+    with pytest.raises(RegistryError, match="not a commit dialog"):
+        load(tmp_path, [CARAT, {**REST, "opens": "nope"}])
+    info = {"id": "x", "kind": "info", "screens": ["popup"], "title": ["X"], "action": "back", "verified": True}
+    with pytest.raises(RegistryError, match="not a commit dialog"):
+        load(tmp_path, [CARAT, {**REST, "opens": "x"}, info])
+    with pytest.raises(RegistryError, match="only a commit dialog's confirm"):
+        load(tmp_path, [CARAT, {**info, "opens": "rest_confirm"}, REST])
+    with pytest.raises(RegistryError, match="only a commit dialog's confirm"):
+        load(tmp_path, [CARAT, {**REST, "opens": "rest_confirm"}])
+
+
+def test_the_grand_concert_start_opens_confirm_playback() -> None:
+    assert REG.get("concert_start").opens == "concert_playback"
+    playback = REG.get("concert_playback")
+    assert (playback.kind, playback.button, playback.option, playback.checkbox) == (
+        "commit",
+        "ok_button",
+        "concert_portrait",
+        None,
+    )
+
+
+@pytest.mark.parametrize(
+    ("dialog_id", "name", "ocr"),
+    [
+        ("concert_playback", "dev-m4a-34ce90a9f2c6", FakeOcr(title="Cudn", prompt="LandscapePortrait")),  # real reads
+        ("concert_playback", "golden-c-cfb520457362", FakeOcr()),
+        ("sparks_keep", "dev-d-8bfee3ed1309", FakeOcr("Confirmation", "You won't be able to reroll Sparks later.")),
+        ("career_summary", "dev-d-6f4ea5823c07", FakeOcr()),  # no title band: its tabs name it
+        ("epithet", "dev-d-57cb98bff1cf", FakeOcr(title="Epithet")),
+        ("rewards_collected", "dev-d-856c7481f880", FakeOcr("Rewards Collected", "You earned the above rewards!")),
+        ("career_complete_popup", "dev-d-c58b04a6cfce", FakeOcr(title="Career Complete")),
+        ("story_unlocked", "dev-d-9f2222cbd045", FakeOcr("Story Unlocked", "It is possible to unlock an Event Story.")),
+    ],
+)
+def test_the_dialogs_after_finish_and_the_finale_are_named(dialog_id: str, name: str, ocr: FakeOcr) -> None:
+    f = fx(f"{dialog_id}/{name}.png")
+    spec = REG.identify(f, guess(f), ocr, LIB)
+    assert spec is not None and spec.id == dialog_id
+
+
+def test_the_epithet_needs_its_title_too() -> None:
+    # Its Confirm! alone is not enough (other green Confirm buttons score 0.84-0.88 on that template).
+    f = fx("epithet/dev-d-57cb98bff1cf.png")
+    assert REG.identify(f, guess(f), FakeOcr(title="Strategy"), LIB) is None
+
+
+def test_the_portrait_option_on_confirm_playback() -> None:
+    assert option_selected(fx("concert_playback/dev-m4a-34ce90a9f2c6.png"), LIB, "concert_portrait") is False
+    assert option_selected(fx("concert_playback/dev-m4a-1dd386743fbe.png"), LIB, "concert_portrait") is True
+    assert option_selected(fx("concert_playback/golden-c-cfb520457362.png"), LIB, "concert_portrait") is False
+
+
+def test_the_epithet_box_reads_unticked_as_recorded() -> None:  # grey tick (dev-d 57cb98bff1cf, f55ef95713ac)
+    assert checkbox_ticked(fx("epithet/dev-d-57cb98bff1cf.png"), LIB) is False
+
+
+def test_no_dialog_after_finish_names_a_forbidden_button() -> None:
+    # Reroll Sparks (TP), Edit Team, the summary's Change: none is ever a registry button.
+    buttons = {s.button for s in REG.specs}
+    assert "reroll_sparks" not in buttons and REG.get("career_complete_popup").button == "close_button"

@@ -23,12 +23,13 @@ from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.readers.base import Unsure
 from umabot.policy.career import CareerPolicy
+from umabot.policy.flows.end import EndFlow
 from umabot.policy.memory import CareerMemory, MemoryStore
 from umabot.policy.readers import CareerReaders
 from umabot.policy.scenarios import load_scenario
 from umabot.policy.trainees.plan import load_plans
 from umabot.policy.value.rating import RatingTables
-from umabot.supervisor.bot import BotContext, Confirm, Do, Done, Hold
+from umabot.supervisor.bot import BotContext, Confirm, Do, Done, Go, Hold
 from umabot.telemetry.rundb import RunDb
 
 LIB = TemplateLibrary(ROOT / "assets" / "templates")
@@ -166,6 +167,32 @@ def test_live_concert_is_fast_forwarded(tmp_path: Path, db: RunDb) -> None:
     assert Setup(tmp_path, db).step(obs(Screen.CONCERT_LIVE)) == Do("concert_ff")
 
 
+def test_the_grand_concert_finale_is_played_through(tmp_path: Path, db: RunDb) -> None:
+    # Live 2026-11-14, turn 72 (the owner's walk, dev-m4a 17:12-17:16): Start -> Confirm Playback (Confirm: Portrait,
+    # OK) -> ON STAGE! -> the live, held until it ends -> GREAT SUCCESS, counted, Next.
+    s = Setup(
+        tmp_path,
+        db,
+        has={"grand_concert_button": True, "next_button": True},
+        concert_turn=lambda f: ConcertTurn(year="senior", turn=72),
+        concert_result=lambda f: "great_success",
+    )
+    assert s.step(obs(Screen.CONCERT), turn=72) == Do("grand_concert_start")
+    assert s.step(obs(Screen.DIALOG, dialog("concert_start")), 72, "concert_start") == Confirm()
+    assert s.step(obs(Screen.DIALOG, dialog("concert_playback")), 72, "concert_playback") == Confirm()
+    assert s.step(obs(Screen.ON_STAGE), turn=72) == Do("on_stage")  # never its Back (back to the dialog)
+    assert [s.step(obs(Screen.GRAND_LIVE), turn=72) for _ in range(3)] == [Hold(3.0)] * 3  # no skip: it plays out
+    assert s.step(obs(Screen.RESULT), turn=72) == Do("result_next")
+    assert s.memory().great_successes == 1
+
+
+def test_a_resumed_run_counts_the_grand_concert_from_on_stage(tmp_path: Path, db: RunDb) -> None:
+    s = Setup(tmp_path, db, has={"next_button": True}, concert_result=lambda f: "great_success")
+    assert s.step(obs(Screen.ON_STAGE), turn=72) == Do("on_stage")
+    assert s.step(obs(Screen.RESULT), turn=72) == Do("result_next")
+    assert s.memory().great_successes == 1
+
+
 # --- the result screens -----------------------------------------------------------------------------------------------
 
 
@@ -250,38 +277,87 @@ def test_career_complete_without_the_buttons_just_finishes(tmp_path: Path, db: R
     assert inputs == {"lessons": "no end_lessons_button on screen", "skills": "no end_skills_button on screen"}
 
 
+NEXT = {"next_button": True}
+
+
 def test_the_end_never_rerolls_sparks(tmp_path: Path, db: RunDb) -> None:
-    # The career ends at the Career Rank screen: the Sparks screen (Reroll Sparks costs TP; Confirm keeps them) and the
-    # Epithet dialog have no detection yet, so the flow is Done before them and nothing there is ever tapped.
-    assert not any("reroll" in e.id or "spark" in e.id for e in GRAPH.edges)
+    # The Sparks screen (dev-d 2b9653a7a158): Confirm keeps them; Reroll Sparks costs TP and has no edge at all.
+    assert not any("reroll" in e.id for e in GRAPH.edges)
+    assert [e.id for e in GRAPH.edges_from(Screen.SPARKS)] == ["keep_sparks"]
     s = Setup(tmp_path, db)
     s.update(last_state=LAST, finished=True)
-    assert s.step(obs(Screen.RESULT), turn=78) == Done()
+    assert s.step(obs(Screen.SPARKS), turn=78) == Do("keep_sparks")
+    assert s.step(obs(Screen.SPARKS), turn=78) == Do("keep_sparks")  # looked at again: the same, logged once
+    rows = db.decisions(s.career)
+    assert [(r.layer, r.chosen, r.rules) for r in rows] == [("gate", "keep_sparks", ["GC-END-03"])]
+    keep = dialog("sparks_keep")
+    assert s.step(obs(Screen.DIALOG, keep), 78, "sparks_keep") == Confirm()
 
 
-def test_end_flow_reads_rank_ends_career_and_is_done(tmp_path: Path, db: RunDb) -> None:
-    s = Setup(tmp_path, db)
+def test_end_flow_reads_rank_ends_career_and_goes_on(tmp_path: Path, db: RunDb) -> None:
+    s = Setup(tmp_path, db, has=NEXT)
     s.update(last_state=LAST)
     assert s.step(obs(Screen.CAREER_COMPLETE), turn=78) == Do("complete_career")
     assert s.step(obs(Screen.DIALOG, dialog("complete_career_confirm")), 78, "complete_career_confirm") == Confirm()
     assert s.memory().finished
     assert db.current_career() == s.career  # not ended yet
-    assert s.step(obs(Screen.RESULT), turn=78) == Done()
+    assert s.step(obs(Screen.RESULT), turn=78) == Do("result_next")  # on to the Sparks
     assert db.current_career() is None  # ended
     final = s.memory().final
     assert final is not None and (final.rank, final.rating) == ("A", 11416) and final.stats == LAST.stats
-    assert db.decisions(s.career)[-1].chosen == "done"
+    assert db.decisions(s.career)[-1].chosen == "career_rank"
+
+
+def test_the_rank_is_read_once_and_the_pages_after_it_only_get_next(tmp_path: Path, db: RunDb) -> None:
+    reads: list[int] = []
+
+    def rank(f: Frame) -> CareerRank:
+        reads.append(1)
+        return A_11416
+
+    s = Setup(tmp_path, db, has=NEXT, career_rank=rank)
+    s.update(last_state=LAST, finished=True)
+    assert [s.step(obs(Screen.RESULT), turn=78) for _ in range(4)] == [Do("result_next")] * 4
+    assert len(reads) == 1 and [r.chosen for r in db.decisions(s.career)] == ["career_rank"]
+
+
+def test_after_the_career_the_flow_walks_the_owners_way_home(tmp_path: Path, db: RunDb) -> None:
+    # dev-d, the Career Rank to Home: rank -> Next; Sparks -> keep_sparks -> Confirm; the summary popup (the confirm's
+    # arrival) -> held for the navigator to close; the result pages -> Next; a REWARDS page with no Next -> held, then
+    # one tap where Next shows; Home -> Done.
+    s = Setup(tmp_path, db, has=NEXT)
+    s.update(last_state=LAST, finished=True)
+    assert s.step(obs(Screen.RESULT), turn=78) == Do("result_next")
+    assert s.step(obs(Screen.SPARKS), turn=78) == Do("keep_sparks")
+    assert s.step(obs(Screen.DIALOG, dialog("sparks_keep")), 78, "sparks_keep") == Confirm()
+    assert s.step(obs(Screen.POPUP, dialog("career_summary")), turn=78) == Hold(0.5)
+    assert s.step(obs(Screen.RESULT), turn=78) == Do("result_next")
+    rewards = [s.step(obs(Screen.REWARDS), turn=78) for _ in range(4)]
+    assert rewards == [Hold(2.0), Hold(2.0), Do("rewards_next"), Hold(2.0)]
+    assert s.step(obs(Screen.HOME), turn=78) == Done()
+    assert any("back on Home" in line for line in s.logs)
+
+
+def test_home_before_the_career_is_finished_goes_to_the_turn_screen(tmp_path: Path, db: RunDb) -> None:
+    assert Setup(tmp_path, db).step(obs(Screen.HOME)) == Go(Screen.CAREER_TURN)
+
+
+def test_an_unexpected_dialog_in_the_end_flow_pauses(tmp_path: Path, db: RunDb) -> None:
+    s = Setup(tmp_path, db)
+    s.policy.dialog_flows = {**s.policy.dialog_flows, "rest_confirm": EndFlow()}
+    with pytest.raises(PauseRequested, match="no step for dialog rest_confirm"):
+        s.step(obs(Screen.DIALOG, dialog("rest_confirm")), turn=78, opened="rest_confirm")
 
 
 def test_residual_logged(tmp_path: Path, db: RunDb) -> None:
-    s = Setup(tmp_path, db)
+    s = Setup(tmp_path, db, has=NEXT)
     s.update(last_state=LAST, finished=True)
-    assert s.step(obs(Screen.RESULT), turn=78) == Done()
+    assert s.step(obs(Screen.RESULT), turn=78) == Do("result_next")
     score = RatingTables.load().stat_score(LAST.stats)
     final = s.memory().final
     assert final is not None and (final.stat_score, final.residual) == (score, 11416 - score)
     row = db.decisions(s.career)[-1]
-    assert (row.layer, row.chosen, row.rules) == ("gate", "done", ["GC-END-03"])
+    assert (row.layer, row.chosen, row.rules) == ("gate", "career_rank", ["GC-END-03"])
     assert row.inputs["residual"] == 11416 - score and row.inputs["rating"] == 11416 and row.inputs["rank"] == "A"
     assert any(f"residual {11416 - score}" in line for line in s.logs)
 
@@ -304,9 +380,9 @@ def test_a_finished_career_without_its_last_turn_pauses(tmp_path: Path, db: RunD
 
 
 def test_shadow_mode_does_not_end_the_career_row(tmp_path: Path, db: RunDb) -> None:
-    s = Setup(tmp_path, db, shadow=True)
+    s = Setup(tmp_path, db, shadow=True, has=NEXT)
     s.update(last_state=LAST, finished=True)
-    assert s.step(obs(Screen.RESULT), turn=78) == Done()
+    assert s.step(obs(Screen.RESULT), turn=78) == Do("result_next")
     assert db.current_career() == s.career
     assert db.decisions(s.career)[-1].shadow
 

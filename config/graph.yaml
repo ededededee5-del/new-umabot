@@ -10,9 +10,10 @@
 # start a race, a concert or a turn 30 s, waits 120 s. Template taps hit the template's centre (templates.toml).
 # Commit edges spend a turn or a choice: path-finding never uses them, only a policy's explicit request (call 7).
 
-needs_policy: [event_choice, concert, career_complete, race_day, opening]  # left only by a commit (or by Lessons, whose Back returns to
+needs_policy: [event_choice, concert, career_complete, race_day, opening, sparks]  # left only by a commit (or by Lessons, whose Back returns to
 # the concert; Career complete, by Complete Career, Skills or Lessons; a race day, by its race: the race list's Back and
-# Skills' Back return to it, though back_races also lists career_turn, for the list opened from the turn screen). The
+# Skills' Back return to it, though back_races also lists career_turn, for the list opened from the turn screen; the
+# Sparks screen after the career, by keeping them). The
 # recovery ladder treats these as home: the policy goes on from them (umabot/supervisor/recovery.py, live 2026-11-14).
 
 edges:
@@ -382,10 +383,12 @@ edges:
     on_unknown: pause
   # Results, goals, fan counts, concert results: Next until something else shows. Two Next buttons: the plain one,
   # and the after-race one with the trainee's chibi (alone, or beside Watch Concert, which is never pressed).
+  # After the career (dev-d): the Career Rank's Next leads to the Sparks; the REWARDS pages' Next to the next page, one
+  # still counting (rewards), or through the Career Complete and Story Unlocked popups to the loading screen and Home.
   - id: result_next
     from: result
     tap: {template: next_button}
-    to: [result, event_dialogue, event_choice, career_turn, race_day, concert]
+    to: [result, event_dialogue, event_choice, career_turn, race_day, concert, sparks, rewards, loading, home]
     timeout_s: 15
     change: true
   - id: result_next_chibi
@@ -501,6 +504,20 @@ edges:
     tap: {template: concert_ff}
     to: [result]
     timeout_s: 30
+  # The Grand Concert finale (live 2026-11-14, the owner's walk, dev-m4a 17:12-17:16): its confirm opens Confirm
+  # Playback (registry: Portrait, OK), a short cutscene, then ON STAGE!. ON STAGE! starts the live (a loading screen
+  # first); Back, bottom left, goes back to the dialog and is never tapped. The live plays about two minutes with only
+  # Photo and the menu (no skip), then GREAT SUCCESS / SUCCESS with Next.
+  - id: on_stage
+    from: on_stage
+    tap: {template: on_stage_button}
+    to: [loading, grand_live, result]
+    timeout_s: 30
+  - id: grand_live_wait  # the policy holds through the live; this edge is the graph's way out (recovery's path home)
+    from: grand_live
+    wait: {}
+    to: [loading, result]
+    timeout_s: 120
 
   # --- the end of the career (M4 Task 12) ---------------------------------------------------------------------------
   # Career complete: Skills, Complete Career and Lessons under the Career Profile (dev-d a46490c89878). Skills and
@@ -635,3 +652,22 @@ edges:
     to: [dialog]
     timeout_s: 15
     opens: skip_scene_confirm
+  # After the Career Rank (dev-d, the owner's walk to Home): the Sparks list. Its Confirm opens "Keep this set of
+  # Sparks?" (registry sparks_keep, Confirm). Reroll Sparks (it costs TP) has no edge: it is never tapped.
+  - id: keep_sparks
+    from: sparks
+    tap: {template: sparks_confirm}
+    to: [dialog]
+    timeout_s: 15
+    opens: sparks_keep
+  # A REWARDS page whose Next hasn't shown (its counters still running; dev-d 7fa15e4ec27d, ec8be9df4ee9): one tap where
+  # Next shows, under the panel (nothing else is there on any page, and the Career Complete and Story Unlocked popups
+  # end above it; the old UmaBot tapped a fixed empty point the same way to finish animations, SAFE_TAP in reader.py
+# 68f5fb9). Arrival: the page changed (the next page, its Next, a popup over it, or Home); re-sent once only if the page
+# stayed exactly as it was.
+  - id: rewards_next
+    from: rewards
+    tap: {at: [555, 995]}
+    to: [rewards, result, loading, home]
+    timeout_s: 15
+    change: true

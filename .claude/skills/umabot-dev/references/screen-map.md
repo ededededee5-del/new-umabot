@@ -74,6 +74,23 @@ list `race_lineup` (`lineup_race`, 522, 975, 64, 26: `start_race`); the portrait
 728, 1008, 42, 50; `race_skip` 806, 1016, 38, 36 tapped until the result, hidden while the gate opens); TROPHY WON!
 (`trophy_won` 470, 236, 210, 52), a reward popup that GIVES carats: registry kind `reward`, Close only.
 
+The Grand Concert finale (live 2026-11-14, turn 72; dev-m4a 17:09-17:18, golden-c, golden-f): the concert confirm
+(`concert_start`, with a "Skip the Grand Concert cutscene" box left as it is) `opens` Confirm Playback (registry
+`concert_playback`, named by `confirm_playback_title` 456, 331, 196, 34 because its title band sits under the dimmed
+Confirmation's; `concert_portrait` 620, 587, 128, 50, radio at (590, 612), selected before OK; the Race Playback
+template scores 0.76 there). A short cutscene, then `on_stage` (`on_stage_button` 472, 572, 156, 90; its Back returns
+to the dialog and is never tapped), a loading screen, `grand_live` (anchor `live_photo` 805, 1005, 46, 48; ANIMATED;
+no skip: the policy holds ~2 min), GREAT SUCCESS (`concert_great_success` 272, 258, 212, 70) with Next.
+
+After Finish (dev-d, the Career Rank to Home): Career Rank (result) Next; `sparks` (`reroll_sparks` 348, 966, 150, 32,
+never tapped; `sparks_confirm` 636, 976, 94, 34: `keep_sparks`) -> "Keep this set of Sparks?" (registry `sparks_keep`,
+its Confirm at the same place) -> the trainee summary popup (`career_summary`, `summary_tabs` 505, 450, 285, 30;
+Close) -> the trainee's scene -> Epithet (`epithet`, on an unknown frame: title "Epithet" + `epithet_confirm` 504,
+979, 100, 34; box unticked, then Confirm!) -> the rank page (result) Next -> REWARDS pages (`rewards_title` 350, 18,
+395, 70: `rewards` while the counters run, no Next; `rewards_next` taps (555, 995) after two holds) -> Rewards
+Collected (Close) -> Event Reward (Next) -> Career Complete (Close; never Edit Team) -> Story Unlocked (Close) ->
+loading -> Home (Done).
+
 The skill list (M4.3, `umabot/perception/readers/skills.py`, `SkillsFlow`): `skill_plus` (782, 618, 32, 34; `min_mean`
 140 leaves out the dimmed '+' of a row the points can't pay for) is tapped by `skill_plus_1..4` (n-th from the top,
 a '+' cut by the list's top edge counts); `skill_obtained` (712, 474, 62, 17) marks learned and ticked rows (ticked:

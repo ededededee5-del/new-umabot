@@ -5,10 +5,9 @@ flow and never pauses. The banner is matched by templates, one per outcome:
 
 - `concert_success`: "SUCCESS" with its microphone, cut from golden-c 2c571e23b288. Four dev frames show it
   (golden-c, golden-d, golden-e, golden-b), always the plain banner.
-- `concert_great_success`: not cut yet. No recorded frame shows GREAT SUCCESS (plain concerts only), so the first
-  great success seen live is the frame to cut it from. Until the template exists a great success can only come out
-  as `Unsure`, or as `success` if the plain banner template also fits it: `tests/perception/test_career_rank.py`
-  must be extended with that frame, and `concert_success` tightened if it matches there.
+- `concert_great_success`: "GREAT" of the GREAT SUCCESS banner, cut from the Grand Concert finale's result (live
+  2026-11-14, dev-m4a 78a7eb045195; dev-m4a's two other great successes score 0.93-0.96). The plain banner template
+  scores 0.24 there, so the order below only matters for safety.
 """
 
 from __future__ import annotations

@@ -21,7 +21,7 @@ from umabot.navigation.beats import (
     unknown_runs,
 )
 from umabot.navigation.dialogs import DialogRegistry
-from umabot.navigation.graph import REGISTRY_SCREENS, Edge, ScreenGraph, Tap
+from umabot.navigation.graph import REGISTRY_SCREENS, Edge, ScreenGraph, Tap, Wait
 from umabot.perception.classify.screens import Screen
 from umabot.perception.match.templates import TemplateLibrary, reference_gray
 
@@ -41,7 +41,7 @@ def test_real_graph_loads() -> None:
 
 def test_needs_policy_and_commit_edges() -> None:
     assert GRAPH.needs_policy == frozenset(
-        {Screen.EVENT_CHOICE, Screen.CONCERT, Screen.CAREER_COMPLETE, Screen.RACE_DAY, Screen.OPENING}
+        {Screen.EVENT_CHOICE, Screen.CONCERT, Screen.CAREER_COMPLETE, Screen.RACE_DAY, Screen.OPENING, Screen.SPARKS}
     )
     # The graph's own commits; the rest (rest, race entry, lessons, skills, concerts) commit in the registry's confirm.
     choices = {f"choose_{n}" for n in range(2, 6)} | {"choose_last"}
@@ -78,8 +78,72 @@ def test_every_opened_dialog_is_registered_where_the_edge_lands() -> None:
 
 
 def test_every_commit_dialog_has_an_edge_that_opens_it() -> None:
-    opened = {e.opens for e in GRAPH.edges}
+    # ... or a commit dialog whose confirm opens it (the Grand Concert's Start opens Confirm Playback)
+    opened = {e.opens for e in GRAPH.edges} | {s.opens for s in REG.specs}
     assert {s.id for s in REG.specs if s.kind == "commit"} <= opened
+
+
+def test_the_grand_concert_finale_path() -> None:  # live 2026-11-14, turn 72: Confirm Playback was unregistered
+    start = REG.get("concert_start")
+    assert start.opens == "concert_playback"
+    playback = REG.get("concert_playback")
+    assert (playback.kind, playback.button, playback.option, playback.checkbox) == (
+        "commit",
+        "ok_button",
+        "concert_portrait",
+        None,  # Confirm Playback has no "Do not show again"
+    )
+    assert set(playback.then) == {Screen.ON_STAGE, Screen.LOADING, Screen.GRAND_LIVE}
+    on_stage = GRAPH.edge("on_stage")
+    assert on_stage.src is Screen.ON_STAGE and on_stage.action == Tap(template="on_stage_button")
+    assert not on_stage.commit and set(on_stage.dst) == {Screen.LOADING, Screen.GRAND_LIVE, Screen.RESULT}
+    assert not any(e.src is Screen.ON_STAGE and e.id != "on_stage" for e in GRAPH.edges)  # never its Back
+    assert [e.id for e in GRAPH.edges_from(Screen.GRAND_LIVE)] == ["grand_live_wait"]  # nothing is tapped in the live
+    assert isinstance(GRAPH.edge("grand_live_wait").action, Wait)
+    path = GRAPH.path(Screen.ON_STAGE, Screen.CAREER_TURN)  # recovery's way home goes through ON STAGE!, never Back
+    assert path is not None and path[0].id == "on_stage"
+    live = GRAPH.path(Screen.GRAND_LIVE, Screen.CAREER_TURN)
+    assert live is not None and [e.id for e in live][:2] == ["grand_live_wait", "boot_wait"]
+
+
+def test_after_the_career_only_confirm_next_and_close_are_tapped() -> None:
+    # Sparks: Confirm only (Reroll Sparks costs TP: no edge); the result pages: Next; a REWARDS page without its Next:
+    # one tap where Next shows. The popups are the registry's: Close (and the Epithet's Confirm!), nothing else.
+    sparks = GRAPH.edges_from(Screen.SPARKS)
+    assert [(e.id, e.action, e.opens) for e in sparks] == [
+        ("keep_sparks", Tap(template="sparks_confirm"), "sparks_keep")
+    ]
+    assert not any(
+        "reroll" in e.id or (isinstance(e.action, Tap) and e.action.template == "reroll_sparks") for e in GRAPH.edges
+    )
+    keep = REG.get("sparks_keep")
+    assert (keep.kind, keep.button, keep.then) == ("commit", "sparks_confirm", (Screen.POPUP,))
+    rewards = GRAPH.edge("rewards_next")
+    assert (
+        rewards.action == Tap(at=(555, 995))
+        and rewards.change
+        and set(rewards.dst)
+        == {
+            Screen.REWARDS,
+            Screen.RESULT,
+            Screen.LOADING,
+            Screen.HOME,
+        }
+    )
+    assert {Screen.SPARKS, Screen.REWARDS, Screen.LOADING, Screen.HOME} <= set(GRAPH.edge("result_next").dst)
+    popups = {"career_summary", "rewards_collected", "career_complete_popup", "story_unlocked"}
+    for did in popups:
+        spec = REG.get(did)
+        assert (spec.kind, spec.action, spec.button, spec.verified) == ("info", "tap", "close_button", True), did
+    epithet = REG.get("epithet")
+    assert (epithet.kind, epithet.action, epithet.button, epithet.checkbox) == (
+        "info",
+        "tap",
+        "epithet_confirm",
+        "untick",
+    )
+    follow = REG.get("follow_trainer")  # no frame yet: only a pause (it would change the account)
+    assert (follow.kind, follow.action, follow.verified) == ("stop", "pause", False)
 
 
 def test_the_way_back_to_the_turn_screen() -> None:

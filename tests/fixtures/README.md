@@ -140,3 +140,24 @@ from AkiraVD/uma-autoplay (MIT, Copyright 2026 AkiraVD) `tests/fixtures/recreati
 Complete!", takes no taps). Same Steam Global 1920x1080 layout. `dialogs/recreation_confirm/golden-e-e102fdb57aae.png`:
 the confirm the owner's row tap opened, over the picker, its OK being pressed (sparkles hide OK; the checkbox shows).
 
+
+## The Grand Concert finale (live 2026-11-14, turn 72; dev-m4a 17:09-17:18)
+
+The live run paused on Confirm Playback (unregistered); the owner walked the rest. `dialogs/concert_playback/`:
+`dev-m4a-34ce90a9f2c6.png` (Landscape selected, as it first opened), `dev-m4a-1dd386743fbe.png` (Portrait selected, the
+second try: the game remembers it; also in `screens/dialog/`), `golden-c-cfb520457362.png` (an earlier finale,
+Landscape). `screens/on_stage/` (ON STAGE!, Back bottom left: dev-m4a `72d5744ea662`, `f6b94a5a1d5f`; golden-c
+`32155eef673e`, another costume). `screens/grand_live/` (the live in portrait, Photo and the menu only: `889a657982f6`
+the stage, `641fbec9cbdc` a close-up, `f79979ff690e` the white outro, confidence 0.34). `screens/result/dev-m4a-78a7eb045195.png`
+(GREAT SUCCESS, Next).
+
+## After Finish (dev-d, the owner's walk from the Career Rank to Home)
+
+`screens/sparks/dev-d-2b9653a7a158.png` (Sparks: Reroll Sparks, Confirm); `dialogs/sparks_keep/` and `screens/dialog/`
+`dev-d-8bfee3ed1309.png` ("Keep this set of Sparks?"); `dialogs/career_summary/` and `screens/popup/` `dev-d-6f4ea5823c07.png`
+(the trainee summary, Close); `dialogs/epithet/` and `screens/unknown/` `dev-d-57cb98bff1cf.png` (Epithet over the
+trainee's scene: "Do not show again" reads unticked, Confirm!); `screens/result/dev-d-db7e45f37c6a.png` (the rank page,
+Next), `dev-d-f2b74a481daf.png` (REWARDS with Next), `dev-d-05b5ce57f11c.png` (Event Reward, Next); `screens/rewards/`
+(REWARDS pages with no Next yet: `7fa15e4ec27d` support cards, `ec8be9df4ee9` event points, `cdfd864c20ee` the last);
+`dialogs/rewards_collected/`, `dialogs/career_complete_popup/` (Close, Edit Team), `dialogs/story_unlocked/` (all also
+in `screens/popup/`); `screens/home/dev-d-cf304957c001.png` (Home after the career).

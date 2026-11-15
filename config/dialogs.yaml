@@ -9,8 +9,10 @@
 # action:    what the bot does when it meets the dialog as an interrupt: back (Escape) | tap `button` | wait | pause |
 #            restart (the game)
 # button:    template tapped by `tap`, and by a policy's explicit confirm of a commit dialog
-# checkbox:  untick = "Do not show again" must be unticked (grey tick) before the confirm (fact D1)
+# checkbox:  untick = "Do not show again" must be unticked (grey tick) before the confirm (fact D1), or before an info
+#            dialog's tap
 # option:    a radio option (template of its icon and label) that must be selected before the confirm
+# opens:     a commit dialog its confirm opens over it (then this run's own, confirmed by the policy)
 # then:      screens the action may lead to (checked against the recordings in Task 6); empty = what was under it
 # verified:  a real frame of it exists (tests/fixtures/dialogs/<id>/); unverified entries may only pause or restart
 #
@@ -55,6 +57,14 @@ dialogs:
     kind: stop
     screens: [dialog, popup, unknown]
     title: ["Use Alarm Clock", "Alarm Clock", "Purchase Alarm Clock"]
+    action: pause
+    verified: false
+  # After a career with a borrowed support card: follow the trainer who lent it? (the owner's old UmaBot, reader.py
+  # _follow_popup, 68f5fb9: live 11-07, it cancelled). Following changes the account, and no frame of it exists: pause.
+  - id: follow_trainer
+    kind: stop
+    screens: [dialog, popup, unknown]
+    title: ["Follow Trainer"]
     action: pause
     verified: false
 
@@ -147,7 +157,8 @@ dialogs:
     # event_dialogue: a pre-race trainee event (golden-b 425199c3fae5 -> 3f35cd640697, "Before the Satsuki Sho")
     then: [loading, paddock, race_list, event_dialogue]
     verified: true
-  # Every concert, the Grand Concert finale too (that one adds a "Skip the Grand Concert cutscene" box, left as is).
+  # Every concert, the Grand Concert finale too (that one adds a "Skip the Grand Concert cutscene" box, left as is,
+  # and its Start opens Confirm Playback over it: `opens`, live 2026-11-14 turn 72, dev-m4a 7d5e4cc73898 -> 34ce90a9f2c6).
   - id: concert_start
     kind: commit
     screens: [dialog]
@@ -155,6 +166,22 @@ dialogs:
     action: back
     button: start_button
     then: [loading, concert_live, concert]
+    opens: concert_playback
+    verified: true
+  # The Grand Concert finale's Confirm Playback (live 2026-11-14: unregistered, the run paused; dev-m4a 34ce90a9f2c6
+  # Landscape selected, 1dd386743fbe Portrait; golden-c cfb520457362). Song name, Screen Settings Landscape / Portrait,
+  # Cancel / OK; no "Do not show again". Its title band sits under the dimmed Confirmation's, so it is named by its
+  # title lettering (template). Portrait selected (the landscape live is not catalogued; the game remembers the last
+  # choice), then OK; Escape = Cancel, back to the Confirmation. Then a short cutscene and ON STAGE! (the owner's walk,
+  # dev-m4a 17:12-17:16).
+  - id: concert_playback
+    kind: commit
+    screens: [dialog]
+    template: confirm_playback_title
+    action: back
+    button: ok_button
+    option: concert_portrait
+    then: [on_stage, loading, grand_live]
     verified: true
   # The red line above the buttons is on every lesson (technique and song); "Attribute gains over 1,200 will be
   # halved." is not (Group Lesson Basics, Relaxing Body Massage and the other energy and hint lessons lack it).
@@ -176,6 +203,17 @@ dialogs:
     action: back
     button: finish_button
     then: [loading, result]
+    verified: true
+  # After the Career Rank: the Sparks screen's Confirm opens "Keep this set of Sparks?" (dev-d 8bfee3ed1309), title
+  # "Confirmation", the red "You won't be able to reroll Sparks later." above Cancel / Confirm. Confirm keeps the sparks
+  # (Reroll Sparks, on the screen under it, costs TP and is never tapped). Then the trainee summary popup (6f4ea5823c07).
+  - id: sparks_keep
+    kind: commit
+    screens: [dialog]
+    text: ["You won't be able to reroll Sparks later."]
+    action: back
+    button: sparks_confirm
+    then: [popup]
     verified: true
   - id: skill_confirm
     kind: commit
@@ -333,6 +371,61 @@ dialogs:
     action: tap
     button: close_button
     then: [paddock]
+    verified: true
+
+  # --- after the career (dev-d, the owner's walk from the Career Rank to Home) ------------------------------------------
+  # The trainee summary after the Sparks are kept (dev-d 6f4ea5823c07, 2a669775c721): epithet, stats, aptitudes, the
+  # Skills | Inspiration | Career Info tabs; no title band. One Close. Its "Change" (epithet) and pencil are never
+  # tapped.
+  - id: career_summary
+    kind: info
+    screens: [popup]
+    template: summary_tabs
+    action: tap
+    button: close_button
+    then: [result]
+    verified: true
+  # The Epithet list (dev-d 57cb98bff1cf, f55ef95713ac), over the trainee's scene: no Cancel, no Close; one "Confirm!"
+  # that keeps the selected epithet. Its "Do not show again" is unticked first (owner rule, as on Rest: the dialog
+  # keeps showing); it read unticked (grey) on the recorded frames.
+  - id: epithet
+    kind: info
+    screens: [unknown]
+    template: epithet_confirm
+    title: ["Epithet"]
+    action: tap
+    button: epithet_confirm
+    checkbox: untick
+    then: [result]
+    verified: true
+  # Over the REWARDS event page (dev-d 856c7481f880): the event's point rewards, Close. A reward row with the carat
+  # icon makes it the carat entry (Escape and pause): only the owner decides on a dialog that shows carats.
+  - id: rewards_collected
+    kind: info
+    screens: [popup]
+    title: ["Rewards Collected"]
+    action: tap
+    button: close_button
+    then: [result]
+    verified: true
+  # After the last REWARDS page (dev-d c58b04a6cfce): Tazuna's advice, Close and Edit Team. Close only (the owner's old
+  # UmaBot: CAREER_COMPLETE_CLOSE, reader.py 68f5fb9); Edit Team is never tapped.
+  - id: career_complete_popup
+    kind: info
+    screens: [popup]
+    title: ["Career Complete"]
+    action: tap
+    button: close_button
+    then: [popup, loading, home]
+    verified: true
+  # A new event story episode (dev-d 9f2222cbd045): Close, then the game loads Home. The episode row is never tapped.
+  - id: story_unlocked
+    kind: info
+    screens: [popup]
+    title: ["Story Unlocked"]
+    action: tap
+    button: close_button
+    then: [loading, home]
     verified: true
 
   # --- reward: GIVES carats (named before the carat check: umabot/navigation/dialogs.py, step 0) ------------------------

@@ -575,3 +575,54 @@ search = [370, 320, 240, 420]
 box = [648, 389, 124, 18]  # 2026-09-24: a career tapped one for three minutes), from akiravd-panel_light_hello_complete
 threshold = 0.85
 search = [590, 320, 240, 420]
+# --- the Grand Concert finale and the screens after Finish (2026-11-14) -----------------------------------------------
+# Scored on every dataset frame (all 9 sessions) and fixture; "else" is the best score on any other frame.
+[confirm_playback_title]  # "Confirm Playback", the title of the Grand Concert's playback dialog, from dev-m4a 1dd386743fbe
+box = [456, 331, 196, 34]
+threshold = 0.85  # the dialog 0.94-1.0 (dev-m4a 5, golden-c 2, golden-f 3), fading in 0.865; Race Playback 0.70;
+search = [400, 290, 320, 120]  # else <= 0.72
+
+[concert_portrait]  # the phone icon and "Portrait" of Confirm Playback's second radio (the radio left out: it changes when
+box = [620, 587, 128, 50]  # selected; RADIO_DX/DY place it as on Race Playback), from dev-m4a 1dd386743fbe. The Race
+threshold = 0.85  # Playback option template scores 0.76 here (a slightly different rendering), so this one is its own
+search = [560, 540, 260, 160]
+
+[on_stage_button]  # the "ON STAGE!" lettering of the big button before the Grand Concert, from dev-m4a 72d5744ea662
+box = [472, 572, 156, 90]
+threshold = 0.85  # dev-m4a 1.0, 0.998, golden-c 0.984, golden-f 0.957 (the disc pulses); else <= 0.28
+search = [420, 520, 260, 200]
+
+[live_photo]  # the Photo button at the bottom right of the Grand Concert live (portrait), from dev-m4a 889a657982f6
+box = [805, 1005, 46, 48]
+threshold = 0.85  # every dev-m4a live frame 1.0 (black intro too), the white outro 0.90; else <= 0.45 (the race view's
+search = [770, 970, 120, 105]  # own Photo sits at x 728, outside this box)
+
+[concert_great_success]  # "GREAT" of the GREAT SUCCESS concert banner, from dev-m4a 78a7eb045195
+box = [272, 258, 212, 70]
+threshold = 0.85  # dev-m4a's three GREAT SUCCESS results 0.93-1.0; plain SUCCESS and else <= 0.37
+search = [230, 215, 300, 160]
+
+[reroll_sparks]  # "Reroll Sparks" on the Sparks screen's left button (never tapped: it costs TP), dev-d 2b9653a7a158
+box = [348, 966, 150, 32]
+threshold = 0.85  # dev-d 1.0; dimmed under its confirm 0.64; else <= 0.56
+search = [300, 930, 250, 110]
+
+[sparks_confirm]  # "Confirm" on the Sparks screen's right button and its "Keep this set of Sparks?" confirm, dev-d 2b9653a7a158
+box = [636, 976, 94, 34]
+threshold = 0.85  # the Sparks screen 1.0, its confirm 0.96; being pressed 0.59; else <= 0.64
+search = [590, 930, 190, 110]
+
+[summary_tabs]  # "Inspiration | Career Info" tabs of the trainee summary popup after the Sparks, dev-d 6f4ea5823c07
+box = [505, 450, 285, 30]
+threshold = 0.85  # dev-d 1.0 (both frames); else <= 0.48
+search = [440, 380, 420, 160]
+
+[epithet_confirm]  # "Confirm!" on the Epithet dialog's only button, from dev-d 57cb98bff1cf
+box = [504, 979, 100, 34]
+threshold = 0.95  # dev-d 1.0 (both frames); other green "Confirm" buttons 0.84-0.88 (dev-a 1da351fef839, 522977e019a9,
+search = [440, 930, 230, 110]  # golden-d a6ce221312a3); else <= 0.53. The registry also needs the title "Epithet".
+
+[rewards_title]  # the "REWARDS" lettering over the reward pages after the career, from dev-d 7fa15e4ec27d
+box = [350, 18, 395, 70]
+threshold = 0.8  # every dev-d REWARDS page 0.88-1.0 (Rewards Collected opening over one 0.79); else <= 0.51
+search = [300, 0, 500, 120]

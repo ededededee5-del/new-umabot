@@ -17,7 +17,7 @@ rules:
   - {screen: career_complete, need: [complete_career_button], overlaps: [popup, dialog]}  # M4 Task 12: the end of the career
   # Career start (umabot run --new-career; golden-d). Borrow Card is a full-height list with a Close button: before popup.
   - {screen: borrow_card, need: [borrow_card_title, close_button], overlaps: [popup]}
-  - {screen: popup, need: [close_button]}
+  - {screen: popup, need: [close_button], overlaps: [rewards]}  # Rewards Collected opens over a REWARDS page
   # Recreation with a friend card in the deck opens a partner list first: friend rows, the trainee's row, Cancel. Its
   # Recreation title band is the confirm's too, so it is a screen of its own (the flow picks a row), never a dialog.
   # The confirm that a row opens shows over it with an OK (AkiraVD/uma-autoplay core/execute.py, MIT): a dialog.
@@ -45,14 +45,22 @@ rules:
   - {screen: race_list, need: [hdr_race_list, back_button]}  # the header changes before the list is drawn
   - {screen: race_list, need: [predictions, back_button]}  # ... and its label can come in after the list
   - {screen: concert_live, need: [concert_ff, concert_title]}  # Login Bonus pages have the same fast-forward button
+  # The Grand Concert finale (live 2026-11-14, dev-m4a 17:12-17:16): ON STAGE! after Confirm Playback, then the live in
+  # portrait with only Photo and the menu (no fast-forward: it plays to its end).
+  - {screen: on_stage, need: [on_stage_button]}
+  - {screen: grand_live, need: [live_photo], forbid: [concert_ff]}
   - {screen: concert, need: [hdr_concert]}
   - {screen: paddock, need: [view_results]}  # locked (padlock) or not: the race flow reads lock_view_results
   - {screen: race_lineup, need: [lineup_race]}  # the runner list before a watched race
   - {screen: race_view, need: [race_photo]}  # the portrait race: Photo stays while skip hides (the gate opening)
   - {screen: race_placing, need: [tap_prompt, placing_tabs]}  # TAP over the dimmed race result (not the Uma Outing)
-  - {screen: result, need: [next_button], forbid: [setup_back]}  # career setup: Back + Next
+  - {screen: result, need: [next_button], forbid: [setup_back], overlaps: [rewards]}  # career setup: Back + Next
   - {screen: result, need: [next_chibi], forbid: [setup_back]}  # after a race: Next with the trainee's chibi
   - {screen: result, need: [watch_concert], forbid: [setup_back]}  # Grand Concert race result (its Next button bounces)
+  # After Finish and the Career Rank (dev-d): the Sparks list (a confirm with Cancel over it is a dialog first), and a
+  # REWARDS page whose Next hasn't shown yet (with its Next it is a result, above).
+  - {screen: sparks, need: [reroll_sparks, sparks_confirm]}
+  - {screen: rewards, need: [rewards_title]}
   - {screen: race_day, need: [hdr_career, race_day], forbid: [concert_in]}
   - {screen: career_turn, need: [hdr_career, rest_button], forbid: [concert_in]}
   - {screen: career_turn, need: [hdr_career, rest_rec_button], forbid: [concert_in]}  # summer camp

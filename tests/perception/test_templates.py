@@ -17,7 +17,8 @@ SETUP_PAGES = ("scenario_select", "trainee_select", "legacy_select", "support_fo
 # The `transition` folder holds frames caught mid-animation: any anchor may show there half-drawn, so a match in it is
 # never a failure; list `transition` only for an anchor that exists to recognise one (a splash used as a forbid).
 EXPECTED = {
-    "back_button": {"lessons", "race_list", "skill_list", "training_preview"},
+    # on_stage: the Grand Concert's ON STAGE! scene has the same Back (never tapped: it returns to the dialog)
+    "back_button": {"lessons", "race_list", "skill_list", "training_preview", "on_stage"},
     "bond_max": {"training_preview"},  # only frames with a maxed card in the first slot
     "cancel_button": {"continue_career", "dialog", "recreation_picker"},
     "carat_icon": {"carat_dialog"},
@@ -64,6 +65,7 @@ EXPECTED = {
         "skill_list",
         "training_preview",
         "unknown",  # the Race Recommendations dialog
+        "on_stage",  # the Grand Concert's ON STAGE! scene (with the Skip / Quick bar)
     },
     # the career-setup pages' Next too (result forbids setup_back); Trainee Select's one frame has it under a sparkle,
     # an empty Legacy Select greys it
@@ -151,6 +153,7 @@ EXPECTED = {
         "race_list",
         "skill_list",
         "training_preview",
+        "on_stage",
     },
     "skip_off": {"career_turn", "event_choice", "event_dialogue", "unknown"},
     # Watching a race whose View Results is locked (live 2026-11-14, dev-m4a): the paddock's padlock and Race button,
@@ -167,6 +170,17 @@ EXPECTED = {
     "recreation_trainee_tag": {"recreation_picker"},
     "recreation_event_progress": {"recreation_picker"},
     "recreation_event_complete": {"recreation_picker"},
+    # The Grand Concert finale (live 2026-11-14, dev-m4a) and the screens after Finish (dev-d).
+    "confirm_playback_title": {"dialog"},  # Confirm Playback (screens/dialog/dev-m4a-1dd386743fbe)
+    "concert_portrait": {"dialog"},
+    "on_stage_button": {"on_stage"},
+    "live_photo": {"grand_live"},
+    "concert_great_success": {"result"},  # dev-m4a's GREAT SUCCESS result
+    "reroll_sparks": {"sparks"},
+    "sparks_confirm": {"sparks", "dialog"},  # the Sparks screen and its "Keep this set of Sparks?" confirm
+    "summary_tabs": {"popup"},  # the trainee summary popup after the Sparks
+    "epithet_confirm": {"unknown"},  # the Epithet dialog (no Cancel, no Close: unknown to the classifier)
+    "rewards_title": {"rewards", "result"},  # REWARDS pages, without their Next yet or with it (result)
     "quick_off": {
         "career_turn",
         "concert",
@@ -179,6 +193,7 @@ EXPECTED = {
         "skill_list",
         "training_preview",
         "unknown",
+        "on_stage",
     },
 }
 TRANSITION = "transition"
