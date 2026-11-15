@@ -42,6 +42,7 @@ class Screen(StrEnum):
     RACE_PLACING = "race_placing"  # the big 1st/2nd splash; tap when TAP shows
     RESULT = "result"  # any screen whose way on is a big "Next" button (race results, goals, concert results)
     DIALOG = "dialog"  # a modal with Cancel (Rest, Recreation, Race Details, Lessons and concert confirmations)
+    RECREATION_PICKER = "recreation_picker"  # Recreation's partner list (a friend card in the deck): rows, Cancel
     CONCERT = "concert"
     CONCERT_LIVE = "concert_live"
     CAREER_COMPLETE = (

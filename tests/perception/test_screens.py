@@ -456,3 +456,22 @@ def test_the_trophy_won_popup_is_a_popup_not_a_carat_dialog() -> None:
 def test_the_unlock_requirements_and_race_playback_dialogs() -> None:
     assert screen_of(dialog_fixture("unlock_requirements", "dev-m4a-1eeb44347a9b")) is Screen.POPUP
     assert screen_of(dialog_fixture("race_playback", "dev-m4a-3253e1c4aa5b")) is Screen.DIALOG
+
+
+# --- Recreation's partner picker (AkiraVD/uma-autoplay frames, MIT; tests/fixtures/README.md) ------------------------
+
+
+def test_recreation_picker_needs_its_trainee_row() -> None:
+    img = fixture("recreation_picker", "akiravd-panel_riko_step3")
+    assert screen_of(img) is Screen.RECREATION_PICKER
+    img[488:514, 650:812] = 255  # the "Trainee Umamusume" tag not drawn yet: a plain dialog (the registry's to name)
+    assert screen_of(img) is Screen.DIALOG
+
+
+def test_recreation_confirm_is_never_the_picker() -> None:
+    # "Go on a fun outing?" opens over the picker (AkiraVD core/execute.py): its OK keeps it a dialog
+    confirm = cv2.imread(str(ROOT / "tests" / "fixtures" / "dialogs" / "recreation_confirm" / "dev-a-39b19a3cf03b.png"))
+    picker = fixture("recreation_picker", "akiravd-panel_riko_step3")
+    img = picker.copy()
+    img[640:760, 280:830] = confirm[640:760, 280:830]  # the confirm's button row (Cancel and OK) over the picker
+    assert screen_of(img) is Screen.DIALOG

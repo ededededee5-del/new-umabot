@@ -498,3 +498,21 @@ search = [420, 190, 310, 150]
 box = [620, 433, 128, 50]  # is left out: it changes when selected), from dev-m4a 3253e1c4aa5b
 threshold = 0.85  # dev: the dialog 1.0 (dev-m4a 3, golden-e 1), fading out 0.96; every other frame <= 0.57
 search = [560, 380, 260, 160]
+
+# Recreation's partner picker (Recreation with a friend support card in the deck): one row per friend card, then the
+# trainee's row (plain recreation). Cut from AkiraVD/uma-autoplay (MIT) tests/fixtures/recreation frames, Steam Global
+# 1920x1080 (tests/fixtures/screens/recreation_picker/). The search covers four rows: the list grows with the cards.
+[recreation_trainee_tag]  # the brown "Trainee Umamusume" tag of the trainee's row, from akiravd-panel_riko_step3
+box = [655, 490, 148, 20]
+threshold = 0.85
+search = [600, 320, 240, 420]
+
+[recreation_event_progress]  # "Event Progress" on a friend card's row (also on a spent row), from akiravd-panel_riko_step3
+box = [430, 389, 120, 20]
+threshold = 0.85
+search = [370, 320, 240, 420]
+
+[recreation_event_complete]  # the pink "Event Complete!" of a spent friend row (greyed, takes no taps; AkiraVD
+box = [648, 389, 124, 18]  # 2026-09-24: a career tapped one for three minutes), from akiravd-panel_light_hello_complete
+threshold = 0.85
+search = [590, 320, 240, 420]

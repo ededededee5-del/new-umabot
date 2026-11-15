@@ -159,7 +159,8 @@ def test_shipped_registry_loads_with_carat_first() -> None:
     assert len({s.id for s in REG.specs}) == len(REG.specs)
 
 
-PRESSED = {"golden-b-6930fb7db822.png"}  # OK being pressed (sparkles): the box is what that frame is for
+# OK being pressed (sparkles): the box is what these frames are for (golden-e: the Recreation confirm over the picker)
+PRESSED = {"golden-b-6930fb7db822.png", "golden-e-e102fdb57aae.png"}
 
 
 @pytest.mark.parametrize("spec_id", sorted(s.id for s in REG.specs if s.verified and (s.button or s.template)))
@@ -313,6 +314,27 @@ def test_unknown_title_is_none() -> None:
     reg = DialogRegistry(REG.specs, log=logs.append)
     assert reg.identify(f, guess(f), FakeOcr(title="Something New", prompt="Never seen"), LIB) is None
     assert logs and "Something New" in logs[0]  # logged with the text read
+
+
+@pytest.mark.parametrize(
+    ("title", "dialog_id"),
+    [("Try Again", "goal_failed"), ("Goal Failed", "goal_failed"), ("Use Alarm Clock", "alarm_clock")],
+)
+def test_the_lost_goal_race_retry_dialogs_pause_until_a_real_frame_exists(title: str, dialog_id: str) -> None:
+    # No frame of these exists (2026-11-14): text-identified, they pause; nothing is tapped and nothing is Escaped
+    # (Escape on Try Again would give the retry up, and the career with it)
+    f = fx("rest_confirm/golden-b-f5af51ef2ada.png")
+    spec = REG.identify(f, guess(f), FakeOcr(title=title), LIB)
+    assert spec is not None and spec.id == dialog_id
+    assert spec.action == "pause" and not spec.verified and spec.button is None
+
+
+def test_the_ten_carat_alarm_clock_purchase_is_the_carat_dialog() -> None:
+    # out of alarm clocks the game sells one for 10 carats: Escape and pause (the carat entry), never OK
+    f = fx("rest_confirm/golden-b-f5af51ef2ada.png")
+    ocr = FakeOcr(title="Purchase Alarm Clock", prompt="Purchase 1 Alarm Clock for 10 Carats?")
+    spec = REG.identify(f, guess(f), ocr, LIB)
+    assert spec is not None and spec.id == "carat"
 
 
 def test_two_matches_is_none(tmp_path: Path) -> None:
@@ -616,3 +638,15 @@ def test_only_a_commit_dialog_names_an_option(tmp_path: Path) -> None:
         load(tmp_path, [CARAT, {**info, "option": "playback_portrait"}])
     with pytest.raises(RegistryError, match="not in the template library"):
         load(tmp_path, [CARAT, {**REST, "option": "nope"}])
+
+
+def test_the_recreation_picker_is_never_taken_for_the_recreation_confirm() -> None:
+    # Both have the green "Recreation" title; the picker has no OK (AkiraVD frames, tests/fixtures/screens/
+    # recreation_picker). Called a dialog (its trainee tag not drawn yet), it must stay unnamed: confirming it would
+    # look for a checkbox and an OK it doesn't have.
+    pick = ROOT / "tests" / "fixtures" / "screens" / "recreation_picker" / "akiravd-panel_riko_step3.png"
+    f = frame(pick)
+    assert REG.identify(f, ScreenGuess(Screen.DIALOG, 1.0), FakeOcr(title="Recreation"), LIB) is None
+    confirm = fx("recreation_confirm/dev-a-39b19a3cf03b.png")
+    spec = REG.identify(confirm, guess(confirm), FakeOcr(title="Recreation"), LIB)
+    assert spec is not None and spec.id == "recreation_confirm"

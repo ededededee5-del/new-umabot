@@ -25,6 +25,7 @@ from umabot.core.state import (
     TurnState,
 )
 from umabot.device.port import Frame
+from umabot.navigation.dialogs import prompt_box
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
@@ -34,9 +35,11 @@ from umabot.perception.readers.event import read_choice_labels, read_event, read
 from umabot.perception.readers.goal import parse_goal
 from umabot.perception.readers.lessons import read_lesson_confirm, read_lessons
 from umabot.perception.readers.race_list import read_banner_name, read_race_list
+from umabot.perception.readers.recreation import RecreationPickerRead, read_recreation_picker
 from umabot.perception.readers.skills import read_skill_confirm, read_skill_list
 from umabot.perception.readers.training import read_facility
 from umabot.perception.readers.turn import read_turn
+from umabot.policy.planner.retry import RetryOffer, parse_offer
 
 
 def not_built(name: str) -> Callable[..., NoReturn]:
@@ -48,6 +51,14 @@ def not_built(name: str) -> Callable[..., NoReturn]:
 
 _NO_EVENT = not_built("event")
 _NO_SKIP_QUICK = not_built("skip_quick")
+# The Try Again button after a lost goal race. No real frame of it exists yet (2026-11-14), so no template: cut it from
+# the first frame into assets/templates/ under this name, and `try_again` starts reading the offer (the race flow's
+# `goal_retry_hook`). Until then the reader sees nothing and the registry's `goal_failed` entry pauses the bot.
+TRY_AGAIN_TEMPLATE = "try_again_button"
+
+
+def _no_try_again(frame: Frame) -> RetryOffer | None:
+    return None
 
 
 @dataclass(frozen=True)
@@ -78,6 +89,12 @@ class CareerReaders:
     # the event's title alone (the banner): with `choice_labels`, what the overrides and the events database need when
     # the Effects panel can't be read
     event_title: Callable[[Frame], str] = field(default_factory=lambda: not_built("event_title"))
+    # the lost-goal-race retry offer: None while no Try Again button is seen (always, until TRY_AGAIN_TEMPLATE exists)
+    try_again: Callable[[Frame], RetryOffer | None] = _no_try_again
+    # Recreation's partner picker: its friend rows (spent or not) and the trainee's row
+    recreation_picker: Callable[[Frame], RecreationPickerRead] = field(
+        default_factory=lambda: not_built("recreation_picker")
+    )
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
@@ -156,6 +173,12 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
     def event_title(frame: Frame) -> str:
         return read_title(frame, ocr, lib)
 
+    def try_again(frame: Frame) -> RetryOffer | None:
+        if TRY_AGAIN_TEMPLATE not in lib.meta or lib.find(frame.image, TRY_AGAIN_TEMPLATE) is None:
+            return None
+        box = prompt_box(frame.image, lib)  # the line above the buttons; where the price shows is unverified
+        return parse_offer("" if box is None else ocr.read_text(frame.image, box), try_again=True)
+
     return CareerReaders(
         turn_state=turn_state,
         facility=facility,
@@ -173,4 +196,6 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         skill_list=skill_list,
         skill_confirm=skill_confirm,
         event_title=event_title,
+        try_again=try_again,
+        recreation_picker=lambda frame: read_recreation_picker(frame, lib),
     )

@@ -18,7 +18,7 @@ LIB = ROOT / "assets" / "templates"
 EXPECTED = {
     "back_button": {"lessons", "race_list", "skill_list", "training_preview"},
     "bond_max": {"training_preview"},  # only frames with a maxed card in the first slot
-    "cancel_button": {"continue_career", "dialog"},
+    "cancel_button": {"continue_career", "dialog", "recreation_picker"},
     "carat_icon": {"carat_dialog"},
     "career_rank_header": {"result"},  # the Career Rank screen (M4 Task 12)
     "choices_title": {"event_choice"},
@@ -147,6 +147,10 @@ EXPECTED = {
     "race_skip": {"race_view"},
     "trophy_won": set(),
     "playback_portrait": set(),
+    # Recreation's partner picker: the trainee's row tag, a friend row's "Event Progress", a spent row's pink pill
+    "recreation_trainee_tag": {"recreation_picker"},
+    "recreation_event_progress": {"recreation_picker"},
+    "recreation_event_complete": {"recreation_picker"},
     "quick_off": {
         "career_turn",
         "concert",

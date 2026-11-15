@@ -21,7 +21,7 @@ from umabot.navigation.beats import (
     unknown_runs,
 )
 from umabot.navigation.dialogs import DialogRegistry
-from umabot.navigation.graph import Edge, ScreenGraph, Tap
+from umabot.navigation.graph import REGISTRY_SCREENS, Edge, ScreenGraph, Tap
 from umabot.perception.classify.screens import Screen
 from umabot.perception.match.templates import TemplateLibrary, reference_gray
 
@@ -67,10 +67,14 @@ def test_the_end_of_the_career_is_reached_only_by_the_policy() -> None:  # M4 Ta
 
 
 def test_every_opened_dialog_is_registered_where_the_edge_lands() -> None:
+    # An edge may also land on a screen of its own first (Recreation's partner picker); its dialog destinations must
+    # be where the registry looks for the dialog it opens.
     for e in GRAPH.edges:
         if e.opens is not None:
             spec = REG.get(e.opens)
-            assert set(e.dst) <= set(spec.screens), e.id
+            assert set(e.dst) & REGISTRY_SCREENS <= set(spec.screens), e.id
+            assert set(e.dst) & REGISTRY_SCREENS, e.id
+    assert set(GRAPH.edge("recreation").dst) - REGISTRY_SCREENS == {Screen.RECREATION_PICKER}
 
 
 def test_every_commit_dialog_has_an_edge_that_opens_it() -> None:

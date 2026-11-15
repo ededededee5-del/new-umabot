@@ -16,6 +16,10 @@ rules:
   - {screen: continue_career, need: [continue_career_title], overlaps: [popup, dialog, home]}  # opens over Home
   - {screen: career_complete, need: [complete_career_button], overlaps: [popup, dialog]}  # M4 Task 12: the end of the career
   - {screen: popup, need: [close_button]}
+  # Recreation with a friend card in the deck opens a partner list first: friend rows, the trainee's row, Cancel. Its
+  # Recreation title band is the confirm's too, so it is a screen of its own (the flow picks a row), never a dialog.
+  # The confirm that a row opens shows over it with an OK (AkiraVD/uma-autoplay core/execute.py, MIT): a dialog.
+  - {screen: recreation_picker, need: [cancel_button, recreation_trainee_tag], forbid: [ok_button], overlaps: [dialog]}
   - {screen: dialog, need: [cancel_button]}
   - {screen: title, need: [title_criware]}
   - {screen: loading, need: [now_loading]}
