@@ -170,6 +170,8 @@ pub struct Unity {
     m_ped_ctor: P,
     m_list_ctor: P,
     m_get_components: P,
+    m_get_component: P,
+    ic_get_component: P,
     m_get_transform: P,
     m_get_parent: P,
     m_comp_game_object: P,
@@ -226,6 +228,8 @@ impl Unity {
                 m_ped_ctor: null_mut(),
                 m_list_ctor: null_mut(),
                 m_get_components: null_mut(),
+                m_get_component: null_mut(),
+                ic_get_component: null_mut(),
                 m_get_transform: null_mut(),
                 m_get_parent: null_mut(),
                 m_comp_game_object: null_mut(),
@@ -268,10 +272,20 @@ impl Unity {
             u.m_es_current = need(u.find_method(es, "get_current", 0, None), "EventSystem.get_current")?;
             u.m_es_raycast_all = need(u.find_method(es, "RaycastAll", 2, None), "EventSystem.RaycastAll")?;
             u.m_ped_ctor = need(u.find_method(u.c_ped, ".ctor", 1, None), "PointerEventData..ctor")?;
-            u.m_get_components = need(
-                u.find_method(go, "GetComponents", 1, Some("Type")),
-                "GameObject.GetComponents(Type)",
-            )?;
+            // GetComponents(Type) is stripped in this game (live 2026-11-14): fall back to GetComponent(Type), the
+            // method, then its internal call. One handler per object per interface covers the game's buttons.
+            u.m_get_components = u.find_method(go, "GetComponents", 1, Some("Type")).unwrap_or(null_mut());
+            if u.m_get_components.is_null() {
+                u.m_get_component = u.find_method(go, "GetComponent", 1, Some("Type")).unwrap_or(null_mut());
+                if u.m_get_component.is_null()
+                    && let Some(ri) = h.resolve_icall
+                {
+                    u.ic_get_component = ri(c"UnityEngine.GameObject::GetComponent(System.Type)".as_ptr());
+                }
+                if u.m_get_component.is_null() && u.ic_get_component.is_null() {
+                    need(None, "GameObject.GetComponents(Type) / GetComponent(Type)")?;
+                }
+            }
             u.m_get_transform = need(u.find_method(go, "get_transform", 0, None), "GameObject.get_transform")?;
             u.m_get_parent = need(u.find_method(transform, "get_parent", 0, None), "Transform.get_parent")?;
             u.m_comp_game_object = need(u.find_method(component, "get_gameObject", 0, None), "Component.get_gameObject")?;
@@ -605,15 +619,24 @@ impl Unity {
     /// Components of `go` that implement `iface` and are active and enabled (`ShouldSendToComponent`).
     unsafe fn handlers(&self, go: P, iface: &Iface) -> Result<Vec<P>, String> {
         unsafe {
-            let arr = self.invoke(self.m_get_components, go, &mut [iface.type_object])?;
-            if arr.is_null() {
-                return Ok(vec![]);
+            let mut found: Vec<P> = Vec::new();
+            if !self.m_get_components.is_null() {
+                let arr = self.invoke(self.m_get_components, go, &mut [iface.type_object])?;
+                if !arr.is_null() {
+                    let len = *((arr as *const usize).add(3));
+                    let data = (arr as *const P).add(4);
+                    for i in 0..len.min(128) {
+                        found.push(*data.add(i));
+                    }
+                }
+            } else if !self.m_get_component.is_null() {
+                found.push(self.invoke(self.m_get_component, go, &mut [iface.type_object])?);
+            } else {
+                let f: unsafe extern "C" fn(P, P) -> P = std::mem::transmute(self.ic_get_component);
+                found.push(f(go, iface.type_object));
             }
-            let len = *((arr as *const usize).add(3));
-            let data = (arr as *const P).add(4);
             let mut out = Vec::new();
-            for i in 0..len.min(128) {
-                let c = *data.add(i);
+            for c in found {
                 if c.is_null() {
                     continue;
                 }
