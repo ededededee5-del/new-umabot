@@ -911,6 +911,68 @@ def bench_perception(
     typer.echo(f"wrote {path}")
 
 
+def _sim_deck(deck: str, lb: int, card: str) -> list[tuple[int | str, int]]:
+    """`plan` / `budget` (the trainee plan's decks, every card at --lb) or six `id-or-name[:lb]` separated by `;`."""
+    from umabot.sim.data import plan_deck, trainee
+
+    if deck in ("plan", "main", "budget"):
+        names = plan_deck(trainee(card).plan.card, "budget" if deck == "budget" else "main")
+        return [(n, lb) for n in names]
+    out: list[tuple[int | str, int]] = []
+    for item in (x.strip() for x in deck.split(";")):
+        key, sep, tail = item.rpartition(":")
+        if not (sep and tail.isdigit()):
+            key, tail = item, str(lb)
+        out.append((int(key) if key.isdigit() else key, int(tail)))
+    return out
+
+
+@app.command("sim")
+def sim_cmd(
+    trainee: Annotated[str, typer.Option("--trainee", help="Trainee card (a unique part of the name is enough)")],
+    careers: Annotated[int, typer.Option("--careers", help="Careers to simulate")] = 100,
+    seed: Annotated[int, typer.Option("--seed", help="First seed; careers use seed .. seed+N-1")] = 1,
+    config: Annotated[Path | None, typer.Option("--config", help="YAML overrides on the GC config.yaml")] = None,
+    set_: Annotated[
+        list[str] | None, typer.Option("--set", help="key=value override (dotted; sim.* = simulator)")
+    ] = None,
+    no_skills: Annotated[bool, typer.Option("--no-skills", help="Never buy skills (career.buy_skills false)")] = False,
+    compare_config: Annotated[Path | None, typer.Option("--compare-config", help="Config B (compare mode)")] = None,
+    compare_set: Annotated[list[str] | None, typer.Option("--compare-set", help="key=value for config B")] = None,
+    compare_no_skills: Annotated[bool, typer.Option("--compare-no-skills", help="Config B buys no skills")] = False,
+    deck: Annotated[str, typer.Option("--deck", help="plan | budget | 'id-or-name:lb;...' (six cards)")] = "plan",
+    lb: Annotated[int, typer.Option("--lb", help="Limit break for --deck plan/budget")] = 4,
+    json_out: Annotated[Path | None, typer.Option("--json", help="Write every career result here")] = None,
+) -> None:
+    """Simulate Grand Concert careers with the new policy (offline, no game) and print the summary.
+
+    With --compare-config / --compare-set / --compare-no-skills, config B is run on the same seeds and the paired
+    difference is printed."""
+    from umabot.sim.runner import build_config, compare, format_compare, format_summary, run_many, summarize
+
+    try:
+        cards = _sim_deck(deck, lb, trainee)
+        a = build_config("A", config, set_ or [], buy_skills=not no_skills)
+        b = None
+        if compare_config is not None or compare_set or compare_no_skills:
+            b = build_config("B", compare_config, compare_set or [], buy_skills=not compare_no_skills)
+    except (ValueError, TraineeError) as e:
+        typer.echo(f"sim: {e}")
+        raise typer.Exit(1) from e
+    seeds = range(seed, seed + careers)
+    ra = run_many(trainee, seeds, a, cards)
+    typer.echo(format_summary(summarize(ra), f"A {trainee}"))
+    out: dict[str, object] = {"A": ra}
+    if b is not None:
+        rb = run_many(trainee, seeds, b, cards)
+        typer.echo(format_summary(summarize(rb), f"B {trainee}"))
+        typer.echo(format_compare(compare(ra, rb), "A", "B"))
+        out["B"] = rb
+    if json_out is not None:
+        json_out.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+        typer.echo(f"wrote {json_out}")
+
+
 label_app = typer.Typer(no_args_is_help=True, help="Check and correct dataset labels.")
 app.add_typer(label_app, name="label")
 
