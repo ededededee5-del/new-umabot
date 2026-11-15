@@ -175,3 +175,12 @@ So the bot can press Back and scroll lists with no keyboard or mouse. Plugin com
 4. The unknowns: `m_Content` / `m_Vertical` field names, that `Vector2` by pointer is right for the managed setter
    (the internal-call route is the fallback), `Time.frameCount` icall name, and whether `GetKeyDownInt` is inlined so
    the hook never fires. A native crash on the first `back` would mean a wrong signature: recheck the icall's arguments.
+
+### Back and scroll, live (2026-11-15, game covered by another window)
+
+- `ping`: `back_hooks: ["key", "mouse"]` (both Unity input icalls hooked through Hachimi's interceptor).
+- `back` on Home → "Exit Game?" dialog (`consumed: true, via: mouse`: the game polled the right-click check first).
+  Cancel tapped through the plugin; `back` from Missions returned to Home.
+- `scroll` on the Missions list (`PartsMissionList/BottomListBaseL/ScrollView`): dy 600 moved the content 0 → 600 and
+  the list showed later rows: positive dy scrolls down, as designed.
+- Everything a bot session needs now goes through the plugin except the side panel (Menu/Log), which keeps the mouse.
