@@ -133,6 +133,18 @@ EXTRA_EDGES = """
     to: [skill_list]
     timeout_s: 10
     change: true
+  - id: new_career
+    from: home
+    tap: {template: career_idle}
+    to: [scenario_select]
+    timeout_s: 30
+    guard: career_idle
+  - id: pick_row_2
+    from: event_choice
+    tap: {template: choice_row, index: 2, offset: [111, -46]}
+    to: [career_turn]
+    timeout_s: 10
+    commit: true
 """
 GRAPH_SCREENS = (
     Screen.CAREER_TURN,
@@ -609,6 +621,39 @@ def test_open_career_taps_while_a_career_is_in_progress(tmp_path: Path) -> None:
         screens={"cont": Screen.CONTINUE_CAREER},
     )
     assert r.nav.run("open_career").screen is Screen.CONTINUE_CAREER and len(r.dev.clicks) == 1
+
+
+SCENARIO = {"scen": image("screens/scenario_select/golden-d-2bef5bd1b534.png")}
+
+
+def test_new_career_is_never_started_over_a_career_in_progress(tmp_path: Path) -> None:
+    # umabot run --new-career: Home's CAREER button with a trainee and a date resumes the running career; a new one
+    # starts only from the plain button (career_idle). No input otherwise.
+    r = rig(tmp_path, "home", extra=SCENARIO, screens={"scen": Screen.SCENARIO_SELECT})
+    with pytest.raises(NavError) as e:
+        r.nav.run("new_career")
+    assert e.value.kind == "guard" and "a career is in progress" in str(e.value)
+    assert no_input(r.dev)
+
+
+def test_new_career_taps_the_plain_career_button(tmp_path: Path) -> None:
+    r = rig(
+        tmp_path,
+        "home_idle",
+        {("home_idle", "new_career"): "scen"},
+        extra={**HOME_IDLE, **SCENARIO},
+        screens={"home_idle": Screen.HOME, "scen": Screen.SCENARIO_SELECT},
+    )
+    assert r.nav.run("new_career").screen is Screen.SCENARIO_SELECT
+    m = TemplateLibrary(TEMPLATES).find(HOME_IDLE["home_idle"], "career_idle")
+    assert m is not None and r.dev.clicks == [(ref_to_norm(*m.center), "new_career")]
+
+
+def test_an_offset_tap_lands_beside_the_nth_match(tmp_path: Path) -> None:
+    rows = {"choice_row": {"choice": [(555, 600), (555, 750)]}}
+    r = rig(tmp_path, "choice", {("choice", "pick_row_2"): "turn"}, placed=rows)
+    r.nav.run("pick_row_2")
+    assert r.dev.clicks == [(ref_to_norm(555 + 111, 750 - 46), "pick_row_2")]
 
 
 def test_open_career_taps_whoever_the_trainee_is(tmp_path: Path) -> None:

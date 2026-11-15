@@ -48,6 +48,14 @@ class Screen(StrEnum):
         "career_complete"  # the end of the career: Skills / Complete Career / Lessons over the Career Profile
     )
     HOME = "home"
+    # Career setup (umabot run --new-career; frames: golden-d, the owner's Kitasan Black start). The pages carry the
+    # Home tab bar and their own Back button (setup_back); Borrow Card is a full-height list over Support Formation.
+    SCENARIO_SELECT = "scenario_select"
+    TRAINEE_SELECT = "trainee_select"
+    LEGACY_SELECT = "legacy_select"
+    SUPPORT_FORMATION = "support_formation"
+    BORROW_CARD = "borrow_card"
+    OPENING = "opening"  # the new career's opening scene: a story line over the stage, a skip button bottom right
     TITLE = "title"
     LOADING = "loading"
     TRANSITION = "transition"  # label only: frames caught mid-animation

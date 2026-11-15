@@ -664,7 +664,8 @@ class Navigator:
             m = self.lib.find(obs.frame.image, a.template)
         if m is None:
             raise self._fail("no_target", obs, f"edge {edge.id}: {a.template} not found on {obs.screen.value}")
-        return ref_to_norm(*m.center)
+        (cx, cy), (dx, dy) = m.center, a.offset
+        return ref_to_norm(cx + dx, cy + dy)
 
     def _guard(self, edge: Edge, obs: Observation) -> str | None:
         """Raise NavError("guard") unless the edge's guard holds; returns the selected facility when it read it."""
@@ -695,6 +696,12 @@ class Navigator:
             # continue, and starting one is the owner's (M5). Live 2026-11-13: without this the bot restarted the game.
             if "career_idle" in self.lib.meta and self.lib.find(obs.frame.image, "career_idle") is not None:
                 raise self._fail("no_career", obs, f"edge {edge.id}: no career in progress (start one first)")
+            return None
+        if g == "career_idle":
+            # The opposite (umabot run --new-career): a new career starts only from the plain CAREER button. With a
+            # career in progress the same button resumes it, and a second career is never started over it.
+            if "career_idle" not in self.lib.meta or self.lib.find(obs.frame.image, "career_idle") is None:
+                raise self._fail("guard", obs, f"edge {edge.id}: a career is in progress (never start a second one)")
             return None
         raise self._fail("guard", obs, f"edge {edge.id}: unknown guard {g}", save=False)
 

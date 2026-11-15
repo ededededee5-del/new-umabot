@@ -560,6 +560,35 @@ def test_run_trainee_plays_the_career_policy(bot_session: dict[str, object], tmp
     assert json.loads(data)["policy"] == "CareerPolicy" and "Crane's Ambition" in memory
 
 
+@pytest.mark.parametrize(
+    "args",
+    [["--new-career", "--trainee", "Crane's Ambition"], ["--new-career", "--live"]],
+    ids=["without-live", "without-trainee"],
+)
+def test_run_new_career_needs_live_and_a_trainee(
+    bot_session: dict[str, object], tmp_path: Path, args: list[str]
+) -> None:
+    result = CliRunner().invoke(app, ["run", *args, "--config", bot_cfg(tmp_path, dry_run=False)])
+    assert result.exit_code == 1 and cli.NEW_CAREER_NEEDS in result.output
+    assert "device" not in bot_session  # nothing opened
+
+
+def test_run_new_career_wraps_the_career_policy(bot_session: dict[str, object], tmp_path: Path) -> None:
+    # The scripted game is on a Career turn screen: a career is already running, so the starter pauses (it never plays
+    # a career it didn't start, and never starts a second one) and nothing is sent.
+    bot_session["stop_after"] = 60.0
+    args = ["run", "--trainee", "Crane's Ambition", "--live", "--new-career"]
+    result = CliRunner().invoke(app, [*args, "--config", bot_cfg(tmp_path, dry_run=False)])
+    assert result.exit_code == 3, result.output
+    assert "a career is already running" in " ".join(run_logs(tmp_path))
+    con = sqlite3.connect(tmp_path / "runs" / "umabot.sqlite")
+    try:
+        (data,) = con.execute("SELECT data_json FROM events WHERE kind = 'start'").fetchone()
+    finally:
+        con.close()
+    assert json.loads(data)["policy"] == "StartPolicy"
+
+
 def test_run_without_trainee_keeps_hold_policy(bot_session: dict[str, object], tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["run", "--config", bot_cfg(tmp_path, dry_run=False)])
     assert result.exit_code == 5, result.output

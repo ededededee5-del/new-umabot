@@ -494,6 +494,65 @@ box = [470, 236, 210, 52]
 threshold = 0.8  # dev-m4a: 1.0, 0.958 (Close being pressed; sparkles cross the letters); every other frame <= 0.37
 search = [420, 190, 310, 150]
 
+# --- career start (umabot run --new-career): the setup pages, from golden-d (the owner's Kitasan Black start) -------
+# Measured 2026-11-14 on every labelled frame of dev-a, golden-b..golden-f and every fixture ("own": the page's frames;
+# dimmed under a popup or dialog the page's rule never runs: those rules come first).
+
+[scenario_record]  # "Scenario Record" on the red ribbon of Scenario Select, golden-d 2bef5bd1b534
+box = [665, 110, 140, 20]
+threshold = 0.85  # own 1.0 (dimmed under the New Scenario popup 0.57-0.62); every other frame <= 0.48
+search = [625, 85, 220, 70]
+
+[career_info_button]  # "Career Info" right of the trainee's name plate on Trainee Select, golden-d 2ca73a7ec2bd
+box = [640, 340, 90, 22]
+threshold = 0.85  # own 1.0; every other frame <= 0.56
+search = [610, 320, 150, 60]
+
+[legacy_tab]  # the blue "Legacy 1" tab of Legacy Select's first slot, golden-d 284267f8b75d (empty or filled)
+box = [282, 552, 60, 18]
+threshold = 0.85  # own 1.0 (3 frames; dimmed under Confirm Auto-Select <= 0.45); every other frame <= 0.47
+search = [262, 530, 100, 60]  # the Final Confirmation's own Legacy 1 tab sits at y 421-440, outside
+
+[perks_button]  # "Perks" right of Start Career! on Support Formation, golden-d 19cfa3adc5bc
+box = [848, 898, 54, 24]
+threshold = 0.85  # own 1.0 (4 frames); dimmed under its dialogs and Borrow Card 0.52-0.96 (those rules come first);
+search = [818, 870, 114, 80]  # every other frame <= 0.58
+
+[borrow_card_title]  # "Borrow Card" on the title band of the Friends slot's list, golden-d f2eeef5e8690
+box = [487, 44, 130, 20]
+threshold = 0.85  # own 1.0 (2 frames); every other frame <= 0.47
+search = [447, 20, 210, 70]
+
+[borrow_login]  # the "Last Login" label of each Borrow Card row (graph borrow_row_<n> taps the row beside it)
+box = [400, 286, 78, 20]  # golden-d f2eeef5e8690, row 1; rows are 149 px apart
+threshold = 0.85  # own 0.99-1.0 on every row; every other frame <= 0.59
+search = [370, 150, 140, 840]
+
+[start_career_button]  # "Start Career!" on the Final Confirmation's confirm button, golden-d 6a3a42ba95bc
+box = [620, 986, 132, 24]
+threshold = 0.85  # own 0.954-1.0; every other frame <= 0.49 (Support Formation's own Start Career! is at y ~910)
+search = [580, 950, 220, 90]
+
+[skip_button]  # "Skip" on the "Would you like to skip this scene?" confirm, golden-d 4fadbe1edafc
+box = [660, 694, 52, 22]
+threshold = 0.85  # own 1.0 (being pressed 0.72); every other frame <= 0.52
+search = [620, 650, 140, 100]
+
+[quick_confirm]  # "Confirm" on the Quick Mode Settings dialog at a career's start, golden-d 5a7a8e7f08f7
+box = [510, 762, 88, 26]
+threshold = 0.85  # own 1.0 (being pressed 0.83); every other frame <= 0.50
+search = [470, 730, 170, 90]
+
+[scene_nameplate]  # the white rule under the speaker's name in the career's opening scene, golden-d 7689a879ebb2
+box = [290, 845, 160, 14]  # (left of where the name ends, whatever the name)
+threshold = 0.85  # own 0.94-1.0 (3 frames; the black frame before them 0); every other frame <= 0.74 (transitions)
+search = [260, 820, 220, 60]
+
+[scene_skip]  # the opening scene's skip button (the icon only), golden-d 7689a879ebb2. concert_ff (cut with more of the
+box = [880, 1004, 46, 44]  # disc) misses it there; this is the same icon as the concert live's skip (1.0 there too),
+threshold = 0.85  # so the opening rule needs scene_nameplate as well. Own 1.0 (4 frames)
+search = [850, 975, 110, 100]
+
 [playback_portrait]  # the phone icon and "Portrait" of the Race Playback dialog's second radio option (the radio itself
 box = [620, 433, 128, 50]  # is left out: it changes when selected), from dev-m4a 3253e1c4aa5b
 threshold = 0.85  # dev: the dialog 1.0 (dev-m4a 3, golden-e 1), fading out 0.96; every other frame <= 0.57

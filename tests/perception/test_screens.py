@@ -233,17 +233,36 @@ def test_skill_list_before_the_list_is_drawn_is_not_skill_list() -> None:  # hea
 
 
 @pytest.mark.parametrize(
-    "name,without_back",
+    "folder,name,without_back",
     [
-        ("golden-d-2bef5bd1b534", Screen.RESULT),  # Scenario Select: Back + a big green Next
-        ("golden-d-19cfa3adc5bc", Screen.HOME),  # Support Formation: Back + Start Career!, the Home tab bar below
+        ("scenario_select", "golden-d-2bef5bd1b534", Screen.RESULT),  # Back + a big green Next
+        ("support_formation", "golden-d-19cfa3adc5bc", Screen.HOME),  # Back + Start Career!, the Home tab bar below
     ],
 )
-def test_career_setup_pages_are_not_home_or_result(name: str, without_back: Screen) -> None:
-    img = fixture("unknown", name)  # not catalogued yet: the bot must not act on them as Home or a result
-    assert screen_of(img) is Screen.UNKNOWN
-    img[884:938, 172:258] = 255  # their Back button (bottom left) is the only thing holding them back
+def test_career_setup_pages_are_not_home_or_result(folder: str, name: str, without_back: Screen) -> None:
+    img = fixture(folder, name)  # never acted on as Home or a result
+    assert screen_of(img) is Screen(folder)
+    img[884:938, 172:258] = 255  # their Back button (bottom left) is what holds both back
     assert screen_of(img) is without_back
+
+
+@pytest.mark.parametrize(
+    "folder,name,anchor",
+    [
+        ("scenario_select", "golden-d-2bef5bd1b534", (665, 110, 140, 20)),  # "Scenario Record"
+        ("trainee_select", "golden-d-2ca73a7ec2bd", (640, 340, 90, 22)),  # "Career Info"
+        ("legacy_select", "golden-d-284267f8b75d", (282, 552, 60, 18)),  # "Legacy 1"
+        ("support_formation", "golden-d-6f3b6e95c01b", (848, 898, 54, 24)),  # "Perks"
+        ("borrow_card", "golden-d-f2eeef5e8690", (487, 44, 130, 20)),  # "Borrow Card" (a popup without it)
+        ("opening", "golden-d-7689a879ebb2", (290, 845, 160, 14)),  # the rule under the speaker's name
+    ],
+)
+def test_career_setup_pages_need_their_own_label(folder: str, name: str, anchor: tuple[int, int, int, int]) -> None:
+    img = fixture(folder, name)
+    assert screen_of(img) is Screen(folder)
+    x, y, w, h = anchor
+    img[y : y + h, x : x + w] = img[y - 2 * h : y - h, x : x + w]  # paint the label over with what is above it
+    assert screen_of(img) is not Screen(folder)
 
 
 def test_downloading_screen_is_loading() -> None:  # white screen, "Downloading NN%" bottom left

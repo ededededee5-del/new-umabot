@@ -1,0 +1,262 @@
+"""The career starter (umabot run --new-career): its decisions on each setup page, with fake readers on blank frames.
+The readers themselves are tested on golden-d's frames in tests/perception/test_career_start_reader.py; the pages,
+edges and dialogs it names in tests/perception/test_screens.py, tests/navigation/test_graph_catalogue.py and
+tests/navigation/test_dialogs.py."""
+
+from __future__ import annotations
+
+import dataclasses
+from collections.abc import Callable
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from umabot.core.config import ROOT
+from umabot.core.geometry import Rect, Viewport
+from umabot.device.port import Frame
+from umabot.navigation.dialogs import DialogRegistry
+from umabot.navigation.graph import ScreenGraph
+from umabot.navigation.navigator import Observation, PauseRequested
+from umabot.perception.classify.screens import Screen, ScreenGuess
+from umabot.perception.match.templates import TemplateLibrary
+from umabot.perception.readers.base import Unsure
+from umabot.perception.readers.career_start import BorrowRow, FinalRead
+from umabot.policy.start import MAX_ARROWS, MAX_SCROLLS, MAX_UNSURE, StartPolicy, StartReaders, same_card
+from umabot.policy.trainees.plan import find_plan, load_plans
+from umabot.supervisor.bot import BotContext, Confirm, Do, Hold, Step
+
+LIB = TemplateLibrary(ROOT / "assets" / "templates")
+GRAPH = ScreenGraph.load(ROOT / "config" / "graph.yaml", LIB.names())
+REG = DialogRegistry.load(ROOT / "config" / "dialogs.yaml", LIB.names(), log=lambda s: None)
+VP = Viewport(client=Rect(left=0, top=0, width=1920, height=1080), game=Rect(left=0, top=0, width=1920, height=1080))
+KITASAN = find_plan(load_plans(), "[Gilded Shrine to Glory] Kitasan Black")
+LIGHT_HELLO = BorrowRow(3, "[From the Ground Up]", "Light Hello", 50, lent=True)
+GOLDEN_D_ROWS = [  # golden-d f2eeef5e8690, as the reader reads it
+    BorrowRow(1, "[Q≠0]", "Agnes Tachyon", 50, lent=True),
+    BorrowRow(2, "[Fire at My Heels]", "Kitasan Black", 50, lent=False),
+    LIGHT_HELLO,
+    BorrowRow(4, "[Fire at My Heels]", "Kitasan Black", 50, lent=False),
+]
+FINAL = FinalRead("grand_concert", "normal", 100, 70, "Spend 30 TP to begin training?")
+
+
+def obs(screen: Screen, dialog: str | None = None) -> Observation:
+    spec = REG.get(dialog) if dialog else None
+    return Observation(Frame(np.zeros((1080, 1920, 3), np.uint8), 0.0, VP), ScreenGuess(screen, 1.0), spec)
+
+
+CTX = BotContext("c1", None, None, None)
+
+
+def unsure(field: str) -> Callable[..., object]:
+    def read(*args: object) -> object:
+        raise Unsure(field, "unreadable")
+
+    return read
+
+
+def readers(**over: object) -> StartReaders:
+    base = StartReaders(
+        has=lambda f, name: name == "career_idle",
+        tp=lambda f: 100,
+        scenario=lambda f: "grand_concert",
+        trainee=lambda f: "[Gilded Shrine to Glory] Kitasan Black",
+        legacy_empty=lambda f: False,
+        friend_empty=lambda f: True,
+        start_lit=lambda f: False,
+        borrow_rows=lambda f: GOLDEN_D_ROWS,
+        final=lambda f: FINAL,
+    )
+    return dataclasses.replace(base, **over)  # type: ignore[arg-type]
+
+
+class Career:
+    """The career policy behind the starter: records what it was handed."""
+
+    def __init__(self) -> None:
+        self.seen: list[Screen] = []
+
+    def next(self, o: Observation, ctx: BotContext) -> Step:
+        self.seen.append(o.screen)
+        return Hold(0.5)
+
+
+def starter(tmp_path: Path, plan=KITASAN, resumed: bool = False, **over: object) -> tuple[StartPolicy, Career]:  # type: ignore[no-untyped-def]
+    career = Career()
+    return StartPolicy(career, plan, readers(**over), tmp_path, resumed=resumed, log=lambda s: None), career
+
+
+def paused(policy: StartPolicy, o: Observation, match: str, ctx: BotContext = CTX) -> None:
+    with pytest.raises(PauseRequested, match=match):
+        policy.next(o, ctx)
+
+
+# --- every step names a real edge or dialog --------------------------------------------------------------------------
+
+
+def test_every_edge_the_starter_runs_is_in_the_graph_from_its_page() -> None:
+    edges = {
+        "new_career": Screen.HOME,
+        "scenario_next": Screen.SCENARIO_SELECT,
+        "scenario_right": Screen.SCENARIO_SELECT,
+        "trainee_next": Screen.TRAINEE_SELECT,
+        "legacy_next": Screen.LEGACY_SELECT,
+        "legacy_auto_select": Screen.LEGACY_SELECT,
+        "open_borrow": Screen.SUPPORT_FORMATION,
+        "start_career": Screen.SUPPORT_FORMATION,
+        "borrow_close": Screen.BORROW_CARD,
+        "borrow_scroll_down": Screen.BORROW_CARD,
+        "skip_scene": Screen.OPENING,
+        **{f"borrow_row_{i}": Screen.BORROW_CARD for i in range(1, 5)},
+    }
+    for edge_id, src in edges.items():
+        assert GRAPH.edge(edge_id).src is src, edge_id
+        assert not GRAPH.edge(edge_id).commit, edge_id  # the one spend is the registry's Start Career! confirm
+    assert GRAPH.edge("start_career").opens == "career_start_confirm"
+    assert GRAPH.edge("legacy_auto_select").opens == "legacy_auto_select"
+    assert GRAPH.edge("skip_scene").opens == "skip_scene_confirm"
+    for did in ("career_start_confirm", "legacy_auto_select", "skip_scene_confirm"):
+        spec = REG.get(did)
+        assert spec.kind == "commit" and spec.checkbox == "untick" and spec.verified, did
+
+
+# --- the walk (golden-d: the owner's Kitasan Black start) ------------------------------------------------------------
+
+
+def test_the_whole_walk_on_golden_d(tmp_path: Path) -> None:
+    p, career = starter(tmp_path)
+    assert p.next(obs(Screen.HOME), CTX) == Do("new_career")
+    assert p.next(obs(Screen.SCENARIO_SELECT), CTX) == Do("scenario_next")
+    assert p.next(obs(Screen.TRAINEE_SELECT), CTX) == Do("trainee_next")
+    p.readers = readers(legacy_empty=lambda f: True)
+    assert p.next(obs(Screen.LEGACY_SELECT), CTX) == Do("legacy_auto_select")
+    assert p.next(obs(Screen.LEGACY_SELECT, "legacy_auto_select"), CTX) == Confirm()
+    p.readers = readers()
+    assert p.next(obs(Screen.LEGACY_SELECT), CTX) == Do("legacy_next")
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("open_borrow")
+    assert p.next(obs(Screen.BORROW_CARD), CTX) == Do("borrow_row_3")  # Light Hello; the tagged Kitasans are skipped
+    p.readers = readers(friend_empty=lambda f: False, start_lit=lambda f: True)
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("start_career")
+    assert p.next(obs(Screen.DIALOG, "career_start_confirm"), CTX) == Confirm()
+    assert p.next(obs(Screen.OPENING), CTX) == Do("skip_scene")
+    assert p.next(obs(Screen.DIALOG, "skip_scene_confirm"), CTX) == Confirm()
+    assert career.seen == []
+    assert p.next(obs(Screen.EVENT_DIALOGUE), CTX) == Hold(0.5)  # handed over
+    assert p.next(obs(Screen.CAREER_TURN), CTX) == Hold(0.5)
+    assert career.seen == [Screen.EVENT_DIALOGUE, Screen.CAREER_TURN] and p.started
+
+
+def test_the_highest_level_lent_copy_is_borrowed(tmp_path: Path) -> None:
+    rows = [dataclasses.replace(LIGHT_HELLO, index=1, level=45), dataclasses.replace(LIGHT_HELLO, index=2)]
+    p, _ = starter(tmp_path, borrow_rows=lambda f: rows)
+    assert p.next(obs(Screen.BORROW_CARD), CTX) == Do("borrow_row_2")
+
+
+def test_a_card_not_in_view_scrolls_then_pauses(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, borrow_rows=lambda f: GOLDEN_D_ROWS[:2])
+    for _ in range(MAX_SCROLLS):
+        assert p.next(obs(Screen.BORROW_CARD), CTX) == Do("borrow_scroll_down")
+    paused(p, obs(Screen.BORROW_CARD), "not on the Borrow Card list")
+
+
+def test_the_end_of_the_borrow_list_pauses(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path)
+    ctx = BotContext("c1", None, None, None, recovered="no_effect:borrow_scroll_down")
+    paused(p, obs(Screen.SUPPORT_FORMATION), "list ended without", ctx)
+
+
+def test_scenario_pages_are_turned_until_the_scenario_shows(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, scenario=lambda f: "ura")
+    for _ in range(MAX_ARROWS):
+        assert p.next(obs(Screen.SCENARIO_SELECT), CTX) == Do("scenario_right")
+    paused(p, obs(Screen.SCENARIO_SELECT), "not found after 6 pages")
+
+
+# --- where it stops --------------------------------------------------------------------------------------------------
+
+
+def test_never_a_second_career(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, has=lambda f, name: False)  # Home's CAREER button with a trainee and a date
+    paused(p, obs(Screen.HOME), "career in progress")
+    p, career = starter(tmp_path)
+    paused(p, obs(Screen.CAREER_TURN), "already running")
+    assert career.seen == []
+
+
+def test_a_watchdog_restart_plays_on_the_career_it_started(tmp_path: Path) -> None:
+    p, career = starter(tmp_path, resumed=True)
+    assert p.next(obs(Screen.HOME), CTX) == Hold(0.5) and career.seen == [Screen.HOME]
+
+
+def test_tp_short_pauses_never_carats(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, tp=lambda f: 29)
+    paused(p, obs(Screen.HOME), "TP 29 < 30.*Toughness 30.*carats are never used")
+
+
+def test_another_trainee_pauses(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, trainee=lambda f: "[Crane's Ambition] Kitasan Black")
+    paused(p, obs(Screen.TRAINEE_SELECT), "pick the trainee in the game")
+
+
+def test_legacies_still_empty_after_auto_select_pause(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, legacy_empty=lambda f: True)
+    assert p.next(obs(Screen.LEGACY_SELECT), CTX) == Do("legacy_auto_select")
+    paused(p, obs(Screen.LEGACY_SELECT), "still empty after Auto-Select")
+
+
+def test_a_plan_without_a_borrow(tmp_path: Path) -> None:
+    bare = dataclasses.replace(KITASAN, borrow=None)
+    p, _ = starter(tmp_path, plan=bare)
+    paused(p, obs(Screen.SUPPORT_FORMATION), "names no borrow")  # the slot is empty
+    p, _ = starter(tmp_path, plan=bare, friend_empty=lambda f: False, start_lit=lambda f: True)
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("start_career")  # the slot is filled: kept, deck as is
+
+
+def test_a_greyed_start_career_waits_then_pauses(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, friend_empty=lambda f: False)
+    p.borrowed = True
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Hold(1.0)
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Hold(1.0)
+    paused(p, obs(Screen.SUPPORT_FORMATION), "stays greyed")
+
+
+@pytest.mark.parametrize(
+    "final,match",
+    [
+        (dataclasses.replace(FINAL, tab="independent"), "Normal Career is not selected"),
+        (dataclasses.replace(FINAL, tab=None), "Normal Career is not selected"),
+        (dataclasses.replace(FINAL, scenario="ura"), "names ura"),
+        (dataclasses.replace(FINAL, tp_after=40), "not a 30 TP start"),  # Event Boost: TP x2
+        (dataclasses.replace(FINAL, tp=20, tp_after=0), "not a 30 TP start"),
+    ],
+)
+def test_the_final_confirmation_is_checked_before_tp_is_spent(tmp_path: Path, final: FinalRead, match: str) -> None:
+    p, _ = starter(tmp_path, final=lambda f: final)
+    paused(p, obs(Screen.DIALOG, "career_start_confirm"), match)
+    assert not p.pressed
+
+
+def test_unsure_reads_hold_then_pause(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, tp=unsure("tp"))
+    for _ in range(MAX_UNSURE):
+        assert p.next(obs(Screen.HOME), CTX) == Hold(1.0)
+    paused(p, obs(Screen.HOME), "tp")
+
+
+def test_setup_pages_after_the_start_was_confirmed_pause(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path)
+    assert p.next(obs(Screen.DIALOG, "career_start_confirm"), CTX) == Confirm()
+    paused(p, obs(Screen.SUPPORT_FORMATION), "didn't start")
+
+
+def test_an_opening_scene_before_the_start_pauses(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path)
+    paused(p, obs(Screen.OPENING), "before Start Career")
+
+
+def test_same_card() -> None:
+    assert same_card("[Gilded Shrine to Glory] Kitasan Black", KITASAN.card)
+    assert same_card("[Gilded Shrine to Glory] KitasanBlack", KITASAN.card)
+    assert not same_card("[Crane's Ambition] Kitasan Black", KITASAN.card)
+    assert not same_card("[Gilded Shrine to Glory] Satono Diamond", KITASAN.card)

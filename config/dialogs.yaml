@@ -184,6 +184,75 @@ dialogs:
     then: [loading, race_lineup]
     verified: true
 
+  # --- career start (umabot run --new-career; frames: golden-d, the owner's Kitasan Black start) ----------------------
+  # Final Confirmation: scenario, Normal Career / Independent Training tabs, trainee, legacies, deck, the "Event Boost
+  # (TP Usage x2)" box (the `checkbox`: kept unticked, it doubles the TP spent) and "Spend 30 TP to begin training?".
+  # Start Career! spends 30 TP: only the career starter confirms it, after its own checks (umabot/policy/start.py).
+  # Named by its button: the title alone fuzzy-matches the plain "Confirmation" of the concert, lesson and skill
+  # confirms (ratio 80).
+  - id: career_start_confirm
+    kind: commit
+    screens: [dialog]
+    template: start_career_button
+    title: ["Final Confirmation"]
+    action: back
+    button: start_career_button
+    checkbox: untick
+    then: [loading, opening, event_dialogue]
+    verified: true
+  # Legacy Select's Auto-Select: "Automatically assign two Legacies?", "Include guests" (the `checkbox`; kept unticked:
+  # "Borrowing guests requires monies"). OK fills both slots with the owner's own legacies (golden-d 046318 -> 99ca08).
+  - id: legacy_auto_select
+    kind: commit
+    screens: [dialog]
+    title: ["Confirm Auto-Select"]
+    action: back
+    button: ok_button
+    checkbox: untick
+    then: [legacy_select]
+    verified: true
+  # The opening scene's skip: "Would you like to skip this scene?", "Do not show again." (kept unticked), Skip.
+  - id: skip_scene_confirm  # named by its Skip button (its prompt line reads with its first letters cut)
+    kind: commit
+    screens: [dialog]
+    template: skip_button
+    title: ["Confirmation"]
+    action: back
+    button: skip_button
+    checkbox: untick
+    then: [loading, event_dialogue, event_choice]
+    verified: true
+  # Support Formation's Auto-Fill: "Automatically select your deck?" / "Your current deck will be overwritten." The bot
+  # never opens it (owner rule: never overwrite the saved decks); met anyway, Escape cancels it.
+  - id: deck_auto_select
+    kind: info
+    screens: [dialog]
+    title: ["Auto-Select"]
+    text: ["Your current deck will be overwritten."]
+    action: back
+    then: [support_formation]
+    verified: true
+  # The first visit after a scenario launches: "New Scenario" over Scenario Select, one Close.
+  - id: new_scenario
+    kind: info
+    screens: [popup]
+    title: ["New Scenario"]
+    action: tap
+    button: close_button
+    then: [scenario_select]
+    verified: true
+  # Right after the opening scene is skipped: "Would you like to shorten certain events?" with four radio options and
+  # Confirm, no Cancel or Close (unknown). Confirm keeps the option the game shows selected (golden-d: Shorten all
+  # events, the owner's choice); nothing here spends anything.
+  - id: quick_mode
+    kind: info
+    screens: [unknown]
+    title: ["Quick Mode Settings"]
+    action: tap
+    button: quick_confirm
+    then: [event_dialogue, event_choice, loading]
+    verified: true
+
   # --- info ------------------------------------------------------------------------------------------------------------
   - id: career_menu  # never Give Up
     kind: info
