@@ -21,6 +21,7 @@ from umabot.perception.readers.event import (
     read_event,
     read_skip_quick,
     read_title,
+    shared_unknown,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -282,3 +283,34 @@ def test_effects_label_marks_a_branch_chance() -> None:
     half = Effect(kind="energy", key="energy", amount=-5, chance=0.5)
     ev = EventRead(title="Victory!", choices=(EventChoice(index=1, label="a", effects=(half,), parsed=True),))
     assert effects_label(ev) == "1:energy-5@0.5"
+
+
+# --- M5 Task 2: lines every choice shares don't block a choice ----------------------------------------------------
+
+SHARED = ["Stat gains based on race grade", "Chance to gain a random skill"]
+
+
+def test_lines_every_choice_shares_are_neutral() -> None:
+    assert shared_unknown([SHARED, SHARED]) == {0, 1}
+
+
+def test_an_ocr_slip_in_a_shared_line_still_matches() -> None:
+    assert shared_unknown([SHARED, ["Stat gains based on race qrade", SHARED[1]]]) == {0, 1}
+
+
+def test_a_line_only_one_choice_has_stays_unknown() -> None:
+    assert shared_unknown([SHARED, [SHARED[0]]]) == {1}  # choice 2's line is in choice 1; not the other way round
+    assert shared_unknown([["Get Practice Poor status"], []]) == set()
+
+
+def test_a_random_line_is_never_neutral() -> None:
+    line = "Randomly either speed +5 or stamina +5"
+    assert shared_unknown([[line], [line]]) == set()
+
+
+@pytest.mark.slow
+def test_victory_panel_reads_both_choices() -> None:  # live 2026-11-15 014749 (the post-race Victory! panel)
+    ev = read_event(fx("live-20261115-014749-victory.png"), OCR, LIB)
+    assert ev.title == "Victory!" and all(c.parsed for c in ev.choices)
+    half = [Effect(kind="energy", key="energy", amount=n, chance=0.5) for n in (-5, -20)]
+    assert effects_of(ev) == [(energy(-15),), tuple(half)]

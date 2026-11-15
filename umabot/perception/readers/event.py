@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Sequence
 
 import cv2
 import numpy as np
@@ -54,6 +55,7 @@ BAR_MERGE_GAP = 8  # text rows inside a bar can drop under the share; runs this 
 PANEL_BOTTOM = 935  # the list's viewport ends here
 TRUNCATED_BELOW = 922  # an effect line this low is probably cut by the viewport
 BOX_GAP = 6  # the effect scan starts this far under a bar and stops this far above the next
+SHARED_MATCH = 90  # rapidfuzz ratio: an unknown effect line every other choice also shows (M5 Task 2)
 LABEL_MATCH = 80  # rapidfuzz ratio of a bar's label to its row's text
 EFFECT_MIN_SCORE = 0.85  # a line read below this is not trusted (the choice is left unparsed)
 EFFECT_INK_VAL = 130  # dark text: value below this; amounts are orange (+) or blue (-)
@@ -303,7 +305,51 @@ def read_event(frame: Frame, ocr: Ocr, lib: TemplateLibrary) -> EventRead:
         if not label or fuzz.ratio(label.lower(), row_text.lower()) < LABEL_MATCH:
             raise Unsure("choices", f"panel choice {i + 1} {label!r} is not row {i + 1} {row_text!r}")
         choices.append(_choice(i + 1, label, reads[effect_s[i]], last_y[i]))
+    # A line no choice can be told apart by (the post-race "Stat gains based on race grade") doesn't block a choice
+    lines = [reads[effect_s[i]] for i in range(len(bars))]
+    for i in shared_unknown([_unknown_lines(ls) for ls in lines]):
+        c = choices[i]
+        if not c.parsed and c.effects and last_y[i] < TRUNCATED_BELOW and not _weak(lines[i]):
+            choices[i] = c.model_copy(update={"parsed": True})
     return EventRead(title=title, choices=tuple(choices))
+
+
+def _effect_lines(lines: list[tuple[str, float]]) -> list[tuple[str, float]]:
+    """The effect lines proper: cleaned, without noise tags and branch headers."""
+    out = [(_clean(t), sc) for t, sc in lines]
+    return [(t, sc) for t, sc in out if not _NOISE.match(t) and not BRANCH_HEADER.match(t)]
+
+
+def _unknown_lines(lines: list[tuple[str, float]]) -> tuple[str, ...]:
+    """The well-read lines `_choice` doesn't understand (random outcomes included)."""
+    out = []
+    for text, score in _effect_lines(lines):
+        e = parse_effect(text)
+        if score >= EFFECT_MIN_SCORE and (e is None or e.kind == "other"):
+            out.append(text)
+    return tuple(out)
+
+
+def _weak(lines: list[tuple[str, float]]) -> bool:
+    """A line read below EFFECT_MIN_SCORE: it might be a real effect, so it is never taken for a shared one."""
+    return any(score < EFFECT_MIN_SCORE for _, score in _effect_lines(lines))
+
+
+def shared_unknown(unknown: Sequence[Sequence[str]]) -> set[int]:
+    """The choices (0-based) whose unknown lines are all shared: each has a match (rapidfuzz ratio >= SHARED_MATCH) in
+    every other choice. A choice without unknown lines isn't listed, nor one with a random-outcome line."""
+
+    def found(line: str, other: Sequence[str]) -> bool:
+        return any(fuzz.ratio(line.lower(), o.lower()) >= SHARED_MATCH for o in other)
+
+    out = set()
+    for i, mine in enumerate(unknown):
+        if not mine or any(_RANDOM.search(line) for line in mine):
+            continue
+        others = [u for j, u in enumerate(unknown) if j != i]
+        if others and all(found(line, o) for line in mine for o in others):
+            out.add(i)
+    return out
 
 
 def _choice(index: int, label: str, lines: list[tuple[str, float]], last_y: int) -> EventChoice:
