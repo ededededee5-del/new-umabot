@@ -39,10 +39,22 @@ dialogs:
   # A lost goal race (M4.1 Task 11, plan ruling 4): the game offers a retry (an alarm clock) in place of Next. No frame
   # of it exists yet, so the titles are guesses; until the first real frame (Task 14) the navigator's `on_unknown: pause`
   # on view_results and tap_placing is what actually stops the bot. Never confirmed, never Escaped: pause and look.
+  # The decision is ported (umabot/policy/planner/retry.py, from the old UmaBot's decide/races.py race_result): retry
+  # a lost goal race with an alarm clock, never with carats. It acts once a frame exists: cut `try_again_button`
+  # (umabot/policy/readers.py TRY_AGAIN_TEMPLATE) and wire the race flow's `goal_retry_hook`.
   - id: goal_failed
     kind: stop
     screens: [dialog, popup, unknown]
     title: ["Goal Failed", "Try Again"]
+    action: pause
+    verified: false
+  # The retry's alarm-clock step (uma-auto-plus HOW_IT_WORKS.md 7.4, GPL: the idea only): use one, or with none left
+  # buy one for 10 carats. Titles guessed, no frame. Any text read that says "carat" makes it the carat entry above
+  # (Escape, pause) before this one is looked at; this keeps an unread clock dialog from being Escaped as unregistered.
+  - id: alarm_clock
+    kind: stop
+    screens: [dialog, popup, unknown]
+    title: ["Use Alarm Clock", "Alarm Clock", "Purchase Alarm Clock"]
     action: pause
     verified: false
 

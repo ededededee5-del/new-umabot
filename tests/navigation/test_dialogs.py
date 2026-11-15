@@ -315,6 +315,27 @@ def test_unknown_title_is_none() -> None:
     assert logs and "Something New" in logs[0]  # logged with the text read
 
 
+@pytest.mark.parametrize(
+    ("title", "dialog_id"),
+    [("Try Again", "goal_failed"), ("Goal Failed", "goal_failed"), ("Use Alarm Clock", "alarm_clock")],
+)
+def test_the_lost_goal_race_retry_dialogs_pause_until_a_real_frame_exists(title: str, dialog_id: str) -> None:
+    # No frame of these exists (2026-11-14): text-identified, they pause; nothing is tapped and nothing is Escaped
+    # (Escape on Try Again would give the retry up, and the career with it)
+    f = fx("rest_confirm/golden-b-f5af51ef2ada.png")
+    spec = REG.identify(f, guess(f), FakeOcr(title=title), LIB)
+    assert spec is not None and spec.id == dialog_id
+    assert spec.action == "pause" and not spec.verified and spec.button is None
+
+
+def test_the_ten_carat_alarm_clock_purchase_is_the_carat_dialog() -> None:
+    # out of alarm clocks the game sells one for 10 carats: Escape and pause (the carat entry), never OK
+    f = fx("rest_confirm/golden-b-f5af51ef2ada.png")
+    ocr = FakeOcr(title="Purchase Alarm Clock", prompt="Purchase 1 Alarm Clock for 10 Carats?")
+    spec = REG.identify(f, guess(f), ocr, LIB)
+    assert spec is not None and spec.id == "carat"
+
+
 def test_two_matches_is_none(tmp_path: Path) -> None:
     reg = load(tmp_path, [CARAT, REST, {**REST, "id": "rest_again"}])
     f = fx("rest_confirm/golden-b-f5af51ef2ada.png")

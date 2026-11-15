@@ -25,6 +25,7 @@ from umabot.core.state import (
     TurnState,
 )
 from umabot.device.port import Frame
+from umabot.navigation.dialogs import prompt_box
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
@@ -37,6 +38,7 @@ from umabot.perception.readers.race_list import read_banner_name, read_race_list
 from umabot.perception.readers.skills import read_skill_confirm, read_skill_list
 from umabot.perception.readers.training import read_facility
 from umabot.perception.readers.turn import read_turn
+from umabot.policy.planner.retry import RetryOffer, parse_offer
 
 
 def not_built(name: str) -> Callable[..., NoReturn]:
@@ -48,6 +50,14 @@ def not_built(name: str) -> Callable[..., NoReturn]:
 
 _NO_EVENT = not_built("event")
 _NO_SKIP_QUICK = not_built("skip_quick")
+# The Try Again button after a lost goal race. No real frame of it exists yet (2026-11-14), so no template: cut it from
+# the first frame into assets/templates/ under this name, and `try_again` starts reading the offer (the race flow's
+# `goal_retry_hook`). Until then the reader sees nothing and the registry's `goal_failed` entry pauses the bot.
+TRY_AGAIN_TEMPLATE = "try_again_button"
+
+
+def _no_try_again(frame: Frame) -> RetryOffer | None:
+    return None
 
 
 @dataclass(frozen=True)
@@ -75,6 +85,8 @@ class CareerReaders:
     # M4.3: the skill list (points, rows in view, scroll ends, Confirm lit) and its "Learn the above skills?" confirm
     skill_list: Callable[[Frame], SkillListRead] = field(default_factory=lambda: not_built("skill_list"))
     skill_confirm: Callable[[Frame], SkillConfirmRead] = field(default_factory=lambda: not_built("skill_confirm"))
+    # the lost-goal-race retry offer: None while no Try Again button is seen (always, until TRY_AGAIN_TEMPLATE exists)
+    try_again: Callable[[Frame], RetryOffer | None] = _no_try_again
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
@@ -150,6 +162,12 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
     def skill_confirm(frame: Frame) -> SkillConfirmRead:
         return read_skill_confirm(frame, ocr, lib)
 
+    def try_again(frame: Frame) -> RetryOffer | None:
+        if TRY_AGAIN_TEMPLATE not in lib.meta or lib.find(frame.image, TRY_AGAIN_TEMPLATE) is None:
+            return None
+        box = prompt_box(frame.image, lib)  # the line above the buttons; where the price shows is unverified
+        return parse_offer("" if box is None else ocr.read_text(frame.image, box), try_again=True)
+
     return CareerReaders(
         turn_state=turn_state,
         facility=facility,
@@ -166,4 +184,5 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         lesson_confirm=lesson_confirm,
         skill_list=skill_list,
         skill_confirm=skill_confirm,
+        try_again=try_again,
     )

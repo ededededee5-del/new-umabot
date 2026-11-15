@@ -21,6 +21,7 @@ from umabot.perception.readers.base import Unsure
 from umabot.policy.career import CareerPolicy
 from umabot.policy.flows.base import TurnScratch
 from umabot.policy.memory import CareerMemory, MemoryStore
+from umabot.policy.planner.retry import RetryOffer, parse_offer
 from umabot.policy.readers import CareerReaders
 from umabot.policy.scenarios import load_scenario
 from umabot.supervisor.bot import BotContext, Cancel, Confirm, Do, Go, Hold
@@ -70,8 +71,11 @@ def policy(
     state: TurnState | None = None,
     goal: Callable[[str], Goal] | None = None,
     race_name: Callable[[Frame], str] | None = None,
+    try_again: Callable[[Frame], RetryOffer | None] | None = None,
 ) -> CareerPolicy:
     extra: dict[str, object] = {}
+    if try_again is not None:
+        extra["try_again"] = try_again
     if goal is not None:
         extra["goal"] = goal
     if race_name is not None:
@@ -432,3 +436,45 @@ def test_race_day_after_backing_out_pauses(tmp_path: Path, db: RunDb) -> None:
     assert p.next(obs(Screen.RACE_LIST), ctx(career, 8)) == Do("back_races")
     with pytest.raises(PauseRequested, match="race day"):
         p.next(obs(Screen.RACE_DAY), ctx(career, 8))
+
+
+# --- the lost-goal-race retry hook (old UmaBot decide/races.py race_result; no real frame of the offer yet) -----------
+
+CLOCK = "Use an Alarm Clock to try again"
+
+
+def offered(text: str) -> Callable[[Frame], RetryOffer | None]:
+    return lambda f: parse_offer(text, try_again=True)
+
+
+def test_without_the_try_again_template_the_result_goes_on(tmp_path: Path, db: RunDb) -> None:
+    # the default reader sees no offer (no template cut yet): the result screen's Next, as before
+    career = db.open_career()
+    p = policy(tmp_path, db, has=lambda f, n: n == "next_chibi")
+    assert p.next(obs(Screen.RESULT), ctx(career)) == Do("result_next_chibi")
+
+
+def test_a_lost_goal_race_offer_pauses_with_the_retry_decided(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    p = policy(tmp_path, db, has=lambda f, n: n == "next_chibi", try_again=offered(CLOCK))
+    p._scratch = TurnScratch(turn=8, race_entered=True)
+    with pytest.raises(PauseRequested, match=r"retry with an alarm clock.*no verified frame"):
+        p.next(obs(Screen.RESULT), ctx(career, 8))
+    assert p._scratch.goal_retries == 0  # nothing was tapped
+
+
+@pytest.mark.parametrize("screen", [Screen.RESULT, Screen.RACE_PLACING])
+def test_a_carat_retry_offer_pauses_and_is_never_taken(tmp_path: Path, db: RunDb, screen: Screen) -> None:
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    p = policy(tmp_path, db, has=lambda f, n: True, try_again=offered("Purchase an Alarm Clock for 10 Carats?"))
+    with pytest.raises(PauseRequested, match="carats"):
+        p.next(obs(screen), ctx(career, 8))
+
+
+def test_an_offer_with_the_outcome_unread_never_goes_on(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = policy(tmp_path, db, has=lambda f, n: True, try_again=offered(""))
+    with pytest.raises(PauseRequested, match="outcome is unread"):
+        p.next(obs(Screen.RESULT), ctx(career, 8))

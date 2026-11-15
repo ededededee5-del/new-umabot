@@ -63,6 +63,8 @@ class TurnScratch:
     # M4.3: skills
     skills_opened: set[str] = field(default_factory=set)  # where the skill list was opened this turn: turn, end
     skill_visit: SkillVisit | None = None  # the visit in progress (None: the list wasn't opened by a flow)
+    # the lost-goal-race retry (old UmaBot decide/races.py race_result): alarm clocks spent on this turn's race
+    goal_retries: int = 0
 
 
 @dataclass(frozen=True)

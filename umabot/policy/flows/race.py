@@ -17,6 +17,14 @@ lands on the race day again), would loop: the flow pauses instead (old UmaBot's 
 
 No Escape and no guessing after the race: `view_results` and `tap_placing` pause on an unknown screen (plan ruling 3).
 
+A lost goal race ends the career unless it is retried. `goal_retry_hook` runs on the placing and result screens before
+any tap: when the Try Again button is seen (`readers.try_again`) it decides with `umabot.policy.planner.retry` (ported
+from the old UmaBot's `race_result`: only a lost goal race, only with an alarm clock, nothing that mentions carats) and
+pauses with the decision. The retry tap itself is not wired: no real frame of the offer exists yet (2026-11-14), so
+the reader's template does not exist either and the hook never fires; the registry's `goal_failed` entry pauses. Once a
+frame is captured: cut `try_again_button` (umabot/policy/readers.py TRY_AGAIN_TEMPLATE), add the Try Again edge to the
+graph, and return `Do(<that edge>)` here for the "retry" action (counting `scratch.goal_retries`).
+
 View Results is locked (a padlock at its left) for a graded race whose trophy the account doesn't have yet (live
 2026-11-14, turn 25, G3 Shinzan Kinen: the tap opened "Unlock Requirements" and the run paused). Then the race is
 watched: the paddock's Race (`watch_race`), the Race Playback dialog confirmed (Portrait, "Do not show again"
@@ -34,6 +42,7 @@ from umabot.perception.readers.goal import goal_label
 from umabot.perception.readers.race_list import rows_label
 from umabot.policy.flows.base import FlowContext, first_present, pause
 from umabot.policy.planner.races import FAN_RULE, GoalPlanner
+from umabot.policy.planner.retry import retry_choice
 from umabot.supervisor.bot import Cancel, Confirm, Do, Hold, Step
 
 MAX_UNSURE = 3  # race list (or banner) reads refused in a row before the flow pauses
@@ -80,8 +89,10 @@ class RaceFlow:
                     return Do("race_skip")
                 return Hold(SKIP_WAIT_S)  # hidden while the gate opens, dimmed while a skip plays
             case Screen.RACE_PLACING:
+                goal_retry_hook(obs, fx)
                 return Do("tap_placing")
             case Screen.RESULT:
+                goal_retry_hook(obs, fx)
                 return Do(first_present(fx, obs, RESULT_BUTTONS))
         pause(fx, obs, f"the race flow has no step for {obs.screen.value}")
 
@@ -226,3 +237,37 @@ class RaceFlow:
         fx.scratch.race_backouts += 1
         fx.decisions.write(fx.ctx.turn, obs.screen.value, layer="gate", chosen="back", rules=(rule,), inputs=inputs)
         return Do("back_races")
+
+
+# --- the lost-goal-race retry ----------------------------------------------------------------------------------------
+
+
+def goal_retry_hook(obs: Observation, fx: FlowContext) -> None:
+    """A Try Again offer on screen: decide (planner.retry) and pause with the decision. Returns only when no offer is
+    seen, or the decision is to go on: the caller's Next then goes ahead. Never taps (module docstring)."""
+    offer = fx.readers.try_again(obs.frame)
+    if offer is None:
+        return
+    goal = fx.store.memory.goal
+    goal_race = True if goal is not None and goal.kind == "race" and fx.scratch.race_entered else None
+    choice = retry_choice(offer, goal_race=goal_race, goal_met=None, retries=fx.scratch.goal_retries)
+    inputs: dict[str, object] = {
+        "words": offer.words,
+        "alarm_clock": offer.alarm_clock,
+        "carat_cost": offer.carat_cost,
+        "goal": goal_label(goal) if goal is not None else None,
+        "retries": fx.scratch.goal_retries,
+    }
+    fx.decisions.write(
+        fx.ctx.turn, obs.screen.value, layer="gate", chosen=choice.action, rules=(choice.rule,), inputs=inputs
+    )
+    if choice.action == "next":
+        return
+    if choice.action == "retry":
+        pause(
+            fx,
+            obs,
+            f"{choice.reason}: decided to retry with an alarm clock, but there is no verified frame of the offer yet "
+            "and its tap is never sent blind; the owner retries by hand",
+        )
+    pause(fx, obs, f"retry offer: {choice.reason}")  # pause and escape_pause alike: nothing is tapped here
