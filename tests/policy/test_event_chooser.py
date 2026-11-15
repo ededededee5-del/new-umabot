@@ -217,3 +217,11 @@ def test_database_refuses_another_trainees_event() -> None:
     db = EventDatabase.load()
     kitasan = ("[Gilded Shrine to Glory] Kitasan Black", "Kitasan Black")
     assert gc_chooser(database=db, trainee=kitasan).choose(bare("Let's Cook!", 2), STATE).layer == "default"
+
+
+def test_victory_takes_the_branch_choice() -> None:
+    # Live 2026-11-15 (Classic Early Jan): the panel's "Stat gains based on race grade" and "Branch 1/2" lines are not
+    # effects the reader knows, so the event fell to the default. Both choices give the same stats and skill chance;
+    # energy -15 against -5 or -20 at even odds (-12.5 on average).
+    pick = gc_chooser().choose(bare("Victory!", 2), STATE)
+    assert (pick.index, pick.layer, pick.rules) == (2, "override", ("M5-EVENT-VICTORY",))

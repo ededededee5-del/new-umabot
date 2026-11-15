@@ -50,6 +50,14 @@ overrides:
     rule: M4-EVENT-EXTRA-TRAINING
     enabled: false
 
+  # After a won race (live 2026-11-15, Classic Early Jan): both choices give "Stat gains based on race grade" and a
+  # chance of a random skill, lines the panel reader doesn't parse. Energy -15 on top, -5 or -20 at even odds below
+  # (-12.5 on average): the bottom one.
+  - title: "Victory!"
+    choices: 2
+    choice: 2
+    rule: M5-EVENT-VICTORY
+
   # Light Hello's "Embrace Those Emotions!": A keeps her five outings, B closes them for good.
   - title: "Embrace Those Emotions!"
     choices: 2
