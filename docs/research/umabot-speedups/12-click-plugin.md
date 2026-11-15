@@ -204,3 +204,8 @@ So the bot can press Back and scroll lists with no keyboard or mouse. Plugin com
   It wasn't changed overnight. **Owner decision needed:** treat this popup like TROPHY WON! (identified by its
   lettering, carat icons only in its icon column, Close only)? The change was drafted and then reverted: a template for the
   title, a per-entry reward area `REWARD_AREAS`, and tests that a carat icon anywhere else still pauses.
+- Packets: every plugin run since 2026-11-15 00:32 recorded **requests only** (335 in the long run; account fields
+  redacted, `runs/` git-ignored). No response was decoded, even after fresh game launches. The log shows "response
+  before any key and iv arrived", so the key/IV (types 1/2) or the chunked responses (types 4/5) are not reaching the
+  decoder as assumed. Next: a raw datagram dump (`umabot packets listen`) during a game start and a few taps, then
+  fix the decoder. Until then the bot runs on screen reading alone, as designed.
