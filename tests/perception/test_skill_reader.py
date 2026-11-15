@@ -239,3 +239,16 @@ def test_skill_confirm_on_recorded_frames(name: str, ocr: Ocr) -> None:
 def test_a_list_frame_is_no_confirm(ocr: Ocr) -> None:
     with pytest.raises(Unsure):
         read_skill_confirm(fx(LIST / "dev-d-db2e869aa7a5.png"), ocr, LIB)
+
+
+@pytest.mark.slow
+def test_a_weak_points_read_counts_only_when_it_is_the_expected_number(ocr: Ocr) -> None:
+    """Live 2026-11-15: after ticking the last skill the orange "0" read at 0.50. The flow knows what the tick should
+    leave (points before minus the cost); a weak read that says exactly that is the cross-check;
+    anything else is Unsure."""
+    frame = fx(FIX / "screens" / "skill_list" / "plugin-finale-sp0-ticked.png")
+    with pytest.raises(Unsure, match="skill points"):
+        read_skill_list(frame, ocr, LIB)
+    with pytest.raises(Unsure, match="skill points"):
+        read_skill_list(frame, ocr, LIB, expect_points=99)
+    assert read_skill_list(frame, ocr, LIB, expect_points=0).points == 0

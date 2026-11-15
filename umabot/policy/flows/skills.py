@@ -83,7 +83,9 @@ class SkillsFlow:
             reason, v.abort = v.abort, None
             pause(fx, obs, reason)
         try:
-            read = fx.readers.skill_list(obs.frame)
+            # after a tick the points should drop by its cost: that number cross-checks a weak OCR read of it
+            expect = v.pending.points - v.pending.cost if v.pending is not None else None
+            read = fx.readers.skill_list(obs.frame, expect)
         except Unsure as e:
             return self._unsure(obs, fx, f"the skill list could not be read: {e}")
         if v.phase == "learning":

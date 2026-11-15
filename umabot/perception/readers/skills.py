@@ -33,7 +33,7 @@ from umabot.core.state import SkillConfirmRead, SkillListRead, SkillRow, SkillRo
 from umabot.data.skills import Catalogue, SkillInfo, load_catalogue, norm
 from umabot.device.port import Frame
 from umabot.perception.match.templates import TemplateLibrary, to_reference
-from umabot.perception.ocr.rapid import Box, Ocr, number_from
+from umabot.perception.ocr.rapid import Box, Ocr, number_from, parse_number
 from umabot.perception.readers.base import Unsure
 
 PLUS = "skill_plus"  # a row's bright '+'
@@ -144,7 +144,24 @@ def _hint(text: str, score: float) -> int | None:
     return int(m.group(1))
 
 
-def read_skill_list(frame: Frame, ocr: Ocr, lib: TemplateLibrary, cat: Catalogue | None = None) -> SkillListRead:
+def _points(text: str, score: float, expect: int | None) -> int:
+    try:
+        return number_from(text, score, 0, MAX_SP, "skill points").value
+    except Unsure:
+        if expect is not None and parse_number(text, 0, MAX_SP) == expect:
+            return expect
+        raise
+
+
+def read_skill_list(
+    frame: Frame,
+    ocr: Ocr,
+    lib: TemplateLibrary,
+    cat: Catalogue | None = None,
+    expect_points: int | None = None,
+) -> SkillListRead:
+    """`expect_points`: what the caller's last tick should have left. A points read below the OCR score floor counts
+    only when it says exactly that (live 2026-11-15: a lone orange "0" reads at 0.50); otherwise Unsure as ever."""
     img = to_reference(frame.image)
     known = load_catalogue() if cat is None else cat
     if lib.find(img, DRAWN) is None:
@@ -167,7 +184,7 @@ def read_skill_list(frame: Frame, ocr: Ocr, lib: TemplateLibrary, cat: Catalogue
             assert py is not None
             boxes += [(COST_X, py, COST_W, COST_H), (HINT_X, ny, HINT_W, HINT_H)]
     reads = iter(ocr.read_texts_scored(img, boxes))
-    points = number_from(*next(reads), 0, MAX_SP, "skill points").value
+    points = _points(*next(reads), expect_points)
     out: list[SkillRow] = []
     skipped: list[str] = []
     for ny, state, plus, _ in rows:

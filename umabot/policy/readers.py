@@ -84,7 +84,7 @@ class CareerReaders:
     lessons: Callable[[Frame], LessonsRead] = field(default_factory=lambda: not_built("lessons"))
     lesson_confirm: Callable[[Frame], LessonConfirmRead] = field(default_factory=lambda: not_built("lesson_confirm"))
     # M4.3: the skill list (points, rows in view, scroll ends, Confirm lit) and its "Learn the above skills?" confirm
-    skill_list: Callable[[Frame], SkillListRead] = field(default_factory=lambda: not_built("skill_list"))
+    skill_list: Callable[[Frame, int | None], SkillListRead] = field(default_factory=lambda: not_built("skill_list"))
     skill_confirm: Callable[[Frame], SkillConfirmRead] = field(default_factory=lambda: not_built("skill_confirm"))
     # the event's title alone (the banner): with `choice_labels`, what the overrides and the events database need when
     # the Effects panel can't be read
@@ -161,9 +161,9 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         except ValueError as e:
             raise Unsure("lesson_confirm", f"the Learn confirm read failed its checks: {e}") from e
 
-    def skill_list(frame: Frame) -> SkillListRead:
+    def skill_list(frame: Frame, expect_points: int | None = None) -> SkillListRead:
         try:
-            return read_skill_list(frame, ocr, lib)
+            return read_skill_list(frame, ocr, lib, expect_points=expect_points)
         except ValueError as e:
             raise Unsure("skill_list", f"the skill list read failed its checks: {e}") from e
 

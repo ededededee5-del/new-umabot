@@ -114,7 +114,7 @@ class Setup:
         def facility(f: Frame, expect: str | None) -> FacilityRead:
             raise Unsure("facility", "not used here")
 
-        def skill_list(f: Frame) -> SkillListRead:
+        def skill_list(f: Frame, expect_points: int | None = None) -> SkillListRead:
             if isinstance(self.list, Exception):
                 raise self.list
             return self.list
