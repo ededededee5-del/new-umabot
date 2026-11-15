@@ -108,6 +108,7 @@ class Setup:
         self.list: SkillListRead | Exception = TOP
         self.confirm: SkillConfirmRead | Exception = NAMES
         self.has: dict[str, bool] = {}
+        self.expects: list[int | None] = []  # what each skill-list read was told the points should be
         self.cfg = cfg or CareerConfig()
         self.turn = 73  # the turn the bot last read (a new turn starts a fresh scratch)
 
@@ -115,6 +116,7 @@ class Setup:
             raise Unsure("facility", "not used here")
 
         def skill_list(f: Frame, expect_points: int | None = None) -> SkillListRead:
+            self.expects.append(expect_points)
             if isinstance(self.list, Exception):
                 raise self.list
             return self.list
@@ -187,6 +189,21 @@ def test_dev_d_purchase_scan_plan_tick_learn_back(tmp_path: Path, db: RunDb) -> 
     assert s.on_list(LEARNED_VIEW) == Do("back_skills")
     mem = s.memory()
     assert mem.skills_bought == ("Leader's Pride", "Moxie", "Triple 7s") and mem.skills_nobuy_sp is None
+
+
+def test_each_read_is_told_the_points_a_tick_or_the_learn_should_leave(tmp_path: Path, db: RunDb) -> None:
+    """Live 2026-11-15: a lone "0" reads at 0.50; the reader takes a weak read only when it says this number."""
+    s = Setup(tmp_path, db)
+    s.open()
+    s.on_list(TOP)
+    s.on_list(BOTTOM)
+    s.on_list(TICK1)
+    s.on_list(TICK2)
+    s.on_list(TICK3)
+    s.step(obs(Screen.DIALOG, CONFIRM), opened="skill_confirm")
+    s.step(obs(Screen.POPUP, LEARNED))
+    s.on_list(LEARNED_VIEW)
+    assert s.expects == [None, None, 664 - 162, 664 - 162 - 180, 664 - 502, 664 - 502]
 
 
 def test_the_list_opened_lower_is_dragged_to_the_top_first(tmp_path: Path, db: RunDb) -> None:
