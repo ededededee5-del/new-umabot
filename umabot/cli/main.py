@@ -33,6 +33,7 @@ from umabot.telemetry.log import RunContext, new_run
 from umabot.telemetry.rundb import RunDb
 
 if TYPE_CHECKING:
+    from umabot.device.packets import PacketCapture
     from umabot.device.steam.device import SteamDevice
     from umabot.perception.bench import BenchReader
     from umabot.perception.classify.screens import ScreenGuess
@@ -327,6 +328,7 @@ def _bot_command(
     log(f"umabot {note}: run {run.run_id} ({'LIVE' if live_ok else 'dry run'}{', resuming' if resume else ''})")
     hb = Heartbeat(heartbeat if heartbeat is not None else run.dir / "heartbeat.json", log=log)
     hb.start(cfg.watchdog.beat_s)
+    packets = _start_packets(cfg, run, log)
     try:
         launched = _ensure_game(cfg, live_ok, hb, log)
         session = _session(cfg, live)
@@ -352,8 +354,27 @@ def _bot_command(
         finally:
             session.close()
     finally:
+        if packets is not None:
+            packets.stop()
         hb.stop()
     raise typer.Exit(int(code))
+
+
+def _start_packets(cfg: UmabotConfig, run: RunContext, log: Callable[[str], None]) -> PacketCapture | None:
+    """With `packets.enabled`, record the plugin's packets to `<run>/packets.jsonl` beside the bot. Never fatal: a
+    taken port only means no recording. Nothing reads the packets yet (no decision uses them)."""
+    if not cfg.packets.enabled:
+        return None
+    from umabot.device.packets import FILE_NAME, PacketCapture
+
+    cap = PacketCapture(run.dir / FILE_NAME, cfg.packets.port, log=lambda s: log(f"packets: {s}"))
+    try:
+        cap.start()
+    except OSError as e:
+        log(f"packets: can't listen on 127.0.0.1:{cfg.packets.port} ({e}); not recording")
+        return None
+    log(f"packets: recording to {cap.recorder.path}")
+    return cap
 
 
 def _career_policy_for(
@@ -996,6 +1017,74 @@ def sim_cmd(
     if json_out is not None:
         json_out.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
         typer.echo(f"wrote {json_out}")
+
+
+packets_app = typer.Typer(no_args_is_help=True, help="Record and inspect CarrotBlender packets (redacted).")
+app.add_typer(packets_app, name="packets")
+
+
+@packets_app.command("listen")
+def packets_listen(
+    seconds: Annotated[
+        float | None, typer.Option("--seconds", help="Stop after this long (default: until Ctrl-C)")
+    ] = None,
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Folder for packets.jsonl (default: a new run folder)")
+    ] = None,
+    port: Annotated[int | None, typer.Option("--port", help="UDP port (default: packets.port in the config)")] = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Listen on 127.0.0.1 for the plugin's packets, print one line per message and record them redacted."""
+    from umabot.device.packets import FILE_NAME, PacketCapture, summarize
+
+    cfg = _load(config)
+    folder = out if out is not None else new_run(_runs_dir(cfg)).dir
+    cap = PacketCapture(
+        folder / FILE_NAME,
+        port if port is not None else cfg.packets.port,
+        on_record=lambda rec: typer.echo(summarize(rec)),
+        log=lambda s: typer.echo(f"warning: {s}"),
+    )
+    try:
+        cap.start()
+    except OSError as e:
+        cap.recorder.close()
+        _refuse(f"can't listen on 127.0.0.1:{cap.port}: {e}")
+    typer.echo(f"listening on 127.0.0.1:{cap.port}, recording to {cap.recorder.path}")
+    try:
+        deadline = None if seconds is None else time.monotonic() + seconds
+        while deadline is None or time.monotonic() < deadline:
+            time.sleep(0.05)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        cap.stop()
+    typer.echo(f"{cap.recorder.count} messages recorded, {cap.decoder.dropped} dropped")
+
+
+@packets_app.command("show")
+def packets_show(
+    file: Annotated[Path, typer.Argument(help="A packets.jsonl recording")],
+    index: Annotated[int | None, typer.Option("--index", help="Print the full body of this message")] = None,
+) -> None:
+    """One summary line per recorded message (or one full message with --index)."""
+    from umabot.device.packets import read_records, summarize
+
+    if not file.is_file():
+        _refuse(f"no such file: {file}")
+    try:
+        records = list(read_records(file))
+    except (OSError, ValueError) as e:
+        _refuse(f"can't read {file}: {e}")
+    if index is not None:
+        found = [r for r in records if r.get("i") == index]
+        if not found:
+            _refuse(f"no message #{index} in {file}")
+        typer.echo(json.dumps(found[0], ensure_ascii=False, indent=1))
+        return
+    for rec in records:
+        typer.echo(summarize(rec))
+    typer.echo(f"{len(records)} messages")
 
 
 label_app = typer.Typer(no_args_is_help=True, help="Check and correct dataset labels.")

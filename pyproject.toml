@@ -86,5 +86,5 @@ files = [
 ]
 
 [[tool.mypy.overrides]]
-module = ["windows_capture.*", "rapidocr.*", "win32api.*", "win32con.*", "win32gui.*", "win32ui.*", "win32process.*", "cv2.*", "mss.*"]
+module = ["windows_capture.*", "rapidocr.*", "win32api.*", "win32con.*", "win32gui.*", "win32ui.*", "win32process.*", "cv2.*", "mss.*", "msgpack.*"]
 ignore_missing_imports = true

@@ -78,3 +78,7 @@ career:                   # `umabot run --trainee CARD`: the career policy (the 
   confirm_commits: false  # true = pause before every commit with the decision in the reason (to watch the bot's choices)
   use_alarm_clocks: true  # alarm clocks may be spent to retry a failed goal race; carats never are
   buy_skills: true        # spend skill points on the skill list (at the end, and the old UmaBot's visit points); never carats
+
+packets:                  # CarrotBlender packet recording (owner-approved); account ids are redacted before anything is written
+  enabled: false          # true = `umabot run` also records <run>/packets.jsonl
+  port: 17229             # UDP port on 127.0.0.1 that the plugin sends to
