@@ -18,6 +18,8 @@ dependencies = [
     "structlog>=24",
     "typer>=0.12",
     "windows-capture>=2.0.1",
+    "msgpack>=1.1",  # CarrotBlender packets (owner-approved packet capture, 2026-11-14)
+    "cryptography>=44",  # CarrotBlender encrypts responses with AES-256-CBC
 ]
 
 [project.scripts]
