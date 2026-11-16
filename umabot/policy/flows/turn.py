@@ -25,6 +25,7 @@ GATE_EDGES = ("rest", "recreation", "rest_recreation", "infirmary")  # a gate's 
 # Recreation opened a dialog nobody knows (plan ruling 6): Rest instead. Its partner picker is a screen of its own now
 # (umabot/policy/flows/recreation.py); this stays for anything else Recreation might open.
 NO_RECREATION_RULE = "M4-NO-RECREATION"
+LOCK_RACES = "lock_races"  # the padlock on Races (graph open_races guard)
 # the dialog each action opens -> the action it belongs to, and the memory counter a confirmed one bumps
 DIALOG_ACTION = {
     "rest_confirm": "rest",
@@ -75,7 +76,8 @@ class TurnFlow:
             return Do("open_lessons")
         if decision is None and (why := skills_due(state, fx)) is not None:
             return open_from_turn(state, why, obs, fx)  # M4.3: SkillsFlow backs out to here when it is done
-        if decision is None and not fx.scratch.fan_checked:
+        # Races locked (before the debut, live 2026-11-16 turn 11): no race list to look at
+        if decision is None and not fx.scratch.fan_checked and not fx.readers.has(obs.frame, LOCK_RACES):
             planner = GoalPlanner(fx.plan, fx.scenario.races)
             if planner.needs_fan_check(goal, state, fx.store.memory):
                 fx.scratch.fan_checked = True  # once a turn: the list is looked at, then the turn goes on as usual

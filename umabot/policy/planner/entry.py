@@ -23,6 +23,7 @@ ENTRY_LOOKAHEAD = 12  # turns before a goal race when its entry fans are looked 
 ENTRY_RACE_FANS = 3000  # what one race for fans is counted to pay (listed G2/G3 wins are 3,500-7,000, x~1.9 live)
 ENTRY_MARGIN = 2  # free turns kept in hand (no fit race that turn, a poor placing)
 GOAL_PLACE = 3  # goal races pay at least this placing's listed fans
+FIRST_FREE_TURN = 13  # before it only the debut can be raced (Junior Make Debut, turn 12; live 2026-11-16 turn 11)
 RACES_JSON = ROOT / "data" / "sim" / "races.json"
 YEARS = ("Junior", "Classic", "Senior")
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -113,7 +114,7 @@ def entry_due(plan: TraineePlan, turn: int, fans: int, lookahead: int = ENTRY_LO
         short = e.fans - fans - paid
         if short <= 0:
             continue
-        free = sum(1 for t in range(turn, e.turn) if t not in goal_turns and t in open_turns)
+        free = sum(1 for t in range(max(turn, FIRST_FREE_TURN), e.turn) if t not in goal_turns and t in open_turns)
         if free <= math.ceil(short / ENTRY_RACE_FANS) + ENTRY_MARGIN:
             due = max(due, short)
     return due

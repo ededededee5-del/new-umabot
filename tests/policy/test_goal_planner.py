@@ -233,3 +233,14 @@ def test_entry_fans_wait_while_the_free_turns_leave_room() -> None:
     assert p.entry_short(45, 17000) == 25000 - 17000  # after Kikuka: 3 free turns (45-47) for 3 races + 2: due
     g = race_goal("St. Lite Kinen", 3)
     assert not p.needs_fan_check(g, turn_state(turn=36, goal_turns_left=6), mem(fans=8851))
+
+
+def test_no_turn_before_the_debut_counts_for_entry_fans() -> None:
+    # live 2026-11-16: from turn 11 (Pre-Debut) a future goal's entry fans looked due; before the debut nothing can
+    # be raced but the debut itself, so those turns are not free turns
+    from umabot.policy.planner.entry import FIRST_FREE_TURN, entry_due
+
+    assert FIRST_FREE_TURN == 13
+    p = planner()
+    # turns 11 and 12 add no free turns: what is due from 11 is at least what is due from 13
+    assert entry_due(p.plan, 11, 0) >= entry_due(p.plan, 13, 0)

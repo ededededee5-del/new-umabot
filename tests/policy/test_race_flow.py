@@ -121,6 +121,13 @@ def test_goal_parsed_into_memory(tmp_path: Path, db: RunDb) -> None:
     assert memory(db, career).goal == DERBY
 
 
+def test_no_fan_check_while_the_races_button_is_locked(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-16 Maruzensky turn 11 (Pre-Debut): a fan check opened Races, locked before the debut; the run paused
+    career = db.open_career()
+    p = policy(tmp_path, db, has=lambda f, n: n == "lock_races")
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, fans_state(5000, left=4))) == Do("open_training")
+
+
 def test_unknown_goal_text_pauses(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
     p = policy(tmp_path, db)
