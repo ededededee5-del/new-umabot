@@ -102,6 +102,7 @@ NavErrorKind = Literal[
 
 NO_BACK = frozenset({Screen.CAREER_TURN, Screen.HOME})  # Escape there may open the quit prompt (call 2)
 MAX_BLIND_BACKS = 2  # Escapes on unsure screens before a known screen shows again (the BACK rung's "twice")
+NAV_FRAME_GAP_S = 30.0  # one saved frame per navigation failure kind per this many seconds
 CARAT_CONFIRM_S = 1.5  # a carat dialog must stay this long before it is Escaped (a fading-in reward isn't one)
 MAX_DIALOG_INPUTS = 3  # inputs to one dialog within one wait (it keeps coming back): then no_effect
 MAX_RECHECKS = 3  # times the screen may move between the observation and the input before giving up
@@ -260,7 +261,7 @@ class Navigator:
             plan = self.graph.path(obs.screen, target)
             if not plan:
                 raise self._fail("no_path", obs, f"no way from {obs.screen.value} to {target.value}", save=False)
-            edge = plan[0]
+            edge = self._shown(plan[0], obs, target)
             if edge.commit:  # path() never returns one; a second lock on call 7
                 raise self._fail("no_path", obs, f"path step {edge.id} is a commit edge", save=False)
             step = (obs.screen, edge.id)
@@ -282,6 +283,23 @@ class Navigator:
                     continue
                 raise
             steps.append(step)
+
+    def _shown(self, edge: Edge, obs: Observation, target: Screen) -> Edge:
+        """The planned edge, or, when its button isn't on screen, another non-commit edge from here whose button is and
+        that still leads to `target` (live 2026-11-16: the plain Next planned on a result showing only the chibi Next;
+        no_target every 1.5 s for 20 minutes)."""
+        a = edge.action
+        if not isinstance(a, Tap) or a.template is None or self.lib.find(obs.frame.image, a.template) is not None:
+            return edge
+        for e in self.graph.edges_from(obs.screen):
+            b = e.action
+            if e is edge or e.commit or not isinstance(b, Tap) or b.template is None:
+                continue
+            leads = any(d == target or self.graph.path(d, target) for d in e.dst if d != obs.screen)
+            if leads and self.lib.find(obs.frame.image, b.template) is not None:
+                self.log(f"nav: {edge.id}: no {a.template} on {obs.screen.value}; {e.id} instead")
+                return e
+        return edge
 
     def confirm(self, obs: Observation) -> Observation:
         """Confirm a commit dialog this run opened: untick "Do not show again", tap its button (Actor.confirm), wait
@@ -929,7 +947,10 @@ class Navigator:
         return obs
 
     def _fail(self, kind: NavErrorKind, obs: Observation | None, detail: str, save: bool = True) -> NavError:
-        path = save_anomaly(self.run_dir, obs.frame, kind) if save and obs is not None else None
+        # a repeating failure (no_target every 1.5 s) keeps one frame per kind per NAV_FRAME_GAP_S
+        path = (
+            save_anomaly(self.run_dir, obs.frame, kind, min_gap_s=NAV_FRAME_GAP_S) if save and obs is not None else None
+        )
         self.log(f"nav: {kind}: {detail}" + (f" (frame {path})" if path else ""))
         return NavError(kind, obs, detail, path)
 

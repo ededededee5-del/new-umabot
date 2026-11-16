@@ -41,7 +41,7 @@ edges:
   - id: resume_career
     from: continue_career
     tap: {template: resume_button}
-    to: [loading, career_turn]
+    to: [loading, career_turn, result]  # a career saved on a race or concert result resumes there (live 2026-11-16)
     timeout_s: 30
 
   # --- the turn screen ----------------------------------------------------------------------------------------------

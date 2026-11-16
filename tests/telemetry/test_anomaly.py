@@ -58,3 +58,16 @@ def test_write_failure_returns_none(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(Path, "write_bytes", boom)
     assert save_anomaly(tmp_path, frame(), "unknown") is None
+
+
+def test_a_kind_repeated_within_the_gap_is_not_saved_again(tmp_path: Path) -> None:
+    # live 2026-11-16: no_target every 1.5 s for 20 minutes filled the run's 500 frames (721 MB)
+    t = [datetime(2026, 11, 16, 10, 45, 0)]
+    now = lambda: t[0]  # noqa: E731
+    assert save_anomaly(tmp_path, frame(), "no_target", min_gap_s=30, now=now) is not None
+    t[0] = datetime(2026, 11, 16, 10, 45, 10)
+    assert save_anomaly(tmp_path, frame(), "no_target", min_gap_s=30, now=now) is None
+    assert save_anomaly(tmp_path, frame(), "timeout", min_gap_s=30, now=now) is not None  # another kind: saved
+    t[0] = datetime(2026, 11, 16, 10, 45, 31)
+    assert save_anomaly(tmp_path, frame(), "no_target", min_gap_s=30, now=now) is not None
+    assert save_anomaly(tmp_path, frame(), "pause", now=now) is not None  # no gap asked: always saved

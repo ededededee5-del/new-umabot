@@ -917,3 +917,13 @@ def test_the_try_again_offer_is_a_commit_the_policy_confirms_and_pauses_as_an_in
     assert (spec.kind, spec.action, spec.button) == ("commit", "pause", "try_again_button")
     m = LIB.find(f.image, "try_again_button")
     assert m is not None and abs(m.center[0] - 686) <= 12 and abs(m.center[1] - 774) <= 12
+
+
+def test_a_concert_confirm_and_a_resumed_career_may_land_on_a_result() -> None:
+    # live 2026-11-16: the concert's live passed unseen and the result stood still; a restart resumed on a concert
+    # result: each waited 20 s ("frozen") and restarted the game, six times in a day
+    from umabot.navigation.graph import ScreenGraph
+
+    assert Screen.RESULT in REG.get("concert_start").then
+    graph = ScreenGraph.load(ROOT / "config" / "graph.yaml")
+    assert Screen.RESULT in graph.edge("resume_career").dst

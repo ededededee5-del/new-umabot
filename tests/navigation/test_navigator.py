@@ -1727,3 +1727,20 @@ def test_a_carat_dialog_that_stays_is_escaped_after_the_confirm_window(tmp_path:
     with pytest.raises(CaratPause):
         r.nav.observe()
     assert r.dev.clicks == [] and r.dev.keys == [("escape", "cancel carat")]
+
+
+def test_go_takes_a_sibling_edge_when_the_planned_ones_button_is_not_shown(tmp_path: Path) -> None:
+    # live 2026-11-16 10:45: recovery's way to the turn screen planned result_next (plain Next) on a result that shows
+    # only the chibi Next (beside Watch Concert); it failed no_target every 1.5 s for 20 minutes
+    g = tmp_path / "gs.yaml"
+    g.write_text(
+        "edges:\n  - {id: open_plain, from: career_turn, tap: {template: close_button}, to: [skill_list], "
+        "timeout_s: 10}\n"
+        "  - {id: open_skills, from: career_turn, tap: {template: skills_button}, to: [skill_list], timeout_s: 10}\n"
+        "  - {id: back_skills, from: skill_list, back: {}, to: [career_turn], timeout_s: 10}\n",
+        encoding="utf-8",
+    )
+    graph = ScreenGraph.load(g, screens=(Screen.CAREER_TURN, Screen.SKILL_LIST))
+    r = rig(tmp_path, "turn", {("turn", "open_skills"): "skills"}, graph=graph)
+    assert r.nav.go(Screen.SKILL_LIST).screen is Screen.SKILL_LIST
+    assert r.dev.labels == ["open_skills"]

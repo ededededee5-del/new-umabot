@@ -173,7 +173,7 @@ dialogs:
     text: ["Ready to start the concert?"]
     action: back
     button: start_button
-    then: [loading, concert_live, concert]
+    then: [loading, concert_live, concert, result]  # result: the live can pass unseen (live 2026-11-16, 6 restarts)
     opens: concert_playback
     verified: true
   # The Grand Concert finale's Confirm Playback (live 2026-11-14: unregistered, the run paused; dev-m4a 34ce90a9f2c6
