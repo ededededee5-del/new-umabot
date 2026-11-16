@@ -209,9 +209,9 @@ def test_the_recover_tp_edge_taps_the_tp_plus_from_home() -> None:
     assert e.src is Screen.HOME and set(e.dst) == {Screen.HOME} and not e.commit
 
 
-def test_another_trainee_pauses(tmp_path: Path) -> None:
+def test_another_trainee_is_picked_from_the_grid(tmp_path: Path) -> None:
     p, _ = starter(tmp_path, trainee=lambda f: "[Crane's Ambition] Kitasan Black")
-    paused(p, obs(Screen.TRAINEE_SELECT), "pick the trainee in the game")
+    assert p.next(obs(Screen.TRAINEE_SELECT), CTX) == Do("trainee_cell_1")  # the roster's first: Kitasan Black
 
 
 def test_legacies_still_empty_after_auto_select_pause(tmp_path: Path) -> None:
@@ -287,3 +287,68 @@ def test_the_deck_is_saved_before_start_career(tmp_path: Path) -> None:  # M6 Ta
     p.borrowed = True
     assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("start_career")
     assert (tmp_path / "support_formation.png").exists()
+
+
+# --- picking the plan's trainee from the Trainee Select grid (2026-11-16: rotating the owner's 29 trainees) --------
+
+TEIO = find_plan(load_plans(), "[Beyond the Horizon] Tokai Teio")
+OWNED = [  # the owner's Trainee List order (data/owned_trainees.json); Trainee Select shows the same Stars/Desc sort
+    "[Gilded Shrine to Glory] Kitasan Black",
+    "[Beyond the Horizon] Tokai Teio",
+    "[Hot☆Summer Night] Maruzensky",
+    *[f"[Card {i}] Trainee {i}" for i in range(3, 12)],
+    "[Murmuring Stream] Super Creek",  # index 12: the third row
+]
+
+
+class Shown:
+    """Trainee Select's selected name, as the reader reads it: set by the test after each tap."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def __call__(self, f: Frame) -> str:
+        return self.name
+
+
+def picker(tmp_path: Path, plan, shown: Shown) -> StartPolicy:  # type: ignore[no-untyped-def]
+    p = StartPolicy(Career(), plan, readers(trainee=shown), tmp_path, log=lambda s: None, roster=OWNED)
+    return p
+
+
+def test_the_plans_trainee_is_tapped_where_the_roster_says_then_checked(tmp_path: Path) -> None:
+    shown = Shown(OWNED[0])
+    p = picker(tmp_path, TEIO, shown)
+    assert p.next(obs(Screen.TRAINEE_SELECT), CTX) == Do("trainee_cell_2")  # row 1, column 2
+    shown.name = TEIO.card
+    assert p.next(obs(Screen.TRAINEE_SELECT), CTX) == Do("trainee_next")
+
+
+def test_a_wrong_guess_scans_the_shown_cells_then_scrolls_then_pauses(tmp_path: Path) -> None:
+    shown = Shown(OWNED[0])  # never changes: the trainee is nowhere
+    p = picker(tmp_path, TEIO, shown)
+    steps = [p.next(obs(Screen.TRAINEE_SELECT), CTX) for _ in range(11)]
+    assert steps[0] == Do("trainee_cell_2")
+    assert set(steps[1:10]) == {Do(f"trainee_cell_{i}") for i in range(1, 11) if i != 2}  # each shown cell once
+    assert steps[10] == Do("trainee_grid_down")
+    with pytest.raises(PauseRequested, match="not found"):
+        for _ in range(200):
+            p.next(obs(Screen.TRAINEE_SELECT), CTX)
+
+
+def test_a_trainee_further_down_scrolls_the_grid_first(tmp_path: Path) -> None:
+    creek = find_plan(load_plans(), "[Murmuring Stream] Super Creek")
+    shown = Shown(OWNED[0])
+    p = picker(tmp_path, creek, shown)
+    assert p.next(obs(Screen.TRAINEE_SELECT), CTX) == Do("trainee_grid_down")  # row 3: one drag shows rows 2 and 3
+    assert p.next(obs(Screen.TRAINEE_SELECT), CTX) == Do("trainee_cell_8")  # second shown row, column 3
+    shown.name = creek.card
+    assert p.next(obs(Screen.TRAINEE_SELECT), CTX) == Do("trainee_next")
+
+
+def test_the_grid_edges_only_change_the_selection() -> None:
+    for i in range(1, 11):
+        e = GRAPH.edge(f"trainee_cell_{i}")
+        assert e.src is Screen.TRAINEE_SELECT and set(e.dst) == {Screen.TRAINEE_SELECT} and not e.commit
+    e = GRAPH.edge("trainee_grid_down")
+    assert e.src is Screen.TRAINEE_SELECT and set(e.dst) == {Screen.TRAINEE_SELECT} and not e.commit

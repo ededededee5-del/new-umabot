@@ -9,8 +9,10 @@ The walk, every step on a still screen the classifier named:
   Toughness 30 (never carats). Here that pauses: there is no recorded frame of the Toughness confirm or of its "Used 1
   Toughness 30" result, and the Recover TP list itself shows a Carats row, which the carat guard rightly stops on.
 - Scenario Select: the config's scenario; another page -> the carousel's right arrow, at most MAX_ARROWS pages.
-- Trainee Select: the game reopens on the last trainee. It must be the plan's card (title and name read); another
-  trainee pauses, as in the old bot (picking from the portrait grid has no reader).
+- Trainee Select: the game reopens on the last trainee. Another one than the plan's card is picked from the portrait
+  grid (2026-11-16): the cell the owner's roster order (data/owned_trainees.json, the same Stars/Desc sort) puts it
+  in, then every shown cell, a drag of one row, and so on; each tap is checked by reading the selected name, and a
+  grid with no such trainee pauses. Taps on the grid only change the selection.
 - Legacy Select: both slots filled -> Next. Empty -> Auto-Select once (its confirm keeps "Include guests" unticked:
   borrowing guests costs monies), as the owner did in golden-d.
 - Support Formation: the selected deck as it is (never Auto-Fill: it overwrites the saved deck). The Friends slot gets
@@ -29,7 +31,8 @@ walk (the registry's session_error and the graph's tap_title already do it), the
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import json
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import NoReturn
@@ -55,6 +58,10 @@ MAX_UNLIT = 3  # looks at a greyed Start Career! with the Friends slot filled
 MAX_UNSURE = 3  # reads refused in a row (held) before a pause
 UNSURE_WAIT_S = 1.0
 MAX_SKIPS = 3  # opening scenes skipped
+GRID_COLS = 5  # Trainee Select's portrait grid (golden-d 2ca73a7ec2bd): five columns, two rows shown
+GRID_CELLS = 10  # trainee_cell_1..10: the two shown rows (config/graph.yaml)
+MAX_GRID_DRAGS = 8  # one-row drags down the grid before a trainee not found pauses (29 owned = 6 rows)
+OWNED_JSON = Path(__file__).resolve().parents[2] / "data" / "owned_trainees.json"
 MAX_RECOVERIES = 1  # steps that ended in recovery before the career starts: one more pauses
 CAREER_IDLE = "career_idle"
 
@@ -140,8 +147,13 @@ class StartPolicy:
         resumed: bool = False,
         use_tp_items: bool = True,
         log: Callable[[str], None] = print,
+        roster: Sequence[str] | None = None,
     ) -> None:
         self.career = career
+        self.roster = list(roster) if roster is not None else owned_roster()  # Trainee Select's order
+        self.grid_drags = 0
+        self.grid_tried: set[tuple[int, int]] = set()  # (drags, cell) tapped
+        self.grid_guessed = False
         self.use_tp_items = use_tp_items  # drink a Toughness 30 when TP is short (owner rule: items yes, carats never)
         self.tp_refills = 0
         self.plan = plan
@@ -259,14 +271,34 @@ class StartPolicy:
 
     def _trainee(self, obs: Observation) -> Step:
         got = self.readers.trainee(obs.frame)
-        if not same_card(got, self.plan.card):
-            self._pause(
-                obs,
-                f"Trainee Select shows {got!r}, the plan is {self.plan.card!r}: pick the trainee in the game, then "
-                "run the command again (the bot keeps the game's selected trainee)",
-            )
-        self.log(f"start: trainee {got}: Next")
-        return Do("trainee_next")
+        if same_card(got, self.plan.card):
+            self.log(f"start: trainee {got}: Next")
+            return Do("trainee_next")
+        if not self.grid_guessed:
+            index = next((i for i, c in enumerate(self.roster) if same_card(c, self.plan.card)), None)
+            if index is not None:
+                row, col = divmod(index, GRID_COLS)
+                if row > self.grid_drags + 1 and self.grid_drags < MAX_GRID_DRAGS:
+                    self.grid_drags += 1
+                    return Do("trainee_grid_down")
+                self.grid_guessed = True
+                if row >= self.grid_drags:
+                    cell = (row - self.grid_drags) * GRID_COLS + col + 1
+                    self.grid_tried.add((self.grid_drags, cell))
+                    self.log(f"start: Trainee Select shows {got!r}: {self.plan.card} at roster cell {cell}")
+                    return Do(f"trainee_cell_{cell}")
+            self.grid_guessed = True
+        for cell in range(1, GRID_CELLS + 1):
+            if (self.grid_drags, cell) not in self.grid_tried:
+                self.grid_tried.add((self.grid_drags, cell))
+                return Do(f"trainee_cell_{cell}")
+        if self.grid_drags < MAX_GRID_DRAGS:
+            self.grid_drags += 1
+            return Do("trainee_grid_down")
+        self._pause(
+            obs,
+            f"Trainee Select: {self.plan.card!r} not found in the grid ({self.grid_drags} drags, last shown {got!r})",
+        )
 
     def _legacy(self, obs: Observation) -> Step:
         if not self.readers.legacy_empty(obs.frame):
@@ -377,3 +409,11 @@ class StartPolicy:
 
     def _pause(self, obs: Observation, reason: str) -> NoReturn:
         pause_at(self.run_dir, obs, reason)
+
+
+def owned_roster(path: Path = OWNED_JSON) -> list[str]:
+    """The owner's trainees in their Trainee List order ([] when the file is missing)."""
+    try:
+        return [str(t["card"]) for t in json.loads(path.read_text(encoding="utf-8"))["trainees"]]
+    except (OSError, ValueError, KeyError):
+        return []

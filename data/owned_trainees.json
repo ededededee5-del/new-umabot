@@ -1,0 +1,237 @@
+{
+ "source": "the owner's Trainee List, read in-game 2026-11-16",
+ "trainees": [
+  {
+   "card_id": 106801,
+   "card": "[Gilded Shrine to Glory] Kitasan Black",
+   "plan_use": true,
+   "distance": "Long",
+   "style": "Front",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 100302,
+   "card": "[Beyond the Horizon] Tokai Teio",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Pace",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 100402,
+   "card": "[Hot☆Summer Night] Maruzensky",
+   "plan_use": true,
+   "distance": "Mile",
+   "style": "Front",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 101101,
+   "card": "[Stone-Piercing Blue] Grass Wonder",
+   "plan_use": true,
+   "distance": "Mile",
+   "style": "Late",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 101401,
+   "card": "[El☆Número 1] El Condor Pasa",
+   "plan_use": true,
+   "distance": "Mile",
+   "style": "Pace",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 101601,
+   "card": "[Maverick] Narita Brian",
+   "plan_use": true,
+   "distance": "Long",
+   "style": "Pace",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 101701,
+   "card": "[Emperor's Path] Symboli Rudolf",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Late",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 102501,
+   "card": "[Creeping Shadow] Manhattan Cafe",
+   "plan_use": true,
+   "distance": "Long",
+   "style": "Late",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 102601,
+   "card": "[MB-19890425] Mihono Bourbon",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Front",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 103001,
+   "card": "[Rosy Dreams] Rice Shower",
+   "plan_use": true,
+   "distance": "Long",
+   "style": "Pace",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 103201,
+   "card": "[Tach-nology] Agnes Tachyon",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Pace",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 104501,
+   "card": "[Murmuring Stream] Super Creek",
+   "plan_use": true,
+   "distance": "Long",
+   "style": "Pace",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 104502,
+   "card": "[Chiffon-Wrapped Mummy] Super Creek",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Pace",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 104801,
+   "card": "[Jokester ☆ Vibes] Tosen Jordan",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Pace",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 105602,
+   "card": "[Lucky Tidings] Matikanefukukitaru",
+   "plan_use": true,
+   "distance": "Long",
+   "style": "Late",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 105802,
+   "card": "[Dot-o'-Lantern] Meisho Doto",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Pace",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 106201,
+   "card": "[Clippety-Tippety-Clop] Matikanetannhauser",
+   "plan_use": true,
+   "distance": "Long",
+   "style": "Late",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 100701,
+   "card": "[Red Strife] Gold Ship",
+   "plan_use": true,
+   "distance": "Long",
+   "style": "End",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 100801,
+   "card": "[Wild Top Gear] Vodka",
+   "plan_use": true,
+   "distance": "Mile",
+   "style": "Late",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 100901,
+   "card": "[Peak Blue] Daiwa Scarlet",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Front",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 101801,
+   "card": "[Empress Road] Air Groove",
+   "plan_use": true,
+   "distance": "Mile",
+   "style": "Late",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 102401,
+   "card": "[Scramble☆Zone] Mayano Top Gun",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Front",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 102701,
+   "card": "[Down the Line] Mejiro Ryan",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Late",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 103501,
+   "card": "[Get to Winning!] Winning Ticket",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Late",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 104101,
+   "card": "[Blossom in Learning] Sakura Bakushin O",
+   "plan_use": true,
+   "distance": "Sprint",
+   "style": "Front",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 105201,
+   "card": "[Bestest Prize ♪] Haru Urara",
+   "plan_use": true,
+   "distance": "Sprint",
+   "style": "Late",
+   "surface": "Dirt"
+  },
+  {
+   "card_id": 105601,
+   "card": "[Rising☆Fortune] Matikanefukukitaru",
+   "plan_use": true,
+   "distance": "Long",
+   "style": "Late",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 106001,
+   "card": "[Poinsettia Ribbon] Nice Nature",
+   "plan_use": true,
+   "distance": "Medium",
+   "style": "Late",
+   "surface": "Turf"
+  },
+  {
+   "card_id": 106101,
+   "card": "[King of Emeralds] King Halo",
+   "plan_use": true,
+   "distance": "Sprint",
+   "style": "Late",
+   "surface": "Turf"
+  }
+ ]
+}
