@@ -61,6 +61,7 @@ from umabot.navigation.dialogs import (
     checkbox_ticked,
     ensure_option,
     ensure_unticked,
+    item_target,
     option_selected,
     reward_area,
 )
@@ -458,7 +459,7 @@ class Navigator:
                 guess = self.perception.classify(f)
                 obs = last = Observation(f, guess)
                 self.on_tick(obs)
-                if guess.screen is Screen.CARAT_DIALOG:
+                if guess.screen is Screen.CARAT_DIALOG and not self._item_list(obs):
                     self._carat(obs)
                 if keep is not None and keep(obs):
                     deadline = max(deadline, min(self.clock() + timeout_s, begun + keep_max_s))
@@ -534,6 +535,16 @@ class Navigator:
         if spec.kind == "commit" or spec.action == "back":
             self.log(f"nav: interrupt {spec.id} ({spec.kind}): Escape")
             self._key(f"cancel {spec.id}" if spec.kind == "commit" else f"{spec.id}:escape")
+        elif spec.kind == "item":  # Recover TP's list: its item row's Use, the Carats row's icon allowed (dialogs.py)
+            target = item_target(obs.frame.image, spec, self.lib)
+            pressed = sent is not None and sent.dialog == spec.id and self.clock() - sent.t < self.cfg.dialog_timeout_s
+            if target is None:
+                if pressed:
+                    return None
+                raise self._fail("no_target", obs, f"dialog {spec.id}: its item row is not where it was")
+            (x, y), area = target
+            self.log(f"nav: interrupt {spec.id} ({spec.kind}): tap its item's Use")
+            self._tap(ref_to_norm(x, y), f"{spec.id}:use", carats_allowed_in=area)
         else:
             button = spec.button
             m = self.lib.find(obs.frame.image, button) if button is not None else None
@@ -854,6 +865,13 @@ class Navigator:
         f = self.device.frame()
         guess = self.perception.classify(f)
         return guess.screen is screen and self._known(guess) and not is_black(f.image, th=self._thumb(f.image))
+
+    def _item_list(self, obs: Observation) -> bool:
+        """A carat_dialog frame that is the Recover TP list (the registry's item entry: its item row, no Cancel/OK,
+        every carat icon inside the Carats row's icon): its Use is tapped (Actor.tap still checks the rest of the
+        frame). Anything else the classifier calls carat_dialog is Escaped and paused on (the module doc)."""
+        spec = self.perception.identify(obs.frame, obs.guess)
+        return spec is not None and spec.kind == "item"
 
     def _identify(self, obs: Observation, th: np.ndarray) -> DialogSpec | None:
         """`perception.identify`, once per still run of frames (it may read text)."""

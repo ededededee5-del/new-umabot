@@ -548,6 +548,15 @@ edges:
   # (uma_ref/own/umabot @ 68f5fb9, uma_bot/game/launch.py: CAREER_BTN, SCENARIO_LEFT/RIGHT, FRIEND_SLOT, SF_START,
   # BORROW_FIRST, BORROW_SCROLL; measured live there on the same 1920x1080 layout) and checked on those frames.
   # Every page's Back leads to the page before; Scenario Select's to Home, from where only open_career goes on.
+  # Home's TP "+" (live 2026-11-15; the RP and carat "+" look the same, so the tap is placed from the "TP" logo): the
+  # Recover TP list opens; its item entries (config/dialogs.yaml recover_tp_*) use one Toughness 30 on the way back to
+  # Home, whose TP figure changes. Never a carat: the list's carat row is never tapped, a carat elsewhere pauses.
+  - id: open_recover_tp
+    from: home
+    tap: {template: tp_header, offset: [167, 10]}
+    to: [home]
+    timeout_s: 30
+    change: true
   - id: new_career  # Home's plain CAREER button (no career in progress); the New Scenario popup may come first
     from: home
     tap: {template: career_idle}

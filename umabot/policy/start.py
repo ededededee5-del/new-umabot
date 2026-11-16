@@ -48,6 +48,7 @@ from umabot.policy.trainees.plan import TraineePlan
 from umabot.supervisor.bot import BotContext, Confirm, Do, Hold, Policy, Step
 
 MAX_ARROWS = 6  # Scenario Select pages tried (old UmaBot MAX_ARROWS)
+MAX_TP_REFILLS = 2  # Toughness 30 tries before a TP-short Home pauses
 MAX_BORROW_OPENS = 2  # Borrow Card lists opened (old MAX_BORROWS)
 MAX_SCROLLS = 4  # drags down the Borrow Card list (old MAX_BORROW_SCROLLS)
 MAX_UNLIT = 3  # looks at a greyed Start Career! with the Friends slot filled
@@ -137,9 +138,12 @@ class StartPolicy:
         *,
         scenario: str = "grand_concert",
         resumed: bool = False,
+        use_tp_items: bool = True,
         log: Callable[[str], None] = print,
     ) -> None:
         self.career = career
+        self.use_tp_items = use_tp_items  # drink a Toughness 30 when TP is short (owner rule: items yes, carats never)
+        self.tp_refills = 0
         self.plan = plan
         self.readers = readers
         self.run_dir = Path(run_dir)
@@ -226,10 +230,18 @@ class StartPolicy:
             )
         tp = self.readers.tp(obs.frame)
         if tp < cs.TP_COST:
+            if self.use_tp_items and self.tp_refills < MAX_TP_REFILLS:
+                # Home's TP "+": the Recover TP list, Toughness 30's Use, its confirm (OK, one item), its result
+                # (Close); the registry's item entries (config/dialogs.yaml recover_tp_*), handled on the way back to
+                # Home. A list without a Toughness row, or a carat anywhere but the Carats row's icon: Escape, pause.
+                self.tp_refills += 1
+                self.log(f"start: TP {tp} < {cs.TP_COST}: a Toughness 30 (try {self.tp_refills})")
+                return Do("open_recover_tp")
             self._pause(
                 obs,
-                f"TP {tp} < {cs.TP_COST}: no career started. Refilling TP with a Toughness 30 item isn't built yet "
-                "(no recorded frame of its confirm or result); carats are never used. TP comes back 1 per 10 min",
+                f"TP {tp} < {cs.TP_COST}: no career started ("
+                + (f"{self.tp_refills} Toughness 30 tries didn't bring it up; " if self.use_tp_items else "")
+                + "carats are never used). TP comes back 1 per 10 min",
             )
         self.log(f"start: Home, TP {tp}: CAREER")
         return Do("new_career")

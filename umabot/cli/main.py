@@ -408,7 +408,16 @@ def _career_policy_for(
         from umabot.policy.start import StartPolicy, real_start_readers
 
         readers = real_start_readers(session.actor.lib, ocr)
-        return StartPolicy(career, trainee, readers, run.dir, scenario=cfg.career.scenario, resumed=resume, log=log)
+        return StartPolicy(
+            career,
+            trainee,
+            readers,
+            run.dir,
+            scenario=cfg.career.scenario,
+            resumed=resume,
+            use_tp_items=cfg.career.use_tp_items,
+            log=log,
+        )
 
     def _career(db: RunDb) -> Policy:
         extra = {} if config_file is None else {"config_file": config_file}
@@ -610,7 +619,8 @@ def run_cmd(
     if new_career and (trainee is None or not live):
         _refuse(NEW_CAREER_NEEDS)
     if live:  # one live bot at a time (live 2026-11-15: two bots on one game fought over the training screen)
-        lock = single_instance(BOT_LOCK)  # held until this process ends (the OS frees it then, crash or not)
+        # held until this process ends (the OS frees it then, crash or not); tests keep their own beside their runs
+        lock = single_instance(RUNS_DIR_OVERRIDE / "bot.lock" if RUNS_DIR_OVERRIDE is not None else BOT_LOCK)
         try:
             lock.__enter__()
         except AlreadyRunning as e:

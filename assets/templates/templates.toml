@@ -639,3 +639,20 @@ search = [420, 452, 500, 130]
 box = [290, 385, 485, 50]
 threshold = 0.85  # own 1.0, an older capture (screens/unknown golden-e d41f8c625850) 0.96; fixtures + every 8th dev frame <= 0.35
 search = [250, 345, 565, 130]
+
+# --- Recover TP with a Toughness 30 item (live 2026-11-15; registry recover_tp_*; graph open_recover_tp) ----------
+
+[tp_header]  # the orange "TP" logo of the header (Home, menus), live 2026-11-15 225851; the TP "+" is 167 px right of it
+box = [386, 27, 32, 24]
+threshold = 0.85  # Home, setup pages and continue_career 1.0; elsewhere below the threshold (test_templates EXPECTED)
+search = [366, 7, 72, 64]
+
+[tp_item_row]  # "Toughness 30" on its row of the Recover TP list (the Carats row sits above it), live 225917
+box = [376, 231, 122, 26]
+threshold = 0.85  # own 1.0, the 2026-11-12 Recover TP captures 0.93; fixtures + every 8th dev frame lower
+search = [356, 211, 162, 66]
+
+[tp_item_confirm]  # "Toughness 30" under the bottle on the item's quantity confirm, live 230038
+box = [485, 425, 136, 27]
+threshold = 0.85  # own 1.0; fixtures + every 8th dev frame <= 0.49
+search = [465, 405, 176, 67]

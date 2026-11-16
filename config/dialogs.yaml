@@ -463,6 +463,45 @@ dialogs:
     then: [home]
     verified: true
 
+  # --- item: Recover TP with a Toughness 30 (owner rule: TP items may be spent, carats never; live 2026-11-15) ------
+  # The list (Home's TP "+", graph open_recover_tp) has two rows, Carats then Toughness 30, each with its own Use. It is
+  # named by the Toughness 30 row (template), only with no Cancel or OK and every carat icon inside the Carats row's
+  # icon (item_area, placed from the row's label); the tap lands on that row's Use (tap_offset), 118 px below the
+  # Carats row, through Actor.tap, whose carat check still covers the rest of the frame and refuses a tap inside the
+  # area. No Toughness row (none held), a carat anywhere else, or OK/Cancel on screen: the carat entry (Escape, pause).
+  # Its frames: tests/fixtures/dialogs/recover_tp_list (live) and screens/carat_dialog (the 2026-11-12 M1 captures).
+  - id: recover_tp_list
+    kind: item
+    screens: [popup]  # and checked under a carat_dialog guess too (the classifier's guess here; dialogs.py step 0)
+    template: tp_item_row
+    action: tap
+    item_area: [-100, -125, 110, 110]  # the Carats row icon (287, 118, 72 x 72) from the label at (376, 231)
+    tap_offset: [387, 38]              # Toughness 30's Use (763, 269)
+    then: [dialog]
+    verified: true
+  # The item's quantity confirm (Toughness 30, 1, TP +30, held -1), named by the item's name under its bottle; OK uses
+  # ONE item (the quantity starts at 1; Max and + are never tapped). No carat shows here (a carat makes it the carat
+  # entry: the carat check comes first).
+  - id: recover_tp_confirm
+    kind: info
+    screens: [dialog]
+    template: tp_item_confirm
+    title: ["Recover TP"]
+    action: tap
+    button: ok_button
+    then: [popup]
+    verified: true
+  # "Used 1 Toughness 30 to restore 30 TP.", Close.
+  - id: recover_tp_done
+    kind: info
+    screens: [popup]
+    title: ["Recover TP"]
+    text: ["Used 1 Toughness 30 to restore 30 TP."]
+    action: tap
+    button: close_button
+    then: [home]
+    verified: true
+
   # --- reward: GIVES carats (named before the carat check: umabot/navigation/dialogs.py, step 0) ------------------------
   # A first win of a graded race (dev-m4a cbaa83e63e45, over the race result): "TROPHY WON!", "First Win: Carats Amount
   # 30", Close. The carat icon is a reward here. Named only by its lettering, no Cancel or OK, and every carat icon

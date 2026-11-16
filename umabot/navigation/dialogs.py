@@ -53,7 +53,7 @@ from umabot.navigation.carat_guard import TextReader, carat_visible
 from umabot.perception.classify.screens import Screen, ScreenGuess
 from umabot.perception.match.templates import TemplateLibrary, to_reference
 
-DialogKind = Literal["carat", "stop", "error", "commit", "info", "reward"]
+DialogKind = Literal["carat", "stop", "error", "commit", "info", "reward", "item"]
 DialogAction = Literal["back", "tap", "wait", "pause", "restart"]
 
 MATCH_MIN = 80  # rapidfuzz ratio (0..100) of the lower-cased OCR text against a registered title or text
@@ -139,6 +139,11 @@ class DialogSpec(BaseModel):
     # A commit dialog whose confirm opens another commit dialog over it (the Grand Concert's Start opens Confirm
     # Playback): that one is then this run's own, confirmed by the policy like any dialog an edge opened.
     opens: str | None = None
+    # `item` only (the Recover TP list, owner rule: TP items may be spent, carats never): the one area, relative to the
+    # template's top left (dx, dy, w, h), where a carat icon may show (the Carats row's), and the tap, relative to the
+    # same corner (dx, dy): the item row's own Use, never a matched Use button (both rows have one)
+    item_area: tuple[int, int, int, int] | None = None
+    tap_offset: tuple[int, int] | None = None
     verified: bool
 
 
@@ -162,7 +167,7 @@ def _check(spec: DialogSpec, first: bool, templates: Collection[str]) -> None:
         raise fail("needs a title, a text or a template to be recognised by")
     if not spec.verified and spec.action not in ("pause", "restart"):
         raise fail(f"unverified (no real frame yet): may only pause or restart, not {spec.action}")
-    if spec.action == "tap" and spec.button is None:
+    if spec.action == "tap" and spec.button is None and spec.kind != "item":  # an item taps at tap_offset
         raise fail("action tap needs a button")
     if spec.kind == "commit":
         if spec.button is None:
@@ -186,6 +191,28 @@ def _check(spec: DialogSpec, first: bool, templates: Collection[str]) -> None:
             raise fail("a reward popup is a popup (it has a Close button; unknown while the Close is being pressed)")
         if not spec.verified:
             raise fail("a reward popup needs a real frame (tests/fixtures/dialogs/<id>/)")
+    if spec.kind == "item":
+        # Recognised before the carat check (its list shows the carat icon in the Carats row): one tap, row-relative
+        if spec.action != "tap":
+            raise fail("an item dialog taps its item row's Use and nothing else")
+        if spec.template is None or spec.title or spec.text:
+            raise fail("an item dialog is identified by its template only (text read by OCR can't vouch for it)")
+        if spec.button is not None:
+            raise fail(
+                "an item dialog taps at tap_offset from its template, never a button template (both rows have Use)"
+            )
+        if spec.item_area is None or spec.tap_offset is None:
+            raise fail("an item dialog needs item_area (where the carat icon may be) and tap_offset (its Use)")
+        ax, ay, aw, ah = spec.item_area
+        tx, ty = spec.tap_offset
+        if ax <= tx <= ax + aw and ay <= ty <= ay + ah:
+            raise fail("an item dialog's tap_offset lands inside its item_area (where a carat icon may be)")
+        if not set(spec.screens) <= {Screen.POPUP, Screen.UNKNOWN}:
+            raise fail("an item dialog is a popup (Close, no Cancel or OK)")
+        if not spec.verified:
+            raise fail("an item dialog needs a real frame (tests/fixtures/dialogs/<id>/)")
+    elif spec.item_area is not None or spec.tap_offset is not None:
+        raise fail("only an item dialog has item_area / tap_offset")
     if spec.kind == "stop" and spec.action != "pause":
         raise fail("a stop dialog (update, data download, session) pauses")
     if Screen.CARAT_DIALOG in spec.then or Screen.TRANSITION in spec.then:
@@ -193,8 +220,8 @@ def _check(spec: DialogSpec, first: bool, templates: Collection[str]) -> None:
     needed = [n for n in (spec.template, spec.button, spec.option) if n is not None]
     if spec.checkbox is not None:
         needed.append("checkbox")
-    if spec.kind == "reward":
-        needed.extend((*OTHER_BUTTONS, "carat_icon"))  # what is_reward looks for
+    if spec.kind in ("reward", "item"):
+        needed.extend((*OTHER_BUTTONS, "carat_icon"))  # what is_reward / is_item look for
     for name in needed:
         if name not in templates:
             raise fail(f"template {name!r} is not in the template library")
@@ -320,13 +347,19 @@ class DialogRegistry:
 
     def identify(self, frame: Frame, guess: ScreenGuess, read: TextReader, lib: TemplateLibrary) -> DialogSpec | None:
         carat = self.specs[0]
+        for spec in self.specs[1:]:
+            # step 0: an item list (Recover TP) shows a carat icon, so the classifier calls it carat_dialog; it is named
+            # only by is_item's checks (its item row, no Cancel/OK, every carat icon in the Carats row's icon)
+            ok_guess = guess.screen in spec.screens or guess.screen is Screen.CARAT_DIALOG
+            if spec.kind == "item" and ok_guess and is_item(frame, spec, lib):
+                return spec
         if guess.screen is not Screen.CARAT_DIALOG:
             for spec in self.specs[1:]:
                 if spec.kind == "reward" and guess.screen in spec.screens and is_reward(frame, spec, lib):
                     return spec
         if guess.screen is Screen.CARAT_DIALOG or carat_visible(frame, lib):
             return carat
-        candidates = [s for s in self.specs[1:] if guess.screen in s.screens and s.kind != "reward"]  # step 0 only
+        candidates = [s for s in self.specs[1:] if guess.screen in s.screens and s.kind not in ("reward", "item")]
         if not candidates:
             return None
         img = frame.image
@@ -388,6 +421,33 @@ def is_reward(frame: Frame, spec: DialogSpec, lib: TemplateLibrary) -> bool:
     if any(lib.find(img, b) is not None for b in OTHER_BUTTONS):
         return False
     return not carat_visible(frame, lib, allowed=area)
+
+
+def item_target(
+    img: np.ndarray, spec: DialogSpec, lib: TemplateLibrary
+) -> tuple[tuple[int, int], tuple[int, int, int, int]] | None:
+    """An item dialog's tap point and the area where a carat icon may show (reference px), both placed from its
+    template (the item row's label); None when the template isn't found."""
+    if spec.kind != "item" or spec.template is None or spec.item_area is None or spec.tap_offset is None:
+        return None
+    m = lib.find(img, spec.template)
+    if m is None:
+        return None
+    x, y = m.box[0], m.box[1]
+    ax, ay, aw, ah = spec.item_area
+    return (x + spec.tap_offset[0], y + spec.tap_offset[1]), (x + ax, y + ay, aw, ah)
+
+
+def is_item(frame: Frame, spec: DialogSpec, lib: TemplateLibrary) -> bool:
+    """The item dialog `spec` names, and nothing that could cost carats: its item row, no Cancel or OK, and every
+    carat icon inside its item_area (none anywhere else)."""
+    img = frame.image
+    target = item_target(img, spec, lib)
+    if target is None:
+        return False
+    if any(lib.find(img, b) is not None for b in OTHER_BUTTONS):
+        return False
+    return not carat_visible(frame, lib, allowed=target[1])
 
 
 def option_selected(frame: Frame, lib: TemplateLibrary, option: str) -> bool | None:

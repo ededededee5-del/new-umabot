@@ -18,6 +18,7 @@ from umabot.navigation.dialogs import (
     checkbox_ticked,
     ensure_option,
     ensure_unticked,
+    item_target,
     option_selected,
     prompt_box,
     reward_area,
@@ -348,24 +349,28 @@ def test_only_entries_for_the_guessed_screen() -> None:
     assert REG.identify(f, ScreenGuess(Screen.CAREER_TURN, 1.0), FakeOcr(title="Rest"), LIB) is None
 
 
+def with_carat_icon(image: np.ndarray, at: tuple[int, int] = (600, 400)) -> np.ndarray:
+    """A dialog frame with the carat icon pasted in (from the Recover TP fixture)."""
+    out = image.copy()
+    x, y, w, h = LIB.meta["carat_icon"]["box"]
+    out[at[1] : at[1] + h, at[0] : at[0] + w] = img(CARAT_FIX)[y : y + h, x : x + w]
+    return out
+
+
+REST_FIX = DLG / "rest_confirm" / "golden-b-f5af51ef2ada.png"
+
+
 def test_carat_beats_everything() -> None:
-    f = frame(CARAT_FIX)
+    # (the Recover TP list itself is now the TP-item entry while its only carat is the Carats row's: see below)
+    f = Frame(image=with_carat_icon(img(REST_FIX)), t=1.0, viewport=VP)
     spec = REG.identify(f, guess(f), FakeOcr(title="Rest", prompt="Enter race?"), LIB)
     assert spec is not None and spec.id == "carat" and spec.action == "pause"
 
 
 def test_carat_icon_beats_the_guess() -> None:  # the classifier said dialog, the icon is there anyway
-    f = frame(CARAT_FIX)
+    f = Frame(image=with_carat_icon(img(REST_FIX)), t=1.0, viewport=VP)
     spec = REG.identify(f, ScreenGuess(Screen.DIALOG, 1.0), FakeOcr(title="Rest"), LIB)
     assert spec is not None and spec.id == "carat"
-
-
-def with_carat_icon(image: np.ndarray) -> np.ndarray:
-    """A dialog frame with the carat icon pasted in (from the Recover TP fixture)."""
-    out = image.copy()
-    x, y, w, h = LIB.meta["carat_icon"]["box"]
-    out[400 : 400 + h, 600 : 600 + w] = img(CARAT_FIX)[y : y + h, x : x + w]
-    return out
 
 
 @pytest.mark.parametrize(("dialog_id", "path"), FIXTURE_DIALOGS, ids=[f"{d}-{p.stem}" for d, p in FIXTURE_DIALOGS])
@@ -763,3 +768,103 @@ def test_the_title_is_read_from_the_front_dialog_not_the_picker_behind_it() -> N
     assert band is not None and band[1] == 321
     spec = REG.identify(f, guess(f), FakeOcr(title="Recreation"), LIB)
     assert spec is not None and spec.id == "recreation_confirm"
+
+
+# --- Recover TP with a Toughness 30 item (live 2026-11-15; owner rule: TP items may be spent, carats never) --------
+
+TP_LIST = DLG / "recover_tp_list" / "live-20261115-225917.png"
+CARAT_ROW_ICON = (287, 118, 72, 72)  # the Carats row's icon on the list (the carat_icon match)
+
+
+@pytest.mark.parametrize("path", [TP_LIST, CARAT_FIX], ids=["live-2026-11-15", "m1-2026-11-12"])
+def test_the_recover_tp_list_is_the_item_entry_and_taps_the_toughness_row_only(path: Path) -> None:
+    f = frame(path)
+    assert carat_visible(f, LIB)  # its Carats row shows the icon ...
+    for g in (guess(f), ScreenGuess(Screen.CARAT_DIALOG, 1.0)):  # ... whatever the classifier says
+        ocr = FakeOcr(title="Use 50 Carats?", prompt="Purchase Carats")
+        spec = REG.identify(f, g, ocr, LIB)
+        assert spec is not None and spec.id == "recover_tp_list" and spec.kind == "item" and ocr.boxes == []
+    target = item_target(f.image, REG.get("recover_tp_list"), LIB)
+    assert target is not None
+    (x, y), area = target
+    assert abs(x - 763) <= 12 and abs(y - 269) <= 12  # Toughness 30's Use, never the Carats row's (763, 151)
+    ax, ay, aw, ah = area
+    cx, cy, cw, ch = CARAT_ROW_ICON
+    assert ax <= cx and ay <= cy and cx + cw <= ax + aw and cy + ch <= ay + ah  # the icon is inside the area ...
+    assert not inside(x, y, area) and y - (ay + ah) >= 40  # ... and the tap far below it
+
+
+@pytest.mark.parametrize(
+    "at", [(600, 400), (700, 140), (300, 240), (500, 900)]
+)  # Use buttons, the Toughness row, Close
+def test_a_carat_anywhere_else_on_the_recover_tp_list_makes_it_the_carat_dialog(at: tuple[int, int]) -> None:
+    f = Frame(image=with_carat_icon(img(TP_LIST), at), t=1.0, viewport=VP)
+    spec = REG.identify(f, guess(f), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "carat"
+
+
+def test_without_its_toughness_row_the_recover_tp_list_is_the_carat_dialog() -> None:  # none held: no row to use
+    image = img(TP_LIST).copy()
+    image[225:330, 270:830] = 245
+    f = Frame(image=image, t=1.0, viewport=VP)
+    spec = REG.identify(f, guess(f), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "carat"
+
+
+def test_a_recover_tp_list_with_ok_or_cancel_is_the_carat_dialog() -> None:  # a confirm over it may cost carats
+    image = img(TP_LIST).copy()
+    image[688:722, 658:710] = img(DLG / PLAYBACK)[688:722, 658:710]  # an OK label
+    f = Frame(image=image, t=1.0, viewport=VP)
+    assert LIB.find(image, "ok_button") is not None
+    spec = REG.identify(f, guess(f), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "carat"
+
+
+@pytest.mark.parametrize(
+    ("dialog_id", "name", "ocr"),
+    [
+        ("recover_tp_confirm", "live-20261115-230038", FakeOcr(title="Recover TP")),
+        ("recover_tp_done", "live-20261115-230101", FakeOcr("Recover TP", "Used 1 Toughness 30 to restore 30 TP.")),
+    ],
+)
+def test_the_toughness_confirm_and_its_result_are_named(dialog_id: str, name: str, ocr: FakeOcr) -> None:
+    f = fx(f"{dialog_id}/{name}.png")
+    assert not carat_visible(f, LIB)
+    spec = REG.identify(f, guess(f), ocr, LIB)
+    assert spec is not None and spec.id == dialog_id and spec.action == "tap"
+
+
+ITEM = {
+    "id": "recover_tp_list",
+    "kind": "item",
+    "screens": ["popup"],
+    "template": "tp_item_row",
+    "action": "tap",
+    "item_area": [-100, -125, 110, 110],
+    "tap_offset": [387, 38],
+    "verified": True,
+}
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"action": "back"}, "taps"),
+        ({"template": None}, "template"),
+        ({"title": ["Recover TP"]}, "template only"),
+        ({"item_area": None}, "item_area"),
+        ({"tap_offset": None}, "tap_offset"),
+        ({"tap_offset": [-60, -90]}, "inside"),  # a tap inside the area allowed to show carats
+        ({"button": "close_button"}, "button"),
+        ({"verified": False}, "unverified|real frame"),
+    ],
+)
+def test_an_item_entry_is_checked(tmp_path: Path, change: dict[str, object], message: str) -> None:
+    load(tmp_path, [CARAT, ITEM])
+    with pytest.raises(RegistryError, match=message):
+        load(tmp_path, [CARAT, {**ITEM, **change}])
+
+
+def test_only_an_item_entry_has_an_item_area(tmp_path: Path) -> None:
+    with pytest.raises(RegistryError, match=r"item_area|tap_offset"):
+        load(tmp_path, [CARAT, {**REST, "item_area": [0, 0, 10, 10]}])

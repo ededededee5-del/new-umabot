@@ -189,9 +189,23 @@ def test_a_watchdog_restart_plays_on_the_career_it_started(tmp_path: Path) -> No
     assert p.next(obs(Screen.HOME), CTX) == Hold(0.5) and career.seen == [Screen.HOME]
 
 
-def test_tp_short_pauses_never_carats(tmp_path: Path) -> None:
+def test_tp_short_drinks_a_toughness_30_twice_at_most_then_pauses(tmp_path: Path) -> None:
+    # live 2026-11-15: the owner allows TP items (75 held); carats never (the item entry taps only Toughness 30's Use)
     p, _ = starter(tmp_path, tp=lambda f: 29)
-    paused(p, obs(Screen.HOME), "TP 29 < 30.*Toughness 30.*carats are never used")
+    assert p.next(obs(Screen.HOME), CTX) == Do("open_recover_tp")
+    assert p.next(obs(Screen.HOME), CTX) == Do("open_recover_tp")  # a second try (the first didn't take)
+    paused(p, obs(Screen.HOME), "TP 29 < 30.*carats are never used")
+
+
+def test_tp_short_without_items_pauses_never_carats(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, tp=lambda f: 29)
+    p.use_tp_items = False
+    paused(p, obs(Screen.HOME), "TP 29 < 30.*carats are never used")
+
+
+def test_the_recover_tp_edge_taps_the_tp_plus_from_home() -> None:
+    e = GRAPH.edge("open_recover_tp")
+    assert e.src is Screen.HOME and set(e.dst) == {Screen.HOME} and not e.commit
 
 
 def test_another_trainee_pauses(tmp_path: Path) -> None:

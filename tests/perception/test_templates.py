@@ -35,6 +35,11 @@ EXPECTED = {
     "end_lessons_button": {"career_complete"},
     "end_skills_button": {"career_complete"},
     "finish_button": set(),  # only on the Complete Career confirm (tests/fixtures/dialogs)
+    # Recover TP (live 2026-11-15): the header's TP logo (Home and the setup pages; continue_career opens over Home);
+    # the list's Toughness 30 row (the 2026-11-12 Recover TP captures in carat_dialog); the item confirm (dialogs only)
+    "tp_header": {"home", "continue_career", *SETUP_PAGES},
+    "tp_item_row": {"carat_dialog"},
+    "tp_item_confirm": set(),
     "goal_splash": set(),  # the "Turns to Reach Goal" splash: only in tests/fixtures/dialogs
     "outing_bonus": {"unknown"},  # the Uma Outing login page (golden-e d41f8c625850 in screens/unknown)
     "event_banner": {"event_choice", "event_dialogue"},  # support-card events only
