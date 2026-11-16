@@ -245,3 +245,12 @@ file = "9_2.png"
 dx = -1
 dy = -5
 sources = ["56264547c643", "8ce9858f45ce", "2f8b3c6a5193", "749573e1b07d", "7b766b439a8d", "616b8308d0ed", "09c9262a57aa", "9492ec1fd7a3", "036ab29229e7", "a1c3e00022ec", "436981107028", "0bb5c219c524", "52704ab50d39", "e2ee3bf81f6b", "e79e7783f2a3", "c870fc129389", "ac83c4f62b8d", "294a5524b49e", "39442176605b", "041fa2dfe53a", "0aec7b231b3e", "c2746fc910fa", "61abf08c8f2d", "e825750fcae5", "040f6a757c07", "f850fe049c07", "ca5a22333ad7", "bbad228e1ad2", "d74786235a69", "da4495140bdf", "80635e25b301", "28b7e812730d", "22fb0ee1a036", "f0b53e8e7e36", "5dc328022e59", "b40dd3a473de", "915f31ffcd8b", "1f8090832794", "c56306d7cd24", "a79ce804cc0b"]
+
+# hand-added 2026-11-16: gold boosted '9' behind a chevron (live turn 67, Maruzensky "+9" under a "+6" song bonus:
+# 9_1 scored 0.895 < 0.90 and the run paused). Cut at 9_1's match with 9_1's mask.
+[[glyph]]
+char = "9"
+file = "9_3.png"
+dx = -1
+dy = -5
+sources = ["4ab680b9b261"]  # dev-live: the live frame (tests/fixtures/screens/training_preview/live-20261116-181453-gold-9.png)

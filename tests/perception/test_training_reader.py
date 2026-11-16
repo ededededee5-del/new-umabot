@@ -751,3 +751,11 @@ def test_dev_gauges_never_drop_or_change_a_card_under_a_badge() -> None:  # ever
     ds = Dataset(DATASETS)
     misses = [f"{r.id[:8]} {m}" for r in recs for m in badge_grid_misses(ds.image(r.id), BOUNCE_DY, BADGE_X)]
     assert not misses, misses[:20]
+
+
+@pytest.mark.slow
+def test_a_gold_boosted_nine_is_read(ocr: Ocr) -> None:
+    # live 2026-11-16 turn 67: a gold "+9" behind a chevron (under a "+6" song bonus) scored 0.895 on the orange 9s
+    r = read_facility(frame(load("live-20261116-181453-gold-9.png")), ocr, LIB)
+    assert (r.facility, r.level) == ("wit", 5)
+    assert r.gains == gains(speed=9, wit=23, sp=10)
