@@ -72,3 +72,11 @@ wit"); `umabot run --live` now holds an OS lock (a36ecb2).
   model entry criteria yet, so tuned weights can't see this cost: add it before the next tuning round.
 - Tuning round 2 (from the shipped weights): only `scorer.old_bot.stat_weight.wit` 1.486 -> 1.9318 passed, holdout
   +115 +- 52 (2.2 SE). Held as a candidate (not shipped) so the live careers judge one change at a time.
+- A tuned career lost Kikuka Sho (3,200 m) at turn 43: "Low Stamina", Stamina 314. Retried by hand with alarm
+  clocks (the day's free one, then one held), 7th / 6th / lost; ended C+ 5,491. The two M6 stamina weights are
+  reverted (17db726); sp_rating 2.6 and need_weight 1.30 stay. The simulator under-rates stamina on long goal races:
+  calibrate its race model's stamina before tuning stamina again.
+- Tuned live record so far: S 15,159 / S 14,603 / S 14,793 / S 15,135 / failed (entry fans, turn 47) / failed
+  (Kikuka stamina, C+ 5,491). Two of six failed: the weights alone are not the whole story (fans, stamina).
+- The retry (Try Again with an alarm clock) is still manual: the Try Again frame is now a fixture
+  (tests/fixtures/dialogs/goal_failed/live-20261116-023533.png); wiring the race flow's goal_retry_hook is next.
