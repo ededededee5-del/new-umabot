@@ -38,7 +38,7 @@ from umabot.core.state import Goal, RaceListRead
 from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
 from umabot.perception.readers.base import Unsure
-from umabot.perception.readers.goal import goal_label
+from umabot.perception.readers.goal import fans_to_go, goal_label
 from umabot.perception.readers.race_list import rows_label
 from umabot.policy.flows.base import FlowContext, first_present, pause
 from umabot.policy.planner.races import FAN_RULE, GoalPlanner
@@ -129,9 +129,11 @@ class RaceFlow:
         if goal is None:
             pause(fx, obs, "the race list is open but no goal is known (the turn screen's goal line was never read)")
         planner = GoalPlanner(fx.plan, fx.scenario.races)
-        if goal.kind == "race":
+        # a race goal's entry fans (its criteria line "N fans to go"): the list was opened for fans, not its race
+        to_go = fans_to_go(scratch.state.goal_criteria) if scratch.state is not None else None
+        if goal.kind == "race" and not (scratch.fan_checked and to_go):
             return self._goal_race(obs, fx, planner, goal, read)
-        return self._fan_check(obs, fx, planner, goal, read)
+        return self._fan_check(obs, fx, planner, goal, read, to_go if goal.kind == "race" else None)
 
     def _goal_race(
         self, obs: Observation, fx: FlowContext, planner: GoalPlanner, goal: Goal, read: RaceListRead
@@ -190,21 +192,27 @@ class RaceFlow:
         return Do("enter_race")
 
     def _fan_check(
-        self, obs: Observation, fx: FlowContext, planner: GoalPlanner, goal: Goal, read: RaceListRead
+        self,
+        obs: Observation,
+        fx: FlowContext,
+        planner: GoalPlanner,
+        goal: Goal,
+        read: RaceListRead,
+        to_go: int | None = None,
     ) -> Step:
-        assert goal.fans is not None
         if fx.store.memory.fans != read.fans:
             fx.store.update(fans=read.fans)
-        pick = planner.fan_choice(goal, read)
+        pick = planner.fan_choice(goal, read, to_go)
         inputs: dict[str, object] = {
             "goal": goal_label(goal),
             "fans": read.fans,
-            "needed": goal.fans,
+            "needed": goal.fans if goal.kind == "fans" else f"{to_go} to go (entry criteria)",
             "rows": rows_label(read.rows),
             "turns_left": fx.scratch.state.goal_turns_left if fx.scratch.state is not None else None,
         }
         if pick is None:
-            fx.store.update(goal_met=goal_label(goal))
+            if goal.kind == "fans":
+                fx.store.update(goal_met=goal_label(goal))
             return self._back(obs, fx, FAN_RULE, inputs)
         if not pick.row.selected:
             return self._select(obs, fx, pick.index, pick.rule, inputs)

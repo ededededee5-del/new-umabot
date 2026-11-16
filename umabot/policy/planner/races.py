@@ -19,7 +19,7 @@ from typing import Literal
 from rapidfuzz import fuzz
 
 from umabot.core.state import Goal, Grade, RaceListRead, RaceRow, TurnState
-from umabot.perception.readers.goal import goal_label
+from umabot.perception.readers.goal import fans_to_go, goal_label
 from umabot.policy.memory import CareerMemory
 from umabot.policy.scenarios.base import RaceWeights
 from umabot.policy.trainees.plan import TraineePlan
@@ -98,21 +98,31 @@ class GoalPlanner:
         return fuzz.ratio(goal_race.lower(), name.lower()) >= self.weights.name_match_min
 
     def needs_fan_check(self, goal: Goal | None, state: TurnState, memory: CareerMemory) -> bool:
-        """A fan goal not yet seen met, with at most `fan_check_turns` turns left to its deadline."""
-        if goal is None or goal.kind != "fans" or state.goal_turns_left is None:
+        """A fan goal not yet seen met, or a race goal whose entry criteria line still reads "N fans to go" (live
+        2026-11-16: Arima Kinen), with at most `fan_check_turns` turns left to its deadline."""
+        if goal is None or state.goal_turns_left is None:
+            return False
+        if goal.kind == "race":
+            to_go = fans_to_go(state.goal_criteria)
+            return to_go is not None and to_go > 0 and state.goal_turns_left <= self.weights.fan_check_turns
+        if goal.kind != "fans":
             return False
         if memory.goal_met == goal_label(goal):
             return False
         return state.goal_turns_left <= self.weights.fan_check_turns
 
-    def fan_race(self, goal: Goal, read: RaceListRead) -> RaceRow | None:
-        pick = self.fan_choice(goal, read)
+    def fan_race(self, goal: Goal, read: RaceListRead, to_go: int | None = None) -> RaceRow | None:
+        pick = self.fan_choice(goal, read, to_go)
         return None if pick is None else pick.row
 
-    def fan_choice(self, goal: Goal, read: RaceListRead) -> FanPick | None:
-        """None when the fans are there. Otherwise the biggest race the trainee is fit for (surface and distance
-        aptitude at least `min_aptitude`: highest grade, then most fans), or, with none fit, the one paying most."""
-        if goal.fans is None or read.fans >= goal.fans:
+    def fan_choice(self, goal: Goal, read: RaceListRead, to_go: int | None = None) -> FanPick | None:
+        """None when the fans are there (a fan goal's count reached; a race goal: `to_go`, its entry criteria's "N fans
+        to go", not above 0). Otherwise the biggest race the trainee is fit for (surface and distance aptitude at least
+        `min_aptitude`: highest grade, then most fans), or, with none fit, the one paying most."""
+        if goal.kind == "race":
+            if not to_go or to_go <= 0:
+                return None
+        elif goal.fans is None or read.fans >= goal.fans:
             return None
         fit = [(i, r) for i, r in enumerate(read.rows, start=1) if self._fit(r)]
         if fit:

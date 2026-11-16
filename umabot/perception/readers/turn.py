@@ -56,6 +56,7 @@ _PERF_Y = {"da": 300, "pa": 355, "vo": 410, "vi": 465, "co": 520}  # top of each
 TURN_BOXES: dict[str, Box] = {
     "date": (388, 36, 190, 20),
     "goal": (448, 74, 312, 24),
+    "goal_criteria": (448, 92, 312, 22),  # a race goal's second line: "Entry criteria met!" / "... N fans to go"
     "goal_left": (272, 52, 50, 46),
     "concert_in": (272, 124, 100, 30),  # the box's lower line: "16 turn(s)" or "after this turn"
     "mood": (705, 120, 95, 36),
@@ -65,8 +66,15 @@ TURN_BOXES: dict[str, Box] = {
     # Right-aligned; three digits (golden-c: 100-188) start at x 203. The panel is white from x 188-189 (dev).
     **{p: (191, y, 62, 28) for p, y in _PERF_Y.items()},
 }
-TEXT_BOXES = ("date", "goal", "goal_left", "concert_in", "mood")  # OCR boxes (all but the goal: when glyphs refuse)
-OCR_ALWAYS = ("goal",)
+TEXT_BOXES = (
+    "date",
+    "goal",
+    "goal_criteria",
+    "goal_left",
+    "concert_in",
+    "mood",
+)  # OCR boxes (all but the goal: when glyphs refuse)
+OCR_ALWAYS = ("goal", "goal_criteria")
 # Glyph boxes for three text fields (dev, 143 turn frames). Turns left: the panel is white from x 263; one digit sits at
 # x 279-308, two at 269-325 ("turn(s) left" starts right of 326). Mood: the word sits at x 731-789, y 129-143; the
 # icon left of it bounces (right edge 724-730, top above y 122 on 13 frames), so it stays out. Concert: the countdown
@@ -81,6 +89,7 @@ CONCERT_MARK: Box = (296, 118, 44, 30)
 NOT_YET = "?"
 MAKE_DEBUT_TURN = 12  # Junior Year Late Jun; "Run in Junior Make Debut" counts down to it (ruling in the M2 ledger)
 _MAKE_DEBUT = re.compile(r"make\s*debut", re.IGNORECASE)
+CRITERIA_MIN_SCORE = 0.85  # the criteria line is acted on only when read this clearly
 GOAL_MIN_SCORE = 0.9  # the goal line names Make Debut only when OCR reads it at least this clearly
 # URA Finale (golden round 4 fixes): master.mdb `single_mode_route_race`, scenario_group_id 701, race_type 1/2/3, the
 # same turns for every trainee. The goal line names the stage last ("Place 1st in URA Finale Qualifier"); OCR reads it
@@ -480,6 +489,7 @@ def _read_career_turn(
         date_text=date_text,
         goal_text=goal_text,
         goal_turns_left=goal_left,
+        goal_criteria=reads["goal_criteria"][0] if reads["goal_criteria"][1] >= CRITERIA_MIN_SCORE else None,
         energy=energy_percent(img),
         mood=mood,
         stats=stats,

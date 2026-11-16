@@ -463,6 +463,17 @@ dialogs:
     then: [home]
     verified: true
 
+  # A race goal short of its entry fans, one turn before the race (live 2026-11-16 turn 46, Arima Kinen): "Insufficient
+  # Fans", Cancel / Race. Cancelled: the turn screen's planner runs a fan race (the goal box's criteria line, "N fans
+  # to go"; planner/races.py needs_fan_check). Race is never tapped here (the race list would open with no plan).
+  - id: insufficient_fans
+    kind: info
+    screens: [dialog]
+    title: ["Insufficient Fans"]
+    action: back
+    then: [career_turn]
+    verified: true
+
   # --- item: Recover TP with a Toughness 30 (owner rule: TP items may be spent, carats never; live 2026-11-15) ------
   # The list (Home's TP "+", graph open_recover_tp) has two rows, Carats then Toughness 30, each with its own Use. It is
   # named by the Toughness 30 row (template), only with no Cancel or OK and every carat icon inside the Carats row's

@@ -140,7 +140,7 @@ class ScriptedTurnOcr(Ocr):
 def test_turn_numbers_come_from_glyphs() -> None:  # OCR only reads the goal (the date: glyphs, golden round 3)
     o = ScriptedTurnOcr(TEXT_ANSWERS)
     s = read_turn(frame(cv2.imread(str(FS_TURN))), o, LIB)
-    assert o.batches == [["goal"]]
+    assert o.batches == [["goal", "goal_criteria"]]
     assert s.stats == {"speed": 233, "stamina": 74, "power": 126, "guts": 132, "wit": 173}
     assert s.caps == {"speed": 1624, "stamina": 1300, "power": 1304, "guts": 1504, "wit": 1309}
     assert s.skill_pts == 191 and s.performance == {"da": 10, "pa": 19, "vo": 23, "vi": 10, "co": 19}
@@ -173,7 +173,7 @@ def test_text_boxes_come_from_glyphs(path: Path, goal_left: int, concert_in: int
         o = ScriptedTurnOcr({**TEXT_ANSWERS, **WRONG_TEXTS})
         s = read_turn(frame(img), o, LIB)
         assert (s.goal_turns_left, s.concert_in, s.mood) == (goal_left, concert_in, mood)
-        assert o.batches == [["goal"]]
+        assert o.batches == [["goal", "goal_criteria"]]
 
 
 DATES = [  # (frame, its date line), every year word, both halves and Pre-Debut
@@ -198,7 +198,7 @@ def test_a_date_the_glyphs_refuse_is_read_by_ocr() -> None:  # a word not cut ye
     img[38:55, 480:545] = img[38:55, 479:480]  # "Pre-Debut" smeared over with the line's background beside it
     o = ScriptedTurnOcr(TEXT_ANSWERS)
     s = read_turn(frame(img), o, LIB)
-    assert o.batches == [["date", "goal"]] and (s.year, s.turn) == ("junior", 8)
+    assert o.batches == [["date", "goal", "goal_criteria"]] and (s.year, s.turn) == ("junior", 8)
 
 
 def _date_word(img: np.ndarray, k: int) -> tuple[int, int]:
@@ -288,7 +288,7 @@ def test_a_mood_the_glyphs_refuse_is_read_by_ocr() -> None:  # e.g. BAD, AWFUL: 
     img[127:146, 745:790] = img[127:146, 744:745]  # the word smeared over with the button colour beside it
     o = ScriptedTurnOcr(TEXT_ANSWERS)
     assert read_turn(frame(img), o, LIB).mood is Mood.GOOD
-    assert o.batches == [["goal", "mood"]]
+    assert o.batches == [["goal", "goal_criteria", "mood"]]
 
 
 @pytest.mark.parametrize("value", ["4", "16"])
@@ -396,7 +396,7 @@ def test_before_the_concert_starts_there_is_no_countdown_and_no_performance(name
     assert (s.goal_turns_left, s.mood) == (goal_left, Mood.NORMAL)
     assert s.stats == stats and s.skill_pts == sp
     assert s.caps == {"speed": 1620, "stamina": 1320, "power": 1300, "guts": 1504, "wit": 1309}
-    assert o.batches == [["goal"]]  # no concert box, no performance; the date and NORMAL by glyphs
+    assert o.batches == [["goal", "goal_criteria"]]  # no concert box, no performance; the date and NORMAL by glyphs
 
 
 def test_the_concert_mark_is_read_by_a_glyph() -> None:
@@ -469,7 +469,7 @@ def test_a_number_the_glyphs_refuse_is_read_by_ocr() -> None:  # e.g. a cap with
     img[730:742, 330:342] = img[730:742, 329:330]  # smudge the middle 3 of "233"
     o = ScriptedTurnOcr({**TEXT_ANSWERS, "speed": "238"})
     s = read_turn(frame(img), o, LIB)
-    assert o.batches == [["goal", "speed"]] and s.stats["speed"] == 238
+    assert o.batches == [["goal", "goal_criteria", "speed"]] and s.stats["speed"] == 238
 
 
 def test_a_number_neither_can_read_is_unsure() -> None:

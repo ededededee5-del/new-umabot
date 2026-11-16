@@ -2,7 +2,7 @@ import pytest
 
 from umabot.core.state import Goal
 from umabot.perception.readers.base import Unsure
-from umabot.perception.readers.goal import goal_label, parse_goal
+from umabot.perception.readers.goal import fans_to_go, goal_label, parse_goal
 
 
 def race(name: str, place: int | None) -> Goal:
@@ -53,3 +53,26 @@ def test_goal_label_is_the_bench_label_form() -> None:
     assert goal_label(race("Japanese Derby", 5)) == "race:Japanese Derby:5"
     assert goal_label(race("Arima Kinen", None)) == "race:Arima Kinen:run"
     assert goal_label(Goal(kind="fans", race=None, place=None, fans=5000)) == "fans:5000"
+
+
+# --- a race goal's entry criteria (live 2026-11-16: Arima Kinen needed fans; the bot never raced for them) --------
+
+
+@pytest.mark.parametrize(
+    ("line", "n"),
+    [
+        ("Entry criteria met!", 0),
+        ("Entry criteria met", 0),
+        ("Criteria: 1,190 fans to go", 1190),
+        ("1190 fans to go", 1190),
+        ("Criteria 520 fans to go", 520),
+        ("Criteria: 1,190 Fans to go", 1190),
+    ],
+)
+def test_fans_to_go(line: str, n: int) -> None:
+    assert fans_to_go(line) == n
+
+
+@pytest.mark.parametrize("line", [None, "", "Run in Junior Make Debut", "Place top 3 in Arima Kinen", "fans to go"])
+def test_fans_to_go_is_unknown_for_anything_else(line: str | None) -> None:  # never guessed: no action on it
+    assert fans_to_go(line) is None

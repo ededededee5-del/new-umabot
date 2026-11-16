@@ -36,6 +36,9 @@ class TurnState(_Frozen):
     date_text: str
     goal_text: str
     goal_turns_left: int | None = Field(default=None, ge=0, le=72)
+    # the goal box's second line, a race goal's entry criteria ("Entry criteria met!" / "... N fans to go"); None
+    # when unread (readers/goal.py fans_to_go)
+    goal_criteria: str | None = None
     energy: int = Field(ge=0, le=100)  # percent of the energy bar
     mood: Mood
     stats: dict[str, int]

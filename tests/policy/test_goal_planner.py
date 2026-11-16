@@ -176,3 +176,26 @@ def test_fan_choice_names_the_row_to_tap(n: int) -> None:
     )
     pick = planner().fan_choice(fans_goal(9000), lst(*rows))
     assert pick is not None and pick.index == 2  # the G2 is always the second row
+
+
+# --- a race goal's entry criteria (live 2026-11-16: Arima Kinen, "N fans to go"; the bot never raced for them) ----
+
+
+def test_a_race_goal_short_of_its_entry_fans_needs_a_fan_check_near_its_deadline() -> None:
+    p = planner()
+    g = race_goal("Arima Kinen", 3)
+    near, far = WEIGHTS.fan_check_turns, WEIGHTS.fan_check_turns + 1
+    assert p.needs_fan_check(g, turn_state(goal_turns_left=near, goal_criteria="Criteria: 1,190 fans to go"), mem())
+    assert not p.needs_fan_check(g, turn_state(goal_turns_left=far, goal_criteria="1,190 fans to go"), mem())
+    assert not p.needs_fan_check(g, turn_state(goal_turns_left=near, goal_criteria="Entry criteria met!"), mem())
+    assert not p.needs_fan_check(g, turn_state(goal_turns_left=near, goal_criteria=None), mem())  # unread: nothing
+
+
+def test_entry_fans_take_the_same_pick_as_a_fan_goal() -> None:
+    a = row("G3", metres=2000, fans=3100, selected=True)
+    b = row("G2", metres=2200, fans=5400, y=789)
+    g = race_goal("Arima Kinen", 3)
+    pick = planner().fan_choice(g, lst(a, b), to_go=1190)
+    assert pick is not None and pick.row == b and pick.rule == FAN_RULE
+    assert planner().fan_choice(g, lst(a, b), to_go=0) is None  # met
+    assert planner().fan_choice(g, lst(a, b)) is None  # no criteria read: a race goal never races for fans

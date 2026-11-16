@@ -49,3 +49,18 @@ def goal_label(goal: Goal) -> str:
     if goal.kind == "fans":
         return f"fans:{goal.fans}"
     return f"race:{goal.race}:{goal.place if goal.place is not None else 'run'}"
+
+
+_TO_GO = re.compile(r"(?P<n>\d[\d,]*)\s*fans?\s+to\s+go", re.IGNORECASE)
+_MET = re.compile(r"entry\s+criteria\s+met", re.IGNORECASE)
+
+
+def fans_to_go(line: str | None) -> int | None:
+    """A race goal's entry criteria, the goal box's second line (live 2026-11-16): 0 for "Entry criteria met!", N for
+    "... N fans to go", None for anything else (not a criteria line, or unread: nothing is done on it)."""
+    if not line:
+        return None
+    if _MET.search(line):
+        return 0
+    m = _TO_GO.search(line)
+    return int(m["n"].replace(",", "")) if m else None
