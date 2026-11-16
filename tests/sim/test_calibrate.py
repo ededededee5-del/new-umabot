@@ -93,3 +93,25 @@ def test_legacy_sparks_and_support_events_add_skill_hints() -> None:
     sparks = C.Career(tr, C.CareerConfig(legacy_sparks=("A Kiss for Courage",), legacy_hint_prob=1.0), seed=1)
     assert "A Kiss for Courage" not in {n for n, _ in none.skill_offers()}
     assert "A Kiss for Courage" in {n for n, _ in sparks.skill_offers()}  # the start inheritance hints it
+
+
+def test_the_fan_scale_and_the_entry_criteria_line() -> None:
+    # live 2026-11-16 turn 47: 24,810 fans after 4 races; the simulator had 41,905 with the same races (x0.59)
+    from umabot.perception.readers.goal import fans_to_go
+    from umabot.sim import career as C
+    from umabot.sim.adapter import PolicyPlayer
+    from umabot.sim.data import trainee
+
+    assert C.CareerConfig().fan_scale == 0.6
+    tr = trainee("Gilded Shrine")
+    car = C.Career(tr, C.CareerConfig(), seed=1)
+    car.begin_turn()
+    p = PolicyPlayer()
+    g = car.next_goal()
+    assert g is not None and g.race is not None
+    car.fans = 0
+    state = p.turn_state(car)
+    expect = g.race.fans_needed  # nothing yet: the whole requirement to go (or met when it needs none)
+    assert fans_to_go(state.goal_criteria) == expect
+    car.fans = expect + 1
+    assert fans_to_go(p.turn_state(car).goal_criteria) == 0

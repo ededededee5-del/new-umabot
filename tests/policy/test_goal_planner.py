@@ -199,3 +199,25 @@ def test_entry_fans_take_the_same_pick_as_a_fan_goal() -> None:
     assert pick is not None and pick.row == b and pick.rule == FAN_RULE
     assert planner().fan_choice(g, lst(a, b), to_go=0) is None  # met
     assert planner().fan_choice(g, lst(a, b)) is None  # no criteria read: a race goal never races for fans
+
+
+def test_the_plans_goal_races_and_their_entry_fans() -> None:  # master.mdb need_fan_count (data/sim/races.json)
+    from umabot.policy.planner.entry import goal_entries, goal_turn, next_entry
+
+    assert goal_turn("Classic", "Late", "Dec") == 48 and goal_turn("Junior", "Early", "Jan") == 1
+    entries = {(e.race, e.turn): e.fans for e in goal_entries(KITASAN)}
+    assert entries[("Arima Kinen", 48)] == 25000 and entries[("Kikuka Sho", 44)] == 7500
+    e = next_entry(KITASAN, 40)  # St. Lite (42, 1,750), Kikuka (44, 7,500), Arima (48, 25,000): the biggest
+    assert e is not None and (e.race, e.turn, e.fans) == ("Arima Kinen", 48, 25000)
+    e = next_entry(KITASAN, 32)  # St. Lite and Kikuka in reach, Arima not yet
+    assert e is not None and (e.race, e.turn) == ("Kikuka Sho", 44)
+    assert next_entry(KITASAN, 48, lookahead=2) is None
+
+
+def test_an_entry_requirement_ahead_needs_a_fan_check_until_the_fans_are_seen() -> None:
+    p = planner()
+    g = race_goal("Kikuka Sho", 3)
+    st = turn_state(turn=40, goal_turns_left=4)  # Arima (turn 48, 25,000 fans) within the lookahead
+    assert p.needs_fan_check(g, st, mem(fans=9000))
+    assert not p.needs_fan_check(g, st, mem(fans=26000))
+    assert p.entry_short(40, 9000) == 16000 and p.entry_short(40, 26000) == 0

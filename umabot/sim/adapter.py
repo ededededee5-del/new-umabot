@@ -45,7 +45,7 @@ from umabot.core.state import (
     TurnState,
     distance_class,
 )
-from umabot.perception.readers.goal import goal_label
+from umabot.perception.readers.goal import fans_to_go, goal_label
 from umabot.policy.events.chooser import EventChooser
 from umabot.policy.flows.base import FlowContext
 from umabot.policy.flows.lessons import MAX_LEARNS_PER_TURN, lessons_due
@@ -123,12 +123,17 @@ class PolicyPlayer:
         g = car.next_goal()
         left = g.turn - t if g is not None and g.kind != "other" and 0 <= g.turn - t <= 72 else None
         stats = car.display_stats()
+        criteria = None  # a race goal's entry criteria line, as the live reader reads it (readers/goal.py fans_to_go)
+        if g is not None and g.race is not None:
+            short = g.race.fans_needed - car.fans
+            criteria = "Entry criteria met!" if short <= 0 else f"Criteria: {short:,} fans to go"
         return TurnState(
             year=YEARS[min(2, (t - 1) // 24)],
             turn=t,
             date_text=f"turn {t}",
             goal_text=g.text if g is not None else "",
             goal_turns_left=left,
+            goal_criteria=criteria,
             energy=min(100, car.energy * 100 // car.max_energy),
             mood=Mood(car.mood),
             stats={s: max(1, min(stats[s], car.caps[s])) for s in STATS},
@@ -305,9 +310,16 @@ class PolicyPlayer:
             if races:
                 self.stats.fan_checks += 1
                 read = self.race_list(car, races)
-                pick = planner.fan_choice(goal, read)
+                # entry fans, as the race flow: the criteria line or the next goal race's requirement
+                to_go = (
+                    max(fans_to_go(state.goal_criteria) or 0, planner.entry_short(car.turn, read.fans))
+                    if goal.kind == "race"
+                    else None
+                )
+                pick = planner.fan_choice(goal, read, to_go)
                 if pick is None:
-                    memory = memory.model_copy(update={"goal_met": goal_label(goal)})
+                    if goal.kind == "fans":
+                        memory = memory.model_copy(update={"goal_met": goal_label(goal)})
                     self._log(car.turn, "fan_check", "fans_met", ("GC-RACE-02",), "gate")
                 else:
                     self._log(car.turn, "fan_check", f"race:{races[pick.index - 1].name}", (pick.rule,), "planner")

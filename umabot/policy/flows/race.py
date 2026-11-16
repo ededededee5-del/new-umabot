@@ -129,11 +129,15 @@ class RaceFlow:
         if goal is None:
             pause(fx, obs, "the race list is open but no goal is known (the turn screen's goal line was never read)")
         planner = GoalPlanner(fx.plan, fx.scenario.races)
-        # a race goal's entry fans (its criteria line "N fans to go"): the list was opened for fans, not its race
-        to_go = fans_to_go(scratch.state.goal_criteria) if scratch.state is not None else None
-        if goal.kind == "race" and not (scratch.fan_checked and to_go):
+        # Opened for fans (scratch.fan_checked): a race goal's entry fans, its criteria line ("N fans to go") or the
+        # next goal race's entry requirement (planner/entry.py) against the fans this list shows
+        if scratch.fan_checked:
+            criteria = fans_to_go(scratch.state.goal_criteria) if scratch.state is not None else None
+            to_go = max(criteria or 0, planner.entry_short(fx.ctx.turn or 0, read.fans))
+            return self._fan_check(obs, fx, planner, goal, read, to_go if goal.kind == "race" else None)
+        if goal.kind == "race":
             return self._goal_race(obs, fx, planner, goal, read)
-        return self._fan_check(obs, fx, planner, goal, read, to_go if goal.kind == "race" else None)
+        return self._fan_check(obs, fx, planner, goal, read)
 
     def _goal_race(
         self, obs: Observation, fx: FlowContext, planner: GoalPlanner, goal: Goal, read: RaceListRead

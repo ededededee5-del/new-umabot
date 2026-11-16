@@ -95,6 +95,9 @@ class CareerConfig:
         "Victory Cheer!",
     )
     legacy_hint_prob: float = 0.5
+    # M6 calibration: race fans x this. ASSUMPTION: one live point (2026-11-16 turn 47: 24,810 fans after 4 races; the
+    # simulator had 41,905 with the same races): 0.6. Entry criteria (fans_needed) then bite as they do live
+    fan_scale: float = 0.6
     # hints from the cards' own events, per deck card per career (spread evenly over the turns). ASSUMPTION: fitted
     # to the live careers' skill buys (17-21 a career): 2 -> 14.7, 4 -> 15.8, 8 -> 17.1, 12 -> 17.6 (M6 report)
     event_hints: float = 8.0
@@ -285,7 +288,7 @@ class Career:
             self._add(s, int(st * pf))
         self.skill_pts += int(sp * pf)
         base = r.fans[place - 1] if place <= len(r.fans) else 0  # master.mdb single_mode_fan_count by placing
-        self.fans += int(base * (1 + self.card_bonus("fan_bonus") / 100.0))
+        self.fans += int(base * (1 + self.card_bonus("fan_bonus") / 100.0) * self.cfg.fan_scale)
         if not is_goal:
             self._energy(M.RACE_ENERGY)
         if self.rng.random() < M.RACE_MOOD_UP:

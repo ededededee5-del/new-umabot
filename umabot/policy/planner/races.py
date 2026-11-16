@@ -21,6 +21,7 @@ from rapidfuzz import fuzz
 from umabot.core.state import Goal, Grade, RaceListRead, RaceRow, TurnState
 from umabot.perception.readers.goal import fans_to_go, goal_label
 from umabot.policy.memory import CareerMemory
+from umabot.policy.planner.entry import next_entry
 from umabot.policy.scenarios.base import RaceWeights
 from umabot.policy.trainees.plan import TraineePlan
 
@@ -100,7 +101,11 @@ class GoalPlanner:
     def needs_fan_check(self, goal: Goal | None, state: TurnState, memory: CareerMemory) -> bool:
         """A fan goal not yet seen met, or a race goal whose entry criteria line still reads "N fans to go" (live
         2026-11-16: Arima Kinen), with at most `fan_check_turns` turns left to its deadline."""
-        if goal is None or state.goal_turns_left is None:
+        if goal is None:
+            return False
+        if self.entry_short(state.turn, memory.fans or 0) > 0:
+            return True  # a goal race ahead needs more fans than the race list last showed (planner/entry.py)
+        if state.goal_turns_left is None:
             return False
         if goal.kind == "race":
             to_go = fans_to_go(state.goal_criteria)
@@ -110,6 +115,11 @@ class GoalPlanner:
         if memory.goal_met == goal_label(goal):
             return False
         return state.goal_turns_left <= self.weights.fan_check_turns
+
+    def entry_short(self, turn: int, fans: int) -> int:
+        """Fans still missing for the next goal race (within ENTRY_LOOKAHEAD turns) that needs some to enter."""
+        e = next_entry(self.plan, turn)
+        return max(0, e.fans - fans) if e is not None else 0
 
     def fan_race(self, goal: Goal, read: RaceListRead, to_go: int | None = None) -> RaceRow | None:
         pick = self.fan_choice(goal, read, to_go)

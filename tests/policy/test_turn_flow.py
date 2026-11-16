@@ -118,6 +118,10 @@ def dialog(did: str) -> DialogSpec:
 
 def test_rest_in_camp_uses_rest_recreation(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
+    # fans seen above every entry requirement ahead (else the race list is looked at first: planner/entry.py)
+    store = MemoryStore(db, career)
+    store.open(PLAN.card, "grand_concert")
+    store.update(fans=30000)
     p = policy(tmp_path, db)
     s = turn_state(turn=38)  # summer camp, mood Good: no gate
     assert p.next(obs(Screen.CAREER_TURN), ctx(career, 38, s)) == Do("open_training")
