@@ -168,7 +168,7 @@ class CareerConfig(_Section):
     confirm_commits: bool = False  # true = pause before every commit, the decision in the reason (a watch-it mode)
     use_alarm_clocks: bool = True  # alarm clocks may be spent on a retry (carats never are)
     buy_skills: bool = True  # spend skill points (M4.3, GC-SKILL-01); false = the skill list is only backed out of
-    use_tp_items: bool = True  # a TP-short Home drinks a Toughness 30 before a new career (never carats)
+    use_tp_items: bool = False  # a TP-short Home drinks a Toughness 30 (never carats); off until the review fixes
     sim_skills: bool = True  # value skills by simulated length gain too (M5, uma-skill-tools); false = rating only
 
 

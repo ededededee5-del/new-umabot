@@ -138,7 +138,7 @@ class StartPolicy:
         *,
         scenario: str = "grand_concert",
         resumed: bool = False,
-        use_tp_items: bool = True,
+        use_tp_items: bool = False,
         log: Callable[[str], None] = print,
     ) -> None:
         self.career = career

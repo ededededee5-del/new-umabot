@@ -192,6 +192,7 @@ def test_a_watchdog_restart_plays_on_the_career_it_started(tmp_path: Path) -> No
 def test_tp_short_drinks_a_toughness_30_twice_at_most_then_pauses(tmp_path: Path) -> None:
     # live 2026-11-15: the owner allows TP items (75 held); carats never (the item entry taps only Toughness 30's Use)
     p, _ = starter(tmp_path, tp=lambda f: 29)
+    p.use_tp_items = True  # off by default until the review fixes (2026-11-16)
     assert p.next(obs(Screen.HOME), CTX) == Do("open_recover_tp")
     assert p.next(obs(Screen.HOME), CTX) == Do("open_recover_tp")  # a second try (the first didn't take)
     paused(p, obs(Screen.HOME), "TP 29 < 30.*carats are never used")
