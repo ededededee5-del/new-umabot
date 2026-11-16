@@ -95,6 +95,7 @@ class RaceFlow:
                 return Do("tap_placing")
             case Screen.RESULT:
                 goal_retry_hook(obs, fx)
+                fx.scratch.race_finished = True
                 return Do(first_present(fx, obs, RESULT_BUTTONS))
         pause(fx, obs, f"the race flow has no step for {obs.screen.value}")
 

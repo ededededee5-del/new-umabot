@@ -36,6 +36,7 @@ class TurnScratch:
     decision: TurnDecision | None = None
     failures: Counter[str] = field(default_factory=Counter)  # recoveries per edge this turn
     race_entered: bool = False
+    race_finished: bool = False  # this turn's race reached its result (a race day after it is the next turn's)
     fan_checked: bool = False
     race_backouts: int = 0  # Back taps on the race list this turn (a second one would loop: the flow pauses)
     race_names: dict[int, str] = field(default_factory=dict)  # race row (1-based) -> its banner title, as read

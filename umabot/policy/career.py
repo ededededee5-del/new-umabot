@@ -137,7 +137,7 @@ class CareerPolicy:
     def next(self, obs: Observation, ctx: BotContext) -> Step:
         store = self._open(obs, ctx)
         assert self._decisions is not None
-        scratch = self._scratch_for(ctx)
+        scratch = self._scratch_for(ctx, obs)
         fx = FlowContext(
             ctx=ctx,
             store=store,
@@ -182,9 +182,12 @@ class CareerPolicy:
             self.log(f"career: {self.plan.card} / {self.scenario.name}, career {ctx.career_id}")
         return self._store
 
-    def _scratch_for(self, ctx: BotContext) -> TurnScratch:
+    def _scratch_for(self, ctx: BotContext, obs: Observation) -> TurnScratch:
+        """A new scratch when the turn changes, or on a race day after this turn's race finished: a goal race day
+        right after a race shows no turn screen, so the turn read stays the same (live 2026-11-16, turn 41 -> 42)."""
         turn = ctx.turn if ctx.turn is not None else 0
-        if self._scratch is None or self._scratch.turn != turn:
+        race_day = obs.dialog is None and obs.screen is Screen.RACE_DAY
+        if self._scratch is None or self._scratch.turn != turn or (race_day and self._scratch.race_finished):
             self._scratch = TurnScratch(turn=turn)
         return self._scratch
 

@@ -414,6 +414,17 @@ def test_race_day_after_an_entry_pauses(tmp_path: Path, db: RunDb) -> None:
         p.next(obs(Screen.RACE_DAY), ctx(career, 8))
 
 
+def test_a_race_day_straight_after_a_finished_race_is_a_new_turn(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-16: turn 41's fan race, its result and an event, then turn 42's goal race day (St. Lite Kinen)
+    # with no turn screen between: the turn read stays 41, but the finished race's entry must not stand on it.
+    career = db.open_career()
+    p = policy(tmp_path, db, has=lambda f, n: n == "next_chibi")
+    p._scratch = TurnScratch(turn=41, race_entered=True, race_backouts=1)
+    assert p.next(obs(Screen.RESULT), ctx(career, 41)) == Do("result_next_chibi")
+    assert p.next(obs(Screen.RACE_DAY), ctx(career, 41)) == Do("race_day")
+    assert p._scratch is not None and not p._scratch.race_entered and p._scratch.race_backouts == 0
+
+
 # --- the back-out loop guard (old UmaBot home.py race_backouts) -------------------------------------------------------
 
 
