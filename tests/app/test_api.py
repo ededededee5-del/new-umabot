@@ -201,3 +201,19 @@ def test_custom_icon_url_changes_with_the_file(api, tmp_path):
     assert a.choose_icon()["ok"]
     url = a.get_state()["icon_url"]
     assert url.startswith("user/icon.png?v=")
+
+
+def test_the_live_permission_writes_and_deletes_the_app_live_config(tmp_path):  # M10: the new bot's live gate
+    from umabot.app.api import AppApi
+    from umabot.app.settings_store import SettingsStore
+
+    bot = tmp_path / "umabot.yaml"
+    bot.write_text("safety:\n  dry_run: true\n", encoding="utf-8")
+    live = tmp_path / "app_live.yaml"
+    a = AppApi(SettingsStore(tmp_path / "app.json"), PROFILES, FakeBridge(), bot_config=bot, live_config=live)
+    assert a._safety()["dry_run_setting"] is True
+    a.set_dry_run_permission(True)
+    assert live.exists() and a._safety()["dry_run_setting"] is False
+    assert "dry_run: true" in bot.read_text(encoding="utf-8")  # the owner's config untouched
+    a.set_dry_run_permission(False)
+    assert not live.exists() and a._safety()["dry_run_setting"] is True

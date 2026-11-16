@@ -5,7 +5,8 @@ from pathlib import Path
 
 from umabot.app import assets
 from umabot.app.api import ROOT, AppApi
-from umabot.app.bot_bridge import BotBridge
+from umabot.app.loop_bridge import LoopBridge
+from umabot.app.profiles import get_profile
 from umabot.app.settings_store import SettingsStore
 from umabot.platform.geometry import REF_W, Rect
 
@@ -162,9 +163,19 @@ def run_app() -> None:
     import webview
 
     store = SettingsStore(ROOT / "config" / "app_settings.json")
-    bridge = BotBridge(_make_runner, ROOT / "config" / "settings.toml", hide_names=lambda: store.load().hide_names,
-                       make_live_mouse=_make_live_mouse, make_controls=_make_controls)
-    api = DesktopApi(store, ROOT / "config" / "profiles", bridge)
+    # M10: the app drives the new bot (umabot run / umabot loop) through LoopBridge; live play needs the owner's
+    # permission in Safety, which writes config/app_live.yaml (config/umabot.yaml is never edited)
+    profiles = ROOT / "config" / "profiles"
+    bot_cfg, live_cfg = ROOT / "config" / "umabot.yaml", ROOT / "config" / "app_live.yaml"
+
+    def trainee() -> str:
+        p = get_profile(profiles, store.load().active_profile)
+        if p is None:
+            raise RuntimeError("no active profile: pick one in the app")
+        return p.trainee_name
+
+    bridge = LoopBridge(trainee, bot_cfg, live_cfg)
+    api = DesktopApi(store, profiles, bridge, bot_config=bot_cfg, live_config=live_cfg)
     s = store.load()
     geo = sane_geometry(s.window, _virtual_screen()) or {"x": None, "y": None, "w": 1200, "h": 760}
     assets.default_icon_path()

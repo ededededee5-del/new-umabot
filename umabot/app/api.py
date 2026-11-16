@@ -64,7 +64,8 @@ def _find_window():
 class AppApi:
     def __init__(self, store: SettingsStore, profiles_dir: Path, bridge, settings_toml: Path = ROOT / "config" / "settings.toml",
                  changelog: Path = ROOT / "CHANGELOG.md", find_window: Callable = _find_window,
-                 screen_size: Callable = _screen_size, dialogs=None, version: str = "0.1.0"):
+                 screen_size: Callable = _screen_size, dialogs=None, version: str = "0.1.0",
+                 bot_config: Path | None = None, live_config: Path | None = None):
         self._store = store
         self._profiles_dir = Path(profiles_dir)
         self._bridge = bridge
@@ -74,6 +75,10 @@ class AppApi:
         self._screen_size = screen_size
         self._dialogs = dialogs or PywebviewDialogs()
         self._version = version
+        # M10 (the new bot): live play is allowed while `live_config` exists, a copy of `bot_config` with live clicks
+        # (umabot/app/loop_bridge.py live_config); None = the first build's settings.toml flag
+        self._bot_config = Path(bot_config) if bot_config is not None else None
+        self._live_config = Path(live_config) if live_config is not None else None
         self.on_icon_changed: Callable[[Path], None] | None = None
         self._beep: Callable[[], None] = _beep
 
@@ -125,6 +130,8 @@ class AppApi:
         return {"pause": st.pause_key, "stop": st.stop_key}
 
     def _safety(self) -> dict:
+        if self._live_config is not None:
+            return {"dry_run_setting": not self._live_config.exists(), "live_session": bool(self._bridge.live_session)}
         return {"dry_run_setting": read_dry_run(self._settings_toml), "live_session": bool(self._bridge.live_session)}
 
     # --- run control -------------------------------------------------------
@@ -153,6 +160,14 @@ class AppApi:
     def set_dry_run_permission(self, allow_live: bool) -> dict:
         if not allow_live:
             self._bridge.go_dry()
+        if self._live_config is not None and self._bot_config is not None:
+            from umabot.app.loop_bridge import live_config
+
+            if allow_live:
+                live_config(self._bot_config, self._live_config)
+            else:
+                self._live_config.unlink(missing_ok=True)
+            return self._safety()
         set_dry_run(self._settings_toml, not allow_live)
         return self._safety()
 

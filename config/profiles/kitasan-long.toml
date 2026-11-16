@@ -1,0 +1,10 @@
+# Build profile: what the bot trains this horse girl for.
+name = "Kitasan Black · Long"
+scenario = "Our Grand Concert"
+distance = "Long"
+style = "Front Runner"
+surface = "Turf"
+
+[trainee]
+card_id = 106801
+name = "[Gilded Shrine to Glory] Kitasan Black"
