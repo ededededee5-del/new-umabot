@@ -671,3 +671,8 @@ search = [690, 232, 148, 76]
 box = [376, 533, 354, 27]
 threshold = 0.85
 search = [356, 513, 394, 67]
+
+[try_again_button]  # "Try Again" on the lost-goal-race retry offer (alarm clock), live 2026-11-16 023533 (Kikuka Sho)
+box = [600, 752, 170, 46]
+threshold = 0.85
+search = [560, 712, 250, 126]

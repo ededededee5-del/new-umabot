@@ -81,6 +81,7 @@ def default_dialog_flows() -> dict[str, Flow]:
     return {
         **dict.fromkeys(DIALOG_ACTION, confirm),
         "race_entry": RaceFlow(),
+        "goal_failed": RaceFlow(),  # the Try Again offer after a lost goal race (live 2026-11-16)
         "race_playback": RaceFlow(),
         "concert_start": ConcertFlow(),
         "concert_playback": ConcertFlow(),  # the Grand Concert's Confirm Playback, opened by its Start

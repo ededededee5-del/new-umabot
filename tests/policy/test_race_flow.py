@@ -478,3 +478,48 @@ def test_an_offer_with_the_outcome_unread_never_goes_on(tmp_path: Path, db: RunD
     p = policy(tmp_path, db, has=lambda f, n: True, try_again=offered(""))
     with pytest.raises(PauseRequested, match="outcome is unread"):
         p.next(obs(Screen.RESULT), ctx(career, 8))
+
+
+# --- the lost-goal-race retry (live 2026-11-16: Kikuka Sho) --------------------------------------------------------
+
+
+def test_the_try_again_offer_reads_as_an_alarm_clock_retry() -> None:
+    import cv2
+
+    from umabot.core.geometry import Rect, Viewport
+    from umabot.perception.match.templates import TemplateLibrary
+    from umabot.perception.ocr.rapid import Ocr
+    from umabot.policy.readers import real_readers
+
+    vp = Viewport(
+        client=Rect(left=0, top=0, width=1920, height=1080), game=Rect(left=0, top=0, width=1920, height=1080)
+    )
+
+    root = Path(__file__).resolve().parents[2]
+    lib = TemplateLibrary(root / "assets" / "templates")
+    readers = real_readers(lib, Ocr())
+    img = cv2.imread(str(root / "tests" / "fixtures" / "dialogs" / "goal_failed" / "live-20261116-023533.png"))
+    offer = readers.try_again(Frame(image=img, t=1.0, viewport=vp))
+    assert offer is not None and offer.try_again and offer.alarm_clock and not offer.mentions_carats
+
+
+def test_an_opened_try_again_offer_is_confirmed_with_an_alarm_clock_three_times_at_most(
+    tmp_path: Path, db: RunDb
+) -> None:
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    p = policy(tmp_path, db, try_again=offered("Use an alarm clock to give your trainee another chance?"))
+    offer = obs(Screen.DIALOG, dialog("goal_failed"))
+    for n in (1, 2, 3):
+        assert p.next(offer, ctx(career, 8, opened="goal_failed")) == Confirm()
+        assert p._scratch is not None and p._scratch.goal_retries == n
+    with pytest.raises(PauseRequested, match="retried 3 times"):
+        p.next(offer, ctx(career, 8, opened="goal_failed"))
+
+
+def test_a_try_again_offer_that_names_carats_is_never_confirmed(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    p = policy(tmp_path, db, try_again=offered("Purchase an Alarm Clock for 10 Carats?"))
+    with pytest.raises(PauseRequested, match="carats"):
+        p.next(obs(Screen.DIALOG, dialog("goal_failed")), ctx(career, 8, opened="goal_failed"))

@@ -174,10 +174,16 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         return read_title(frame, ocr, lib)
 
     def try_again(frame: Frame) -> RetryOffer | None:
-        if TRY_AGAIN_TEMPLATE not in lib.meta or lib.find(frame.image, TRY_AGAIN_TEMPLATE) is None:
+        if TRY_AGAIN_TEMPLATE not in lib.meta:
             return None
-        box = prompt_box(frame.image, lib)  # the line above the buttons; where the price shows is unverified
-        return parse_offer("" if box is None else ocr.read_text(frame.image, box), try_again=True)
+        m = lib.find(frame.image, TRY_AGAIN_TEMPLATE)
+        if m is None:
+            return None
+        # live 2026-11-16: "Use an alarm clock to give your trainee another chance?" sits 343 px above the button's
+        # top; the line above the buttons is "You can try again N more time(s)." Both are read (a price shows there)
+        question = (285, m.box[1] - 343, 530, 32)
+        words = " ".join(ocr.read_text(frame.image, b) for b in (question, prompt_box(frame.image, lib)) if b)
+        return parse_offer(words, try_again=True)
 
     return CareerReaders(
         turn_state=turn_state,

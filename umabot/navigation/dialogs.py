@@ -178,8 +178,11 @@ def _check(spec: DialogSpec, first: bool, templates: Collection[str]) -> None:
     if spec.kind == "commit":
         if spec.button is None:
             raise fail("a commit dialog needs its confirm button")
-        if spec.action != "back":
-            raise fail("a commit dialog met as an interrupt is cancelled (action back); only a policy confirms it")
+        if spec.action not in ("back", "pause"):
+            # back: Escape cancels it. pause: where Escape costs (the lost-goal-race retry: it gives the career up)
+            raise fail(
+                "a commit dialog met as an interrupt is cancelled (back) or paused on; only a policy confirms it"
+            )
     elif spec.checkbox is not None and not (spec.kind == "info" and spec.action == "tap"):
         # The Epithet dialog after a career: an info dialog whose only button is tapped once its box is unticked.
         raise fail("only a commit dialog, or an info dialog that taps its button, has a checkbox to untick")

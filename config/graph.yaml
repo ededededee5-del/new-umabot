@@ -378,9 +378,10 @@ edges:
   - id: tap_placing
     from: race_placing
     tap: {template: tap_prompt}
-    to: [result]
+    to: [result, dialog]
     timeout_s: 15
     on_unknown: pause
+    opens: goal_failed  # a lost goal race: the Try Again offer (live 2026-11-16); the race flow decides
   # Results, goals, fan counts, concert results: Next until something else shows. Two Next buttons: the plain one,
   # and the after-race one with the trainee's chibi (alone, or beside Watch Concert, which is never pressed).
   # After the career (dev-d): the Career Rank's Next leads to the Sparks; the REWARDS pages' Next to the next page, one

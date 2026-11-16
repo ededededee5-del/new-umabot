@@ -62,6 +62,8 @@ SKIP_WAIT_S = 0.5
 
 class RaceFlow:
     def step(self, obs: Observation, fx: FlowContext) -> Step:
+        if obs.dialog is not None and obs.dialog.id == "goal_failed":
+            return goal_retry(obs, fx)
         if obs.dialog is not None:
             return self._entry_dialog(obs, fx)
         match obs.screen:
@@ -252,6 +254,36 @@ class RaceFlow:
 
 
 # --- the lost-goal-race retry ----------------------------------------------------------------------------------------
+
+
+def goal_retry(obs: Observation, fx: FlowContext) -> Step:
+    """The Try Again offer the placing's tap opened (registry goal_failed, live 2026-11-16): decide (planner.retry:
+    alarm clocks only, never carats, at most MAX_RETRIES_PER_RACE) and confirm it (Actor.confirm reads the whole view
+    for "carat" first), or pause. Never Cancel: that gives the goal, and the career, up."""
+    offer = fx.readers.try_again(obs.frame)
+    if offer is None:
+        pause(fx, obs, "the Try Again offer is open but its button or words weren't read")
+    goal = fx.store.memory.goal
+    goal_race = True if goal is not None and goal.kind == "race" else None
+    choice = retry_choice(offer, goal_race=goal_race, goal_met=None, retries=fx.scratch.goal_retries)
+    inputs: dict[str, object] = {
+        "words": offer.words,
+        "alarm_clock": offer.alarm_clock,
+        "carat_cost": offer.carat_cost,
+        "goal": goal_label(goal) if goal is not None else None,
+        "retries": fx.scratch.goal_retries,
+    }
+    fx.decisions.write(
+        fx.ctx.turn, obs.screen.value, layer="gate", chosen=choice.action, rules=(choice.rule,), inputs=inputs
+    )
+    if choice.action != "retry":
+        pause(fx, obs, f"retry offer: {choice.reason}")
+    if not fx.cfg.use_alarm_clocks:
+        pause(fx, obs, f"retry offer: {choice.reason}, but career.use_alarm_clocks is off")
+    fx.scratch.goal_retries += 1
+    fx.scratch.race_entered = False  # the race runs again from its paddock
+    fx.log(f"race: Try Again with an alarm clock (retry {fx.scratch.goal_retries}): {choice.reason}")
+    return Confirm()
 
 
 def goal_retry_hook(obs: Observation, fx: FlowContext) -> None:

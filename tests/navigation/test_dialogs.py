@@ -221,7 +221,7 @@ def test_unverified_entry_cannot_tap(tmp_path: Path) -> None:
     ("change", "message"),
     [
         ({"button": None}, "confirm button"),  # a commit needs its button
-        ({"action": "tap"}, "action back"),  # a commit met as an interrupt is cancelled
+        ({"action": "tap"}, "cancelled"),  # a commit met as an interrupt is cancelled (or paused on), never tapped
         ({"button": "nope"}, "not in the template library"),
         ({"title": [], "text": []}, "recognised by"),
         ({"screens": []}, "screens"),
@@ -319,7 +319,7 @@ def test_unknown_title_is_none() -> None:
 
 @pytest.mark.parametrize(
     ("title", "dialog_id"),
-    [("Try Again", "goal_failed"), ("Goal Failed", "goal_failed"), ("Use Alarm Clock", "alarm_clock")],
+    [("Use Alarm Clock", "alarm_clock")],  # goal_failed: named by its real frame since 2026-11-16 (test below)
 )
 def test_the_lost_goal_race_retry_dialogs_pause_until_a_real_frame_exists(title: str, dialog_id: str) -> None:
     # No frame of these exists (2026-11-14): text-identified, they pause; nothing is tapped and nothing is Escaped
@@ -327,8 +327,7 @@ def test_the_lost_goal_race_retry_dialogs_pause_until_a_real_frame_exists(title:
     f = fx("rest_confirm/golden-b-f5af51ef2ada.png")
     spec = REG.identify(f, guess(f), FakeOcr(title=title), LIB)
     assert spec is not None and spec.id == dialog_id
-    # goal_failed has a real frame since 2026-11-16 (verified) and still only pauses until the retry is wired
-    assert spec.action == "pause" and spec.verified == (dialog_id == "goal_failed") and spec.button is None
+    assert spec.action == "pause" and not spec.verified and spec.button is None
 
 
 def test_the_ten_carat_alarm_clock_purchase_is_the_carat_dialog() -> None:
@@ -906,3 +905,14 @@ def test_the_synthetic_carat_fixture_is_the_list_without_its_toughness_row() -> 
     f = fx("carat/synthetic-m1-no-toughness-row.png")
     spec = REG.identify(f, guess(f), FakeOcr(), LIB)
     assert spec is not None and spec.id == "carat"
+
+
+def test_the_try_again_offer_is_a_commit_the_policy_confirms_and_pauses_as_an_interrupt() -> None:
+    # live 2026-11-16 (Kikuka Sho, 7th): named by its Try Again button; met unopened it pauses (Escape would give the
+    # retry up, and the career with it); opened by tap_placing, the race flow decides and confirms
+    f = fx("goal_failed/live-20261116-023533.png")
+    spec = REG.identify(f, guess(f), FakeOcr(title="Try Again"), LIB)
+    assert spec is not None and spec.id == "goal_failed"
+    assert (spec.kind, spec.action, spec.button) == ("commit", "pause", "try_again_button")
+    m = LIB.find(f.image, "try_again_button")
+    assert m is not None and abs(m.center[0] - 686) <= 12 and abs(m.center[1] - 774) <= 12
