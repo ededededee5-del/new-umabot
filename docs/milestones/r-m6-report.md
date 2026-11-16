@@ -44,5 +44,15 @@ completed 98 % -> 100 %. Shipped in f43aaaf.
 
 ## 4. Live confirmation (Task 6)
 
-Baseline (pre-tuning, plugin careers): A+ 13,591, A+ 13,720, S 14,984. Tuned careers: (filled in as the loop plays
-them).
+Baseline (pre-tuning, plugin careers): A+ 13,591, A+ 13,720, S 14,984 (mean 14,098).
+
+| Career | Weights | Result |
+|---|---|---|
+| 2026-11-15 18:10 | old to turn 48, tuned from turn 49 (resumed after the two-bot incident) | S 15,159 |
+| 2026-11-15 20:17 | tuned | S 14,603 |
+
+Two tuned careers average 14,881 (+783 over the baseline mean), in line with the simulator's +877. Few careers so far:
+more from the loop.
+
+Incident: two driver loops ran two bots on one game for ~10 minutes (turn 49 paused on "banner says power, expected
+wit"); `umabot run --live` now holds an OS lock (a36ecb2).
