@@ -425,6 +425,17 @@ def test_a_race_day_straight_after_a_finished_race_is_a_new_turn(tmp_path: Path,
     assert p._scratch is not None and not p._scratch.race_entered and p._scratch.race_backouts == 0
 
 
+def test_a_race_day_after_another_turns_event_is_a_new_turn(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-16: turn 43 looked at the list for fans, rested, an event, then turn 44's Kikuka Sho race day; the
+    # stale fan check read that list as a fan check and backed out of a mandatory race
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    p._scratch = TurnScratch(turn=43, fan_checked=True, race_backouts=1)
+    p._last_plain = Screen.EVENT_DIALOGUE
+    assert p.next(obs(Screen.RACE_DAY), ctx(career, 43)) == Do("race_day")
+    assert p._scratch is not None and not p._scratch.fan_checked and p._scratch.race_backouts == 0
+
+
 # --- the back-out loop guard (old UmaBot home.py race_backouts) -------------------------------------------------------
 
 

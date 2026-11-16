@@ -37,6 +37,7 @@ from umabot.telemetry.rundb import RunDb
 # A turn that takes more steps than this is stuck (live 2026-11-14: a menu event looped for 5 hours, 6,378 taps on
 # one turn, and nothing paused). A normal turn takes tens of steps; the career's opening scenes a few hundred at most.
 MAX_STEPS_PER_TURN = 600
+RACE_DAY_SCREENS = (Screen.RACE_DAY, Screen.RACE_LIST)  # a race day reached from these is the same race day
 MAX_RECOVERIES_PER_EDGE = 1  # the same edge recovered more often than this in one turn pauses
 
 
@@ -133,6 +134,7 @@ class CareerPolicy:
         self._store: MemoryStore | None = None
         self._decisions: DecisionLog | None = None
         self._scratch: TurnScratch | None = None
+        self._last_plain: Screen | None = None  # the last screen seen with no dialog over it
 
     def next(self, obs: Observation, ctx: BotContext) -> Step:
         store = self._open(obs, ctx)
@@ -183,11 +185,15 @@ class CareerPolicy:
         return self._store
 
     def _scratch_for(self, ctx: BotContext, obs: Observation) -> TurnScratch:
-        """A new scratch when the turn changes, or on a race day after this turn's race finished: a goal race day
-        right after a race shows no turn screen, so the turn read stays the same (live 2026-11-16, turn 41 -> 42)."""
+        """A new scratch when the turn changes, or on a race day not reached from the race day or its list: a race-day
+        turn shows no turn screen, so the turn read stays the last one (live 2026-11-16: turn 41's race, then turn
+        42's race day; turn 43's rest and event, then turn 44's race day, where turn 43's fan check still stood)."""
         turn = ctx.turn if ctx.turn is not None else 0
-        race_day = obs.dialog is None and obs.screen is Screen.RACE_DAY
-        if self._scratch is None or self._scratch.turn != turn or (race_day and self._scratch.race_finished):
+        last, plain = self._last_plain, obs.dialog is None
+        if plain:
+            self._last_plain = obs.screen
+        new_race_day = plain and obs.screen is Screen.RACE_DAY and last is not None and last not in RACE_DAY_SCREENS
+        if self._scratch is None or self._scratch.turn != turn or new_race_day:
             self._scratch = TurnScratch(turn=turn)
         return self._scratch
 
