@@ -296,10 +296,12 @@ def _same_set(reads: tuple[str, ...], names: list[str]) -> bool:
 # --- where the list is opened -----------------------------------------------------------------------------------------
 
 
-def open_skills(fx: FlowContext, where: str) -> None:
-    """Start a visit: the next skill-list look scans, plans and buys (call before the Do that opens the list)."""
+def open_skills(fx: FlowContext, where: str, points: int | None = None) -> None:
+    """Start a visit: the next skill-list look scans, plans and buys (call before the Do that opens the list).
+    `points`: what the screen that opened it showed (the turn screen's read): the list's first read must say it too,
+    which cross-checks a weak read of it (live 2026-11-16 turn 73: "274" at 0.84 on opening)."""
     fx.scratch.skills_opened.add(where)
-    fx.scratch.skill_visit = SkillVisit(where=where)
+    fx.scratch.skill_visit = SkillVisit(where=where, points=points)
 
 
 def skills_due(state: TurnState, fx: FlowContext) -> str | None:
@@ -326,7 +328,7 @@ def skills_due(state: TurnState, fx: FlowContext) -> str | None:
 def open_from_turn(state: TurnState, why: str, obs: Observation, fx: FlowContext) -> Step:
     """TurnFlow's skill step: remember the visit, log the gate, open the list."""
     fx.store.update(skills_checked=(state.turn, state.skill_pts))
-    open_skills(fx, "turn")
+    open_skills(fx, "turn", state.skill_pts)
     inputs: Mapping[str, object] = {"skill_pts": state.skill_pts, "why": why, "turns_left": state.goal_turns_left}
     fx.decisions.write(state.turn, obs.screen.value, layer="gate", chosen="skills", rules=(VISIT_RULE,), inputs=inputs)
     return Do("open_skills")
