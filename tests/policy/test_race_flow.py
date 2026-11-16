@@ -128,6 +128,15 @@ def test_no_fan_check_while_the_races_button_is_locked(tmp_path: Path, db: RunDb
     assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, fans_state(5000, left=4))) == Do("open_training")
 
 
+def test_an_empty_race_list_is_backed_out_of(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-16 Maruzensky turn 13: "There are no races to compete in." read as an unreadable list: paused
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="fans", race=None, place=None, fans=5000))
+    p = policy(tmp_path, db, has=lambda f, n: n == "no_races_text")
+    assert p.next(obs(Screen.RACE_LIST), ctx(career, 13)) == Do("back_races")
+    assert db.decisions(career)[-1].chosen == "back"
+
+
 def test_unknown_goal_text_pauses(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
     p = policy(tmp_path, db)

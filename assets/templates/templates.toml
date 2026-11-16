@@ -681,3 +681,8 @@ search = [560, 712, 250, 126]
 box = [330, 684, 180, 40]
 threshold = 0.85
 search = [150, 300, 810, 600]
+
+[no_races_text]  # "There are no races to compete in." on an empty race list, live 2026-11-16 170324 (Junior Early Jul)
+box = [392, 674, 322, 34]
+threshold = 0.85
+search = [260, 560, 590, 300]

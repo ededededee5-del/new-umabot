@@ -57,6 +57,7 @@ GOAL_RACE_RULE = "M4-GOAL-RACE"
 RESULT_BUTTONS = ("result_next", "result_next_chibi")
 LOCK_VIEW_RESULTS = "lock_view_results"  # the padlock on a locked View Results (graph: view_results' guard)
 RACE_SKIP = "race_skip"
+NO_RACES = "no_races_text"  # the empty list's line
 SKIP_WAIT_S = 0.5
 
 
@@ -118,6 +119,8 @@ class RaceFlow:
         scratch = fx.scratch
         if scratch.race_entered:
             return Do("race_start_wait")  # confirmed already: the race is loading, never enter twice
+        if fx.readers.has(obs.frame, NO_RACES):  # "There are no races to compete in." (live 2026-11-16 turn 13)
+            return self._back(obs, fx, FAN_RULE, {"list": "empty"})
         try:
             read = fx.readers.race_list(obs.frame)
         except Unsure as e:
