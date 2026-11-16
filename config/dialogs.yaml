@@ -438,6 +438,17 @@ dialogs:
     button: close_button
     then: [popup, loading, home]
     verified: true
+  # Its second form (live 2026-11-16 052949, after a failed career): To Home and Edit Team, no Close. To Home only;
+  # Edit Team is never tapped.
+  - id: career_complete_home
+    kind: info
+    screens: [popup, unknown]  # classified unknown live (no Close button)
+    template: to_home_button  # checked before titles: the first form (Close) has no To Home
+    title: ["Career Complete"]
+    action: tap
+    button: to_home_button
+    then: [popup, loading, home]
+    verified: true
   # A new event story episode (dev-d 9f2222cbd045): Close, then the game loads Home. The episode row is never tapped.
   - id: story_unlocked
     kind: info

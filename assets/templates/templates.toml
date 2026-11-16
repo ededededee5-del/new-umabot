@@ -676,3 +676,8 @@ search = [356, 513, 394, 67]
 box = [600, 752, 170, 46]
 threshold = 0.85
 search = [560, 712, 250, 126]
+
+[to_home_button]  # "To Home" on the Career Complete popup's second form (beside Edit Team), live 2026-11-16 052949
+box = [330, 684, 180, 40]
+threshold = 0.85
+search = [150, 300, 810, 600]

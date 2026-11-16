@@ -44,6 +44,7 @@ EXPECTED = {
     "tp_use": {"carat_dialog"},
     "tp_used_line": set(),
     "try_again_button": set(),  # the lost-goal-race retry offer (tests/fixtures/dialogs/goal_failed only)
+    "to_home_button": set(),  # Career Complete's second form (tests/fixtures/dialogs/career_complete_home only)
     "goal_splash": set(),  # the "Turns to Reach Goal" splash: only in tests/fixtures/dialogs
     "outing_bonus": {"unknown"},  # the Uma Outing login page (golden-e d41f8c625850 in screens/unknown)
     "event_banner": {"event_choice", "event_dialogue"},  # support-card events only

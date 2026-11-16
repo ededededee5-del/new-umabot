@@ -702,6 +702,7 @@ def test_the_grand_concert_start_opens_confirm_playback() -> None:
         ("epithet", "dev-d-57cb98bff1cf", FakeOcr(title="Epithet")),
         ("rewards_collected", "dev-d-856c7481f880", FakeOcr("Rewards Collected", "You earned the above rewards!")),
         ("career_complete_popup", "dev-d-c58b04a6cfce", FakeOcr(title="Career Complete")),
+        ("career_complete_home", "live-20261116-052949", FakeOcr(title="Career Complete")),  # To Home, no Close
         ("story_unlocked", "dev-d-9f2222cbd045", FakeOcr("Story Unlocked", "It is possible to unlock an Event Story.")),
     ],
 )
