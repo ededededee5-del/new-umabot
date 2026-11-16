@@ -1,0 +1,4 @@
+scorer.sp_rating=2.6
+scorer.old_bot.need_weight=1.3036
+scorer.old_bot.stat_weight.stamina=0.6494
+scorer.goal_ready.stamina_weight=0.9451

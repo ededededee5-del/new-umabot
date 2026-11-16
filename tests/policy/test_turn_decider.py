@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import time
 
+import pytest
+
 from tests.policy.states import turn_state
 from umabot.core.state import STATS, FacilityRead, Mood, TurnState
 from umabot.policy.memory import CareerMemory
@@ -85,7 +87,7 @@ def test_gain_capped_by_the_stat_cap() -> None:
 
 def test_sp_and_failure_terms() -> None:
     terms = decider().train_terms(state(), read("speed", failure=10, speed=10, sp=7))
-    assert terms["sp"] == 2.0 * 7 and terms["fail"] == -10.0 * 10
+    assert terms["sp"] == pytest.approx(2.6 * 7) and terms["fail"] == -10.0 * 10  # sp_rating 2.6 (M6 tuning)
 
 
 def test_everything_filtered_takes_recovery() -> None:

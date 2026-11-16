@@ -61,18 +61,18 @@ def test_table_values() -> None:
     assert career_stamina_need(None, 0) == pytest.approx(180 * 0.8)  # unknown distance: 2000 m
 
 
-def test_gc_weights_are_the_old_tuning() -> None:
-    assert (W.stamina_weight, W.stamina_turns, W.stamina_margin) == (1.3501, 23, 1.0331)
+def test_gc_weights_are_the_old_tuning() -> None:  # stamina_weight: M6 tuning (old 1.3501), the rest the old tuning
+    assert (W.stamina_weight, W.stamina_turns, W.stamina_margin) == (0.9451, 23, 1.0331)
     assert (W.speed_weight, W.power_weight, W.stat_turns, W.stat_margin, W.escalate) == (2.0, 2.0, 20, 1.05, 5.0)
 
 
 @pytest.mark.parametrize(
     ("stat", "turn", "cur", "floor", "push"),
     [
-        ("stamina", 33, 134, 379.78, 57.19),
+        ("stamina", 33, 134, 379.78, 40.03),  # 57.19 at the old weight 1.3501; M6 tuning 0.9451
         ("power", 33, 239, 291.77, 38.09),
         ("speed", 33, 342, 378.79, 29.71),
-        ("stamina", 33, 205, 379.78, 44.57),
+        ("stamina", 33, 205, 379.78, 31.20),  # 44.57 at the old weight
         ("power", 22, 145, 209.47, 50.78),  # from the Derby row: 285 x 1.05 x 0.7
         ("speed", 22, 240, 291.77, 37.74),  # from the Futurity row: 285 x 1.05 x 0.975
     ],

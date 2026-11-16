@@ -1,6 +1,7 @@
 # Grand Concert weights and thresholds. Units in comments. Loaded by config.py (unknown keys are refused).
-scorer:
-  sp_rating: 2.0      # rating points per skill point (GK03 section 3)
+scorer:  # M6 tuning (2026-11-15): four weights from a coordinate search on the calibrated simulator
+          # (live deck), holdout +877 +- 74 rating on 400 fresh seeds; docs/milestones/r-m6-report.md
+  sp_rating: 2.6      # rating points per skill point (GK03 section 3: 2.0; M6 tuning 2026-11-15: 2.6)
   fail_cost: 10.0     # rating points lost per failure percent
   halve_above: 1200   # stat value above which a gain counts half (C-01 default)
   tie_margin: 1.0     # rating points; candidates closer than this are a tie
@@ -16,7 +17,7 @@ scorer:
                       # Grand Concert tuning (uma_ref/own/umabot @ 68f5fb9, data/rank_weights_grand_concert.json;
                       # escalate from rules_base.py). Weights are extra stat points per point short; the decider
                       # values them at the rating those points add.
-    stamina_weight: 1.3501  # stat points per Stamina point below the floor
+    stamina_weight: 0.9451  # stat points per Stamina point below the floor (old 1.3501; M6 tuning 2026-11-15)
     stamina_turns: 23       # turns; look this far ahead; the need ramps from half to all of it on race day
     stamina_margin: 1.0331  # aim this far above the fitted need (it is an estimate)
     speed_weight: 2.0       # the same push for Speed (CAREER_STAT_NEED)
@@ -30,9 +31,9 @@ scorer:
                       # Old values in old score units (stat points); `enabled: false` turns every term off to compare.
     enabled: true
     points_to_rating: 4.0     # rating points per old score point (WB rating_scale 0.25: "a stat point is worth about 4")
-    need_weight: 1.0028       # GC; per stat point while below the trainee's target
+    need_weight: 1.3036       # GC 1.0028; M6 tuning 2026-11-15; per stat point while below the trainee's target
     overflow_weight: 0.1424   # GC; per stat point past the target (diminishing returns)
-    stat_weight: {speed: 1.5371, stamina: 0.9277, power: 2.0048, guts: 0.1513, wit: 1.486}  # GC
+    stat_weight: {speed: 1.5371, stamina: 0.6494, power: 2.0048, guts: 0.1513, wit: 1.486}  # GC; stamina 0.9277 -> M6
     wit_soft_cap: 765         # GC; Wit's target never above this (WB: returns fall off past ~600)
     untargeted_weight: 0.4715 # GC; per point of a stat without a target
     rank_from_turn: 48        # WB; target value only up to here ("rating from turn 1 failed the Classic goals")
