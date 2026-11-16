@@ -44,12 +44,15 @@ dialogs:
   # The decision is ported (umabot/policy/planner/retry.py, from the old UmaBot's decide/races.py race_result): retry
   # a lost goal race with an alarm clock, never with carats. It acts once a frame exists: cut `try_again_button`
   # (umabot/policy/readers.py TRY_AGAIN_TEMPLATE) and wire the race flow's `goal_retry_hook`.
+  # First real frame 2026-11-16 (Kikuka Sho, 7th): title "Try Again", "Use an alarm clock to give your trainee another
+  # chance?", the clock (held, "1 free per day!"), Cancel / Try Again (tests/fixtures/dialogs/goal_failed). Still a stop
+  # until the race flow's goal_retry_hook taps Try Again itself.
   - id: goal_failed
     kind: stop
     screens: [dialog, popup, unknown]
     title: ["Goal Failed", "Try Again"]
     action: pause
-    verified: false
+    verified: true
   # The retry's alarm-clock step (uma-auto-plus HOW_IT_WORKS.md 7.4, GPL: the idea only): use one, or with none left
   # buy one for 10 carats. Titles guessed, no frame. Any text read that says "carat" makes it the carat entry above
   # (Escape, pause) before this one is looked at; this keeps an unread clock dialog from being Escaped as unregistered.

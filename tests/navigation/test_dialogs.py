@@ -327,7 +327,8 @@ def test_the_lost_goal_race_retry_dialogs_pause_until_a_real_frame_exists(title:
     f = fx("rest_confirm/golden-b-f5af51ef2ada.png")
     spec = REG.identify(f, guess(f), FakeOcr(title=title), LIB)
     assert spec is not None and spec.id == dialog_id
-    assert spec.action == "pause" and not spec.verified and spec.button is None
+    # goal_failed has a real frame since 2026-11-16 (verified) and still only pauses until the retry is wired
+    assert spec.action == "pause" and spec.verified == (dialog_id == "goal_failed") and spec.button is None
 
 
 def test_the_ten_carat_alarm_clock_purchase_is_the_carat_dialog() -> None:
