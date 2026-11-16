@@ -71,7 +71,7 @@ class FakeOcr:
 
     def read_text(self, img: np.ndarray, box: tuple[int, int, int, int] | None = None, multiline: bool = False) -> str:
         self.boxes.append(box)
-        return self.title if box is not None and box == title_band(img) else self.prompt
+        return self.title if box is not None and box == title_band(img, LIB) else self.prompt
 
 
 FIXTURE_DIALOGS = [(p.parent.name, p) for p in sorted(DLG.glob("*/*.png"))]
@@ -753,3 +753,13 @@ def test_the_mid_career_goal_splash_is_named_too() -> None:  # dev-m4a 2b05dd319
     f = Frame(image=Dataset(root).image("2b05dd3198fb"), t=1.0, viewport=VP)
     spec = REG.identify(f, ScreenGuess(Screen.UNKNOWN, 0.0), FakeOcr(), LIB)
     assert spec is not None and spec.id == "goal_splash"
+
+
+def test_the_title_is_read_from_the_front_dialog_not_the_picker_behind_it() -> None:
+    # live 2026-11-15 turn 53: the partner picker's dimmed band (y 252) passed as green above the confirm's (y 321);
+    # the title was read from the picker's and the confirm went unnamed
+    f = fx("recreation_confirm/live-20261115-222008.png")
+    band = title_band(f.image, LIB)
+    assert band is not None and band[1] == 321
+    spec = REG.identify(f, guess(f), FakeOcr(title="Recreation"), LIB)
+    assert spec is not None and spec.id == "recreation_confirm"

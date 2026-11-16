@@ -221,15 +221,23 @@ def _runs(rows: np.ndarray) -> list[tuple[int, int]]:
     return [(int(a), int(b)) for a, b in zip(edges[::2], edges[1::2], strict=True)]
 
 
-def title_band(img: np.ndarray) -> tuple[int, int, int, int] | None:
-    """The title text box (reference px) inside the first green title band from the top, or None."""
+def title_band(img: np.ndarray, lib: TemplateLibrary | None = None) -> tuple[int, int, int, int] | None:
+    """The title text box (reference px) inside the dialog's green title band, or None. With `lib` and a button row,
+    the lowest band above the buttons: a dialog over another (the Recreation confirm over its partner picker, live
+    2026-11-15) has the one behind it dimmed above its own; otherwise the first band from the top."""
     ref = to_reference(img)
     hsv = cv2.cvtColor(ref[:, BAND_X[0] : BAND_X[1]], cv2.COLOR_BGR2HSV)
     rows = _green(hsv, BAND_SAT_MIN, BAND_VAL_MIN).mean(axis=1) >= BAND_SHARE
-    for y0, y1 in _runs(rows):
-        if BAND_MIN_H <= y1 - y0 <= BAND_MAX_H:
-            return TITLE_X[0], y0, TITLE_X[1] - TITLE_X[0], y1 - y0
-    return None
+    bands = [(y0, y1) for y0, y1 in _runs(rows) if BAND_MIN_H <= y1 - y0 <= BAND_MAX_H]
+    if not bands:
+        return None
+    y0, y1 = bands[0]
+    top = _button_top(ref, lib) if lib is not None and len(bands) > 1 else None
+    if top is not None:
+        above = [b for b in bands if b[1] < top]
+        if above:
+            y0, y1 = above[-1]
+    return TITLE_X[0], y0, TITLE_X[1] - TITLE_X[0], y1 - y0
 
 
 def _button_top(img: np.ndarray, lib: TemplateLibrary) -> int | None:
@@ -270,7 +278,7 @@ class _Texts:
 
     def get(self, which: Literal["title", "prompt"]) -> str:
         if which not in self.seen:
-            box = title_band(self.img) if which == "title" else prompt_box(self.img, self.lib)
+            box = title_band(self.img, self.lib) if which == "title" else prompt_box(self.img, self.lib)
             self.seen[which] = "" if box is None else (self.read.read_text(self.img, box) or "")
         return self.seen[which]
 
