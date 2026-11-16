@@ -50,9 +50,17 @@ Baseline (pre-tuning, plugin careers): A+ 13,591, A+ 13,720, S 14,984 (mean 14,0
 |---|---|---|
 | 2026-11-15 18:10 | old to turn 48, tuned from turn 49 (resumed after the two-bot incident) | S 15,159 |
 | 2026-11-15 20:17 | tuned | S 14,603 |
+| 2026-11-15 21:36 | tuned | S 14,793 |
+| 2026-11-15 23:01 | tuned | S 15,135 |
 
-Two tuned careers average 14,881 (+783 over the baseline mean), in line with the simulator's +877. Few careers so far:
-more from the loop.
+Four tuned careers, all rank S, average 14,923 (+825 over the baseline mean of 14,098), in line with the simulator's
++877 on a holdout. M6 exit met: a measurable gain on the simulator benchmark, confirmed live.
+
+## 5. Unattended loop additions (2026-11-15/16)
+
+- One live bot at a time (OS lock, a36ecb2); recreation confirm read from the front dialog (ff41c06).
+- TP refill with Toughness 30 items (8391390, security-review fixes 47868c5): first live use 2026-11-16 00:31,
+  TP 29 -> 59, career started. Open: the item quantity is assumed 1; no real carat-confirm frame (synthetic fixture).
 
 Incident: two driver loops ran two bots on one game for ~10 minutes (turn 49 paused on "banner says power, expected
 wit"); `umabot run --live` now holds an OS lock (a36ecb2).
