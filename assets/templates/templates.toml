@@ -325,7 +325,7 @@ search = [270, 930, 210, 90]
 
 [races_button]  # "Races" on the turn screen (x 726) and summer camp (x 678), the label's lower part only (the
 box = [726, 966, 70, 24]  # trainee's chibi sits on the button), from golden-b frame f1769bdd4566
-threshold = 0.80  # dev: turn 0.87-1.0, summer camp 0.825-0.83 (222/222, greyed "locked" Races included); every other
+threshold = 0.70  # dev: turn 0.87-1.0, summer camp 0.825-0.83 (live 2026-11-16 camp: 0.708); every other
 search = [640, 935, 190, 80]  # frame <= 0.45
 
 [career_button]  # Home's "CAREER" while a career is in progress, from dev-a frame 02ff2ee69005 (dev-d's Home after a
