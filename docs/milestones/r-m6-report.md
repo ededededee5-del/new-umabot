@@ -86,3 +86,7 @@ wit"); `umabot run --live` now holds an OS lock (a36ecb2).
   a TROPHY WON! popup fading in read as a carat dialog for one frame (a carat dialog must now stay 1.5 s, c922361);
   a race day straight after a race or an event kept the last turn's scratch (a stale entry or fan check; edfac8b);
   a weak skill-points read after a scroll (a1bc459).
+- The simulator's race calendar was wrong until 5ee4ae5 (race_permission 3/4 swapped, no camp races), and the M6
+  calibration and both tuning rounds ran on it. Calibration on the fixed calendar against two careers played with the
+  shipped weights (db9e0d76eb4f, 3d1f24c36aa0): fit 0.164 (0.238 before). Power still runs ~35 % above live. The
+  tuned weights should be searched again on this calendar before more are shipped.
