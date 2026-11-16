@@ -102,6 +102,7 @@ NavErrorKind = Literal[
 
 NO_BACK = frozenset({Screen.CAREER_TURN, Screen.HOME})  # Escape there may open the quit prompt (call 2)
 MAX_BLIND_BACKS = 2  # Escapes on unsure screens before a known screen shows again (the BACK rung's "twice")
+CARAT_CONFIRM_S = 1.5  # a carat dialog must stay this long before it is Escaped (a fading-in reward isn't one)
 MAX_DIALOG_INPUTS = 3  # inputs to one dialog within one wait (it keeps coming back): then no_effect
 MAX_RECHECKS = 3  # times the screen may move between the observation and the input before giving up
 GREYED_INFIRMARY = ("infirmary_off", "infirmary_off_summer")  # templates of the greyed (inactive) Infirmary button
@@ -446,6 +447,7 @@ class Navigator:
             frozen = Frozen(cfg.frozen_after_s, cfg.frozen_diff)
         inputs: dict[str, int] = {} if sent is None else {sent.dialog: 1}
         last: Observation | None = None
+        carat_since: float | None = None  # when the carat dialog was first seen in this wait
         while True:
             f = self.device.frame()
             if self._before_settle(f):  # captured before the last input could show: never decide on it
@@ -462,7 +464,14 @@ class Navigator:
                 obs = last = Observation(f, guess)
                 self.on_tick(obs)
                 if guess.screen is Screen.CARAT_DIALOG and not self._item_list(obs):
-                    self._carat(obs)
+                    # Only a carat dialog that stays CARAT_CONFIRM_S is Escaped: a reward popup fading in reads as one
+                    # for a moment (live 2026-11-16: TROPHY WON! under its sparkles). Nothing is tapped meanwhile.
+                    carat_since = self.clock() if carat_since is None else carat_since
+                    if self.clock() - carat_since >= CARAT_CONFIRM_S:
+                        self._carat(obs)
+                    self.sleep(cfg.poll_s)
+                    continue
+                carat_since = None
                 if keep is not None and keep(obs):
                     deadline = max(deadline, min(self.clock() + timeout_s, begun + keep_max_s))
                 th = self._thumb(f.image)

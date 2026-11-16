@@ -26,6 +26,7 @@ from umabot.navigation.actor import Actor
 from umabot.navigation.dialogs import DialogRegistry, DialogSpec, checkbox_ticked
 from umabot.navigation.graph import ScreenGraph
 from umabot.navigation.navigator import (
+    CARAT_CONFIRM_S,
     CaratPause,
     NavError,
     Navigator,
@@ -942,6 +943,7 @@ def test_carat_icon_under_a_wrong_guess_is_never_tapped(tmp_path: Path) -> None:
 
 def test_carat_handled_at_once_even_while_the_screen_moves(tmp_path: Path) -> None:
     # A carat guess needs no still frame and no registry match: Escape can't spend, a pause on a false alarm is fine.
+    # "At once" = within CARAT_CONFIRM_S (2026-11-16: a reward fading in read as carat for a moment), nothing tapped.
     shimmer = [np.array(states()["carat"], copy=True), cv2.convertScaleAbs(states()["carat"], alpha=0.8)]
     r = rig(
         tmp_path,
@@ -952,7 +954,8 @@ def test_carat_handled_at_once_even_while_the_screen_moves(tmp_path: Path) -> No
     )
     with pytest.raises(CaratPause):
         r.nav.observe()
-    assert r.dev.keys == [("escape", "cancel carat")] and r.dev.clicks == [] and r.clock.now() < CFG.still_s
+    assert r.dev.keys == [("escape", "cancel carat")] and r.dev.clicks == []
+    assert r.clock.now() < CARAT_CONFIRM_S + 2 * CFG.poll_s
 
 
 def test_dialog_the_registry_calls_carat_pauses(tmp_path: Path) -> None:
@@ -1700,3 +1703,27 @@ def test_a_carat_elsewhere_on_the_recover_tp_list_is_never_tapped(tmp_path: Path
     with pytest.raises((NavError, CaratPause, PauseRequested)):
         r.nav.run("open_recover_tp")
     assert r.dev.labels == ["open_recover_tp"]  # the "+" only: nothing on the list was tapped
+
+
+# --- a reward popup fading in reads as a carat dialog for a moment (live 2026-11-16, TROPHY WON! turn 38) ----------
+
+
+def test_a_fading_in_reward_is_closed_not_paused_on(tmp_path: Path) -> None:
+    fade = image("race_watch/live-20261116-033209-trophy-fading.png")
+    r = race_rig(
+        tmp_path,
+        "fade",
+        {("trophy", "trophy_won:close_button"): "pressed"},
+        screens={"fade": Screen.CARAT_DIALOG},
+        extra={"fade": fade},
+        after={"fade": (0.5, "trophy"), "pressed": (1.0, "result")},
+    )
+    obs = r.nav.observe()
+    assert r.dev.keys == [] and r.dev.labels == ["trophy_won:close_button"] and obs.screen is Screen.RESULT
+
+
+def test_a_carat_dialog_that_stays_is_escaped_after_the_confirm_window(tmp_path: Path) -> None:
+    r = rig(tmp_path, "carat", {}, screens={"carat": Screen.CARAT_DIALOG}, dialogs={"carat": "carat"})
+    with pytest.raises(CaratPause):
+        r.nav.observe()
+    assert r.dev.clicks == [] and r.dev.keys == [("escape", "cancel carat")]
