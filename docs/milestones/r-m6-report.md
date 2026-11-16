@@ -80,3 +80,9 @@ wit"); `umabot run --live` now holds an OS lock (a36ecb2).
   (Kikuka stamina, C+ 5,491). Two of six failed: the weights alone are not the whole story (fans, stamina).
 - The retry (Try Again with an alarm clock) is still manual: the Try Again frame is now a fixture
   (tests/fixtures/dialogs/goal_failed/live-20261116-023533.png); wiring the race flow's goal_retry_hook is next.
+- The retry is wired since (97dfe86: Try Again through the carat-checked confirm, alarm clocks only, three at most);
+  not yet seen live.
+- With the stamina weights reverted: A+ 13,760 (2026-11-16 04:35; Kikuka Sho placed this time). Fixed on the way:
+  a TROPHY WON! popup fading in read as a carat dialog for one frame (a carat dialog must now stay 1.5 s, c922361);
+  a race day straight after a race or an event kept the last turn's scratch (a stale entry or fan check; edfac8b);
+  a weak skill-points read after a scroll (a1bc459).
