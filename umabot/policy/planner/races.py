@@ -21,7 +21,7 @@ from rapidfuzz import fuzz
 from umabot.core.state import Goal, Grade, RaceListRead, RaceRow, TurnState
 from umabot.perception.readers.goal import fans_to_go, goal_label
 from umabot.policy.memory import CareerMemory
-from umabot.policy.planner.entry import next_entry
+from umabot.policy.planner.entry import entry_due
 from umabot.policy.scenarios.base import RaceWeights
 from umabot.policy.trainees.plan import TraineePlan
 
@@ -117,9 +117,8 @@ class GoalPlanner:
         return state.goal_turns_left <= self.weights.fan_check_turns
 
     def entry_short(self, turn: int, fans: int) -> int:
-        """Fans still missing for the next goal race (within ENTRY_LOOKAHEAD turns) that needs some to enter."""
-        e = next_entry(self.plan, turn)
-        return max(0, e.fans - fans) if e is not None else 0
+        """Fans to race for now for a goal race ahead that needs some to enter (planner/entry.py `entry_due`)."""
+        return entry_due(self.plan, turn, fans)
 
     def fan_race(self, goal: Goal, read: RaceListRead, to_go: int | None = None) -> RaceRow | None:
         pick = self.fan_choice(goal, read, to_go)

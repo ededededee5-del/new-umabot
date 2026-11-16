@@ -28,7 +28,8 @@ LEVEL_COLUMNS = ("init", *(f"limit_lv{n}" for n in range(5, 55, 5)))  # level 1,
 COMMAND_STAT = {101: "speed", 105: "stamina", 102: "power", 103: "guts", 106: "wit"}  # support_card_data.command_id
 CARD_TYPE = {2: "friend", 3: "group"}  # support_card_type (1 = a stat card, typed by command_id)
 GRADE = {100: "G1", 200: "G2", 300: "G3", 400: "OP", 700: "Pre-OP", 800: "Maiden", 900: "Debut"}
-PERMISSION_YEARS = {1: (0,), 2: (1,), 3: (2,), 4: (1, 2)}  # race_permission -> career years (0 = Junior); 5 = finale
+PERMISSION_YEARS = {1: (0,), 2: (1,), 3: (1, 2), 4: (2,)}  # race_permission -> career years (0 = Junior); 5 = finale.
+# 3 = Classic and Senior (Mainichi Okan on the Classic list live, 2026-11-16), 4 = Senior (Osaka Hai, Tenno Sho Spring)
 FINALE_TURN = {"URA Finale Qualifier": 74, "URA Finale Semifinal": 76, "URA Finale Finals": 78}
 GROUND = {1: "turf", 2: "dirt"}
 

@@ -243,7 +243,7 @@ class Career:
         """Optional races on the list this turn (the goal race is run by `step` on its own day). Before the first win
         only Maiden races (auto-derby is_available: graded races need a win; old career.py); entry needs the fans."""
         t = self.turn
-        if t >= 73 or t <= 12 or t in M.SUMMER_TURNS:  # ASSUMPTION: no optional races in camp (old: Maiden rule only)
+        if t >= 73 or t <= 12:  # camp turns have races too (live 2026-11-16: turns 37, 39 and 40 raced)
             return []
         out = []
         for r in races_on(t):

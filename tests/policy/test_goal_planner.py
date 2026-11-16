@@ -220,4 +220,16 @@ def test_an_entry_requirement_ahead_needs_a_fan_check_until_the_fans_are_seen() 
     st = turn_state(turn=40, goal_turns_left=4)  # Arima (turn 48, 25,000 fans) within the lookahead
     assert p.needs_fan_check(g, st, mem(fans=9000))
     assert not p.needs_fan_check(g, st, mem(fans=26000))
-    assert p.entry_short(40, 9000) == 16000 and p.entry_short(40, 26000) == 0
+    # St. Lite (42) and Kikuka (44) pay at least their 3rd-place fans (1,350 + 3,000) before Arima: 25,000 - 9,000 -
+    # 4,350 = 11,650 short, four races at 3,000; six free turns (40, 41, 43, 45-47) are four plus the margin: due
+    assert p.entry_short(40, 9000) == 11650 and p.entry_short(40, 26000) == 0
+
+
+def test_entry_fans_wait_while_the_free_turns_leave_room() -> None:
+    # live 2026-11-16: from turn 36 the bot raced 4 times for Arima's 25,000 and had 39,305 fans by turn 43 (the goal
+    # races in between paid); the training lost left it short at Tenno Sho (Spring). Ten free turns from 36: not yet.
+    p = planner()
+    assert p.entry_short(36, 8851) == 0
+    assert p.entry_short(45, 17000) == 25000 - 17000  # after Kikuka: 3 free turns (45-47) for 3 races + 2: due
+    g = race_goal("St. Lite Kinen", 3)
+    assert not p.needs_fan_check(g, turn_state(turn=36, goal_turns_left=6), mem(fans=8851))
