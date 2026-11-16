@@ -96,6 +96,7 @@ class SkillVisit:
     pending: PendingTick | None = None
     tick_misses: Counter[str] = field(default_factory=Counter)
     confirm_points: int | None = None  # the points the list showed when Confirm was tapped (the Learn's result)
+    points: int | None = None  # the last points read this visit (a scroll leaves them as they are)
     bought: list[str] = field(default_factory=list)  # learned this visit (verified)
     unsure: int = 0  # list reads refused (or a Learn not yet shown) in a row
     abort: str | None = None  # a confirm was cancelled for this: pause on the next look

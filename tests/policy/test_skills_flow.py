@@ -195,7 +195,8 @@ def test_dev_d_purchase_scan_plan_tick_learn_back(tmp_path: Path, db: RunDb) -> 
 
 
 def test_each_read_is_told_the_points_a_tick_or_the_learn_should_leave(tmp_path: Path, db: RunDb) -> None:
-    """Live 2026-11-15: a lone "0" reads at 0.50; the reader takes a weak read only when it says this number."""
+    """Live 2026-11-15: a lone "0" reads at 0.50; the reader takes a weak read only when it says this number. A scroll
+    leaves the points as last read (live 2026-11-16: "477" at 0.84 after a scroll up)."""
     s = Setup(tmp_path, db)
     s.open()
     s.on_list(TOP)
@@ -206,7 +207,7 @@ def test_each_read_is_told_the_points_a_tick_or_the_learn_should_leave(tmp_path:
     s.step(obs(Screen.DIALOG, CONFIRM), opened="skill_confirm")
     s.step(obs(Screen.POPUP, LEARNED))
     s.on_list(LEARNED_VIEW)
-    assert s.expects == [None, None, 664 - 162, 664 - 162 - 180, 664 - 502, 664 - 502]
+    assert s.expects == [None, 664, 664 - 162, 664 - 162 - 180, 664 - 502, 664 - 502]
 
 
 def test_the_list_opened_lower_is_dragged_to_the_top_first(tmp_path: Path, db: RunDb) -> None:

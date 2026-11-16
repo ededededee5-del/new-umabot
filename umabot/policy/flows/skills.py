@@ -88,15 +88,17 @@ class SkillsFlow:
             reason, v.abort = v.abort, None
             pause(fx, obs, reason)
         try:
-            # after a tick the points should drop by its cost, after Learn show what the ticks left: that number
-            # cross-checks a weak OCR read of it (a lone orange or grey "0" reads at 0.50)
-            expect = v.pending.points - v.pending.cost if v.pending is not None else None
+            # after a tick the points should drop by its cost, after Learn show what the ticks left, after a scroll
+            # stay as last read: that number cross-checks a weak OCR read of it (a lone orange or grey "0" reads at
+            # 0.50; live 2026-11-16: "477" at 0.84 after a scroll up)
+            expect = v.pending.points - v.pending.cost if v.pending is not None else v.points
             if v.phase == "learning":
                 expect = v.confirm_points
             read = fx.readers.skill_list(obs.frame, expect)
         except Unsure as e:
             return self._unsure(obs, fx, f"the skill list could not be read: {e}")
         if v.phase == "learning":
+            v.points = None  # the Learn's result is checked against confirm_points, not the last read
             return self._after_learn(obs, fx, v, read)
         if v.phase == "confirming":  # the confirm closed without a Learn (recovery's Escape?): the ticks are unsure
             pause(fx, obs, f"the Learn confirm closed without a Learn; ticked {sorted(v.ticked)}")
@@ -105,6 +107,7 @@ class SkillsFlow:
             if held is not None:
                 return held
         v.unsure = 0
+        v.points = read.points
         for r in read.rows:
             if r.state == "owned":
                 v.owned.add(r.name)
