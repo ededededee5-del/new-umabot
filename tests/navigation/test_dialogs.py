@@ -842,6 +842,9 @@ ITEM = {
     "action": "tap",
     "item_area": [-100, -125, 110, 110],
     "tap_offset": [387, 38],
+    "anchors": ["tp_list_title"],
+    "tap_check": "tp_use",
+    "during": "open_recover_tp",
     "verified": True,
 }
 
@@ -857,6 +860,9 @@ ITEM = {
         ({"tap_offset": [-60, -90]}, "inside"),  # a tap inside the area allowed to show carats
         ({"button": "close_button"}, "button"),
         ({"verified": False}, "unverified|real frame"),
+        ({"anchors": []}, "anchors"),
+        ({"tap_check": None}, "tap_check"),
+        ({"during": None}, "during"),
     ],
 )
 def test_an_item_entry_is_checked(tmp_path: Path, change: dict[str, object], message: str) -> None:
@@ -868,3 +874,34 @@ def test_an_item_entry_is_checked(tmp_path: Path, change: dict[str, object], mes
 def test_only_an_item_entry_has_an_item_area(tmp_path: Path) -> None:
     with pytest.raises(RegistryError, match=r"item_area|tap_offset"):
         load(tmp_path, [CARAT, {**REST, "item_area": [0, 0, 10, 10]}])
+
+
+@pytest.mark.parametrize(
+    ("what", "box"),
+    [
+        ("its list title", (480, 30, 160, 45)),  # no "Recover TP" header: not this list
+        ("the Carats row icon", (282, 112, 84, 84)),  # its own carat icon missing: not the list as captured
+        ("the Use where the tap lands", (715, 245, 100, 50)),  # no Use under the tap
+    ],
+)
+def test_the_item_list_needs_every_positive_anchor(what: str, box: tuple[int, int, int, int]) -> None:
+    # security review 2026-11-16: a popup laid out like the list (a "Toughness 30" row, a button at +387,+38) must not
+    # be taken for it
+    image = img(TP_LIST).copy()
+    x, y, w, h = box
+    image[y : y + h, x : x + w] = 245
+    f = Frame(image=image, t=1.0, viewport=VP)
+    spec = REG.identify(f, guess(f), FakeOcr(), LIB)
+    assert spec is None or spec.id != "recover_tp_list", what
+
+
+def test_the_recover_tp_entries_belong_to_the_refill_edge_and_its_ok_reads_for_carats() -> None:
+    for d in ("recover_tp_list", "recover_tp_confirm", "recover_tp_done"):
+        assert REG.get(d).during == "open_recover_tp"
+    assert REG.get("recover_tp_confirm").ocr_confirm
+
+
+def test_the_synthetic_carat_fixture_is_the_list_without_its_toughness_row() -> None:  # none held
+    f = fx("carat/synthetic-m1-no-toughness-row.png")
+    spec = REG.identify(f, guess(f), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "carat"

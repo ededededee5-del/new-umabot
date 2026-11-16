@@ -477,6 +477,9 @@ dialogs:
     action: tap
     item_area: [-100, -125, 110, 110]  # the Carats row icon (287, 118, 72 x 72) from the label at (376, 231)
     tap_offset: [387, 38]              # Toughness 30's Use (763, 269)
+    anchors: [tp_list_title]           # its "Recover TP" title (security review 2026-11-16: positive anchors)
+    tap_check: tp_use                  # a Use where the tap lands
+    during: open_recover_tp            # only the bot's own refill; met any other time: pause
     then: [dialog]
     verified: true
   # The item's quantity confirm (Toughness 30, 1, TP +30, held -1), named by the item's name under its bottle; OK uses
@@ -489,16 +492,19 @@ dialogs:
     title: ["Recover TP"]
     action: tap
     button: ok_button
+    ocr_confirm: true                  # OK through Actor.confirm: the whole view is read for "carat" first
+    during: open_recover_tp
     then: [popup]
     verified: true
-  # "Used 1 Toughness 30 to restore 30 TP.", Close.
+  # "Used 1 Toughness 30 to restore 30 TP.", Close (named by that line: OCR reads the Held row as the prompt).
   - id: recover_tp_done
     kind: info
     screens: [popup]
+    template: tp_used_line
     title: ["Recover TP"]
-    text: ["Used 1 Toughness 30 to restore 30 TP."]
     action: tap
     button: close_button
+    during: open_recover_tp
     then: [home]
     verified: true
 

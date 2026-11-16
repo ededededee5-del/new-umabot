@@ -61,6 +61,7 @@ from umabot.navigation.dialogs import (
     checkbox_ticked,
     ensure_option,
     ensure_unticked,
+    is_item,
     item_target,
     option_selected,
     reward_area,
@@ -220,6 +221,7 @@ class Navigator:
         self._ambient: np.ndarray | None = None  # ambient cells of the last still observation
         self._steady = False  # the last still observation was steady (idle motion), not unchanged
         self._id_cache: tuple[Screen, np.ndarray, DialogSpec | None] | None = None
+        self._edge_id: str | None = None  # the graph edge running now (a `during` dialog belongs to one)
         self._thumb_cache: tuple[np.ndarray, np.ndarray] | None = None
 
     # --- public ------------------------------------------------------------------------------------------------------
@@ -514,6 +516,8 @@ class Navigator:
         assert spec is not None
         if spec.kind == "carat":
             self._carat(obs)
+        if spec.during is not None and self._edge_id != spec.during:
+            raise self._pause(f"dialog {spec.id}: shown outside {spec.during} (not the bot's own)", obs)
         if spec.kind == "stop" or spec.action == "pause":
             raise self._pause(f"dialog {spec.id} ({spec.kind}): the owner has to look", obs)
         if spec.kind == "error" or spec.action == "restart":
@@ -543,6 +547,11 @@ class Navigator:
                     return None
                 raise self._fail("no_target", obs, f"dialog {spec.id}: its item row is not where it was")
             (x, y), area = target
+            fresh = self.device.frame()  # the list again, just before the tap (security review 2026-11-16)
+            again = item_target(fresh.image, spec, self.lib)
+            moved = again is None or max(abs(again[0][0] - x), abs(again[0][1] - y)) > 6
+            if moved or not is_item(fresh, spec, self.lib):
+                return None  # moved or gone: the wait looks again
             self.log(f"nav: interrupt {spec.id} ({spec.kind}): tap its item's Use")
             self._tap(ref_to_norm(x, y), f"{spec.id}:use", carats_allowed_in=area)
         else:
@@ -564,7 +573,9 @@ class Navigator:
                     return None  # it moved on after the box was unticked: the wait looks again
                 m, th = ready
             self.log(f"nav: interrupt {spec.id} ({spec.kind}): tap {button}")
-            self._tap(ref_to_norm(*m.center), f"{spec.id}:{button}", carats_allowed_in=allowed)
+            self._tap(
+                ref_to_norm(*m.center), f"{spec.id}:{button}", confirm=spec.ocr_confirm, carats_allowed_in=allowed
+            )
         inputs[spec.id] = n + 1
         return _Sent(spec.id, th, self.clock())
 
@@ -598,6 +609,15 @@ class Navigator:
     # --- edges -------------------------------------------------------------------------------------------------------
 
     def _run(self, edge: Edge, obs: Observation) -> Observation:
+        """One edge (`_run_edge`), remembering which is running: a dialog that belongs to an edge (`during`) is acted on
+        only while that edge runs."""
+        self._edge_id = edge.id
+        try:
+            return self._run_edge(edge, obs)
+        finally:
+            self._edge_id = None
+
+    def _run_edge(self, edge: Edge, obs: Observation) -> Observation:
         def ours(o: Observation) -> bool:  # the dialog this edge opens is its arrival, not an interrupt
             return o.dialog is not None and o.dialog.id == edge.opens
 

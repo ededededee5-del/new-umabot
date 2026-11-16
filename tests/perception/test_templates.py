@@ -40,6 +40,9 @@ EXPECTED = {
     "tp_header": {"home", "continue_career", *SETUP_PAGES},
     "tp_item_row": {"carat_dialog"},
     "tp_item_confirm": set(),
+    "tp_list_title": {"carat_dialog"},  # the list's own title and its Toughness row's Use (security review anchors)
+    "tp_use": {"carat_dialog"},
+    "tp_used_line": set(),
     "goal_splash": set(),  # the "Turns to Reach Goal" splash: only in tests/fixtures/dialogs
     "outing_bonus": {"unknown"},  # the Uma Outing login page (golden-e d41f8c625850 in screens/unknown)
     "event_banner": {"event_choice", "event_dialogue"},  # support-card events only

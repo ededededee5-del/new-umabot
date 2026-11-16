@@ -47,6 +47,12 @@ CFG = NavConfig()
 # graph_small.yaml (Task 2) plus the edges these tests need: a facility select, an event advance (a change edge),
 # the career menu (opens an info popup), the infirmary (guarded) and a skill buy sent through Actor.confirm.
 EXTRA_EDGES = """
+  - id: open_recover_tp
+    from: home
+    tap: {template: tp_header, offset: [167, 10]}
+    to: [home]
+    timeout_s: 30
+    change: true
   - id: select_speed
     from: training_preview
     tap: {facility: speed}
@@ -1629,35 +1635,68 @@ def test_the_sparks_confirm_arrives_on_the_summary_popup_closed_on_the_next_look
 # --- Recover TP with a Toughness 30 item (live 2026-11-15) ------------------------------------------------------------
 
 
-def tp_rig(
-    tmp_path: Path, start: str, moves: Mapping[tuple[str, str], str], extra_img: np.ndarray | None = None
-) -> Rig:
-    lst = image("dialogs/recover_tp_list/live-20261115-225917.png") if extra_img is None else extra_img
+def tp_rig(tmp_path: Path, moves: Mapping[tuple[str, str], str], lst: np.ndarray | None = None) -> Rig:
+    homes = sorted((FIX / "screens" / "home").glob("*.png"))
     return rig(
         tmp_path,
-        start,
+        "home",
         moves,
-        screens={"tplist": Screen.CARAT_DIALOG, "home": Screen.HOME},
-        dialogs={"tplist": "recover_tp_list"},
-        extra={"tplist": lst, "home": image("dialogs/recover_tp_done/live-20261115-230101.png")},
+        screens={
+            "home": Screen.HOME,
+            "home2": Screen.HOME,
+            "tplist": Screen.CARAT_DIALOG,  # the classifier's guess (its Carats row icon)
+            "tpconfirm": Screen.DIALOG,
+            "tpdone": Screen.POPUP,
+        },
+        dialogs={"tplist": "recover_tp_list", "tpconfirm": "recover_tp_confirm", "tpdone": "recover_tp_done"},
+        extra={
+            "home": image(f"screens/home/{homes[0].name}"),
+            "home2": image(f"screens/home/{homes[-1].name}"),  # another capture (TP changed)
+            "tplist": image("dialogs/recover_tp_list/live-20261115-225917.png") if lst is None else lst,
+            "tpconfirm": image("dialogs/recover_tp_confirm/live-20261115-230038.png"),
+            "tpdone": image("dialogs/recover_tp_done/live-20261115-230101.png"),
+        },
     )
 
 
-def test_the_recover_tp_list_is_tapped_on_the_toughness_use_only(tmp_path: Path) -> None:
-    r = tp_rig(tmp_path, "tplist", {("tplist", "recover_tp_list:use"): "home"})
-    r.nav.observe()
-    assert r.dev.labels == ["recover_tp_list:use"] and r.dev.keys == []
-    x, y = r.dev.clicks[0][0].x * 1920, r.dev.clicks[0][0].y * 1080
+REFILL = {
+    ("home", "open_recover_tp"): "tplist",
+    ("tplist", "recover_tp_list:use"): "tpconfirm",
+    ("tpconfirm", "recover_tp_confirm:ok_button"): "tpdone",
+    ("tpdone", "recover_tp_done:close_button"): "home2",
+}
+
+
+def test_the_refill_taps_the_toughness_use_its_ok_and_close(tmp_path: Path) -> None:
+    r = tp_rig(tmp_path, REFILL)
+    out = r.nav.run("open_recover_tp")
+    assert r.dev.labels == [
+        "open_recover_tp",
+        "recover_tp_list:use",
+        "recover_tp_confirm:ok_button",
+        "recover_tp_done:close_button",
+    ]
+    x, y = r.dev.clicks[1][0].x * 1920, r.dev.clicks[1][0].y * 1080
     assert abs(x - 763) <= 12 and abs(y - 269) <= 12  # Toughness 30's Use; the Carats row's is at y 151
-    assert not saved(tmp_path, "carat")
+    x, y = r.dev.clicks[0][0].x * 1920, r.dev.clicks[0][0].y * 1080
+    assert abs(x - 569) <= 12 and abs(y - 49) <= 12  # the TP "+", not the RP or carat "+"
+    assert out.screen is Screen.HOME and r.dev.keys == [] and not saved(tmp_path, "carat")
+
+
+def test_the_list_met_outside_the_refill_pauses_untouched(tmp_path: Path) -> None:  # not the bot's own
+    r = tp_rig(tmp_path, {})
+    r.dev.state = "tplist"  # type: ignore[attr-defined]
+    with pytest.raises(PauseRequested):
+        r.nav.observe()
+    assert r.dev.clicks == []
 
 
 def test_a_carat_elsewhere_on_the_recover_tp_list_is_never_tapped(tmp_path: Path) -> None:
-    # Even if the registry were fooled into naming it, the Actor sees the carat outside the Carats row's icon.
+    # Even if the registry were fooled into naming it, the fresh-frame check and the Actor see the second carat.
     img = image("dialogs/recover_tp_list/live-20261115-225917.png").copy()
     x, y, w, h = TemplateLibrary(TEMPLATES).meta["carat_icon"]["box"]
     img[400 : 400 + h, 600 : 600 + w] = states()["carat"][y : y + h, x : x + w]  # type: ignore[index]
-    r = tp_rig(tmp_path, "tplist", {}, extra_img=img)
-    with pytest.raises(CaratPause):
-        r.nav.observe()
-    assert r.dev.clicks == [] and r.dev.keys == [("escape", "cancel carat")]
+    r = tp_rig(tmp_path, REFILL, lst=img)
+    with pytest.raises((NavError, CaratPause, PauseRequested)):
+        r.nav.run("open_recover_tp")
+    assert r.dev.labels == ["open_recover_tp"]  # the "+" only: nothing on the list was tapped

@@ -144,6 +144,12 @@ class DialogSpec(BaseModel):
     # same corner (dx, dy): the item row's own Use, never a matched Use button (both rows have one)
     item_area: tuple[int, int, int, int] | None = None
     tap_offset: tuple[int, int] | None = None
+    anchors: tuple[str, ...] = ()  # `item`: more templates that must all be on screen (its list's title)
+    tap_check: str | None = None  # `item`: a template that must be where the tap lands (its row's Use)
+    # Acted on only while this graph edge runs (the bot opened it: Recover TP, `open_recover_tp`); met any other time
+    # (the owner's, or a surprise) it pauses
+    during: str | None = None
+    ocr_confirm: bool = False  # the tap goes through Actor.confirm: the whole view is read for "carat" first
     verified: bool
 
 
@@ -211,8 +217,14 @@ def _check(spec: DialogSpec, first: bool, templates: Collection[str]) -> None:
             raise fail("an item dialog is a popup (Close, no Cancel or OK)")
         if not spec.verified:
             raise fail("an item dialog needs a real frame (tests/fixtures/dialogs/<id>/)")
-    elif spec.item_area is not None or spec.tap_offset is not None:
-        raise fail("only an item dialog has item_area / tap_offset")
+        if not spec.anchors or spec.tap_check is None or spec.during is None:
+            raise fail("an item dialog needs anchors, a tap_check and the edge it belongs to (during)")
+    elif spec.item_area is not None or spec.tap_offset is not None or spec.anchors or spec.tap_check is not None:
+        raise fail("only an item dialog has item_area / tap_offset / anchors / tap_check")
+    if spec.during is not None and spec.kind not in ("item", "info"):
+        raise fail("only item and info dialogs belong to an edge (during)")
+    if spec.ocr_confirm and spec.action != "tap":
+        raise fail("ocr_confirm is for a tapped button")
     if spec.kind == "stop" and spec.action != "pause":
         raise fail("a stop dialog (update, data download, session) pauses")
     if Screen.CARAT_DIALOG in spec.then or Screen.TRANSITION in spec.then:
@@ -222,6 +234,9 @@ def _check(spec: DialogSpec, first: bool, templates: Collection[str]) -> None:
         needed.append("checkbox")
     if spec.kind in ("reward", "item"):
         needed.extend((*OTHER_BUTTONS, "carat_icon"))  # what is_reward / is_item look for
+    needed.extend(spec.anchors)
+    if spec.tap_check is not None:
+        needed.append(spec.tap_check)
     for name in needed:
         if name not in templates:
             raise fail(f"template {name!r} is not in the template library")
@@ -438,16 +453,27 @@ def item_target(
     return (x + spec.tap_offset[0], y + spec.tap_offset[1]), (x + ax, y + ay, aw, ah)
 
 
+TAP_CHECK_PAD = (60, 35)  # px either side of the tap point the tap_check template's match must sit in
+
+
 def is_item(frame: Frame, spec: DialogSpec, lib: TemplateLibrary) -> bool:
-    """The item dialog `spec` names, and nothing that could cost carats: its item row, no Cancel or OK, and every
-    carat icon inside its item_area (none anywhere else)."""
+    """The item dialog `spec` names, and nothing that could cost carats: its item row and every anchor (its list's
+    title), the carat icon inside its item_area (the Carats row's, as on every capture) and none anywhere else, its
+    row's Use where the tap lands, and no Cancel or OK."""
     img = frame.image
     target = item_target(img, spec, lib)
-    if target is None:
+    if target is None or not all(lib.find(img, a) is not None for a in spec.anchors):
         return False
+    (x, y), area = target
+    if lib.find(img, "carat_icon", search=area) is None:  # positive: the list's own Carats row is where it belongs
+        return False
+    if spec.tap_check is not None:
+        px, py = TAP_CHECK_PAD
+        if lib.find(img, spec.tap_check, search=(x - px, y - py, 2 * px, 2 * py)) is None:
+            return False
     if any(lib.find(img, b) is not None for b in OTHER_BUTTONS):
         return False
-    return not carat_visible(frame, lib, allowed=target[1])
+    return not carat_visible(frame, lib, allowed=area)
 
 
 def option_selected(frame: Frame, lib: TemplateLibrary, option: str) -> bool | None:

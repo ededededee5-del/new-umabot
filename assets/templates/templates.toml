@@ -656,3 +656,18 @@ search = [356, 211, 162, 66]
 box = [485, 425, 136, 27]
 threshold = 0.85  # own 1.0; fixtures + every 8th dev frame <= 0.49
 search = [465, 405, 176, 67]
+
+[tp_list_title]  # "Recover TP" in the Recover TP list's title band (top of the screen; its confirm and result sit lower)
+box = [488, 38, 130, 32]
+threshold = 0.85  # live 2026-11-15 225917 and the 2026-11-12 captures; an anchor of the item entry (security review)
+search = [448, 14, 210, 80]
+
+[tp_use]  # the "Use" on the Toughness 30 row of the Recover TP list: checked at the item entry's tap point only
+box = [730, 252, 68, 36]
+threshold = 0.85  # (the Carats row's Use is identical: never searched for, only checked where the tap will land)
+search = [690, 232, 148, 76]
+
+[tp_used_line]  # "Used 1 Toughness 30 to restore 30 TP." on the item's result popup, live 2026-11-15 230101
+box = [376, 533, 354, 27]
+threshold = 0.85
+search = [356, 513, 394, 67]
