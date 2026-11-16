@@ -1,0 +1,50 @@
+# Runbook: playing careers
+
+## Before a session
+
+- The game runs (Steam, window "Umamusume", 1920x1080 borderless) with Hachimi Edge and the project's input plugin
+  (`plugins/umabot_input`) installed; the game may sit behind other windows (the plugin taps through Unity's UI).
+  Minimised is not fine: capture needs the window drawn.
+- The active deck in the game is the one to play with (the bot never edits decks); the trainee is the profile's card
+  and must be selected in Trainee Select.
+- Live play needs a config with `safety.dry_run: false` and `input.backend: plugin`. Never edit `config/umabot.yaml`
+  for it: the desktop app writes `config/app_live.yaml` when Safety allows live play, or make a copy by hand.
+
+## Run
+
+- Desktop app: pick the profile, Start (a shadow run: decisions logged, no input), Go Live (the career loop).
+- Command line:
+
+```bash
+umabot loop --trainee "[Gilded Shrine to Glory] Kitasan Black" --config config/app_live.yaml
+```
+
+Add `--resume` when a career is already in progress, `--careers N` to stop after N.
+
+## What the loop does by itself
+
+| The bot stopped on | The loop |
+|---|---|
+| a finished career | starts a new one (TP short: drinks one Toughness 30, up to two tries) |
+| the game's restart budget (3 restarts an hour) | waits 20 min, resumes |
+| TP short and no Toughness 30 worked | waits 60 min, tries again |
+| nothing to resume | starts a new career |
+| focus / failsafe / plugin lost | waits 30 s, resumes |
+| the carat "Rewards Collected" popup after a career | notifies you; waits until you close it, then resumes |
+| anything else | stops and notifies (a frame is in `runs/<run>/anomalies/`) |
+
+Only one live bot runs at a time (`%LOCALAPPDATA%\umabot\bot.lock`); a second one refuses to start.
+
+## When it stopped
+
+1. Read the notification and `runs/<latest>/log.jsonl` (the bot) or `runs/<loop run>/loop.jsonl` (the loop).
+2. Look at the saved frame in `anomalies/`. An unknown screen or dialog means a template or registry entry to add
+   (`config/screens.yaml`, `config/dialogs.yaml`), with the frame as a fixture.
+3. A carat dialog mid-career: look at it yourself. The bot pressed Escape and tapped nothing.
+4. Resume with `--resume`.
+
+## Reports
+
+- `umabot event-report`: each career's unknown-event rate.
+- `umabot sim-calibrate --career ID --trainee CARD --deck live`: live careers against the simulator.
+- `docs/milestones/r-m6-report.md`: ratings by career.
