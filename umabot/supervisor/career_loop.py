@@ -16,10 +16,15 @@ The loop never edits a config: live play needs `safety.dry_run: false` in the co
 
 from __future__ import annotations
 
+import json
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from umabot.telemetry.rundb import RunDb
 
 RESTART_BUDGET_WAIT_S = 1200.0
 LOW_TP_WAIT_S = 3600.0
@@ -121,3 +126,31 @@ class CareerLoop:
 def _tail(text: str, n: int = 2) -> str:
     lines = [ln for ln in text.strip().splitlines() if ln.strip()]
     return " | ".join(lines[-n:])[:300]
+
+
+class Rotation:
+    """The trainees new careers play in turn (umabot loop --trainee A --trainee B ...): the one after the last played,
+    round and round; the first when nothing was played or the last one isn't in the list."""
+
+    def __init__(self, trainees: Sequence[str]) -> None:
+        if not trainees:
+            raise ValueError("a rotation needs at least one trainee")
+        self.trainees = list(trainees)
+
+    def next(self, last: str | None) -> str:
+        if last not in self.trainees:
+            return self.trainees[0]
+        return self.trainees[(self.trainees.index(last) + 1) % len(self.trainees)]
+
+
+def in_progress_trainee(db: RunDb) -> str | None:
+    """The trainee of the career in progress in the run DB (a resume must play it), or None."""
+    cid = db.current_career()
+    raw = db.load_memory(cid) if cid is not None else None
+    if raw is None:
+        return None
+    try:
+        trainee = json.loads(raw).get("trainee")
+    except ValueError:
+        return None
+    return str(trainee) if trainee else None

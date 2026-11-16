@@ -591,7 +591,10 @@ def notify(text: str, config: ConfigOpt = DEFAULT_CONFIG) -> None:
 
 @app.command("loop")
 def loop_cmd(
-    trainee: Annotated[str, typer.Option("--trainee", help="The trainee card every career plays")],
+    trainee: Annotated[
+        list[str],
+        typer.Option("--trainee", help="A trainee card; give it several times and new careers take them in turn"),
+    ],
     careers: Annotated[int, typer.Option("--careers", min=1, help="Stop after this many finished careers")] = 1000,
     resume: Annotated[bool, typer.Option("--resume", help="Start by resuming the career in progress")] = False,
     config: ConfigOpt = DEFAULT_CONFIG,
@@ -613,8 +616,23 @@ def loop_cmd(
     log = _run_log(run, "loop.jsonl", echo_prefix="")
     notifier = build_notifiers(cfg.notify, run.dir, log=log)
 
+    from umabot.supervisor.career_loop import Rotation, in_progress_trainee
+    from umabot.telemetry.rundb import RunDb
+
+    rotation = Rotation(trainee)
+    played: list[str | None] = [None]  # the last trainee this loop played
+
+    def card_for(new: bool) -> str:
+        """A resume plays the career in progress's trainee; a new career the next in the rotation."""
+        current = None if new else in_progress_trainee(RunDb(_run_db(cfg)))
+        card = current or rotation.next(played[0])
+        played[0] = card
+        return card
+
     def one(new: bool) -> RunResult:
-        argv = [sys.executable, "-m", "umabot.cli", "run", "--live", "--trainee", trainee, "--config", str(config)]
+        card = card_for(new)
+        log(f"loop: {'a new career' if new else 'resuming'} with {card}")
+        argv = [sys.executable, "-m", "umabot.cli", "run", "--live", "--trainee", card, "--config", str(config)]
         argv.append("--new-career" if new else "--resume")
         p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace")
         text = (p.stdout or "") + (p.stderr or "")

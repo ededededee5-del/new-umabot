@@ -30,6 +30,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from umabot.data.skills import apt_mult
+from umabot.policy.planner.retry import MAX_RETRIES_PER_RACE as ALARM_PER_RACE
 from umabot.policy.trainees.goals import goal_turn, parse_goal
 from umabot.sim import mechanics as M
 from umabot.sim.data import (
@@ -67,7 +68,9 @@ FIRST_TRAINING_TURN = 1
 @dataclass
 class CareerConfig:
     deck: list[Card] = field(default_factory=list)
-    alarm_clocks: int = 0  # free goal-race retries; the new bot has no retry yet, so none are used by default
+    # Goal-race retries, as the bot's Try Again (umabot/policy/planner/retry.py, wired 97dfe86, live 2026-11-16): at
+    # most ALARM_PER_RACE on one race, this many in the career (the owner's clocks are not counted: generous enough)
+    alarm_clocks: int = 9
     # ASSUMPTION (old): what two parents give at each inheritance (blue sparks + the flat part), display points
     inherit_stats: dict[str, int] = field(
         default_factory=lambda: {"speed": 28, "stamina": 28, "power": 8, "guts": 8, "wit": 8}
@@ -277,7 +280,9 @@ class Career:
         entries = M.ENTRY_COUNT.get(r.grade, 16)
         score = self.race_score(r)
         place = M.race_place(score, entries, self.rng, self.cfg.race_scale)
-        while need_place and place > need_place and self.alarm > 0:
+        tries = 0
+        while need_place and place > need_place and self.alarm > 0 and tries < ALARM_PER_RACE:
+            tries += 1
             self.alarm -= 1
             self.stat["retries"] += 1
             place = M.race_place(score, entries, self.rng, self.cfg.race_scale)

@@ -88,3 +88,30 @@ def test_a_refused_start_stops() -> None:  # another bot running, dry_run on, ..
     r = Rig([RunResult(1, "another bot is running (lock ...): one live bot at a time")])
     out = r.loop().run()
     assert out.stopped is not None and "another bot" in out.stopped
+
+
+# --- trainee rotation (2026-11-16: the owner's trainees in turn) ------------------------------------------------------
+
+
+def test_a_new_career_takes_the_next_trainee_after_the_last_one() -> None:
+    from umabot.supervisor.career_loop import Rotation
+
+    r = Rotation(["A", "B", "C"])
+    assert r.next(None) == "A"  # nothing played yet: the first
+    assert r.next("A") == "B" and r.next("C") == "A"  # in turn, round and round
+    assert r.next("Z") == "A"  # the last one is not in the list (a career started by hand): the first
+
+
+def test_a_resume_plays_the_trainee_of_the_career_in_progress(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from umabot.policy.memory import MemoryStore
+    from umabot.supervisor.career_loop import in_progress_trainee
+    from umabot.telemetry.rundb import RunDb
+
+    db = RunDb(tmp_path / "umabot.sqlite")
+    assert in_progress_trainee(db) is None  # no career
+    cid = db.open_career()
+    assert in_progress_trainee(db) is None  # a career with no memory yet
+    MemoryStore(db, cid).open("[Rosy Dreams] Rice Shower", "grand_concert")
+    assert in_progress_trainee(db) == "[Rosy Dreams] Rice Shower"
+    db.end_career(cid)
+    assert in_progress_trainee(db) is None  # finished: nothing to resume
