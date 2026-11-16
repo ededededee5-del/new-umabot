@@ -64,3 +64,11 @@ Four tuned careers, all rank S, average 14,923 (+825 over the baseline mean of 1
 
 Incident: two driver loops ran two bots on one game for ~10 minutes (turn 49 paused on "banner says power, expected
 wit"); `umabot run --live` now holds an OS lock (a36ecb2).
+
+## 6. After M6 (2026-11-16)
+
+- A tuned career failed at turn 47: "Place top 3 in Arima Kinen" needed entry fans ("N fans to go" under the goal)
+  and the bot had run 4 races. The bot now reads that line and races for the fans (df1e221). The simulator doesn't
+  model entry criteria yet, so tuned weights can't see this cost: add it before the next tuning round.
+- Tuning round 2 (from the shipped weights): only `scorer.old_bot.stat_weight.wit` 1.486 -> 1.9318 passed, holdout
+  +115 +- 52 (2.2 SE). Held as a candidate (not shipped) so the live careers judge one change at a time.
