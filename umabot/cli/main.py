@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import statistics
 import sys
 import time
@@ -30,6 +31,7 @@ from umabot.policy.trainees.plan import TraineeError, TraineePlan, find_plan, lo
 from umabot.supervisor import wiring
 from umabot.supervisor.bot import GoPolicy, HoldPolicy, LiveFault, Policy, TourPolicy
 from umabot.supervisor.heartbeat import Heartbeat, rss_mb
+from umabot.supervisor.instance import AlreadyRunning, single_instance
 from umabot.telemetry.log import RunContext, new_run
 from umabot.telemetry.rundb import RunDb
 
@@ -58,6 +60,7 @@ FaultOpt = Annotated[
 DEFAULT_CONFIG = ROOT / "config" / "umabot.yaml"
 RUNS_DIR_OVERRIDE: Path | None = None  # tests point run folders (and the run DB) somewhere temporary
 DATASETS_DIR_OVERRIDE: Path | None = None  # and the frame dataset
+BOT_LOCK = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "umabot" / "bot.lock"
 LIVE_REFUSED = "Live clicks are off (safety.dry_run is true in config/umabot.yaml)."
 CLOSED_NEEDS_LIVE = "--fault closed needs --live (it closes the real game)."
 NEW_CAREER_NEEDS = "--new-career needs --trainee CARD and --live (starting a career spends 30 TP)."
@@ -606,6 +609,12 @@ def run_cmd(
     cfg, lf = _bot_options(config, live, fault)
     if new_career and (trainee is None or not live):
         _refuse(NEW_CAREER_NEEDS)
+    if live:  # one live bot at a time (live 2026-11-15: two bots on one game fought over the training screen)
+        lock = single_instance(BOT_LOCK)  # held until this process ends (the OS frees it then, crash or not)
+        try:
+            lock.__enter__()
+        except AlreadyRunning as e:
+            _refuse(f"{e}: one live bot at a time")
     if trainee is None:
         _bot_command(
             lambda log: HoldPolicy(), cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=lf, note="run"
