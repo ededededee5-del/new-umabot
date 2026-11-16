@@ -1,0 +1,48 @@
+# M6 report: simulator calibration, tuning, rollouts
+
+Plan: `docs/superpowers/plans/2026-11-15-restart-m6-calibration-tuning-rollouts.md`. Exit: rating >= greedy + a
+measurable gain on the simulator benchmark, confirmed by a few live careers.
+
+## 1. Calibration (Tasks 1-3)
+
+`umabot sim-calibrate --career ID ... --trainee "Gilded Shrine" --deck live` compares the run DB's turn reads with
+simulated careers turn by turn (fit score = mean |log live / simulated median|; 0 = a perfect match).
+
+| Step | Fit | Notes |
+|---|---|---|
+| Start (plan deck: five SSR at limit break 4) | 0.290 | stats ran 10-30 % ahead of live after turn 46; 2x the skill points |
+| Trainee's own skills for sale, not owned | 0.251 | live bought Early Lead and Long Straightaways at turn 11 |
+| The owner's live deck (`config/sim_live_deck.txt`) | 0.260 | Riko Kashimoto 0, Tokai Teio 1, Mayano Top Gun SR 1, Satono Diamond 2, Daiwa Scarlet SR 1, Light Hello 4 (borrowed) |
+| Career-start inheritance (+26 Spd, +26 Sta, +5 Gut, +12 Wit) | 0.244 | Global inherits before turn 1 |
+| Race scale 1.8 -> 2.4 | 0.238 | goal-race failures 19 % -> 0-2 % (live: none in 3 careers) |
+| Legacy-spark and support-event hints (event_hints 8) | | skills bought 8 -> 17 (live 17-21); mean rating 12,156 -> ~13,600 (live 13,591 / 13,720 / 14,984) |
+
+Open: the simulator's Power still runs 25-30 % above live (the training mix matches, so it is a side gain or a reward
+source); recovery skills simulate at 0 (no HP model).
+
+## 2. Rollout decider (Task 5): not pursued
+
+`sim.rollouts=N`: each of the scorer's top 3 candidates played to the end with the greedy policy N times. 6 careers x
+2 rollouts: -4,934 rating; 12 careers x 8 rollouts: -3,452 +- 1,093, 17 % fewer careers completed. A career's rating
+varies by +-1,500-2,000, so a few rollouts can't tell apart actions ~100 points apart, and the noisy picks compound.
+The real career is untouched by the rollouts (checked). Recorded and dropped, per the plan's gate.
+
+## 3. Tuning (Task 4)
+
+Coordinate search (scratchpad `tune.py`): each key x0.7 / x1.3 against the current set on 400 paired careers (live
+deck), kept when the gain is > 2 SE; stopped by the owner during round 2. Accepted:
+
+| Key | Old | New | Gain when accepted |
+|---|---|---|---|
+| scorer.sp_rating | 2.0 | 2.6 | +55 +- 25 |
+| scorer.old_bot.need_weight | 1.0028 | 1.3036 | +330 +- 79 |
+| scorer.old_bot.stat_weight.stamina | 0.9277 | 0.6494 | +127 +- 44 |
+| scorer.goal_ready.stamina_weight | 1.3501 | 0.9451 | +265 +- 53 |
+
+Holdout (400 fresh seeds, 5001+): **+877 +- 74 rating** (13,636 -> 14,513), S or better 23 % -> 51 %, careers
+completed 98 % -> 100 %. Shipped in f43aaaf.
+
+## 4. Live confirmation (Task 6)
+
+Baseline (pre-tuning, plugin careers): A+ 13,591, A+ 13,720, S 14,984. Tuned careers: (filled in as the loop plays
+them).
