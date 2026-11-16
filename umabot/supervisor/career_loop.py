@@ -1,0 +1,123 @@
+"""Back-to-back careers (`umabot loop`): play one career after another with `umabot run`, resuming after routine
+stops and stopping for anything a person should look at (M10; the driver script of 2026-11-15, as a bot command).
+
+Each round runs `umabot run --live --trainee CARD` with `--new-career` (Home, no career) or `--resume` (a career in
+progress) and reads what it printed:
+- "career over: rank ..." counts a finished career; a clean exit (0) means the next round starts a new one;
+- the game's restart budget spent: wait RESTART_BUDGET_WAIT_S, resume;
+- TP short ("no career started"): wait LOW_TP_WAIT_S, try a new career again;
+- nothing to resume ("no career in progress"): a new career;
+- the game lost focus, the failsafe, the plugin connection: wait FOCUS_WAIT_S, resume;
+- a carat dialog right after "career over" (the event's Rewards Collected lists carats; the owner closes it by hand):
+  notify, wait until no carat shows, resume (the end screens);
+- anything else (a carat mid-career, an unreadable screen, a refused start): stop and notify. Never guessed past.
+The loop never edits a config: live play needs `safety.dry_run: false` in the config it is given, as `umabot run` does.
+"""
+
+from __future__ import annotations
+
+import re
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+
+RESTART_BUDGET_WAIT_S = 1200.0
+LOW_TP_WAIT_S = 3600.0
+FOCUS_WAIT_S = 30.0
+POPUP_POLL_S = 30.0
+GAME_WAIT_S = 60.0
+NEW_CAREER_WAIT_S = 30.0  # a breath between careers (the game's end screens settle)
+
+_PAUSE = re.compile(r"bot: exit PAUSED \(\d+\): (?P<why>.*)$", re.MULTILINE)
+_OVER = re.compile(r"career over: rank ", re.MULTILINE)
+
+
+@dataclass(frozen=True)
+class RunResult:
+    code: int  # umabot run's exit code: 0 done, 3 paused, 1 refused or crashed, ...
+    text: str  # what it printed (the bot's lines)
+
+
+@dataclass(frozen=True)
+class LoopResult:
+    finished: int
+    stopped: str | None  # why the loop stopped early (None: it played its careers)
+
+
+class CareerLoop:
+    def __init__(
+        self,
+        run: Callable[[bool], RunResult],  # one `umabot run`; True = a new career
+        *,
+        sleep: Callable[[float], None] = time.sleep,
+        carat_popup: Callable[[], bool] = lambda: False,  # a carat icon is on screen now
+        game_ready: Callable[[], bool] = lambda: True,  # the game (and its input) is up; False = wait and try again
+        notify: Callable[[str], None] = lambda s: None,
+        log: Callable[[str], None] = print,
+        careers: int = 1_000_000,
+        new: bool = True,
+        max_rounds: int = 10_000,
+    ) -> None:
+        self.run_one = run
+        self.sleep = sleep
+        self.carat_popup = carat_popup
+        self.game_ready = game_ready
+        self.notify = notify
+        self.log = log
+        self.careers = careers
+        self.new = new
+        self.max_rounds = max_rounds
+
+    def run(self) -> LoopResult:
+        finished = 0
+        new = self.new
+        for _ in range(self.max_rounds):
+            if finished >= self.careers:
+                return LoopResult(finished, None)
+            if not self.game_ready():
+                self.log(f"loop: the game isn't up: waiting {GAME_WAIT_S:g} s")
+                self.sleep(GAME_WAIT_S)
+                continue
+            self.log(f"loop: {'a new career' if new else 'resuming'} (finished {finished})")
+            res = self.run_one(new)
+            over = len(_OVER.findall(res.text))
+            finished += over
+            m = _PAUSE.search(res.text)
+            why = m.group("why").strip() if m else ""
+            if res.code == 0:
+                new = True
+                if finished < self.careers:
+                    self.sleep(NEW_CAREER_WAIT_S)
+                continue
+            if res.code != 3:
+                return self._stop(finished, f"umabot run exited {res.code}: {_tail(res.text)}")
+            if over and why == "carat":
+                self.notify("Close the Rewards Collected popup (it lists carats): the loop goes on once it's gone")
+                while self.carat_popup():
+                    self.sleep(POPUP_POLL_S)
+                new = False
+                continue
+            if "restart budget" in why:
+                self.sleep(RESTART_BUDGET_WAIT_S)
+                new = False
+            elif "no career started" in why:
+                self.sleep(LOW_TP_WAIT_S)
+                new = True
+            elif "no career in progress" in why and not new:
+                new = True
+            elif any(k in why for k in ("could not be brought to the front", "failsafe", "lost the plugin")):
+                self.sleep(FOCUS_WAIT_S)
+                new = False
+            else:
+                return self._stop(finished, why or _tail(res.text))
+        return self._stop(finished, f"{self.max_rounds} rounds")
+
+    def _stop(self, finished: int, why: str) -> LoopResult:
+        self.notify(f"The career loop stopped: {why}")
+        self.log(f"loop: stopped after {finished} careers: {why}")
+        return LoopResult(finished, why)
+
+
+def _tail(text: str, n: int = 2) -> str:
+    lines = [ln for ln in text.strip().splitlines() if ln.strip()]
+    return " | ".join(lines[-n:])[:300]

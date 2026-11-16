@@ -589,6 +589,63 @@ def notify(text: str, config: ConfigOpt = DEFAULT_CONFIG) -> None:
     typer.echo(f"sent; logged in {run.dir / 'notifications.jsonl'}")
 
 
+@app.command("loop")
+def loop_cmd(
+    trainee: Annotated[str, typer.Option("--trainee", help="The trainee card every career plays")],
+    careers: Annotated[int, typer.Option("--careers", min=1, help="Stop after this many finished careers")] = 1000,
+    resume: Annotated[bool, typer.Option("--resume", help="Start by resuming the career in progress")] = False,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Back-to-back careers: `umabot run --live` again and again (a new career after each finished one), resuming
+    after routine stops (the restart budget, TP short, focus), waiting for the owner to close a carat Rewards popup
+    after a career, and stopping with a notification for anything else (umabot/supervisor/career_loop.py). Needs
+    safety.dry_run: false in the config, like `umabot run --live`; the loop never edits a config."""
+    import subprocess
+    import sys
+
+    from umabot.supervisor.career_loop import CareerLoop, RunResult
+    from umabot.supervisor.notify import build_notifiers
+
+    cfg = _load(config)
+    if cfg.safety.dry_run:
+        _refuse(LIVE_REFUSED)
+    run = new_run(_runs_dir(cfg))
+    log = _run_log(run, "loop.jsonl", echo_prefix="")
+    notifier = build_notifiers(cfg.notify, run.dir, log=log)
+
+    def one(new: bool) -> RunResult:
+        argv = [sys.executable, "-m", "umabot.cli", "run", "--live", "--trainee", trainee, "--config", str(config)]
+        argv.append("--new-career" if new else "--resume")
+        p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        text = (p.stdout or "") + (p.stderr or "")
+        log("loop: run exited " + str(p.returncode) + ": " + " | ".join(text.strip().splitlines()[-2:])[:300])
+        return RunResult(p.returncode, text)
+
+    def carat_popup() -> bool:
+        from umabot.navigation.carat_guard import carat_visible
+
+        s = _session(cfg, live=False)
+        try:
+            from umabot.perception.match.templates import TemplateLibrary
+
+            return carat_visible(s.device.frame(), TemplateLibrary(_templates_dir(cfg)))
+        except GameUnavailable:
+            return True  # can't see the game: keep waiting
+        finally:
+            s.close()
+
+    out = CareerLoop(
+        one,
+        carat_popup=carat_popup,
+        notify=lambda text: notifier.notify("Umabot", text, "warning"),
+        log=log,
+        careers=careers,
+        new=not resume,
+    ).run()
+    typer.echo(f"loop: {out.finished} careers finished" + (f"; stopped: {out.stopped}" if out.stopped else ""))
+    raise typer.Exit(0 if out.stopped is None else 3)
+
+
 @app.command("run")
 def run_cmd(
     trainee: Annotated[
