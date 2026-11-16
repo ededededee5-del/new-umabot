@@ -211,7 +211,8 @@ def _spec(registry: DialogRegistry, dialog_id: str | None) -> DialogSpec | None:
 
 def _edge_to(graph: ScreenGraph, src: Screen, dst: Screen, dialog: str | None) -> str | None:
     for e in graph.between(src, dst):
-        if e.opens is None or e.opens == dialog:
+        # `opens` names the dialog an edge may land on; an arrival on a plain screen (tap_placing's result) is free
+        if e.opens is None or e.opens == dialog or dst not in (Screen.DIALOG, Screen.POPUP, Screen.CARAT_DIALOG):
             return e.id
     return None
 

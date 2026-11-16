@@ -203,6 +203,7 @@ GRAPH = ScreenGraph(
         edge("rest", S.CAREER_TURN, (S.DIALOG,), opens="rest_confirm"),
         edge("race_start", S.RACE_LIST, (S.LOADING,), action=Wait()),
         edge("boot_wait", S.LOADING, (S.CAREER_TURN, S.PADDOCK), action=Wait()),
+        edge("tap_placing", S.RACE_PLACING, (S.RESULT, S.DIALOG), opens="goal_failed"),  # the dialog only on a loss
     ],
     frozenset(),
 )
@@ -263,6 +264,7 @@ def beat(screen: Screen, frame: str, dialog: str | None = None) -> Beat:
         (beat(S.CAREER_TURN, "f1"), beat(S.TRAINING_PREVIEW, "f2"), "edge open_training"),
         (beat(S.RACE_LIST, "f1"), beat(S.LOADING, "f2"), "edge race_start"),  # the game moves on by itself
         (beat(S.CAREER_TURN, "f1"), beat(S.DIALOG, "f2", "rest_confirm"), "edge rest"),
+        (beat(S.RACE_PLACING, "f1"), beat(S.RESULT, "f2"), "edge tap_placing"),  # `opens` is for the dialog only
         (beat(S.DIALOG, "f1", "rest_confirm"), beat(S.EVENT_DIALOGUE, "f2"), "then rest_confirm"),
         (beat(S.DIALOG, "f1", "race_entry"), beat(S.RACE_LIST, "f2"), "cancel race_entry"),  # back to the list
         (beat(S.RACE_LIST, "f1"), beat(S.POPUP, "f2", "race_prediction"), "interrupt race_prediction"),
