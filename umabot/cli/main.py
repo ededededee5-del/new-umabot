@@ -1069,8 +1069,13 @@ def _sim_deck(deck: str, lb: int, card: str) -> list[tuple[int | str, int]]:
     out: list[tuple[int | str, int]] = []
     for item in (x.strip() for x in deck.split(";")):
         key, sep, tail = item.rpartition(":")
+        level = ""
+        if sep and "@" in tail:  # name:lb@level (the card's actual level)
+            tail, level = tail.split("@", 1)
         if not (sep and tail.isdigit()):
             key, tail = item, str(lb)
+        if level.isdigit():
+            key = f"{key}@{level}"
         out.append((int(key) if key.isdigit() else key, int(tail)))
     return out
 

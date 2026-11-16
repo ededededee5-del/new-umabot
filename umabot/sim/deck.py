@@ -96,11 +96,13 @@ def _combine(fx: dict[str, float], key: str, value: float) -> None:
         fx[key] = fx.get(key, 0) + value
 
 
-def card_from_record(rec: Mapping[str, object], lb: int = 4) -> Card:
+def card_from_record(rec: Mapping[str, object], lb: int = 4, level: int | None = None) -> Card:
+    """`level`: the card's actual level (the owner's cards are often below their limit break's maximum, 2026-11-16);
+    None = the maximum at `lb`."""
     if lb not in range(5):
         raise ValueError("lb must be 0..4")
     rarity = int(rec["rarity"])  # type: ignore[call-overload]
-    lvl = max_level(rarity, lb)
+    lvl = max_level(rarity, lb) if level is None else max(1, min(level, max_level(rarity, lb)))
     fx: dict[str, float] = {}
     effects = rec.get("effects") or {}
     assert isinstance(effects, dict)

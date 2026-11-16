@@ -115,8 +115,13 @@ def _plain(name: str) -> str:
 
 
 def support_card(key: int | str, lb: int) -> Card:
-    """A card by support id or by full name ('[Piece of Mind] Super Creek', a trailing 'SSR' is allowed)."""
+    """A card by support id or by full name ('[Piece of Mind] Super Creek', a trailing 'SSR' is allowed); a trailing
+    '@N' is the card's level (default: the maximum at `lb`)."""
     recs = _support_records()
+    level: int | None = None
+    if isinstance(key, str) and "@" in key and key.rsplit("@", 1)[1].isdigit():
+        key, lv = key.rsplit("@", 1)
+        level = int(lv)
     if isinstance(key, int) or str(key).isdigit():
         found = [r for r in recs if r["id"] == int(key)]
     else:
@@ -128,7 +133,7 @@ def support_card(key: int | str, lb: int) -> Card:
             found = [r for r in found if r["rarity"] == rarity] or found[:1]
     if not found:
         raise ValueError(f"support card {key!r} is not in data/sim/support_cards.json")
-    return card_from_record(found[0], lb)
+    return card_from_record(found[0], lb, level)
 
 
 def deck_from(specs: Sequence[tuple[int | str, int]], trainee: str) -> list[Card]:

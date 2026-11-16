@@ -1,3 +1,4 @@
-# The owner's live Kitasan deck (Support Formation frame, 2026-11-15; levels 30/35/30/40/26, Light Hello borrowed at 50):
-# name:limit break, ';'-separated. `umabot sim --deck live` reads the last line.
-[Planned Perfection] Riko Kashimoto:0;[Dream Big!] Tokai Teio:1;[Cute + Cute = ?] Mayano Top Gun:1;[Special Dreamers!] Satono Diamond:2;[Nothing Hard Work Can't Solve!] Daiwa Scarlet:1;[From the Ground Up] Light Hello:4
+# The owner's live deck (Deck 3, Support Formation frames 2026-11-16; card list read in-game the same day):
+# name:limit break@level, ';'-separated. `umabot sim --deck live` reads the last line. The second card is Biko Pegasus
+# (speed SSR LB1, level 35): until 2026-11-16 this file said Tokai Teio, which the owner doesn't have.
+[Planned Perfection] Riko Kashimoto:1@31;[Double Carrot Punch!] Biko Pegasus:1@35;[Cute + Cute = ?] Mayano Top Gun:1@30;[Special Dreamers!!] Satono Diamond:2@40;[Nothing Hard Work Can't Solve!] Daiwa Scarlet:2@27;[From the Ground Up] Light Hello:4@50
