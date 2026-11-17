@@ -19,7 +19,7 @@ import argparse
 import json
 import re
 import sys
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -97,13 +97,14 @@ def parse_d14_line(line: str, owner: str, owner_type: str) -> dict[str, Any] | N
     }
 
 
-def parse_d14(text: str) -> tuple[list[dict[str, Any]], int]:
-    """Every certain record in D14 (scenario/common, support and trainee sections), and the count skipped."""
+def parse_d14(text: str) -> tuple[list[dict[str, Any]], set[str]]:
+    """Every certain record in D14 (scenario/common, support and trainee sections), and the titles skipped (in the
+    lookup's norm() form: a certain record whose title matches one of them is refused by merge)."""
     lines = text.splitlines()
     start = next(i for i, ln in enumerate(lines) if ln.startswith("## D14."))
     owner, owner_type = "", "scenario"
     out: list[dict[str, Any]] = []
-    skipped = 0
+    skipped: set[str] = set()
     for ln in lines[start + 1 :]:
         if ln.startswith("## "):
             break
@@ -116,18 +117,21 @@ def parse_d14(text: str) -> tuple[list[dict[str, Any]], int]:
         elif ln.startswith("- **"):
             r = parse_d14_line(ln, owner, owner_type)
             if r is None:
-                skipped += 1
+                m = LINE.match(ln.strip())
+                skipped.add(norm(m.group("title")) if m else ln)
             else:
                 out.append(r)
     return out, skipped
 
 
-def merge(doc: dict[str, Any], new: Sequence[dict[str, Any] | None]) -> int:
-    """Append each record whose title events.json doesn't have yet; returns how many were added."""
+def merge(doc: dict[str, Any], new: Sequence[dict[str, Any] | None], skipped: Collection[str] = ()) -> int:
+    """Append each record whose title events.json doesn't have yet; returns how many were added. A title that matches
+    a skipped D14 event (`skipped`, norm() form) is refused too: the lookup can't tell the two apart (review
+    2026-11-17: "Sloppy Captain" random, "Sloppy Captain?" certain)."""
     have = {norm(r["title"]) for r in doc["records"]}  # compared as the lookup compares them
     added = 0
     for r in new:
-        if r is None or norm(r["title"]) in have:
+        if r is None or norm(r["title"]) in have or norm(r["title"]) in skipped:
             continue
         doc["records"].append(r)
         have.add(norm(r["title"]))
@@ -143,8 +147,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     records, skipped = parse_d14(args.kb.read_text(encoding="utf-8"))
     doc = json.loads(EVENTS.read_text(encoding="utf-8"))
     before = len(doc["records"])
-    added = merge(doc, records)
-    print(f"D14: {len(records)} certain records, {skipped} skipped; {added} new titles added to {before} records")
+    added = merge(doc, records, skipped)
+    print(f"D14: {len(records)} certain records, {len(skipped)} titles skipped; {added} new titles added to {before}")
     if args.write and added:
         doc["meta"]["kb_import"] = {
             "source": "docs/reference/knowledge-base-2026-11-17/UMAMUSUME_BOT_KNOWLEDGE_BASE.md, Part D14",

@@ -72,3 +72,12 @@ def test_existing_titles_win() -> None:
     added = kb.merge(doc, [new])
     assert added == 0
     assert doc["records"] == [old]
+
+
+def test_a_title_that_only_matches_a_skipped_event_is_not_added() -> None:
+    # review 2026-11-17: "Sloppy Captain" (random, skipped) and "Sloppy Captain?" normalise alike, so the imported
+    # record would answer for the random event too
+    doc: dict[str, object] = {"meta": {}, "records": []}
+    new = kb.parse_d14_line("- **Sloppy Captain?** — : Speed +5", owner="", owner_type="support")
+    assert kb.merge(doc, [new], skipped={kb.norm("Sloppy Captain")}) == 0
+    assert doc["records"] == []
