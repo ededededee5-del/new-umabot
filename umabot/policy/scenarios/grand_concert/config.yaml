@@ -40,8 +40,9 @@ scorer:  # M6 tuning (2026-11-15): four weights from a coordinate search on the 
     points_to_rating: 4.0     # rating points per old score point (WB rating_scale 0.25: "a stat point is worth about 4")
     need_weight: 1.3036       # GC 1.0028; M6 tuning 2026-11-15; per stat point while below the trainee's target
     overflow_weight: 0.1424   # GC; per stat point past the target (diminishing returns)
-    stat_weight: {speed: 1.5371, stamina: 0.9277, power: 2.0048, guts: 0.1513, wit: 1.486}  # GC (M6 stamina 0.6494 reverted)
-    wit_soft_cap: 765         # GC; Wit's target never above this (WB: returns fall off past ~600)
+    stat_weight: {speed: 1.5371, stamina: 0.9277, power: 2.0048, guts: 0.1513, wit: 1.9318}  # GC (M6 stamina 0.6494 reverted);
+                              # wit 1.486 -> 1.9318 (held M6 candidate) KEPT 2026-11-17 KB U3: r-kb-report §U3
+    wit_soft_cap: 1100        # GC 765 -> 1100 (KB-A 2.5: Grand Concert UG builds want Wit 1100-1150) KEPT 2026-11-17 KB U3
     untargeted_weight: 0.4715 # GC; per point of a stat without a target
     rank_from_turn: 48        # WB; target value only up to here ("rating from turn 1 failed the Classic goals")
     rank_full_turn: 72        # WB; rating value only from here, blended in between

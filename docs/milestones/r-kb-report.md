@@ -155,3 +155,38 @@ only for a kept upgrade. The simulator side and `energy_pick` stay, with `kb.ene
 Its purpose was to check the token, song and energy-lesson upgrades live before the weight searches build on them.
 All three were rejected in the simulator and are off, so there's nothing to check. The only kept upgrade so far, U8
 (skill shop), is checked in the final live careers (Task 14).
+
+## §U3 Guts and Wit weights (Task 10): KEPT (Wit), Guts unchanged
+
+Coordinate search on the tune seeds, one key at a time, each pooled B − A against the current best:
+
+| Key (on today's config) | Pooled (tune) | Verdict |
+|---|---|---|
+| stat_weight.guts 0.1513 → 0.1059 / 0.1967 / 0.3026 / 0.6052 | +23 ± 13 / +4 ± 13 / +15 ± 35 / −36 ± 48 | REJECT all |
+| stat_weight.wit 1.486 → 1.9318 (held M6 candidate) | +222 ± 57 | KEEP |
+| wit_soft_cap 765 → 900 / 1100 | +41 ± 14 / +41 ± 14 | KEEP |
+| *on wit 1.9318:* wit_soft_cap → 900 / 1100 | +69 ± 18 / +77 ± 18 | KEEP 1100 |
+| *on wit 1.9318:* stat_weight.guts → 0.1059 | +5 ± 15 | REJECT |
+| *on wit 1.9318:* stat_weight.wit → 2.5113 | −21 ± 57 | REJECT |
+
+**Holdout: wit 1.9318 + wit_soft_cap 1100 against today's config.**
+
+| | Kitasan | El Condor Pasa | Maruzensky | Pooled |
+|---|---|---|---|---|
+| holdout 400 each | +224 ± 73 | +114 ± 60 | +343 ± 66 | **+227 ± 38 (KEEP)** |
+
+Completion was +0 for all three.
+
+Beyond the panel (200 seeds 13001+ each, the change applies to every trainee):
+
+| Trainee | Result | Completion |
+|---|---|---|
+| Meisho Doto | +146 ± 113 | +0% |
+| Grass Wonder | +340 ± 118 | +2% |
+| Nice Nature | +130 ± 180 | |
+| Rice Shower | +96 ± 172 | |
+| Super Creek (Murmuring Stream, Long) | −151 ± 209 | −2% (noise; watch live) |
+| Sakura Bakushin O | +328 ± 83 | |
+| Agnes Tachyon | +62 ± 253 | +0% |
+
+Guts stays 0.1513. KB-A's "Guts 1000–1300" didn't hold up in the simulator: more Guts weight costs rating.
