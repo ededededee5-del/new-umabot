@@ -1,0 +1,29 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  headless:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: "Install (no Windows-only deps - pywin32, windows-capture, pywebview)"
+        run: >
+          pip install numpy opencv-python-headless mss onnxruntime rapidocr rapidfuzz pillow pydantic pyyaml
+          structlog typer msgpack cryptography pytest pytest-cov hypothesis ruff mypy types-pyyaml
+      - run: ruff check . && ruff format --check .
+      - run: mypy --platform win32
+      - name: "pytest (Linux-only failures deselected, see docs/code-health.md)"
+        run: >
+          PYTHONPATH=. pytest -q --continue-on-collection-errors
+          --ignore=tests/device/steam/test_lifecycle.py --ignore=tests/cli/test_main.py
+          --deselect tests/app/test_bot_bridge.py::test_two_quick_starts_launch_one_runner
+          --deselect tests/app/test_bot_bridge.py::test_go_live_refused_when_settings_dry
+          --deselect tests/app/test_bot_bridge.py::test_go_live_and_back_to_dry
+          --deselect tests/supervisor/test_heartbeat.py::test_rss_reading_is_real
+          --deselect tests/supervisor/test_watchdog.py::test_direct_children_finds_a_venv_interpreter
+          --deselect tests/supervisor/test_watchdog.py::test_watchdog_real_child_hang
+          --deselect tests/sim/test_skill_gain.py::test_node_runs_without_a_console_window_and_decodes_leniently

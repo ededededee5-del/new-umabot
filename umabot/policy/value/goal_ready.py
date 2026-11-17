@@ -6,7 +6,7 @@ need `turns` ahead to all of it on race day; far short of the floor, the push gr
 In the old bot's simulator this took Grand Concert goal-race completion from 74% to 95%.
 
 Ported from the owner's old UmaBot, C:/Users/edede/uma_ref/own/umabot @ 68f5fb9 (branch port/3.3.48-3.3.62):
-- the need tables and `career_stamina_need` / `career_stat_need` / `_interp`: uma_bot/game/knowledge.py;
+- the need tables and `career_stamina_need` / `career_stat_need` / `interpolate`: uma_bot/game/knowledge.py;
 - `goal_floor` / `goal_stamina_floor` / `goal_stat_floor` / `goal_ready_value`: uma_bot/game/decide/training.py
   (`_goal_floor`, `goal_stamina_floor`, `goal_stat_floor`, `_goal_ready_value`);
 - the Grand Concert weights (config.yaml `scorer.goal_ready`): data/rank_weights_grand_concert.json, and
@@ -17,9 +17,9 @@ Ported from the owner's old UmaBot, C:/Users/edede/uma_ref/own/umabot @ 68f5fb9 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from itertools import pairwise
 from typing import Protocol
 
+from umabot.core.mathtools import interpolate
 from umabot.policy.trainees.goals import GoalRace
 
 # Stamina a CAREER race needs against career fields (not the end-game chart): by distance, rising through the career.
@@ -67,23 +67,14 @@ class GoalReadyWeights(Protocol):
     def escalate(self) -> float: ...  # the weight times (1 + this x the share of the floor still missing)
 
 
-def _interp(x: float, pts: Sequence[tuple[float, float]]) -> float:
-    if x <= pts[0][0]:
-        return pts[0][1]
-    for (x0, y0), (x1, y1) in pairwise(pts):
-        if x <= x1:
-            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-    return pts[-1][1]
-
-
 def career_stamina_need(distance: int | None, turn: float) -> float:
-    return _interp(distance or UNKNOWN_DISTANCE, CAREER_STAMINA_NEED) * _interp(turn or 0, CAREER_STAMINA_RAMP)
+    return interpolate(distance or UNKNOWN_DISTANCE, CAREER_STAMINA_NEED) * interpolate(turn or 0, CAREER_STAMINA_RAMP)
 
 
 def career_stat_need(stat: str, turn: float) -> float | None:
     """Speed/Power a placing goal race on this turn needs; None for any other stat."""
     pts = CAREER_STAT_NEED.get(stat)
-    return None if pts is None else _interp(turn or 0, pts)
+    return None if pts is None else interpolate(turn or 0, pts)
 
 
 def goal_floor(
