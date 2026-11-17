@@ -1,7 +1,8 @@
 # Trainee guides vs. plans: Medium/Long goal-race risks (2026-11-17)
 
-**These are untested proposals.** Nothing here has been run in the simulator or the game. The coordinator measures
-them in the simulator (goal-race pass rate, rating) before anyone relies on them. This note does not claim they help.
+**Measured and reverted (2026-11-17).** The 13 proposals below were run in the corrected simulator (see
+[Simulator measurement](#simulator-measurement)); none won at more than 2 SE, so `data/trainee_plans.json` and
+`data/trainee_guide.xlsx` are back to the owner's plans. The analysis stays as a record; the proposals are not in use.
 
 Scope: every Medium/Long trainee in `data/owned_trainees.json` (group from `umabot.sim.data.trainee(card).plan.distance`)
 except Kitasan Black and Maruzensky: 20 cards. Goal races come from each plan's `game.career_goals` matched against
@@ -227,12 +228,48 @@ Sources: https://gametora.com/umamusume/characters/106001-nice-nature · https:/
 - Repo: `docs/reference/game-knowledge/05_race_mechanics.md`, `docs/reference/umamusume-global-reference-document.txt`
   (Required Stamina Chart), `grand_concert_reference` in `data/trainee_plans.json`, `umabot/policy/value/goal_ready.py`.
 
-## Changes applied on this branch
+## Simulator measurement
 
-- `data/trainee_guide.xlsx`, sheet Trainees: the 26 cells above (Speed/Stamina target, Training priority) for 13 cards,
-  edited with openpyxl. No other cell, style or validation changed.
-- `data/trainee_plans.json`: regenerated with `tools/trainee_guide_to_json.py`. Before the edit the JSON matched the
-  xlsx exactly. The diff is only those targets and priorities, in the same format, key order and indentation.
+Setup: the branch rebased on `new-umabot/restart` (eccaed5) plus the sim Power fix (`claude/sim-power`, 67d4339 and
+20cec6a, cherry-picked for the measurement only), against the same tip plus the same fix with the owner's plans. Per
+trainee: `umabot.sim.runner.run_many` with `build_config("A")` (the scenario defaults), the live deck
+(`_sim_deck("live", 4, card)`, config/sim_live_deck.txt: none of its characters is one of the 13), paired seeds
+9001-9100 (100 careers per arm). Rating is mean ± SE over all careers, goal failures included; the paired difference
+is guide − base per seed, ± its SE. Goal failures: careers that failed a goal race (of 100). Rule, fixed before the
+run: keep a trainee's change only if it wins by more than 2 SE without more goal failures.
+
+| Trainee | Change | Base rating | Guide rating | Paired diff | Goal failures base → guide | Same result (seeds) | Verdict |
+|---|---|---|---|---|---|---|---|
+| [Beyond the Horizon] Tokai Teio | A | 7316 ± 429 | 7308 ± 428 | −8 ± 9 | 75 → 75 | 98 | revert |
+| [Emperor's Path] Symboli Rudolf | A | 6965 ± 340 | 6965 ± 340 | 0 ± 0 | 90 → 90 | 100 | revert |
+| [MB-19890425] Mihono Bourbon | A | 13377 ± 157 | 13382 ± 157 | +6 ± 4 | 2 → 2 | 94 | revert |
+| [Chiffon-Wrapped Mummy] Super Creek | A | 8126 ± 389 | 8126 ± 389 | 0 ± 0 | 73 → 73 | 100 | revert |
+| [Down the Line] Mejiro Ryan | A | 5975 ± 346 | 5894 ± 335 | −80 ± 86 | 91 → 92 | 96 | revert |
+| [Tach-nology] Agnes Tachyon | B | 3736 ± 117 | 3736 ± 117 | 0 ± 0 | 99 → 99 | 100 | revert |
+| [Get to Winning!] Winning Ticket | B | 5962 ± 365 | 5962 ± 365 | 0 ± 0 | 86 → 86 | 100 | revert |
+| [Poinsettia Ribbon] Nice Nature | B | 6996 ± 382 | 6996 ± 382 | 0 ± 0 | 81 → 81 | 100 | revert |
+| [Jokester ☆ Vibes] Tosen Jordan | B | 11717 ± 330 | 11717 ± 330 | 0 ± 0 | 30 → 30 | 100 | revert |
+| [Maverick] Narita Brian | C | 11002 ± 461 | 11002 ± 461 | 0 ± 0 | 47 → 47 | 100 | revert |
+| [Rosy Dreams] Rice Shower | C | 7814 ± 459 | 7814 ± 459 | 0 ± 0 | 72 → 72 | 100 | revert |
+| [Murmuring Stream] Super Creek | C | 7515 ± 412 | 7515 ± 412 | 0 ± 0 | 76 → 76 | 100 | revert |
+| [Clippety-Tippety-Clop] Matikanetannhauser | C | 6492 ± 380 | 6492 ± 380 | 0 ± 0 | 87 → 87 | 100 | revert |
+
+Kept: none. Reverted: all 13.
+
+Why the targets barely act: the plan's targets enter the training score only through the old-bot stat term
+(`stat_points`: need weight below the target, overflow weight above it) and the priority only breaks ties
+(`planner/turn.py`). Stamina rarely gets near the old targets before a goal race ends the career: base-arm final
+Stamina was a median of 423 (p90 762) for Symboli Rudolf, 352 (p90 691) for Rice Shower and 280 for Agnes Tachyon,
+so a target of 800 or 1000 changes nothing until 800. The failures come earlier: Symboli Rudolf failed Kikuka Sho
+in 67 of 100 and the Derby in 12; Rice Shower the Derby in 36 and Kikuka Sho in 26; Agnes Tachyon the NHK Mile Cup
+in 94 (one of the branch goals noted above, run as a separate race). The levers for those failures are the
+goal-ready floors and the goal lists, not end-of-career targets.
+
+## What this branch changed
+
+- First commit: the 26 cells above (Speed/Stamina target, Training priority) for 13 cards in `data/trainee_guide.xlsx`
+  (openpyxl), and `data/trainee_plans.json` regenerated with `tools/trainee_guide_to_json.py`.
+- Review commit: both files restored to `new-umabot/restart` after the measurement, so the plans in use are unchanged.
 - Not changed: distance, style, skills, decks, parents, notes, and the goal lists. The goal-list issues noted above
   (Narita Brian duplicates; branch goals for Agnes Tachyon, Daiwa Scarlet and both Matikanefukukitaru) affect what the
   sim makes these trainees run and should be checked separately.
