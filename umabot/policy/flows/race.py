@@ -271,6 +271,7 @@ def goal_retry(obs: Observation, fx: FlowContext) -> Step:
     choice = retry_choice(offer, goal_race=goal_race, goal_met=None, retries=fx.scratch.goal_retries)
     inputs: dict[str, object] = {
         "words": offer.words,
+        "tries_left": offer.tries_left,
         "alarm_clock": offer.alarm_clock,
         "carat_cost": offer.carat_cost,
         "goal": goal_label(goal) if goal is not None else None,
@@ -300,6 +301,7 @@ def goal_retry_hook(obs: Observation, fx: FlowContext) -> None:
     choice = retry_choice(offer, goal_race=goal_race, goal_met=None, retries=fx.scratch.goal_retries)
     inputs: dict[str, object] = {
         "words": offer.words,
+        "tries_left": offer.tries_left,
         "alarm_clock": offer.alarm_clock,
         "carat_cost": offer.carat_cost,
         "goal": goal_label(goal) if goal is not None else None,
