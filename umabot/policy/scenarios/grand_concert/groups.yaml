@@ -6,6 +6,16 @@
 #   medium: stamina_turns 23 -> 16: +336 +- 224 (1.5 SE): not shipped
 #   sprint: stamina_weight -> 0.9451: +253 +- 353: not shipped; mile: nothing found
 # Watch live: a softer stamina push lost Kikuka Sho once before (2026-11-16, on the broken calendar and wrong deck).
+# Re-tuned 2026-11-17 on the corrected simulator (claude/sim-power: support events raise the card's own stats, the
+# Power gap): coordinate search (every scorer.goal_ready / old_bot weight, sp_rating; x0.7 / x1.3, margins +-0.05),
+# 48 seeds (1001+) x the owned trainees not in the live deck (Long 9, Medium 10, Mile 5, Sprint 3), then paired
+# holdouts on seeds 9001+. Nothing new ships:
+#   long:   the override above kept: reverting it to config.yaml loses -331 +- 201 (360 careers); no key > 2 SE
+#   medium: stamina_turns 16 (claude/groups-medium): -318 +- 159 on 9001+, +218 +- 150 on 7001+: dropped;
+#           no key > 2 SE in the search; escalate 3.5 (best, +269 +- 148) holdout +180 +- 170: not shipped
+#   mile:   wit_soft_cap 765 -> 994 passed the search (+73), holdout +35 +- 18 (1.9 SE) with goal failures
+#           134 -> 138 of 400: not shipped
+#   sprint: nothing above 2 SE
 long:
   scorer:
     goal_ready:
