@@ -644,9 +644,14 @@ class Bot:
         # screen (live 2026-11-14 turn 48: back on the race list, the race run, then "turn mismatch").
         if obs.screen in (Screen.RACE_DAY, Screen.PADDOCK):
             if self._race_armed:
-                self.db.event(self.run_id, RACE_DAY, {"career": self.career, "after_turn": self.turn})
+                # before this run read a turn (a resume that landed past the turn screen, live 2026-11-16), the race
+                # day follows the run DB's last stored turn: "after None" would count for none and read as a mismatch
+                after = self.turn
+                if after is None and (last := self.db.last(self.career)) is not None:
+                    after = last.turn
+                self.db.event(self.run_id, RACE_DAY, {"career": self.career, "after_turn": after})
                 self._race_armed = False
-                self.log(f"bot: race day after turn {self.turn}")
+                self.log(f"bot: race day after turn {after}")
         elif obs.screen in (Screen.CAREER_TURN, Screen.RACE_PLACING, Screen.RESULT):
             self._race_armed = True
 

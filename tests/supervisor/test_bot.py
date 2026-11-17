@@ -834,6 +834,20 @@ def test_a_race_reached_without_its_race_day_screen_still_counts(tmp_path: Path)
     assert len(r.db.events("race_day")) == 1
 
 
+def test_a_race_day_before_the_first_turn_read_counts_after_the_stored_turn(tmp_path: Path) -> None:
+    # live 2026-11-16 (Maruzensky): a resume landed on the training screen (turn 67 stored), trained before any turn
+    # was read, ran turn 68's goal race and logged it "after turn None"; turn 69 then read as a turn mismatch
+    first = rig(tmp_path, "turn")
+    first.stop_at = 20.0
+    first.bot(HoldPolicy()).run(resume=False)  # stores turn 8
+    r = rig(tmp_path, "raceday", lifecycle="script", after={"raceday": (3.0, "turn10")}, db=first.db)
+    r.stop_at = 60.0
+    b = r.bot(HoldAnywhere())
+    assert b.run(resume=True) == ExitCode.STOPPED, b.pause_reason
+    assert [e.data.get("after_turn") for e in r.db.events("race_day")] == [8]
+    assert [e.data["kind"] for e in r.db.events("resume")][-1] == "next_turn"
+
+
 def test_a_restart_two_turns_on_without_a_race_day_still_pauses(tmp_path: Path) -> None:
     r = rig(tmp_path, "turn", lifecycle="script", after={"loading2": (2.0, "turn10")})
     r.stop_at = 300.0
