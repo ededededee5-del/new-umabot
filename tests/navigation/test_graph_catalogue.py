@@ -134,7 +134,9 @@ def test_after_the_career_only_confirm_next_and_close_are_tapped() -> None:
     popups = {"career_summary", "rewards_collected", "career_complete_popup", "story_unlocked"}
     for did in popups:
         spec = REG.get(did)
-        assert (spec.kind, spec.action, spec.button, spec.verified) == ("info", "tap", "close_button", True), did
+        # Rewards Collected is a reward (it may give carats: live 2026-11-17), still Close only
+        kind = "reward" if did == "rewards_collected" else "info"
+        assert (spec.kind, spec.action, spec.button, spec.verified) == (kind, "tap", "close_button", True), did
     epithet = REG.get("epithet")
     assert (epithet.kind, epithet.action, epithet.button, epithet.checkbox) == (
         "info",
