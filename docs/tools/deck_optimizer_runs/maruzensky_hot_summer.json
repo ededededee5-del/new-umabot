@@ -1,0 +1,160 @@
+{
+ "trainee": "[Hot☆Summer Night] Maruzensky",
+ "careers": 300,
+ "seeds": [
+  1,
+  300
+ ],
+ "verify_seeds": [
+  100001,
+  100300
+ ],
+ "pool": [
+  "[Double Carrot Punch!] Biko Pegasus LB1@35",
+  "[An Annoying Supervisor] Vodka LB3@40",
+  "[Fire at My Heels] Kitasan Black LB0@30",
+  "[Peachy Silhouette] Narita Top Road LB2@40",
+  "[Run(my)way] Gold City LB0@30",
+  "[Even the Littlest Bud] Nishino Flower LB0@30",
+  "[Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35",
+  "[Experimental Studies on Subject A] Agnes Tachyon LB2@35",
+  "[Digital's Recharge Station] Agnes Digital LB1@25",
+  "[Grma, Ramen ♪] Fine Motion LB2@35",
+  "[Special Dreamers!] Satono Diamond LB2@40",
+  "[Hot Hearts and Cool Drinks] Mejiro Ryan LB3@40",
+  "[Cute + Cute = ?] Mayano Top Gun LB1@30",
+  "[Planned Perfection] Riko Kashimoto LB1@35"
+ ],
+ "candidates": 33,
+ "careers_played": 6226,
+ "decks": [
+  {
+   "place": 1,
+   "deck": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Run(my)way] Gold City LB0@30; [Double Carrot Punch!] Biko Pegasus LB1@35; [Fire at My Heels] Kitasan Black LB0@30; borrow [From the Ground Up] Light Hello LB4@50",
+   "line": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet:2@35;[An Annoying Supervisor] Vodka:3@40;[Run(my)way] Gold City:0@30;[Double Carrot Punch!] Biko Pegasus:1@35;[Fire at My Heels] Kitasan Black:0@30;[From the Ground Up] Light Hello:4@50",
+   "live": false,
+   "n": 300,
+   "rating": 16946.0,
+   "rating_se": 59.9,
+   "complete": 1.0,
+   "goal_fail": 0.0,
+   "stats": {
+    "speed": 1409,
+    "stamina": 521,
+    "power": 752,
+    "guts": 491,
+    "wit": 1026
+   },
+   "vs_live": {
+    "rating_diff": 1932.5,
+    "rating_diff_se": 80.3
+   }
+  },
+  {
+   "place": 2,
+   "deck": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Run(my)way] Gold City LB0@30; [Double Carrot Punch!] Biko Pegasus LB1@35; borrow [From the Ground Up] Light Hello LB4@50",
+   "line": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet:2@35;[Experimental Studies on Subject A] Agnes Tachyon:2@35;[An Annoying Supervisor] Vodka:3@40;[Run(my)way] Gold City:0@30;[Double Carrot Punch!] Biko Pegasus:1@35;[From the Ground Up] Light Hello:4@50",
+   "live": false,
+   "n": 300,
+   "rating": 16897.4,
+   "rating_se": 61.0,
+   "complete": 1.0,
+   "goal_fail": 0.0,
+   "stats": {
+    "speed": 1388,
+    "stamina": 521,
+    "power": 731,
+    "guts": 491,
+    "wit": 1128
+   },
+   "vs_live": {
+    "rating_diff": 1883.8,
+    "rating_diff_se": 79.1
+   }
+  },
+  {
+   "place": 3,
+   "deck": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Fire at My Heels] Kitasan Black LB0@30; borrow [From the Ground Up] Light Hello LB4@50",
+   "line": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet:2@35;[Experimental Studies on Subject A] Agnes Tachyon:2@35;[An Annoying Supervisor] Vodka:3@40;[Double Carrot Punch!] Biko Pegasus:1@35;[Fire at My Heels] Kitasan Black:0@30;[From the Ground Up] Light Hello:4@50",
+   "live": false,
+   "n": 300,
+   "rating": 16767.5,
+   "rating_se": 62.6,
+   "complete": 1.0,
+   "goal_fail": 0.0,
+   "stats": {
+    "speed": 1376,
+    "stamina": 536,
+    "power": 745,
+    "guts": 502,
+    "wit": 1127
+   },
+   "vs_live": {
+    "rating_diff": 1753.9,
+    "rating_diff_se": 76.7
+   }
+  },
+  {
+   "place": 4,
+   "deck": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Digital's Recharge Station] Agnes Digital LB1@25; [An Annoying Supervisor] Vodka LB3@40; [Run(my)way] Gold City LB0@30; [Double Carrot Punch!] Biko Pegasus LB1@35; borrow [From the Ground Up] Light Hello LB4@50",
+   "line": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet:2@35;[Digital's Recharge Station] Agnes Digital:1@25;[An Annoying Supervisor] Vodka:3@40;[Run(my)way] Gold City:0@30;[Double Carrot Punch!] Biko Pegasus:1@35;[From the Ground Up] Light Hello:4@50",
+   "live": false,
+   "n": 300,
+   "rating": 16648.0,
+   "rating_se": 63.8,
+   "complete": 1.0,
+   "goal_fail": 0.0,
+   "stats": {
+    "speed": 1346,
+    "stamina": 549,
+    "power": 759,
+    "guts": 482,
+    "wit": 1044
+   },
+   "vs_live": {
+    "rating_diff": 1634.5,
+    "rating_diff_se": 77.5
+   }
+  },
+  {
+   "place": 5,
+   "deck": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [Run(my)way] Gold City LB0@30; [Double Carrot Punch!] Biko Pegasus LB1@35; [Fire at My Heels] Kitasan Black LB0@30; borrow [From the Ground Up] Light Hello LB4@50",
+   "line": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet:2@35;[Experimental Studies on Subject A] Agnes Tachyon:2@35;[Run(my)way] Gold City:0@30;[Double Carrot Punch!] Biko Pegasus:1@35;[Fire at My Heels] Kitasan Black:0@30;[From the Ground Up] Light Hello:4@50",
+   "live": false,
+   "n": 300,
+   "rating": 16581.3,
+   "rating_se": 65.4,
+   "complete": 1.0,
+   "goal_fail": 0.0,
+   "stats": {
+    "speed": 1384,
+    "stamina": 529,
+    "power": 725,
+    "guts": 496,
+    "wit": 1139
+   },
+   "vs_live": {
+    "rating_diff": 1567.8,
+    "rating_diff_se": 86.8
+   }
+  },
+  {
+   "place": 6,
+   "deck": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Cute + Cute = ?] Mayano Top Gun LB1@30; [Double Carrot Punch!] Biko Pegasus LB1@35; [Planned Perfection] Riko Kashimoto LB1@35; [Special Dreamers!] Satono Diamond LB2@40; borrow [From the Ground Up] Light Hello LB4@50",
+   "line": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet:2@35;[Cute + Cute = ?] Mayano Top Gun:1@30;[Double Carrot Punch!] Biko Pegasus:1@35;[Planned Perfection] Riko Kashimoto:1@35;[Special Dreamers!] Satono Diamond:2@40;[From the Ground Up] Light Hello:4@50",
+   "live": true,
+   "n": 300,
+   "rating": 15013.6,
+   "rating_se": 49.4,
+   "complete": 1.0,
+   "goal_fail": 0.0,
+   "stats": {
+    "speed": 1287,
+    "stamina": 539,
+    "power": 652,
+    "guts": 481,
+    "wit": 1148
+   }
+  }
+ ]
+}
