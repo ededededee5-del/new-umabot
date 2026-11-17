@@ -7,7 +7,8 @@ Writes three files (each carries its source):
   per-level columns), its unique effect (`support_card_unique_effect`) and the skills it can hint
   (`single_mode_hint_gain`, hint_gain_type 0);
 - data/sim/races.json: the career race calendar (`single_mode_program`, every program group, one row per turn, race
-  and course) with grade, course and the fans each placing pays (`single_mode_fan_count`).
+  and course, less the JBC venue variants that aren't on it: OFF_CALENDAR_RACES) with grade, course and the fans
+  each placing pays (`single_mode_fan_count`).
 
 Usage: python tools/export_sim_data.py [path-to-master.mdb]
 """
@@ -32,6 +33,10 @@ PERMISSION_YEARS = {1: (0,), 2: (1,), 3: (1, 2), 4: (2,)}  # race_permission -> 
 # 3 = Classic and Senior (Mainichi Okan on the Classic list live, 2026-11-16), 4 = Senior (Osaka Hai, Tenno Sho Spring)
 FINALE_TURN = {"URA Finale Qualifier": 74, "URA Finale Semifinal": 76, "URA Finale Finals": 78}
 GROUND = {1: "turf", 2: "dirt"}
+# JBC Classic / Sprint / Ladies' Classic at Kawasaki, Funabashi and Morioka (race ids 1111-1119): their programs are
+# in other program groups, not the career calendar, whose JBC races are Ohi's (1103-1105: Classic 2000 m, Sprint
+# 1200 m, Ladies' Classic 1800 m). GameTora race data (races.json `list_ura` empty for these), checked 2026-11-17.
+OFF_CALENDAR_RACES = frozenset(range(1111, 1120))
 
 
 def _text(con: sqlite3.Connection, category: int, index: int) -> str:
@@ -108,7 +113,7 @@ def support_cards(con: sqlite3.Connection) -> list[dict[str, object]]:
 def races(con: sqlite3.Connection) -> list[dict[str, object]]:
     q = (
         "SELECT p.race_permission, p.month, p.half, p.need_fan_count, p.fan_set_id, r.grade, t.text, s.distance, "
-        "s.ground FROM single_mode_program p JOIN race_instance i ON i.id = p.race_instance_id "
+        "s.ground, r.id FROM single_mode_program p JOIN race_instance i ON i.id = p.race_instance_id "
         "JOIN race r ON r.id = i.race_id JOIN race_course_set s ON s.id = r.course_set "
         'JOIN text_data t ON t.category = ? AND t."index" = r.id'
     )
@@ -119,7 +124,9 @@ def races(con: sqlite3.Connection) -> list[dict[str, object]]:
         fans.setdefault(fan_set, []).append(count)
     seen: set[tuple[object, ...]] = set()
     out: list[dict[str, object]] = []
-    for perm, month, half, need, fan_set, grade, name, distance, ground in con.execute(q, (RACE_NAME,)):
+    for perm, month, half, need, fan_set, grade, name, distance, ground, race_id in con.execute(q, (RACE_NAME,)):
+        if race_id in OFF_CALENDAR_RACES:
+            continue
         if perm == 5:
             turns: tuple[int, ...] = (FINALE_TURN[name],) if name in FINALE_TURN else ()
         else:
