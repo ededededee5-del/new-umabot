@@ -274,9 +274,14 @@ def read_skill_list(
     )
 
 
+# OCR look-alikes folded before names are compared (live 2026-11-17: "G00 1st. F∞;" read GOO on the Learn confirm)
+_LOOKALIKE = str.maketrans({"o": "0", "i": "1", "l": "1"})
+
+
 def same_skill(read: str, name: str) -> bool:
-    """A name as the confirm shows it is this catalogue name (the ○ / ◎ / × marks aside)."""
-    return norm(read) == norm(name) or (bool(norm(read)) and _ratio(norm(read), norm(name)) >= 0.9)
+    """A name as the confirm shows it is this catalogue name (the ○ / ◎ / × marks aside; O/0 and I/l/1 alike)."""
+    a, b = norm(read).translate(_LOOKALIKE), norm(name).translate(_LOOKALIKE)
+    return a == b or (bool(a) and _ratio(a, b) >= 0.9)
 
 
 def _ratio(a: str, b: str) -> float:

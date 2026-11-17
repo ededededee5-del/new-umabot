@@ -296,3 +296,14 @@ def test_a_lone_one_counts_only_when_it_is_expected(ocr: Ocr) -> None:
     assert read_skill_list(frame, ocr, LIB, expect_points=1).points == 1
     with pytest.raises(Unsure, match="skill points"):
         read_skill_list(frame, ocr, LIB)  # no expectation: a lone thin blob alone is not a number
+
+
+def test_the_letter_o_and_the_digit_zero_are_the_same_on_the_confirm() -> None:
+    # live 2026-11-17, Maruzensky's unique "G00 1st. F∞;": the list read G00, the Learn confirm GOO; on a name this
+    # short the two misread letters dropped the ratio to 0.71 and a correct Learn was cancelled
+    from umabot.perception.readers.skills import same_skill
+
+    assert same_skill("GOO 1st. F∞;", "G00 1st. F∞;")
+    assert same_skill("G00 Ist. F∞;", "G00 1st. F∞;")
+    assert not same_skill("Focus", "Moxie")
+    assert not same_skill("Restless", "Moxie")
