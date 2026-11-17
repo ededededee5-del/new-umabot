@@ -617,21 +617,32 @@ def loop_cmd(
     log = _run_log(run, "loop.jsonl", echo_prefix="")
     notifier = build_notifiers(cfg.notify, run.dir, log=log)
 
-    from umabot.supervisor.career_loop import Rotation, in_progress_trainee
+    from umabot.supervisor.career_loop import Rotation, in_progress_trainee, last_trainee, resume_card
     from umabot.telemetry.rundb import RunDb
 
-    rotation = Rotation(trainee)
-    played: list[str | None] = [None]  # the last trainee this loop played
+    def from_db(read: Callable[[RunDb], str | None]) -> str | None:
+        db = RunDb(_run_db(cfg))
+        try:
+            return read(db)
+        finally:
+            db.close()
 
-    def card_for(new: bool) -> str:
+    rotation = Rotation(trainee)
+    played: list[str | None] = [from_db(last_trainee)]  # the last trainee played, this loop or before it
+
+    def card_for(new: bool) -> str | None:
         """A resume plays the career in progress's trainee; a new career the next in the rotation."""
-        current = None if new else in_progress_trainee(RunDb(_run_db(cfg)))
-        card = current or rotation.next(played[0])
-        played[0] = card
+        card = rotation.next(played[0]) if new else resume_card(rotation, from_db(in_progress_trainee))
+        if card is not None:
+            played[0] = card
         return card
 
     def one(new: bool) -> RunResult:
         card = card_for(new)
+        if card is None:
+            text = "loop: a career is in progress but the run DB doesn't say whose; several cards rotate: not guessing"
+            log(text)
+            return RunResult(3, text)
         log(f"loop: {'a new career' if new else 'resuming'} with {card}")
         argv = [sys.executable, "-m", "umabot.cli", "run", "--live", "--trainee", card, "--config", str(config)]
         argv.append("--new-career" if new else "--resume")

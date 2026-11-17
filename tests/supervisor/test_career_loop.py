@@ -115,3 +115,28 @@ def test_a_resume_plays_the_trainee_of_the_career_in_progress(tmp_path) -> None:
     assert in_progress_trainee(db) == "[Rosy Dreams] Rice Shower"
     db.end_career(cid)
     assert in_progress_trainee(db) is None  # finished: nothing to resume
+
+
+def test_the_last_trainee_played_comes_from_the_run_db(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    # cloud review 2026-11-17: a loop restarted without --resume began the rotation at its first card again
+    from umabot.policy.memory import MemoryStore
+    from umabot.supervisor.career_loop import last_trainee
+    from umabot.telemetry.rundb import RunDb
+
+    db = RunDb(tmp_path / "umabot.sqlite")
+    assert last_trainee(db) is None
+    a = db.open_career()
+    MemoryStore(db, a).open("[Rosy Dreams] Rice Shower", "grand_concert")
+    db.end_career(a)
+    b = db.open_career()
+    MemoryStore(db, b).open("[Peak Blue] Daiwa Scarlet", "grand_concert")
+    db.end_career(b)
+    assert last_trainee(db) == "[Peak Blue] Daiwa Scarlet"
+
+
+def test_a_resume_with_an_unknown_trainee_picks_none_when_the_rotation_has_several() -> None:
+    from umabot.supervisor.career_loop import Rotation, resume_card
+
+    assert resume_card(Rotation(["A", "B"]), None) is None  # unknown: the loop stops rather than guess
+    assert resume_card(Rotation(["A"]), None) == "A"  # one card: it's that one
+    assert resume_card(Rotation(["A", "B"]), "B") == "B"

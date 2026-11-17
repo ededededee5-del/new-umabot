@@ -154,3 +154,28 @@ def in_progress_trainee(db: RunDb) -> str | None:
     except ValueError:
         return None
     return str(trainee) if trainee else None
+
+
+def last_trainee(db: RunDb) -> str | None:
+    """The trainee of the most recently started career in the run DB with a memory (finished or not), or None: where
+    a rotation picks up after a loop restart (cloud review 2026-11-17)."""
+    rows = db._db.execute("SELECT career_id FROM careers ORDER BY started DESC, rowid DESC LIMIT 20").fetchall()
+    for (cid,) in rows:
+        raw = db.load_memory(str(cid))
+        if raw is None:
+            continue
+        try:
+            trainee = json.loads(raw).get("trainee")
+        except ValueError:
+            continue
+        if trainee:
+            return str(trainee)
+    return None
+
+
+def resume_card(rotation: Rotation, in_progress: str | None) -> str | None:
+    """The card a resume plays: the career in progress's trainee; with that unknown, the rotation's only card, or None
+    (a rotation of several must not guess which one the game has in progress)."""
+    if in_progress is not None:
+        return in_progress
+    return rotation.trainees[0] if len(rotation.trainees) == 1 else None
