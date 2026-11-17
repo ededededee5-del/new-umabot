@@ -13,6 +13,8 @@ grades' order and the trainee's aptitudes from the trainee plan.
 
 from __future__ import annotations
 
+import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -21,8 +23,8 @@ from rapidfuzz import fuzz
 from umabot.core.state import Goal, Grade, RaceListRead, RaceRow, TurnState
 from umabot.perception.readers.goal import fans_to_go, goal_label
 from umabot.policy.memory import CareerMemory
-from umabot.policy.planner.entry import entry_due
-from umabot.policy.scenarios.base import RaceWeights
+from umabot.policy.planner.entry import ENTRY_MARGIN, ENTRY_RACE_FANS, entry_due
+from umabot.policy.scenarios.base import RaceWeights, ScenarioPolicy
 from umabot.policy.trainees.plan import TraineePlan
 
 FAN_RULE = "GC-RACE-02"
@@ -51,10 +53,50 @@ class FanPick:
     rule: str
 
 
+MILESTONE_LOOKAHEAD = 12  # turns before a unique-level fan check when its fans are looked at (KbConfig default)
+
+
+def milestone_targets(scenario: ScenarioPolicy, plan: TraineePlan) -> tuple[tuple[int, int], ...]:
+    """KB U5: the unique-skill fan checks as (turn, fans) for this trainee (dirt trainees have lower bars), or ()
+    when the switch is off or the scenario has none."""
+    if not scenario.kb().fan_milestones.enabled:
+        return ()
+    facts = getattr(scenario, "facts", None)
+    dirt = plan.surface.lower() == "dirt"
+    return tuple((m.turn, m.fans_dirt if dirt else m.fans) for m in getattr(facts, "fan_milestones", ()))
+
+
+def goal_planner(plan: TraineePlan, scenario: ScenarioPolicy) -> GoalPlanner:
+    """The planner with the scenario's race weights and, when KB U5 is on, its unique-level fan checks."""
+    return GoalPlanner(plan, scenario.races, milestone_targets(scenario, plan), scenario.kb().fan_milestones.lookahead)
+
+
 class GoalPlanner:
-    def __init__(self, plan: TraineePlan, weights: RaceWeights) -> None:
+    def __init__(
+        self,
+        plan: TraineePlan,
+        weights: RaceWeights,
+        milestones: Sequence[tuple[int, int]] = (),
+        lookahead: int = MILESTONE_LOOKAHEAD,
+    ) -> None:
         self.plan = plan
         self.weights = weights
+        self.milestones = tuple(milestones)  # KB U5: (turn, fans) unique-level checks; () = off
+        self.lookahead = lookahead
+
+    def milestone_short(self, turn: int, fans: int) -> int:
+        """KB U5: fans to race for now for the next unique-level check, paced like entry fans (planner/entry.py): only
+        within `lookahead` turns of it and once the free turns left are no more than the races needed plus
+        ENTRY_MARGIN. 0 when it's met, behind, far off or not yet pressing."""
+        for check, need in self.milestones:
+            if check < turn or fans >= need:
+                continue
+            left = check - turn
+            short = need - fans
+            if left <= self.lookahead and left <= math.ceil(short / ENTRY_RACE_FANS) + ENTRY_MARGIN:
+                return short
+            return 0  # the nearest unmet check decides; a later one waits for it
+        return 0
 
     def name_matches(self, goal: Goal, read: RaceListRead) -> bool:
         """The selected race is the goal's. The goal line's name is compared with the banner title when it was read
@@ -105,6 +147,8 @@ class GoalPlanner:
             return False
         if self.entry_short(state.turn, memory.fans or 0) > 0:
             return True  # a goal race ahead needs more fans than the race list last showed (planner/entry.py)
+        if self.milestone_short(state.turn, memory.fans or 0) > 0:
+            return True  # KB U5: a unique-level fan check is near and short
         if state.goal_turns_left is None:
             return False
         if goal.kind == "race":
@@ -124,15 +168,19 @@ class GoalPlanner:
         pick = self.fan_choice(goal, read, to_go)
         return None if pick is None else pick.row
 
-    def fan_choice(self, goal: Goal, read: RaceListRead, to_go: int | None = None) -> FanPick | None:
+    def fan_choice(
+        self, goal: Goal, read: RaceListRead, to_go: int | None = None, milestone: int = 0
+    ) -> FanPick | None:
         """None when the fans are there (a fan goal's count reached; a race goal: `to_go`, its entry criteria's "N fans
         to go", not above 0). Otherwise the biggest race the trainee is fit for (surface and distance aptitude at least
-        `min_aptitude`: highest grade, then most fans), or, with none fit, the one paying most."""
-        if goal.kind == "race":
-            if not to_go or to_go <= 0:
+        `min_aptitude`: highest grade, then most fans), or, with none fit, the one paying most. `milestone` (KB U5):
+        fans still short for a unique-level check; above 0 it races even when the goal itself needs none."""
+        if milestone <= 0:
+            if goal.kind == "race":
+                if not to_go or to_go <= 0:
+                    return None
+            elif goal.fans is None or read.fans >= goal.fans:
                 return None
-        elif goal.fans is None or read.fans >= goal.fans:
-            return None
         fit = [(i, r) for i, r in enumerate(read.rows, start=1) if self._fit(r)]
         if fit:
             i, row = max(fit, key=lambda ir: (GRADE_RANK[ir[1].grade], ir[1].fans_reward))

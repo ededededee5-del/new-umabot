@@ -50,8 +50,9 @@ class TurnDecider:
         """Gates that need no training scan (an active Infirmary, a bad mood)."""
         return self.scenario.gates(state, st, memory)
 
-    def train_terms(self, state: TurnState, read: FacilityRead) -> dict[str, float]:
-        """The value terms of training this facility, in rating points."""
+    def train_terms(self, state: TurnState, read: FacilityRead, akikawa: int | None = None) -> dict[str, float]:
+        """The value terms of training this facility, in rating points. `akikawa`: Director Akikawa's bond when she is
+        on this facility and her bond is known (KB U5), else None."""
         w = self.weights
         ob = w.old_bot if w.old_bot.enabled else None
         terms: dict[str, float] = {}
@@ -82,6 +83,9 @@ class TurnDecider:
             last = max(self.scenario.concert_turns(), default=0)
             terms["tokens"] = token_value(read.performance_gain, state.performance, state.turn, last, tokens)
         terms["fail"] = -w.fail_cost * read.failure
+        fm = self.scenario.kb().fan_milestones
+        if akikawa is not None and fm.akikawa_weight and state.turn < fm.akikawa_until and akikawa < fm.akikawa_green:
+            terms["akikawa"] = fm.akikawa_weight * (fm.akikawa_green - akikawa)  # KB U5: the April unique-level check
         if ob is not None:
             if read.failure and state.energy < ob.low_energy_below:
                 terms["fail"] *= ob.low_energy_failure_mult
@@ -120,8 +124,14 @@ class TurnDecider:
         return floor is not None and state.stats[stat] < floor
 
     def decide(
-        self, state: TurnState, st: ScenarioState, memory: CareerMemory, reads: Mapping[str, FacilityRead]
+        self,
+        state: TurnState,
+        st: ScenarioState,
+        memory: CareerMemory,
+        reads: Mapping[str, FacilityRead],
+        akikawa: Mapping[str, int] | None = None,
     ) -> TurnDecision:
+        """`akikawa`: facility -> Director Akikawa's bond, for the facility she's on (KB U5); None when unknown."""
         scored: list[Candidate] = []
         removed: list[Removed] = []
         for f in FACILITIES:
@@ -135,7 +145,7 @@ class TurnDecider:
             if gone is not None:
                 removed.append(gone)
                 continue
-            terms = self.train_terms(state, read)
+            terms = self.train_terms(state, read, (akikawa or {}).get(f))
             scored.append(c.model_copy(update={"value": sum(terms.values()), "terms": terms}))
         if not scored:
             trigger = removed[0].rule if removed else NO_CANDIDATE_RULE

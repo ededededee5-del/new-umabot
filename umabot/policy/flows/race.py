@@ -41,7 +41,7 @@ from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.goal import fans_to_go, goal_label
 from umabot.perception.readers.race_list import rows_label
 from umabot.policy.flows.base import FlowContext, first_present, pause
-from umabot.policy.planner.races import FAN_RULE, GoalPlanner
+from umabot.policy.planner.races import FAN_RULE, GoalPlanner, goal_planner
 from umabot.policy.planner.retry import retry_choice
 from umabot.supervisor.bot import Cancel, Confirm, Do, Hold, Step
 from umabot.telemetry.anomaly import save_anomaly
@@ -136,7 +136,7 @@ class RaceFlow:
         goal = fx.store.memory.goal
         if goal is None:
             pause(fx, obs, "the race list is open but no goal is known (the turn screen's goal line was never read)")
-        planner = GoalPlanner(fx.plan, fx.scenario.races)
+        planner = goal_planner(fx.plan, fx.scenario)
         # Opened for fans (scratch.fan_checked): a race goal's entry fans, its criteria line ("N fans to go") or the
         # next goal race's entry requirement (planner/entry.py) against the fans this list shows
         if scratch.fan_checked:
@@ -214,10 +214,12 @@ class RaceFlow:
     ) -> Step:
         if fx.store.memory.fans != read.fans:
             fx.store.update(fans=read.fans)
-        pick = planner.fan_choice(goal, read, to_go)
+        milestone = planner.milestone_short(fx.ctx.turn or 0, read.fans)  # KB U5 (0 when off)
+        pick = planner.fan_choice(goal, read, to_go, milestone)
         inputs: dict[str, object] = {
             "goal": goal_label(goal),
             "fans": read.fans,
+            "milestone_short": milestone,
             "needed": goal.fans if goal.kind == "fans" else f"{to_go} to go (entry criteria)",
             "rows": rows_label(read.rows),
             "turns_left": fx.scratch.state.goal_turns_left if fx.scratch.state is not None else None,

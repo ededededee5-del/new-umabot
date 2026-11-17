@@ -64,6 +64,22 @@ class BondConfig(BaseModel):
     multi_bond_value: float = 0.0  # old score points (x points_to_rating in the decider), searched
 
 
+class FanMilestonesConfig(BaseModel):
+    """U5 (KB-A 2.3): race for the unique-skill fan checks (60k by Senior early Feb, 70k by early Apr, 120k at the
+    year end; the scenario's facts give turns and fans), paced like the goal races' entry fans (planner/entry.py)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = False
+    lookahead: int = 12  # turns before a check when its fans are looked at (planner/entry.py ENTRY_LOOKAHEAD)
+    # The April check also needs Director Akikawa's bond green (KB-A 2.3): rating points per bond point she is short,
+    # on a facility she's on, before `akikawa_until`. Her bond comes from the packets (partner id 102, UmaLauncher
+    # helper_table.py) live and from the simulator; unknown means no term (it is independent of `enabled`).
+    akikawa_weight: float = 0.0
+    akikawa_green: int = 60  # sim/career.py AKIKAWA_GREEN
+    akikawa_until: int = 55  # the April check's turn (playbook fan_milestones)
+
+
 class KbConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -75,3 +91,4 @@ class KbConfig(BaseModel):
     songs: SongsConfig = SongsConfig()  # U2
     energy_lessons: EnergyLessonsConfig = EnergyLessonsConfig()  # U4
     bond: BondConfig = BondConfig()  # U6
+    fan_milestones: FanMilestonesConfig = FanMilestonesConfig()  # U5

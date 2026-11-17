@@ -383,9 +383,28 @@ def test_sim_turn_buys_energy_lesson_instead_of_resting() -> None:
         )
     )
     seen = 0
-    for seed in range(1, 9):
+    for seed in range(1, 41):  # rests are rare (about 2 a career), more so since KB U3
         _, player = play_career(KITASAN, seed=seed, scenario=on)
         detours = [t for t in player.trace if t[1] == "energy_lesson"]
         assert all(turn >= 25 for turn, *_ in detours)
         seen += len(detours)
     assert seen > 0
+
+
+def test_akikawa_bonds_name_the_facilities_the_director_is_on(tr, deck):
+    # KB U5: the decider's Akikawa term reads her bond on the facilities she's on (live: the packets, partner 102)
+    car = Career(tr, CareerConfig(deck=list(deck)), seed=3)
+    player = PolicyPlayer()
+    seen = 0
+    for _ in range(30):
+        car.begin_turn()
+        got = player.akikawa_bonds(car)
+        seen += len(got)
+        want = {
+            s: car.noncard_bond["director"]
+            for s, p in car.options().items()
+            if any(w == "director" for w, _ in p.supports)
+        }
+        assert got == want
+        car.step("train:speed", choose_event=lambda c, ev: 0)
+    assert seen > 0  # she does show up

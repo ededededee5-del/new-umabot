@@ -16,7 +16,7 @@ from umabot.perception.readers.goal import goal_label
 from umabot.policy.flows.base import FlowContext, pause
 from umabot.policy.flows.lessons import LESSONS_RULE, lessons_due
 from umabot.policy.flows.skills import open_from_turn, skills_due
-from umabot.policy.planner.races import FAN_RULE, GoalPlanner
+from umabot.policy.planner.races import FAN_RULE, goal_planner
 from umabot.policy.scenarios.base import ScenarioState
 from umabot.policy.types import Candidate, TurnDecision
 from umabot.supervisor.bot import Cancel, Confirm, Do, Go, Step
@@ -78,7 +78,7 @@ class TurnFlow:
             return open_from_turn(state, why, obs, fx)  # M4.3: SkillsFlow backs out to here when it is done
         # Races locked (before the debut, live 2026-11-16 turn 11): no race list to look at
         if decision is None and not fx.scratch.fan_checked and not fx.readers.has(obs.frame, LOCK_RACES):
-            planner = GoalPlanner(fx.plan, fx.scenario.races)
+            planner = goal_planner(fx.plan, fx.scenario)
             if planner.needs_fan_check(goal, state, fx.store.memory):
                 fx.scratch.fan_checked = True  # once a turn: the list is looked at, then the turn goes on as usual
                 check = {**inputs, "goal": goal_label(goal), "turns_left": state.goal_turns_left}

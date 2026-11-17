@@ -217,3 +217,34 @@ bond term doesn't already give. The code stays, with `kb.bond.enabled: false`.
 `hard_failure_cap` stays 20 (spec). Recreating at Normal mood costs turns the simulated policy doesn't get back.
 Allowing 10% failure is neutral. The stricter control (5%) leans positive but doesn't clear 2 SE. It's left for a
 later tuning pass, not shipped.
+
+## §U5 Unique-level fan milestones and Akikawa's bond (Task 13): REJECTED, switches off
+
+**Fan part** (`kb.fan_milestones.enabled`): the race planner races for the unique-level fan checks (playbook
+`fan_milestones`: turn 51 60k, 55 70k, 71 120k; dirt 40k/60k/80k). It's paced like the entry fans (within
+`lookahead` turns of a check, once the free turns left are no more than the races needed plus 2).
+
+| Variant | Kitasan | El Condor Pasa | Maruzensky | Pooled (tune) | Completion |
+|---|---|---|---|---|---|
+| lookahead 12 | −1,623 ± 139 | −1,124 ± 130 | −378 ± 89 | −1,041 ± 70 | −6 / −7 / −2% |
+| lookahead 20 | −320 ± 125 | −1,465 ± 152 | −372 ± 89 | −719 ± 72 | −2 / −12 / −1% |
+
+Racing for fans costs training, and then goal races. Fans aren't the constraint anyway. In 80 simulated careers
+(Kitasan and Maruzensky, seeds 1–40), the April check had enough fans 94% of the time. El Condor Pasa's unique
+score sits at 240 in every career either way.
+
+**Akikawa part** (`kb.fan_milestones.akikawa_weight`): in those same 80 careers, Director Akikawa's bond was green at
+the April check only 28% of the time. That's the real constraint, worth about 0.7 × 170 ≈ +117 rating a career if it
+were free. The decider adds `weight × (60 − bond)` on the facility she's on, before turn 55 (sim: her bond from the
+career; live: partner 102 in the packets).
+
+| akikawa_weight | 0.3 | 1 | 3 | 6 | 12 |
+|---|---|---|---|---|---|
+| Pooled (tune) | +3 ± 38 | −97 ± 59 | −281 ± 65 | −502 ± 79 | −575 ± 73 |
+
+Pulling training toward her facility costs more stats than the April level gives back. Rejected at every weight.
+
+So the live packet plumbing for her bond (partner 102) was not built. The planner code and the simulator's
+`akikawa_bonds` stay, with both switches off and the weight at 0.
+
+The 120k check's turn (C-05: playbook turn 71, KB-A "Senior year-end") was not settled. It doesn't matter with U5 off.

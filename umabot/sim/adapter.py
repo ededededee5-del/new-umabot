@@ -52,7 +52,7 @@ from umabot.policy.flows.lessons import MAX_LEARNS_PER_TURN, lessons_due
 from umabot.policy.flows.skills import SKILL_RESERVE, skills_due
 from umabot.policy.memory import CareerMemory
 from umabot.policy.planner.lessons import LessonContext, energy_pick, lesson_pick
-from umabot.policy.planner.races import GoalPlanner
+from umabot.policy.planner.races import GoalPlanner, goal_planner
 from umabot.policy.planner.turn import TurnDecider
 from umabot.policy.scenarios.grand_concert import GrandConcert
 from umabot.policy.skills.pick import Offer, plan_skills
@@ -163,6 +163,11 @@ class PolicyPlayer:
             )
         return out
 
+    def akikawa_bonds(self, car: C.Career) -> dict[str, int]:
+        """KB U5: facility -> Director Akikawa's bond, for each facility she's on this turn (live: the packets)."""
+        bond = car.noncard_bond["director"]
+        return {s: bond for s, p in car.options().items() if any(w == "director" for w, _ in p.supports)}
+
     def race_list(self, car: C.Career, races: list[Race]) -> RaceListRead:
         rows = tuple(
             RaceRow(
@@ -257,7 +262,7 @@ class PolicyPlayer:
         decision = self.scenario.gates(state, st, memory)
         if decision is None:
             decider = TurnDecider(self.scenario, rating_tables(), car.plan, self.scenario.scorer)
-            decision = decider.decide(state, st, memory, self.facility_reads(car))
+            decision = decider.decide(state, st, memory, self.facility_reads(car), self.akikawa_bonds(car))
         return decision
 
     # ------------------------------------------------------------ one career
@@ -267,7 +272,7 @@ class PolicyPlayer:
 
     def finish(self, car: C.Career, memory: CareerMemory, first_action: str | None = None) -> dict[str, object]:
         """Play `car` to its end from where it is (after `first_action` on the turn already begun, if given)."""
-        planner = GoalPlanner(car.plan, self.scenario.races)
+        planner = goal_planner(car.plan, self.scenario)
         mem = [memory]
 
         def concert(c: C.Career) -> None:  # ConcertFlow: Lessons once, then the concert
@@ -330,7 +335,7 @@ class PolicyPlayer:
                     if goal.kind == "race"
                     else None
                 )
-                pick = planner.fan_choice(goal, read, to_go)
+                pick = planner.fan_choice(goal, read, to_go, planner.milestone_short(car.turn, read.fans))
                 if pick is None:
                     if goal.kind == "fans":
                         memory = memory.model_copy(update={"goal_met": goal_label(goal)})
