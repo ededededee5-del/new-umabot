@@ -8,6 +8,7 @@ from umabot.policy.planner.lessons import (
     ENERGY_LESSON_HOLD,
     GC_SONG_PRIORITY,
     LessonContext,
+    energy_pick,
     hold_energy_technique,
     lesson_pick,
     period_counts,
@@ -189,3 +190,25 @@ def test_period_counters_reset_after_a_concert() -> None:
     assert period_counts(None, 3, 5, 24) == (0, 0)
     saved = CareerMemory(career_id="c", trainee="t", scenario="grand_concert", period_concert=24, period_songs=3)
     assert period_counts(saved.period_concert, saved.period_songs, saved.period_techniques, 36) == (0, 0)
+
+
+# --- knowledge-base plan Task 8 (U4): an energy lesson instead of a Rest ------------------------------------------
+
+
+def test_energy_pick_takes_the_biggest_learnable_energy_technique() -> None:
+    cards = (
+        card(1, "Rest Basics", "Energy +20", kind="energy"),
+        card(2, "Rest Advanced", "Energy +40", kind="energy", learnable=False),
+        card(3, "Rest Intermediate", "Energy +30", kind="energy"),
+    )
+    ctx = LessonContext(points=POINTS, energy=30, turn=30, concert_turns=CONCERTS)
+    got = energy_pick(cards, ctx)
+    assert got is not None and got.index == 3
+    assert energy_pick((card(1, "Dance Step Basics", "Speed +5"),), ctx) is None
+
+
+def test_before_scan_holds_energy_technique_when_enabled() -> None:
+    energy = card(1, "Rest Basics", "Energy +20", kind="energy")
+    held = LessonContext(points=POINTS, energy=30, turn=30, concert_turns=CONCERTS, hold_energy=True)
+    assert lesson_pick((energy,), held) is None
+    assert lesson_pick((energy,), LessonContext(points=POINTS, energy=30, turn=30, concert_turns=CONCERTS)) == energy

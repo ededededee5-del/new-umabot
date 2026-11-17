@@ -51,7 +51,7 @@ from umabot.policy.flows.base import FlowContext
 from umabot.policy.flows.lessons import MAX_LEARNS_PER_TURN, lessons_due
 from umabot.policy.flows.skills import SKILL_RESERVE, skills_due
 from umabot.policy.memory import CareerMemory
-from umabot.policy.planner.lessons import LessonContext, lesson_pick
+from umabot.policy.planner.lessons import LessonContext, energy_pick, lesson_pick
 from umabot.policy.planner.races import GoalPlanner
 from umabot.policy.planner.turn import TurnDecider
 from umabot.policy.scenarios.grand_concert import GrandConcert
@@ -223,6 +223,7 @@ class PolicyPlayer:
                 songs_total=len(car.gc.learned),
                 cfg=kb.songs,
                 tokens=kb.tokens,
+                hold_energy=kb.energy_lessons.enabled and car.turn >= kb.energy_lessons.from_turn,
             )
             card = lesson_pick(cards, ctx)
             if card is None:
@@ -339,6 +340,19 @@ class PolicyPlayer:
                     car.step("race", races[pick.index - 1], choose_event=self.choose_event)
                     return memory
         decision = self.decide(car, state, memory)
+        el = self.scenario.kb().energy_lessons
+        if el.enabled and car.turn >= el.from_turn and st.lessons_open and decision.chosen.kind in REST_KINDS:
+            # KB U4: an energy lesson replaces the Rest, then the turn is decided again (once)
+            concerts = self.scenario.concert_turns()
+            ctx = LessonContext(points=dict(car.gc.wallet), energy=state.energy, turn=car.turn, concert_turns=concerts)
+            card = energy_pick(car.gc.cards(), ctx)
+            if card is not None:
+                car.gc.buy(card.index - 1)
+                self.stats.lessons += 1
+                self._log(car.turn, "energy_lesson", f"lesson:{card.name}", (ENERGY_LESSON_RULE,), "planner")
+                state = self.turn_state(car)
+                memory = memory.model_copy(update={"last_state": state})
+                decision = self.decide(car, state, memory)
         chosen = decision.chosen
         self._log(car.turn, "turn", chosen.key, decision.rules, decision.layer)
         action = _action(chosen.kind, chosen.facility)
@@ -346,6 +360,10 @@ class PolicyPlayer:
             memory = memory.model_copy(update={"infirmary_turn": car.turn})
         car.step(action, choose_event=self.choose_event)
         return memory
+
+
+REST_KINDS = ("rest", "rest_recreation")
+ENERGY_LESSON_RULE = "KB-U4"  # an energy lesson replaces a Rest (umabot/policy/scenarios/kb.py EnergyLessonsConfig)
 
 
 def _action(kind: str, facility: str | None) -> str:

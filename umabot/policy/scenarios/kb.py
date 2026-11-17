@@ -43,6 +43,16 @@ class SongsConfig(BaseModel):
     hint_rating: float = 15.0  # per hint level (events.hint_value)
 
 
+class EnergyLessonsConfig(BaseModel):
+    """U4 (KB-B Part C, F.1): from Year 2 an energy lesson replaces a Rest. Energy techniques are held out of the
+    before-scan purchase so one is left for it."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = False
+    from_turn: int = 25  # Year 2 (KB-B Part C: "use them from Year 2")
+
+
 class KbConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -52,3 +62,4 @@ class KbConfig(BaseModel):
     skill_filter: SkillFilter = "strict"
     tokens: TokensConfig = TokensConfig()  # U1
     songs: SongsConfig = SongsConfig()  # U2
+    energy_lessons: EnergyLessonsConfig = EnergyLessonsConfig()  # U4

@@ -369,3 +369,23 @@ def test_sim_cli_summary_and_compare():
     r = CliRunner().invoke(app, ["sim", "--trainee", "Gilded Shrine", "--careers", "2", "--compare-no-skills"])
     assert r.exit_code == 0, r.output
     assert "A Gilded Shrine" in r.output and "B - A on 2 shared seeds" in r.output
+
+
+def test_sim_turn_buys_energy_lesson_instead_of_resting() -> None:
+    # KB U4: with kb.energy_lessons on, a Rest from Year 2 becomes an energy lesson plus a new decision
+    from umabot.policy.scenarios.grand_concert.config import GCConfig
+    from umabot.policy.scenarios.kb import EnergyLessonsConfig
+
+    cfg = GCConfig.load()
+    on = GrandConcert(
+        cfg=cfg.model_copy(
+            update={"kb": cfg.kb.model_copy(update={"energy_lessons": EnergyLessonsConfig(enabled=True)})}
+        )
+    )
+    seen = 0
+    for seed in range(1, 9):
+        _, player = play_career(KITASAN, seed=seed, scenario=on)
+        detours = [t for t in player.trace if t[1] == "energy_lesson"]
+        assert all(turn >= 25 for turn, *_ in detours)
+        seen += len(detours)
+    assert seen > 0

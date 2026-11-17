@@ -131,3 +131,27 @@ The live flow and the sim count songs and techniques per concert period (memory 
 
 The code stays, with `kb.songs.enabled: false`. The live flow keeps the period counts in memory, so a later planner
 or a live check can use them.
+
+## §U4 Energy lesson instead of a Rest (Task 8): REJECTED, switch off
+
+With `kb.energy_lessons` on, the simulator holds energy techniques out of the before-scan purchase. From `from_turn`
+on, it replaces a Rest decision with the biggest learnable energy technique, then decides the turn again (once).
+
+| from_turn | Kitasan | El Condor Pasa | Maruzensky | Pooled (tune) | Verdict |
+|---|---|---|---|---|---|
+| 25 (Year 2, KB-B Part C) | −77 ± 44 | +32 ± 44 | +16 ± 42 | −10 ± 25 | REJECT |
+| 13 | −90 ± 46 | +65 ± 48 | +4 ± 52 | −7 ± 28 | REJECT |
+| 37 | −61 ± 33 | −1 ± 37 | −18 ± 32 | −27 ± 20 | REJECT |
+
+**Reading.** The simulated policy rests about 2 times a career (§0: rest 2.2 per career for Maruzensky), so there
+is little to replace. Holding energy techniques back costs the technique count that unlocks songs. The Static Nexus
+advice ("rest only 5–6 times") is already what the bot does.
+
+The live navigation for the detour (a second Lessons visit) was not built. The switch is off, and the plan built it
+only for a kept upgrade. The simulator side and `energy_pick` stay, with `kb.energy_lessons.enabled: false`.
+
+## §live-1 Mid-plan live career (Task 9): not run
+
+Its purpose was to check the token, song and energy-lesson upgrades live before the weight searches build on them.
+All three were rejected in the simulator and are off, so there's nothing to check. The only kept upgrade so far, U8
+(skill shop), is checked in the final live careers (Task 14).

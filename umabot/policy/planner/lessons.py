@@ -140,6 +140,7 @@ class LessonContext:
     songs_total: int = 0  # songs learned this career
     cfg: SongsConfig | None = None  # None or disabled: the old greedy pick
     tokens: TokensConfig | None = None  # the waste guard's token price; None: no guard
+    hold_energy: bool = False  # KB U4: energy techniques wait for a Rest they can replace (energy_pick)
 
 
 def period_counts(period_concert: int | None, songs: int, techniques: int, next_concert: int | None) -> tuple[int, int]:
@@ -193,6 +194,8 @@ def _technique_allowed(card: LessonCard, ctx: LessonContext, cfg: SongsConfig) -
 def lesson_pick(cards: Sequence[LessonCard], ctx: LessonContext) -> LessonCard | None:
     """The card to learn, or None: songs first, then the best technique (with the song planner's rules when on)."""
     ok = [c for c in cards if c.learnable and not hold_energy_technique(c, ctx.energy, ctx.turn, ctx.concert_turns)]
+    if ctx.hold_energy:
+        ok = [c for c in ok if c.kind != "energy"]
     cfg = ctx.cfg if ctx.cfg is not None and ctx.cfg.enabled else None
     if cfg is not None:
         ok = [c for c in ok if (_song_allowed(c, ctx, cfg) if c.song else _technique_allowed(c, ctx, cfg))]
@@ -200,3 +203,14 @@ def lesson_pick(cards: Sequence[LessonCard], ctx: LessonContext) -> LessonCard |
     if songs:
         return min(songs, key=song_key)
     return max(ok, key=lambda c: technique_key(c, ctx.points)) if ok else None
+
+
+def _amount(effect: str) -> int:
+    m = re.search(r"\+\s*(\d+)", str(effect or ""))
+    return int(m.group(1)) if m else 0
+
+
+def energy_pick(cards: Sequence[LessonCard], ctx: LessonContext) -> LessonCard | None:
+    """KB U4: the biggest learnable energy technique (it replaces a Rest), or None."""
+    energy = [c for c in cards if c.learnable and c.kind == "energy"]
+    return max(energy, key=lambda c: (_amount(c.effect), -c.index)) if energy else None
