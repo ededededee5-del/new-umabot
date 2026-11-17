@@ -77,3 +77,27 @@ Completion was +0 throughout, and so was the stat score. The gain comes entirely
 left over at the end now buy skills that still add rating. Shipped as `kb.skill_filter: multiplier_any`.
 
 Caveat for CM careers (recorded in m9-questions.md): CM builds buy from their slot's list, not by rating.
+
+## §U1 Token value in training and events (Task 6): REJECTED, switch off
+
+Turned on, `kb.tokens` adds a `tokens` term to every training: points × price, × `scarce_mult` for Visual and the
+wallet's lowest type. Event performance lines are priced the same way (before, they scored 0).
+
+| Variant (early / late / scarce) | Seeds | Kitasan | El Condor Pasa | Maruzensky | Pooled | Verdict |
+|---|---|---|---|---|---|---|
+| 2.4 / 1.2 / 1.5 (KB-A 8.3 as given) | tune | −166 ± 109 | +39 ± 100 | −53 ± 82 | −60 ± 56 | REJECT |
+| 1.2 / 0.6 / 1.5 | tune | −37 ± 101 | +57 ± 82 | +75 ± 69 | +32 ± 49 | REJECT |
+| 3.6 / 1.8 / 1.5 | tune | −268 ± 108 | +58 ± 85 | −17 ± 93 | −76 ± 55 | REJECT |
+| 2.4 / 1.2 / 1.0 | tune | −121 ± 102 | +208 ± 75 | +82 ± 87 | +56 ± 51 | REJECT |
+| 2.4 / 1.2 / 2.0 | tune | −312 ± 120 | +21 ± 92 | −116 ± 88 | −136 ± 58 | REJECT |
+| 1.2 / 0.6 / 1.0 | tune | +2 ± 93 | +106 ± 56 | +166 ± 61 | +91 ± 41 | KEEP (tune) |
+| 0.6 / 0.3 / 1.0 | tune | +10 ± 84 | +63 ± 44 | +17 ± 46 | +30 ± 35 | REJECT |
+| **1.2 / 0.6 / 1.0** | **holdout** | **−10 ± 56** | **−39 ± 64** | **+37 ± 48** | **−4 ± 33** | **REJECT** |
+
+**Reading.** The one tune pass was a selection effect: seven variants were tried and one cleared 2 SE. On fresh
+seeds it's zero. Weighting the scarce type more hurts every time. Pricing tokens doesn't help the simulated policy.
+Most likely the rainbow and bond terms the scorer already has carry the same signal, since rainbows are where the
+tokens come from. The simulated careers already buy about 14.5–15.3 songs and earn 3.8 of 5 Great Successes, so
+tokens aren't the binding constraint. The song planner (U2) is the next test of that.
+
+The code stays, with `kb.tokens.enabled: false`. Task 7's waste guard reads the price from it.

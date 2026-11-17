@@ -170,6 +170,8 @@ class GrandConcert:
             bond_value=e.bond_value,
             low_energy_below=e.low_energy_below,
             low_energy_mult=e.low_energy_mult,
+            tokens=self.cfg.kb.tokens,
+            last_concert=max(self.concert_turns(), default=0),
         )
 
     def event_overrides(self) -> tuple[EventOverride, ...]:

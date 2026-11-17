@@ -23,7 +23,9 @@ from rapidfuzz import fuzz
 
 from umabot.core.state import Effect, EventRead, Mood, TurnState
 from umabot.policy.events.database import DbMatch, EventDatabase, norm
+from umabot.policy.scenarios.kb import TokensConfig
 from umabot.policy.value.rating import RatingTables
+from umabot.policy.value.tokens import token_value
 from umabot.telemetry.rundb import Layer
 
 OVERRIDE_MATCH = 90  # rapidfuzz ratio (0..100) of an override's title or label to what the screen shows
@@ -47,6 +49,8 @@ class EventWeights(_Frozen):
     bond_value: float = 0.0  # rating points per bond point
     low_energy_below: int = 0  # percent; below this energy an energy gain counts low_energy_mult times
     low_energy_mult: float = 1.0
+    tokens: TokensConfig = TokensConfig()  # KB U1: performance lines valued like training's tokens (off: worth 0)
+    last_concert: int = 0  # the scenario's last concert turn (token prices are 0 after it)
 
 
 class EventOverride(_Frozen):
@@ -185,4 +189,6 @@ class EventChooser:
             return w.bond_value * e.amount  # old UmaBot event_bond_weight (decide/events.py score_effects)
         if e.kind == "other" and e.key == "token":
             return w.token_value * e.amount
-        return 0.0  # performance: M4.3
+        if e.kind == "perf" and w.tokens.enabled:  # KB U1 (KB-A 8.3)
+            return token_value({e.key: e.amount}, state.performance, state.turn, w.last_concert, w.tokens)
+        return 0.0  # performance with the token value off

@@ -21,6 +21,7 @@ from umabot.policy.types import Candidate, Removed, TurnDecision
 from umabot.policy.value.goal_ready import GOAL_STATS, floor_for, goal_ready_value, weight_for
 from umabot.policy.value.old_bot import FINALE_FROM, energy_points, rank_share, stat_points, support_points
 from umabot.policy.value.rating import RatingTables
+from umabot.policy.value.tokens import token_value
 
 FACILITIES = ("speed", "stamina", "power", "guts", "wit")
 WEAK_TURN_RULE = "M4-WEAK-TURN"  # the weak-turn rule of spec 4.3 step 7 (no playbook id)
@@ -76,6 +77,10 @@ class TurnDecider:
                 terms[f"goal:{s}"] = push
         if read.gains["sp"]:
             terms["sp"] = w.sp_rating * read.gains["sp"]
+        tokens = self.scenario.kb().tokens
+        if tokens.enabled and read.performance_gain:  # KB U1 (KB-A 8.3): what the tokens buy later
+            last = max(self.scenario.concert_turns(), default=0)
+            terms["tokens"] = token_value(read.performance_gain, state.performance, state.turn, last, tokens)
         terms["fail"] = -w.fail_cost * read.failure
         if ob is not None:
             if read.failure and state.energy < ob.low_energy_below:

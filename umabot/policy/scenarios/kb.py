@@ -14,6 +14,18 @@ from pydantic import BaseModel, ConfigDict
 SkillFilter = Literal["strict", "multiplier", "multiplier_any", "multiplier_surface"]
 
 
+class TokensConfig(BaseModel):
+    """U1 (KB-A 8.3): Grand Concert performance tokens valued in training and events. A token is worth about 0.6 stat
+    early and 0.3 late; x points_to_rating 4.0 gives the rating points below. Worth nothing after the last concert."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = False
+    early_value: float = 2.4  # rating points per token at turn 1 (KB-A 8.3: 0.6 stat x 4.0)
+    late_value: float = 1.2  # rating points per token at the last concert (KB-A 8.3: 0.3 stat x 4.0)
+    scarce_mult: float = 1.5  # Visual (no card earns it) and the wallet's lowest type count this many times
+
+
 class KbConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -21,3 +33,4 @@ class KbConfig(BaseModel):
     # only (before). "multiplier": B or better for style and distance, scored at the aptitude multiplier.
     # "multiplier_any": any grade for style and distance. "multiplier_surface": that, with the surface relaxed too.
     skill_filter: SkillFilter = "strict"
+    tokens: TokensConfig = TokensConfig()  # U1
