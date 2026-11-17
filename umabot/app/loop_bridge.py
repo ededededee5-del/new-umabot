@@ -21,7 +21,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -96,12 +96,12 @@ def live_config(src: Path, out: Path) -> Path:
 class LoopBridge:
     def __init__(
         self,
-        trainee: Callable[[], str],
+        trainee: Callable[[], str | Sequence[str]],
         config: Path,
         live: Path,
         spawn: Callable[[list[str]], Proc] = _Popen,
     ) -> None:
-        self.trainee = trainee
+        self.trainee = trainee  # one card, or a rotation the career loop plays in turn
         self.config = Path(config)
         self.live = Path(live)
         self.spawn = spawn
@@ -118,11 +118,18 @@ class LoopBridge:
     def _emit(self, kind: str, text: str) -> None:
         self._events.put(Event(kind, text, time.time()))
 
+    def _cards(self) -> list[str]:
+        got = self.trainee()
+        return [got] if isinstance(got, str) else list(got)
+
     def _argv(self, live: bool) -> list[str]:
         base = [sys.executable, "-m", "umabot.cli"]
-        if live:
-            return [*base, "loop", "--trainee", self.trainee(), "--resume", "--config", str(self.live)]
-        return [*base, "run", "--trainee", self.trainee(), "--config", str(self.config)]
+        cards = self._cards()
+        if live:  # the loop takes the cards in turn for new careers; a resume plays the career's own trainee
+            picks = [a for c in cards for a in ("--trainee", c)]
+            return [*base, "loop", *picks, "--resume", "--config", str(self.live)]
+        # the shadow run watches with the first card (it decides on whatever career is on screen)
+        return [*base, "run", "--trainee", cards[0], "--config", str(self.config)]
 
     def _launch(self, live: bool) -> None:
         proc = self.spawn(self._argv(live))
@@ -151,6 +158,9 @@ class LoopBridge:
     def start(self) -> bool:
         with self._lock:
             if self.running:
+                return False
+            if not self._cards():
+                self._emit("log", "app: no trainee to play: pick a profile with a trainee or a rotation")
                 return False
             self.live_session = False  # every start is a shadow run
             self._launch(live=False)

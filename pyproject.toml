@@ -83,6 +83,7 @@ python_version = "3.12"
 files = [
     "umabot/core", "umabot/device", "umabot/perception", "umabot/navigation", "umabot/policy", "umabot/sim",
     "umabot/meta", "umabot/data", "umabot/supervisor", "umabot/telemetry", "umabot/cli", "tools/check.py",
+    "tools/deck_optimizer.py",
 ]
 
 [[tool.mypy.overrides]]

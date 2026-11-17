@@ -7,7 +7,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Callable
 
-from umabot.app import assets
+from umabot.app import assets, history as _history
 from umabot.app.profiles import get_profile
 from umabot.app.settings_store import SettingsStore
 from umabot.app.settings_toml import read_dry_run, set_dry_run
@@ -65,7 +65,8 @@ class AppApi:
     def __init__(self, store: SettingsStore, profiles_dir: Path, bridge, settings_toml: Path = ROOT / "config" / "settings.toml",
                  changelog: Path = ROOT / "CHANGELOG.md", find_window: Callable = _find_window,
                  screen_size: Callable = _screen_size, dialogs=None, version: str = "0.1.0",
-                 bot_config: Path | None = None, live_config: Path | None = None):
+                 bot_config: Path | None = None, live_config: Path | None = None,
+                 run_db: Path = ROOT / "runs" / "umabot.sqlite"):
         self._store = store
         self._profiles_dir = Path(profiles_dir)
         self._bridge = bridge
@@ -79,6 +80,7 @@ class AppApi:
         # (umabot/app/loop_bridge.py live_config); None = the first build's settings.toml flag
         self._bot_config = Path(bot_config) if bot_config is not None else None
         self._live_config = Path(live_config) if live_config is not None else None
+        self._run_db = Path(run_db)
         self.on_icon_changed: Callable[[Path], None] | None = None
         self._beep: Callable[[], None] = _beep
 
@@ -170,6 +172,25 @@ class AppApi:
             return self._safety()
         set_dry_run(self._settings_toml, not allow_live)
         return self._safety()
+
+    # --- history (read-only on the run DB) ---------------------------------
+    def history(self) -> list[dict]:
+        rows = _history.history(self._run_db)
+        if self._store.load().hide_names:
+            for r in rows:
+                r["trainee"] = "Trainee hidden" if r["trainee"] else None
+        return rows
+
+    def rating_trend(self, trainee: str | None = None) -> dict:
+        hide = self._store.load().hide_names
+        rows = _history.history(self._run_db)  # filter on the real name, then hide
+        out = _history.rating_trend(rows, trainee)
+        if hide:
+            for p in out["points"]:
+                p["trainee"] = "Trainee hidden"
+            out["summary"] = [dict(s, trainee="Trainee hidden") for s in out["summary"]]
+            out["trainees"] = []
+        return out
 
     # --- settings and files ------------------------------------------------
     def save_settings(self, changes: dict) -> dict:

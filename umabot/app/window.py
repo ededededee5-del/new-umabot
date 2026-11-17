@@ -168,11 +168,11 @@ def run_app() -> None:
     profiles = ROOT / "config" / "profiles"
     bot_cfg, live_cfg = ROOT / "config" / "umabot.yaml", ROOT / "config" / "app_live.yaml"
 
-    def trainee() -> str:
+    def trainee() -> list[str]:
         p = get_profile(profiles, store.load().active_profile)
         if p is None:
             raise RuntimeError("no active profile: pick one in the app")
-        return p.trainee_name
+        return p.cards()  # the profile's rotation, else its own trainee
 
     bridge = LoopBridge(trainee, bot_cfg, live_cfg)
     api = DesktopApi(store, profiles, bridge, bot_config=bot_cfg, live_config=live_cfg)
