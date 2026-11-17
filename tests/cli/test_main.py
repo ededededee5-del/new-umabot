@@ -705,6 +705,9 @@ def test_bot_commands_use_the_tmp_run_db(bot_session: dict[str, object], tmp_pat
 
 
 def test_resume_option_continues_the_career(bot_session: dict[str, object], tmp_path: Path) -> None:
+    # 0.4 s of real time was too little on a busy machine (live bot and sims running, 2026-11-16): the resumed run
+    # sometimes stopped before it read turn 8 and the test failed every other try
+    bot_session["stop_after"] = 2.0
     cfg = bot_cfg(tmp_path, dry_run=True)
     assert CliRunner().invoke(app, ["run", "--config", cfg]).exit_code == 5
     result = CliRunner().invoke(app, ["run", "--resume", "--config", cfg])
