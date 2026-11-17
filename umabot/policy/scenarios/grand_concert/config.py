@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import copy
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -10,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from umabot.core.state import STATS, Mood
 
 CONFIG_YAML = Path(__file__).parent / "config.yaml"
+GROUPS_YAML = Path(__file__).parent / "groups.yaml"  # per-distance-group overrides (2026-11-16)
 
 
 class _Frozen(BaseModel):
@@ -148,10 +152,31 @@ class GCConfig(_Frozen):
     events: EventsConfig
 
     @classmethod
-    def load(cls, path: Path = CONFIG_YAML) -> GCConfig:
-        return cls.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    def load(cls, path: Path = CONFIG_YAML, distance: str | None = None) -> GCConfig:
+        """config.yaml, with the distance group's overrides (groups.yaml) when `distance` is the trainee plan's."""
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        return cls.model_validate(merge(raw, group_overrides(distance)))
 
     def with_old_bot(self, enabled: bool) -> GCConfig:
         """This config with the old UmaBot's terms on or off (to compare the two)."""
         ob = self.scorer.old_bot.model_copy(update={"enabled": enabled})
         return self.model_copy(update={"scorer": self.scorer.model_copy(update={"old_bot": ob})})
+
+
+def group_overrides(distance: str | None, path: Path = GROUPS_YAML) -> dict[str, Any]:
+    """The overrides for a trainee plan's distance ("Long", "Medium", ...); {} for none or a group with none."""
+    if not distance or not path.exists():
+        return {}
+    groups = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return dict(groups.get(distance.lower()) or {})
+
+
+def merge(base: Mapping[str, Any], over: Mapping[str, Any]) -> dict[str, Any]:
+    """`over` merged into a copy of `base`, mappings key by key."""
+    out = copy.deepcopy(dict(base))
+    for k, v in over.items():
+        if isinstance(v, Mapping) and isinstance(out.get(k), Mapping):
+            out[k] = merge(out[k], v)
+        else:
+            out[k] = v
+    return out

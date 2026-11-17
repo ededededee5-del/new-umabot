@@ -175,11 +175,12 @@ def career_policy(
     """The career policy for `trainee` (M4): the scenario plugin the config names, the real readers, the graph. Every
     decision row it writes carries the hash of `config_file` plus the scenario's own config and playbook files, and
     the playbook's git commit."""
-    scenario = load_scenario(cfg.career.scenario)
+    scenario = load_scenario(cfg.career.scenario, distance=trainee.distance)
     scenario_dir = SCENARIOS_DIR / scenario.name
     stamped = [
         config_file,
         scenario_dir / "config.yaml",
+        scenario_dir / "groups.yaml",
         scenario_dir / "events.yaml",
         scenario_dir / "data" / "playbook.yaml",
     ]

@@ -24,7 +24,7 @@ from typing import Any
 import yaml
 
 from umabot.policy.scenarios.grand_concert import GrandConcert
-from umabot.policy.scenarios.grand_concert.config import CONFIG_YAML, GCConfig
+from umabot.policy.scenarios.grand_concert.config import CONFIG_YAML, GCConfig, group_overrides
 from umabot.sim.adapter import play_career
 from umabot.sim.mechanics import STATS
 
@@ -41,8 +41,10 @@ class SimConfig:
     buy_skills: bool = True
     rollouts: int = 0  # M6: rollouts per candidate (`sim.rollouts=N`); 0 = the greedy policy
 
-    def scenario(self) -> GrandConcert:
+    def scenario(self, distance: str | None = None) -> GrandConcert:
+        """config.yaml, the trainee's distance group (groups.yaml, like the live bot), then this side's overrides."""
         raw = yaml.safe_load(CONFIG_YAML.read_text(encoding="utf-8"))
+        raw = _merge(raw, group_overrides(distance))
         return GrandConcert(cfg=GCConfig.model_validate(_merge(raw, self.overrides)))
 
 
@@ -85,8 +87,11 @@ def build_config(name: str, file: Path | None = None, sets: Sequence[str] = (), 
 
 def _one(args: tuple[str, int, SimConfig, list[tuple[int | str, int]] | None]) -> dict[str, Any]:
     card, seed, cfg, deck = args
+    from umabot.sim.data import trainee
+
+    scenario = cfg.scenario(trainee(card).plan.distance)
     res, _ = play_career(
-        card, seed, deck=deck, scenario=cfg.scenario(), buy_skills=cfg.buy_skills, cfg=cfg.sim, rollouts=cfg.rollouts
+        card, seed, deck=deck, scenario=scenario, buy_skills=cfg.buy_skills, cfg=cfg.sim, rollouts=cfg.rollouts
     )
     return res
 
