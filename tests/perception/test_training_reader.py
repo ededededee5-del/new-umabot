@@ -759,3 +759,11 @@ def test_a_gold_boosted_nine_is_read(ocr: Ocr) -> None:
     r = read_facility(frame(load("live-20261116-181453-gold-9.png")), ocr, LIB)
     assert (r.facility, r.level) == ("wit", 5)
     assert r.gains == gains(speed=9, wit=23, sp=10)
+
+
+@pytest.mark.slow
+def test_a_gold_boosted_four_is_read(ocr: Ocr) -> None:
+    # live 2026-11-16 turn 69: a gold "+4" behind a chevron scored 0.893 on the orange 4s (tools/add_gain_glyph.py)
+    r = read_facility(frame(load("live-20261116-190425-gold-4.png")), ocr, LIB)
+    assert (r.facility, r.level) == ("wit", 5)
+    assert r.gains == gains(speed=4, wit=24, sp=10)

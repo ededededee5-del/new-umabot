@@ -254,3 +254,11 @@ file = "9_3.png"
 dx = -1
 dy = -5
 sources = ["4ab680b9b261"]  # dev-live: the live frame (tests/fixtures/screens/training_preview/live-20261116-181453-gold-9.png)
+
+# added by tools/add_gain_glyph.py 2026-11-16: '4' at the '+' near x 314 scored 0.893 on the existing variants (gold boosted digit).
+[[glyph]]
+char = "4"
+file = "4_2.png"
+dx = -1
+dy = -4
+sources = ["f336ae875df8"]
