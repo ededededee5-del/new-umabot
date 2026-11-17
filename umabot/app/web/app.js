@@ -39,6 +39,7 @@ function mockApi() {
     choose_icon: async () => ({ ok: false, error: "Preview mode" }), reset_icon: async () => ({ ok: true }),
     go_live: async () => ({ ok: false, message: "Preview mode" }), go_dry: async () => ({}), set_dry_run_permission: async () => ({}),
     create_shortcut: async () => ({ ok: false, error: "Preview mode" }),
+    history: async () => [], rating_trend: async () => ({ points: [], bands: { S: 14500, "S+": 15900 }, summary: [], trainees: [] }),
   };
 }
 
@@ -83,9 +84,10 @@ function applyTheme() {
 function show(tab) {
   screen = tab;
   document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
-  const target = tab === "history" || tab === "roster" ? "soon" : tab;
+  const target = tab === "roster" ? "soon" : tab;
   document.querySelectorAll(".screen").forEach((sec) => sec.classList.toggle("on", sec.id === `screen-${target}`));
   if (target === "soon") $("#soonTitle").textContent = `${SIDE[tab].title}: coming soon`;
+  if (tab === "history") loadHistory();
   renderSide();
 }
 
@@ -327,8 +329,110 @@ function wire() {
   $("#btnGoDry").addEventListener("click", async () => { await api.go_dry(); await refresh(); });
   $("#noticeBtn").addEventListener("click", async () => (state.safety.live_session ? (await api.go_dry(), refresh()) : goLive()));
   $("#confirmYes").addEventListener("click", () => { $("#confirmLive").close(); pending && pending(true); pending = null; });
+  $("#histTrainee").addEventListener("change", loadHistory);
   $("#confirmNo").addEventListener("click", () => { $("#confirmLive").close(); pending && pending(false); pending = null; });
   $("#confirmLive").addEventListener("cancel", () => { pending && pending(false); pending = null; });
+}
+
+/* ---------- history ---------- */
+const HIST_COLS = [["ended", "Date"], ["trainee", "Trainee"], ["scenario", "Scenario"], ["rank", "Rank"], ["rating", "Rating"],
+  ["stats", "Stats"], ["skills", "Skills"], ["minutes", "Min"], ["result", "Result"]];
+let histRows = [];
+let histSort = { key: "ended", dir: -1 };
+
+function histValue(r, key) { return key === "stats" ? Object.values(r.stats || {}).reduce((a, b) => a + b, 0) : r[key]; }
+
+function svgEl(name, attrs, text) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, String(v));
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function drawTrend(trend) {
+  const svg = $("#trendChart");
+  svg.textContent = "";
+  const pts = trend.points || [];
+  const W = 720, H = 260, L = 48, R = 40, T = 12, B = 24;
+  if (!pts.length) { svg.appendChild(svgEl("text", { x: W / 2, y: H / 2, "text-anchor": "middle" }, "No rated careers yet")); return; }
+  const bands = Object.entries(trend.bands || {});
+  const vals = pts.map((p) => p.rating).concat(bands.map(([, v]) => v));
+  const lo = Math.floor(Math.min(...vals) / 1000) * 1000 - 500, hi = Math.ceil(Math.max(...vals) / 1000) * 1000 + 500;
+  const x = (n) => L + (pts.length === 1 ? (W - L - R) / 2 : ((n - 1) / (pts.length - 1)) * (W - L - R));
+  const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  for (let v = Math.ceil(lo / 2000) * 2000; v <= hi; v += 2000) {
+    svg.append(svgEl("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }), svgEl("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, v));
+  }
+  for (const [name, v] of bands) {
+    svg.append(svgEl("line", { class: "band", x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: name === "S" ? "#fbbf24" : "#a78bfa" }),
+      svgEl("text", { x: W - R + 4, y: y(v) + 4 }, name));
+  }
+  svg.appendChild(svgEl("polyline", { class: "mean", points: pts.map((p) => `${x(p.n)},${y(p.mean)}`).join(" ") }));
+  for (const p of pts) {
+    const c = svgEl("circle", { class: "dot" + (p.rating >= (trend.bands.S || Infinity) ? " s" : ""), cx: x(p.n), cy: y(p.rating), r: 4 });
+    c.appendChild(svgEl("title", {}, `#${p.n} ${p.rank || ""} ${p.rating}${p.trainee ? " · " + p.trainee : ""}`));
+    svg.appendChild(c);
+  }
+  svg.appendChild(svgEl("text", { x: L, y: H - 6 }, "1"));
+  svg.appendChild(svgEl("text", { x: W - R, y: H - 6, "text-anchor": "end" }, String(pts.length)));
+}
+
+function renderHistoryTable() {
+  const head = $("#histTable thead");
+  head.textContent = "";
+  const tr = document.createElement("tr");
+  for (const [key, label] of HIST_COLS) {
+    const th = document.createElement("th");
+    th.textContent = label + (histSort.key === key ? (histSort.dir > 0 ? " ▲" : " ▼") : "");
+    if (histSort.key === key) th.setAttribute("aria-sort", histSort.dir > 0 ? "ascending" : "descending");
+    th.addEventListener("click", () => { histSort = { key, dir: histSort.key === key ? -histSort.dir : 1 }; renderHistoryTable(); });
+    tr.appendChild(th);
+  }
+  head.appendChild(tr);
+  const filter = $("#histTrainee").value;
+  const rows = histRows.filter((r) => !filter || r.trainee === filter);
+  // missing values (unread) always sort last
+  rows.sort((a, b) => {
+    const va = histValue(a, histSort.key), vb = histValue(b, histSort.key);
+    if (va == null || vb == null) return (va == null) - (vb == null);
+    return (va < vb ? -1 : va > vb ? 1 : 0) * histSort.dir;
+  });
+  const body = $("#histTable tbody");
+  body.textContent = "";
+  for (const r of rows) {
+    const row = document.createElement("tr");
+    const cells = [new Date(r.ended * 1000).toLocaleString([], { dateStyle: "short", timeStyle: "short" }), r.trainee || "—", r.scenario || "—",
+      r.rank || "—", r.rating == null ? "—" : r.rating, Object.keys(r.stats || {}).length ? Object.values(r.stats).join("/") : "—", r.skills, r.minutes, r.result];
+    cells.forEach((c, i) => {
+      const td = document.createElement("td");
+      td.textContent = c;
+      if (["rating", "skills", "minutes"].includes(HIST_COLS[i][0])) td.className = "num";
+      if (HIST_COLS[i][0] === "result") td.className = c === "complete" ? "ok" : "warn";
+      row.appendChild(td);
+    });
+    body.appendChild(row);
+  }
+  $("#histEmpty").textContent = rows.length ? "" : "No finished careers yet.";
+}
+
+async function loadHistory() {
+  let rows = [], trend = { points: [], bands: {}, summary: [], trainees: [] };
+  try {
+    const sel = $("#histTrainee");
+    histRows = rows = await api.history();
+    const names = [...new Set(rows.map((r) => r.trainee).filter(Boolean))].sort();
+    const keep = names.includes(sel.value) ? sel.value : "";
+    sel.textContent = "";
+    for (const n of [""].concat(names)) { const o = document.createElement("option"); o.value = n; o.textContent = n || "All trainees"; sel.appendChild(o); }
+    sel.value = keep;
+    trend = await api.rating_trend(keep || null);
+  } catch (e) { toast("Could not read the history"); }
+  $("#histSub").textContent = `${rows.length} finished career${rows.length === 1 ? "" : "s"}`;
+  drawTrend(trend);
+  const grid = $("#histSummary");
+  grid.textContent = "";
+  for (const s of trend.summary || []) grid.appendChild(kv(s.trainee, `mean ${s.mean} · best ${s.best}`, `${s.careers} careers · S rate ${Math.round(s.s_rate * 100)}%`));
+  renderHistoryTable();
 }
 
 function keys() { return (state && state.keys) || { pause: "F8", stop: "F9" }; }

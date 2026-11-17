@@ -133,6 +133,22 @@
         </div>
       </section>
 
+      <section id="screen-history" class="screen" aria-label="History">
+        <div class="row between wrap">
+          <div><h2>Career history</h2><p id="histSub" class="muted"></p></div>
+          <label class="inline-label">Trainee <select id="histTrainee"></select></label>
+        </div>
+        <div class="card glassable">
+          <div class="row between wrap"><h3>Rating over careers</h3><span class="muted small">dots: each career · line: rolling mean of 10</span></div>
+          <svg id="trendChart" class="chart" viewBox="0 0 720 260" role="img" aria-label="Rating of each finished career"></svg>
+        </div>
+        <div id="histSummary" class="card kv-grid glassable"></div>
+        <div class="card glassable table-card">
+          <table id="histTable" class="hist"><thead></thead><tbody></tbody></table>
+          <p id="histEmpty" class="muted"></p>
+        </div>
+      </section>
+
       <section id="screen-soon" class="screen" aria-label="Coming soon">
         <h2 id="soonTitle">Coming soon</h2>
         <div class="card glassable"><p class="muted">This part arrives once the bot can play full Careers.</p></div>
