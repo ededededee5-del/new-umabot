@@ -14,6 +14,11 @@ how much the debuff slows a runner with the given stats (gain.ts applies negativ
 What gain.ts does not model (say so with any number): other runners (position conditions such as order_rate are
 assumed met), HP (no stamina death, so snow's extra HP use and stamina debuffs are invisible), weather and season
 conditions, and wit checks (every skill fires unless --wit-checks).
+
+    python tools/cm_skill_check.py --plan config/cm/cm22.yaml --out data/cm/cm22_gains.json
+
+re-runs every skill of a CM plan (umabot/meta/cm) at --stats and each slot's style, and writes the mean gains as
+`{"slots": [{skill: gain}, ...]}`; `umabot cm-team --gains` reads it over the plan's numbers.
 """
 
 from __future__ import annotations
@@ -177,6 +182,34 @@ def simulate(
     return parse_gain(out)
 
 
+def plan_gains(
+    plan_path: Path,
+    names: dict[int, str],
+    stats: list[int],
+    nsamples: int = 300,
+    sim: Callable[..., Gain | None] | None = None,
+) -> dict[str, list[dict[str, float]]]:
+    """Mean gain of every skill in a CM plan, per slot. A slot's own unique (`unique: true`) uses the trainee's
+    id (1xxxxx), any other unique the inherited one (9xxxxx). A skill gain.ts can't give is left out (the plan's
+    number stays)."""
+    import yaml
+
+    plan = yaml.safe_load(plan_path.read_text(encoding="utf-8"))
+    course, ground = int(plan["course"]["course_id"]), str(plan["course"]["ground"])
+    run = sim if sim is not None else (lambda c, g, u, s, n: simulate(c, g, u, s, n))
+    out: list[dict[str, float]] = []
+    for slot in plan["slots"]:
+        uma = uma_json(stats, slot["style"], ["A", "A", "A"])
+        gains: dict[str, float] = {}
+        for k in slot["skills"]:
+            sid = find_skill(k["name"], names, prefer_inherited=not k.get("unique", False))
+            g = run(course, ground, uma, sid, nsamples)
+            if g is not None:
+                gains[k["name"]] = g.mean
+        out.append(gains)
+    return {"slots": out}
+
+
 def missing_prereqs() -> list[str]:
     """What gain.ts needs and isn't there: Node on PATH and the vendored tool's node_modules (ts-node)."""
     out = []
@@ -189,28 +222,42 @@ def missing_prereqs() -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--course", type=int, required=True, help="uma-skill-tools course id (Tokyo dirt 1600 = 10611)")
+    ap.add_argument("--plan", type=Path, help="CM plan YAML: simulate every slot's skills (then --out)")
+    ap.add_argument("--out", type=Path, help="with --plan: where to write the gains JSON")
+    ap.add_argument("--course", type=int, help="uma-skill-tools course id (Tokyo dirt 1600 = 10611)")
     ap.add_argument("--ground", default="good", choices=["good", "yielding", "soft", "heavy"])
-    ap.add_argument("--style", required=True, choices=list(STRATEGY))
-    ap.add_argument("--stats", required=True, help="speed,stamina,power,guts,wit")
+    ap.add_argument("--style", choices=list(STRATEGY))
+    ap.add_argument("--stats", default="1600,700,1200,600,1000", help="speed,stamina,power,guts,wit")
     ap.add_argument("--apt", default="A,A,A", help="distance,surface,style aptitude letters")
-    ap.add_argument("--skills", required=True, help="Global skill names separated by ';'")
+    ap.add_argument("--skills", help="Global skill names separated by ';'")
     ap.add_argument("--trainee", type=int, action="append", default=[], help="card id whose kit counts as own")
     ap.add_argument("--inherited", action="store_true", help="use the inherited (9xxxxx) id of unique skills")
     ap.add_argument("--nsamples", type=int, default=300)
     ap.add_argument("--wit-checks", action="store_true")
     a = ap.parse_args(argv)
+    if a.plan is None and (a.course is None or a.style is None or a.skills is None):
+        ap.error("--course, --style and --skills are needed (or --plan)")
+    if a.plan is not None and a.out is None:
+        ap.error("--plan needs --out")
     if missing := missing_prereqs():
         print("cm_skill_check: cannot run gain.ts: " + "; ".join(missing), file=sys.stderr)
         return 2
 
     catalog = json.loads(latest_catalog().read_text(encoding="utf-8"))
     names = skill_names(catalog)
+    stats = [int(x) for x in a.stats.split(",")]
+    if a.plan is not None:
+        result = plan_gains(a.plan, names, stats, a.nsamples)
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+        n = sum(len(s) for s in result["slots"])
+        print(f"cm_skill_check: {n} gains written to {a.out}")
+        return 0
     tskills = json.loads((ROOT / "data" / "sim" / "trainee_skills.json").read_text(encoding="utf-8"))["values"]
     supports = json.loads((ROOT / "data" / "sim" / "support_cards.json").read_text(encoding="utf-8"))["values"]
     owned = [c["card_id"] for c in json.loads((ROOT / "data" / "owned_supports.json").read_text("utf-8"))["cards"]]
     tnames = {int(k): v for k, v in catalog["trainees"].items()}
-    uma = uma_json([int(x) for x in a.stats.split(",")], a.style, a.apt.split(","))
+    uma = uma_json(stats, a.style, a.apt.split(","))
 
     print("| Skill | id | mean | median | max | owner's sources |")
     print("|---|---|---|---|---|---|")

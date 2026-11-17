@@ -1,0 +1,70 @@
+# Champions Meeting 22 (Aquarius Cup) plan: the team picker's input (umabot/meta/cm, `umabot cm-team`).
+# Source: docs/research/cm22-advice.md (2026-11-17). Gains are gain.ts mean lengths (バ身), soft ground, 300 samples,
+# seed 1, uma 1600/700/1200/600/1000, aptitudes A; refresh them with `tools/cm_skill_check.py --plan` (written to a
+# JSON the picker reads over these). Debuff gains are how far one runner with those stats is slowed.
+cm: 22
+name: Aquarius Cup
+source: docs/research/cm22-advice.md (2026-11-17)
+course:
+  course_id: 10611        # uma-skill-tools course id (raceTrackId 10006, Tokyo)
+  racetrack: Tokyo
+  surface: Dirt
+  distance: 1600
+  distance_type: Mile
+  direction: left
+  season: winter
+  weather: snow
+  ground: soft
+league: null              # Open or Graded: the owner's choice (docs/milestones/m9-questions.md)
+open_rank_max: null       # Open League rank limit (2026: A+ or lower; re-check each CM), applied when set
+# Lengths vs Dirt A by surface aptitude (gain.ts -S, Pace, soft, 20 samples, seed 1; the advice doc's table)
+surface_lengths: {S: 0.75, A: 0.0, B: -1.81, C: -3.90, D: -6.53, E: -14.39, F: -26.41, G: -59.97}
+shortfall_lengths_per_100: 0.5   # placeholder weight: lengths per 100 stat points under target (questions file)
+slots:
+  - role: ace
+    style: Pace
+    trainees: ["[El☆Número 1] El Condor Pasa"]
+    surface_counts: true
+    targets: {speed: 1600, stamina: 650, power: 1200, guts: 600, wit: 1000}
+    floors: {stamina: 600}  # HP survival on this course (uma.guide); gain.ts has no HP model, so flagged only
+    skills:
+      - {name: "Victoria por plancha ☆", gain: 5.33, priority: 1, unique: true}
+      - {name: "Budding Blossom", gain: 3.59, priority: 1}
+      - {name: "Louder! Tracen Cheer!", gain: 3.11, priority: 1}
+      - {name: "Neck and Neck", gain: 3.91, priority: 2, group: head_on}
+      - {name: "Head-On", gain: 2.20, priority: 2, group: head_on}
+      - {name: "Forward, March!", gain: 1.99, priority: 2}
+      - {name: "Got the Spirit!", gain: 1.99, priority: 2}
+      - {name: "Lightning Surge", gain: 3.94, priority: 2, group: pass_accel}
+      - {name: "Leap Forward", gain: 2.26, priority: 2, group: pass_accel}
+      - {name: "Step on the Gas!", gain: 2.05, priority: 3, group: accel}
+      - {name: "Acceleration", gain: 1.23, priority: 3, group: accel}
+      - {name: "Mile Maven", gain: 0.81, priority: 3, group: mile}
+      - {name: "Productive Plan", gain: 0.35, priority: 3, group: mile}
+      - {name: "Professor of Curvature", gain: 0.90, priority: 3, group: corner}
+      - {name: "Corner Adept ○", gain: 0.37, priority: 3, group: corner}
+      - {name: "See Ya Later!", gain: 0.86, priority: 3, group: late}
+      - {name: "Playtime's Over!", gain: 0.38, priority: 3, group: late}
+      - {name: "I Wanna Win with You", gain: 0.76, priority: 3}
+      - {name: "Corner Acceleration ○", gain: 0.72, priority: 3}
+  - role: debuffer
+    style: Late
+    trainees: ["[Stone-Piercing Blue] Grass Wonder"]
+    surface_counts: false   # debuffers stay at Dirt G on purpose (advice doc)
+    targets: {stamina: 300, power: 900, wit: 1200}
+    skills: &debuffs
+      - {name: "Keen Eye", gain: 1.08, priority: 1, group: eye}
+      - {name: "Watchful Eye", gain: 0.26, priority: 1, group: eye}
+      - {name: "Battle Formation", gain: 0.78, priority: 1, group: formation}
+      - {name: "Opening Gambit", gain: 0.18, priority: 1, group: formation}
+      - {name: "Hesitant Front Runners", gain: 0.30, priority: 2}
+      - {name: "Hesitant End Closers", gain: 0.30, priority: 2}
+      - {name: "Hesitant Pace Chasers", gain: 0.30, priority: 2}
+      - {name: "Hesitant Late Surgers", gain: 0.30, priority: 2}
+  - role: debuffer
+    style: Pace
+    # Nice Nature replaces Tachyon when Tachyon's build lacks card-hinted debuffs (advice doc): the score decides
+    trainees: ["[Tach-nology] Agnes Tachyon", "[Poinsettia Ribbon] Nice Nature"]
+    surface_counts: false
+    targets: {stamina: 300, power: 900, wit: 1200}
+    skills: *debuffs

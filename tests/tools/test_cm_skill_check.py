@@ -111,3 +111,38 @@ def test_main_exits_nonzero_when_a_gain_is_missing(monkeypatch, capsys):
     assert cm.main(ARGS) == 1
     out = capsys.readouterr()
     assert "| Mile Maven | 200681 | n/a" in out.out and "no gain for 1 skill(s): Mile Maven" in out.err
+
+
+PLAN_YAML = """
+course: {course_id: 10611, ground: soft}
+slots:
+  - style: Pace
+    skills:
+      - {name: "Victoria por plancha ☆", gain: 5.0, priority: 1, unique: true}
+      - {name: "Mile Maven", gain: 0.8, priority: 3}
+  - style: Late
+    skills:
+      - {name: "Victoria por plancha ☆", gain: 1.0, priority: 1}
+"""
+
+
+def test_plan_gains_simulates_each_slot_skill_with_its_style_and_unique_id(tmp_path):
+    plan = tmp_path / "cm.yaml"
+    plan.write_text(PLAN_YAML, encoding="utf-8")
+    seen: list[tuple[int, str, int]] = []
+
+    def sim(course, ground, uma, skill_id, nsamples):
+        seen.append((course, uma["strategy"], skill_id))
+        return cm.Gain(mean=1.25, median=1.0, min=0.0, max=2.0)
+
+    out = cm.plan_gains(plan, NAMES, [1600, 700, 1200, 600, 1000], nsamples=10, sim=sim)
+    assert out == {"slots": [{"Victoria por plancha ☆": 1.25, "Mile Maven": 1.25}, {"Victoria por plancha ☆": 1.25}]}
+    # own unique id on the slot that owns it; the inherited (9xxxxx) id where it is a parent's unique
+    assert seen == [(10611, "Senkou", 100141), (10611, "Senkou", 200681), (10611, "Sasi", 900141)]
+
+
+def test_plan_gains_leaves_out_skills_without_a_gain(tmp_path):
+    plan = tmp_path / "cm.yaml"
+    plan.write_text(PLAN_YAML, encoding="utf-8")
+    out = cm.plan_gains(plan, NAMES, [1600, 700, 1200, 600, 1000], nsamples=10, sim=lambda *a: None)
+    assert out == {"slots": [{}, {}]}
