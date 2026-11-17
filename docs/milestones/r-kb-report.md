@@ -248,3 +248,36 @@ So the live packet plumbing for her bond (partner 102) was not built. The planne
 `akikawa_bonds` stay, with both switches off and the weight at 0.
 
 The 120k check's turn (C-05: playbook turn 71, KB-A "Senior year-end") was not settled. It doesn't matter with U5 off.
+
+## Summary: what shipped (simulator, holdout 13001..13400 × 400 per trainee)
+
+Today's config against the morning's (HEAD ea145c4: `kb.skill_filter strict`, Wit weight 1.486, Wit soft cap 765).
+Both sides use the new skill and event data.
+
+| Trainee | Morning mean | Now mean | B − A (paired) | S or better | S+ |
+|---|---|---|---|---|---|
+| Kitasan Black | 14,321 | 15,648 | **+1,326 ± 70** | 45% → 89% | 3% → 41% |
+| El Condor Pasa | 14,430 | 14,762 | **+332 ± 59** | 46% → 62% | 7% → 12% |
+| Maruzensky | 15,731 | 16,578 | **+847 ± 64** | 90% → 98% | 43% → 72% |
+| **Pooled** | | | **+835 ± 37** | | |
+
+Completion was 100% on both sides.
+
+| Upgrade | Verdict | Switch |
+|---|---|---|
+| U8 skill shop (off-aptitude skills at their multiplier) | KEPT (+608 ± 6) | `kb.skill_filter: multiplier_any` |
+| U3 Wit weight 1.9318, Wit soft cap 1100 | KEPT (+227 ± 38) | `scorer.old_bot` |
+| U1 token value | rejected | `kb.tokens.enabled: false` |
+| U2 song planner | rejected | `kb.songs.enabled: false` |
+| U4 energy lesson for a Rest | rejected | `kb.energy_lessons.enabled: false` |
+| U6 bond window, multi-bond bonus | rejected | `kb.bond.enabled: false`, `early_turns` 17 |
+| U7 mood and failure thresholds | rejected | unchanged |
+| U5 fan milestones, Akikawa's bond | rejected | `kb.fan_milestones` off, weight 0 |
+
+Data:
+- 10 skills added from master.mdb, among them three 508-rating golds.
+- 42 events added from KB-A D14.
+- Both knowledge bases saved in `docs/reference/knowledge-base-2026-11-17/`.
+
+Pending: the live confirmation (Task 14, needs the owner's OK). The simulator ran pessimistic against the live
+results before today (§0), so the live gain may differ.
