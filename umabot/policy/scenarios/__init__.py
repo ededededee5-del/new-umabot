@@ -17,7 +17,31 @@ def _grand_concert(distance: str | None = None) -> ScenarioPolicy:
     return GrandConcert(cfg=GCConfig.load(distance=distance))
 
 
-_SCENARIOS: dict[str, Callable[..., ScenarioPolicy]] = {"grand_concert": _grand_concert}
+def _ura(distance: str | None = None) -> ScenarioPolicy:
+    from umabot.policy.scenarios.ura import Ura
+
+    return Ura()  # no distance groups (groups.yaml) outside Grand Concert yet
+
+
+def _unity(distance: str | None = None) -> ScenarioPolicy:
+    from umabot.policy.scenarios.unity import Unity
+
+    return Unity()
+
+
+def _trackblazer(distance: str | None = None) -> ScenarioPolicy:
+    from umabot.policy.scenarios.trackblazer import Trackblazer
+
+    return Trackblazer()
+
+
+# the names are Scenario Select's (perception/readers/career_start.py SCENARIO_WORDS)
+_SCENARIOS: dict[str, Callable[..., ScenarioPolicy]] = {
+    "grand_concert": _grand_concert,
+    "ura": _ura,
+    "unity": _unity,
+    "trackblazer": _trackblazer,
+}
 
 
 def load_scenario(name: str, distance: str | None = None) -> ScenarioPolicy:

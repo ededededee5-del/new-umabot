@@ -1,0 +1,3 @@
+# Unity Cup event overrides (M8): events whose choice a playbook rule fixes, by title or choice label.
+# None yet: the event chooser scores every choice from the Effects panel.
+overrides: []

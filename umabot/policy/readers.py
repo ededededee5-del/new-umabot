@@ -7,8 +7,8 @@ frame instead of guessing. Later tasks add fields whose default is `not_built(..
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
-from typing import NoReturn
+from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING, NoReturn
 
 from umabot.core.state import (
     CareerRank,
@@ -38,8 +38,11 @@ from umabot.perception.readers.race_list import read_banner_name, read_race_list
 from umabot.perception.readers.recreation import RecreationPickerRead, read_recreation_picker
 from umabot.perception.readers.skills import read_skill_confirm, read_skill_list
 from umabot.perception.readers.training import read_facility
-from umabot.perception.readers.turn import read_turn
+from umabot.perception.readers.turn import GC_CONCERT_TURNS, read_turn
 from umabot.policy.planner.retry import RetryOffer, parse_offer
+
+if TYPE_CHECKING:
+    from umabot.policy.scenarios.base import ScenarioPolicy
 
 
 def not_built(name: str) -> Callable[..., NoReturn]:
@@ -95,6 +98,60 @@ class CareerReaders:
     recreation_picker: Callable[[Frame], RecreationPickerRead] = field(
         default_factory=lambda: not_built("recreation_picker")
     )
+
+
+def for_scenario(
+    readers: CareerReaders,
+    scenario: ScenarioPolicy,
+    turn_reader: Callable[[Frame, tuple[int, ...]], TurnState],
+) -> CareerReaders:
+    """`readers` for a scenario other than Grand Concert (M8): its turn screen is read with its own concert turns (none:
+    no concert box), and a screen it lists as unverified (no real frame yet) is Unsure, so the bot pauses and saves
+    the frame instead of reading a layout nobody has seen. Grand Concert gets `readers` unchanged."""
+    if reads_as_grand_concert(scenario):
+        return readers
+    unverified = scenario.unverified_screens
+    name = scenario.name
+
+    def facility(frame: Frame, expect: str | None) -> FacilityRead:
+        if "training_preview" in unverified:
+            raise Unsure("facility", f"the {name} training screen is unverified (no real frame yet): capture it")
+        return readers.facility(frame, expect)
+
+    return replace(readers, turn_state=scenario_turn_state(scenario, turn_reader), facility=facility)
+
+
+def reads_as_grand_concert(scenario: ScenarioPolicy) -> bool:
+    """The scenario's screens read like Grand Concert's (its concerts, nothing unverified): no reader changes."""
+    return scenario.concert_turns() == GC_CONCERT_TURNS and not scenario.unverified_screens
+
+
+def scenario_turn_state(
+    scenario: ScenarioPolicy, turn_reader: Callable[[Frame, tuple[int, ...]], TurnState]
+) -> Callable[[Frame], TurnState]:
+    """The turn screen's reader for `scenario` (M8): Unsure while its turn screen is unverified, otherwise read with
+    its concert turns (none: no concert box)."""
+    concerts, name = scenario.concert_turns(), scenario.name
+    unverified = "career_turn" in scenario.unverified_screens
+
+    def turn_state(frame: Frame) -> TurnState:
+        if unverified:
+            raise Unsure("turn", f"the {name} turn screen is unverified (no real frame yet): capture it")
+        return turn_reader(frame, concerts)
+
+    return turn_state
+
+
+def scenario_turn_reader(lib: TemplateLibrary, ocr: Ocr) -> Callable[[Frame, tuple[int, ...]], TurnState]:
+    """The turn screen's reader with a scenario's concert turns (`for_scenario`)."""
+
+    def read(frame: Frame, concert_turns: tuple[int, ...]) -> TurnState:
+        try:
+            return read_turn(frame, ocr, lib, concert_turns)
+        except ValueError as e:  # pydantic's ValidationError: the read values are impossible together
+            raise Unsure("turn", f"the turn screen read failed its checks: {e}") from e
+
+    return read
 
 
 def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:

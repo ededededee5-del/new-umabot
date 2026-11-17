@@ -1,0 +1,12 @@
+{
+ "id": 1,
+ "name": "URA Finale",
+ "turn_set_id": 1,
+ "stat_caps": {
+  "speed": 1400,
+  "stamina": 1400,
+  "power": 1400,
+  "guts": 1400,
+  "wit": 1400
+ }
+}

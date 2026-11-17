@@ -38,6 +38,7 @@ def _gate(kind: ActionKind, rule: str) -> TurnDecision:
 
 class GrandConcert:
     name = "grand_concert"
+    unverified_screens: tuple[str, ...] = ()  # every screen it uses has real frames
 
     def __init__(self, facts: GCFacts | None = None, cfg: GCConfig | None = None) -> None:
         self.facts = facts or load_facts()

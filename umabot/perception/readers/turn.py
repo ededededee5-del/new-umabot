@@ -334,6 +334,7 @@ def turn_from(
     return next(iter(known.values()))
 
 
+GC_CONCERT_TURNS = (24, 36, 48, 60, 72)  # Grand Concert's concerts (= grand_concert/facts.py EXPECTED_CONCERTS)
 CONCERT_TITLE: Box = (430, 125, 260, 85)  # the concert screen's "1st" / "2nd" / "3rd" / "4th" / "Grand" ...
 CONCERT_TITLE_WORD: Box = (440, 190, 240, 70)  # ... and its second line, "Concert"
 CONCERT_ORDINALS = ("1st", "2nd", "3rd", "4th", "grand")  # the n-th concert of the career (dev: 36 frames, 5 titles)
@@ -346,7 +347,7 @@ def _year_of(turn: int) -> Year:
     return "junior" if turn <= 24 else "classic" if turn <= 48 else "senior"
 
 
-def read_concert_turn(frame: Frame, ocr: Ocr, concert_turns: tuple[int, ...] = (24, 36, 48, 60, 72)) -> ConcertTurn:
+def read_concert_turn(frame: Frame, ocr: Ocr, concert_turns: tuple[int, ...] = GC_CONCERT_TURNS) -> ConcertTurn:
     """The concert screen (R10a): the title ("2nd Concert", "Grand Concert") names which concert it is, so the turn is
     that concert's turn in `concert_turns`. The screen shows no stats, mood or date; there is no Infirmary button and
     the countdown is 0. Unsure (turn) when the title is unclear or names a concert the map doesn't have."""
@@ -399,7 +400,7 @@ def read_turn(
     frame: Frame,
     ocr: Ocr,
     lib: TemplateLibrary,
-    concert_turns: tuple[int, ...] = (24, 36, 48, 60, 72),
+    concert_turns: tuple[int, ...] = GC_CONCERT_TURNS,
     fonts: TextFonts | None = None,
     screen: Literal["career_turn", "concert"] = "career_turn",
 ) -> TurnState | ConcertTurn:
@@ -417,18 +418,21 @@ def _read_career_turn(
 ) -> TurnState:
     img = to_reference(frame.image)
     fonts = fonts or text_fonts()
+    concerts = bool(concert_turns)  # M8: URA, Unity Cup and Trackblazer show no concert box and no performance panel
     texts: dict[str, int | Mood] = {}
-    for key, read in (("goal_left", goal_glyphs), ("mood", mood_glyphs), ("concert_in", concert_glyphs)):
+    glyph_reads = (("goal_left", goal_glyphs), ("mood", mood_glyphs), ("concert_in", concert_glyphs))
+    for key, read in glyph_reads if concerts else glyph_reads[:2]:
         with contextlib.suppress(Unsure):  # refused: OCR reads it
             texts[key] = read(img, fonts)
     date_text: str | None = None
     with contextlib.suppress(Unsure):  # refused: OCR reads it
         date_text = date_glyphs(img, fonts)
     not_yet = False  # the concert box shows "?": no countdown and no performance panel yet
-    if "concert_in" not in texts:
+    if concerts and "concert_in" not in texts:
         with contextlib.suppress(Unsure):  # refused: OCR reads the box, as before
             not_yet = concert_not_yet(img, fonts)
-    numbers = [k for k in NUMBER_FONTS if not (not_yet and k in PERF)]
+    no_perf = not_yet or not concerts
+    numbers = [k for k in NUMBER_FONTS if not (no_perf and k in PERF)]
     glyphs: dict[str, str] = {}
     for key in numbers:
         with contextlib.suppress(Unsure):  # refused: OCR reads it
@@ -436,7 +440,7 @@ def _read_career_turn(
     # The goal and what the glyphs refused (the date among them), in one OCR batch; then everything parsed in order.
     ocr_keys = [
         *(k for k in TEXT_BOXES if k in OCR_ALWAYS or (k == "date" and date_text is None)),
-        *(k for k in ("goal_left", "concert_in", "mood") if k not in texts and not (not_yet and k == "concert_in")),
+        *(k for k in ("goal_left", "concert_in", "mood") if k not in texts and not (no_perf and k == "concert_in")),
         *(k for k in numbers if k not in glyphs),
     ]
     reads = dict(zip(ocr_keys, ocr.read_texts_scored(img, [TURN_BOXES[k] for k in ocr_keys]), strict=True))
@@ -455,7 +459,7 @@ def _read_career_turn(
     finale = _like(date_text, FINALE_DATE)
     if finale:
         date_text = FINALE_DATE
-    if not_yet:
+    if no_perf:
         concert_in: int | None = None
     elif "concert_in" in texts:
         concert_in = int(texts["concert_in"])
@@ -497,5 +501,5 @@ def _read_career_turn(
         skill_pts=num("sp", 0, 9999, "skill_pts"),
         infirmary_active=infirmary,
         concert_in=concert_in,
-        performance=None if not_yet else {p: num(p, 0, 400) for p in PERF},
+        performance=None if no_perf else {p: num(p, 0, 400) for p in PERF},
     )
