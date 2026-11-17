@@ -15,8 +15,8 @@ course:
   season: winter
   weather: snow
   ground: soft
-league: open              # owner's choice 2026-11-17 (Open for now; docs/milestones/m9-questions.md)
-open_rank_max: A+         # Open League rank limit (2026: A+ or lower per the M9 research; re-check in game)
+league: graded            # owner's choice 2026-11-17 (Graded: no rank limit; docs/milestones/m9-questions.md)
+open_rank_max: null       # Open League rank limit (2026: A+ or lower per the M9 research); unused in Graded
 # Lengths vs Dirt A by surface aptitude (gain.ts -S, Pace, soft, 20 samples, seed 1; the advice doc's table)
 surface_lengths: {S: 0.75, A: 0.0, B: -1.81, C: -3.90, D: -6.53, E: -14.39, F: -26.41, G: -59.97}
 shortfall_lengths_per_100: 0.5   # placeholder weight: lengths per 100 stat points under target (questions file)
