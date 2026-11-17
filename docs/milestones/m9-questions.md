@@ -3,7 +3,9 @@
 The M9 offline session went ahead with the defaults below. Change any of them in `config/cm/cm22.yaml` (or tell the PC
 session).
 
-1. **League (Open or Graded).** `league: null` for now. The bot will pause at League Selection until you choose.
+1. **League (Open or Graded).** **Answered 2026-11-17: Open** (`config/cm/cm22.yaml`, `open_rank_max: A+`, the
+   cap still to be checked in game). Every finished career so far is S, so none is eligible: CM-mode careers must end
+   at A+ or lower (a rating ceiling in the CM career settings, not built yet). Original question: `league: null` for now. The bot will pause at League Selection until you choose.
    The Open League's rank limit changed in 2026 (A+ or lower: re-check in game). If you pick Open, set `open_rank_max`
    and the picker drops higher-ranked veterans.
 2. **Stat shortfall weight.** `shortfall_lengths_per_100: 0.5` is a placeholder: 0.5 lengths per 100 points under a
