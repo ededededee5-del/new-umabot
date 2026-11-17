@@ -12,7 +12,8 @@ rules:
   # The one exception: the first-win TROPHY WON! popup GIVES carats (its reward row shows the carat icon). Its lettering
   # at its own place makes it a popup; the registry names it (trophy_won, kind reward) only with its Close and no other
   # button, and the Actor's carat check still looks at all of the frame but that reward row (umabot/navigation/dialogs.py).
-  - {screen: carat_dialog, need: [carat_icon], forbid: [trophy_won], overlaps: [popup, dialog]}
+  # Rewards Collected giving carats (live 2026-11-17, an event's 300) is the second, on the same terms (rewards_collected).
+  - {screen: carat_dialog, need: [carat_icon], forbid: [trophy_won, rewards_collected_title], overlaps: [popup, dialog]}
   - {screen: continue_career, need: [continue_career_title], overlaps: [popup, dialog, home]}  # opens over Home
   - {screen: career_complete, need: [complete_career_button], overlaps: [popup, dialog]}  # M4 Task 12: the end of the career
   # Career start (umabot run --new-career; golden-d). Borrow Card is a full-height list with a Close button: before popup.

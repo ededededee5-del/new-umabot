@@ -148,6 +148,16 @@ class RunDb:
         ).fetchone()
         return None if row is None else str(row[0])
 
+    def close_other_careers(self, career_id: str) -> list[str]:
+        """End every open career but `career_id` (the game holds one career at a time, so a new one means the others
+        are over or were never started: a start that paused before turn 1). Returns the ids ended."""
+        rows = self._db.execute(
+            "SELECT career_id FROM careers WHERE ended IS NULL AND career_id != ? ORDER BY started", (career_id,)
+        ).fetchall()
+        for (cid,) in rows:
+            self.end_career(str(cid))
+        return [str(cid) for (cid,) in rows]
+
     def end_career(self, career_id: str) -> None:
         cur = self._db.execute("UPDATE careers SET ended = ? WHERE career_id = ?", (self.clock(), career_id))
         if cur.rowcount == 0:

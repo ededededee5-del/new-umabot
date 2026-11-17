@@ -290,6 +290,38 @@ def test_prompt_box_finds_the_line_above_the_buttons(rel: str, y_range: tuple[in
     assert y >= lo - 8 and y + h <= hi + 8  # and nothing of the line above
 
 
+TITLE_DOWNLOAD = "data_download/live-20261117-065659.png"  # over the landscape title screen, centred at x 960
+
+
+def test_a_dialog_centred_on_the_title_screen_has_its_title_and_prompt_read_where_they_are() -> None:
+    """Live 2026-11-17: "Data Download" over the title screen read as 'H' / 'Additiona' (the boxes sat at the portrait
+    game view's x 255-855); its title spans x 878-1042 and its prompt x 715-1205, y 508-532."""
+    image = fx(TITLE_DOWNLOAD).image
+    band = title_band(image, LIB)
+    assert band is not None
+    x, y, w, h = band
+    assert abs(y - 322) <= 2 and 48 <= h <= 54
+    assert x <= 878 and x + w >= 1042
+    box = prompt_box(image, LIB)
+    assert box is not None
+    px, py, pw, ph = box
+    assert px <= 715 and px + pw >= 1205
+    assert py <= 508 and py + ph >= 532 and py >= 500 and py + ph <= 540
+
+
+def test_the_game_data_update_restarts_and_its_download_is_accepted() -> None:
+    """Owner ruling (autonomy, 2026-11-17): the game's own data update is what any player accepts. Mid-career "Data
+    Update" only offers Title Screen (a restart gets there too); "Data Download" on the title screen taps OK, carat
+    check first. The bot sat 4 hours on these two before."""
+    update, download = REG.get("data_update"), REG.get("data_download")
+    assert (update.kind, update.action) == ("error", "restart")
+    assert (download.kind, download.action, download.button) == ("info", "tap", "download_ok_button")
+    ok = LIB.find(fx(TITLE_DOWNLOAD).image, "download_ok_button")
+    assert ok is not None and 1000 < ok.box[0] < 1150  # the OK, not the Cancel at x 778
+    assert download.ocr_confirm
+    assert REG.get("update").action == "pause"  # an app update (Steam) still waits for the owner
+
+
 def test_no_prompt_box_without_a_button_row() -> None:
     assert prompt_box(fx("inspiration_go/golden-b-29b058928dd8.png").image, LIB) is None
 
@@ -939,3 +971,46 @@ def test_ensure_ticked_taps_an_unticked_box_then_verifies() -> None:
     assert len(dev.clicks) == 1
     dev = FakeDevice([ticked], VP)
     assert ensure_checkbox(actor(dev), dev.frame, LIB, want=True) is True and dev.clicks == []
+
+
+# --- Rewards Collected that gives carats (live 2026-11-17, after Meisho Doto's career: an event's 300 carats) -------
+GIFT = "rewards_collected/live-20261117-093113-carats.png"
+
+
+def test_rewards_collected_giving_carats_is_a_reward_closed_with_close() -> None:
+    """The bot paused on it (a carat dialog): it gives carats, Close only. Named like Trophy Won: by its lettering,
+    no OK/Cancel, every carat icon inside the reward row's icon."""
+    f = fx(GIFT)
+    assert carat_visible(f, LIB)
+    ocr = FakeOcr(title="Use 50 Carats?", prompt="Purchase Carats")
+    spec = REG.identify(f, guess(f), ocr, LIB)
+    assert spec is not None and spec.id == "rewards_collected"
+    assert (spec.kind, spec.action, spec.button) == ("reward", "tap", "close_button") and ocr.boxes == []
+    area = reward_area(f.image, spec, LIB)
+    icon, close = LIB.find(f.image, "carat_icon"), LIB.find(f.image, "close_button")
+    assert area is not None and icon is not None and close is not None
+    ax, ay, aw, ah = area
+    x, y, w, h = icon.box
+    assert ax <= x and ay <= y and x + w <= ax + aw and y + h <= ay + ah
+    assert not inside(*close.center, area)
+
+
+def test_rewards_collected_without_carats_is_still_named() -> None:
+    f = fx("rewards_collected/dev-d-856c7481f880.png")
+    spec = REG.identify(f, guess(f), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "rewards_collected"
+
+
+@pytest.mark.parametrize(("x", "y"), [(600, 400), (480, 560), (300, 680), (294, 220)])
+def test_a_carat_anywhere_else_on_rewards_collected_makes_it_a_carat_dialog(x: int, y: int) -> None:
+    f = Frame(image=paste_carat(fx(GIFT).image, x, y), t=1.0, viewport=VP)
+    spec = REG.identify(f, guess(f), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "carat"
+
+
+def test_rewards_collected_with_another_button_is_a_carat_dialog() -> None:
+    image = fx(GIFT).image.copy()
+    image[688:722, 658:710] = img(DLG / PLAYBACK)[688:722, 658:710]  # an OK label
+    f = Frame(image=image, t=1.0, viewport=VP)
+    spec = REG.identify(f, ScreenGuess(Screen.POPUP, 1.0), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "carat"

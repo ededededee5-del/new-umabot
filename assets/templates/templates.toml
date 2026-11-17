@@ -686,3 +686,14 @@ search = [150, 300, 810, 600]
 box = [392, 674, 322, 34]
 threshold = 0.85
 search = [260, 560, 590, 300]
+
+# --- Dialogs centred on the landscape title screen (live 2026-11-17) ---
+[download_ok_button]  # "OK" on the Data Download dialog over the title screen, from runs 20261117-065617-a1ba45ef
+box = [1064, 687, 52, 34]  # 065659-410 (tests/fixtures/dialogs/data_download); ok_button's search stops at x 820
+threshold = 0.85
+search = [960, 600, 260, 200]
+
+[rewards_collected_title]  # the "Rewards Collected" lettering in the popup's title band, from runs/20261117-084401-
+box = [452, 334, 202, 26]  # 81a90231 093113-596 (an event's 300 carats; tests/fixtures/dialogs/rewards_collected). The
+threshold = 0.85  # band sits at y 321 (one reward row) or 27 (dev-d, a long list): searched down the whole column
+search = [400, 0, 310, 1080]

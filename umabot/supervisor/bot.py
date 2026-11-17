@@ -340,6 +340,9 @@ class Bot:
         if career is None:
             career = self.db.open_career(self.note)
             self.log(f"bot: career {career}: new" + (" (nothing to resume)" if resume else ""))
+            stale = self.db.close_other_careers(career)
+            if stale:  # left open by starts that paused before turn 1 (live 2026-11-17: they blocked loop --resume)
+                self.log(f"bot: ended {len(stale)} stale open career(s): {', '.join(stale)}")
         else:
             self.log(f"bot: career {career}: resuming")
         self.career = career

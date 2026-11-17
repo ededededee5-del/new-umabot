@@ -316,3 +316,16 @@ def test_memory_latest_wins(tmp_path: Path) -> None:
     db.save_memory(c, 1, '{"a": 1}')
     db.save_memory(c, None, '{"a": 2}')
     assert db.load_memory(c) == '{"a": 2}'
+
+
+def test_closing_stale_careers_leaves_only_the_new_one_open(tmp_path: Path) -> None:
+    """Live 2026-11-17: a start that paused before turn 1 left its row open (no memory); hours later `loop --resume`
+    found it as "the career in progress" and refused. The game holds one career: a new one ends the others."""
+    db = RunDb(tmp_path / "umabot.sqlite", clock=Clock().now)
+    stale, done = db.open_career("run"), db.open_career("run")
+    db.end_career(done)
+    new = db.open_career("run")
+    assert db.close_other_careers(new) == [stale]
+    assert db.current_career() == new
+    assert db.close_other_careers(new) == []
+    db.close()

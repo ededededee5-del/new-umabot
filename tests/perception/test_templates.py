@@ -82,7 +82,7 @@ EXPECTED = {
     },
     # the career-setup pages' Next too (result forbids setup_back); Trainee Select's one frame has it under a sparkle,
     # an empty Legacy Select greys it
-    "next_button": {"result", "scenario_select", "legacy_select"},
+    "next_button": {"result", "scenario_select", "legacy_select", "trainee_select"},
     "next_chibi": {"result"},  # the after-race Next with the trainee's chibi (alone, or beside Watch Concert)
     "now_loading": {"loading"},
     "now_loading_wide": {"loading"},  # the loading screen filling the whole window (landscape)
@@ -103,6 +103,8 @@ EXPECTED = {
     "ok_button": {"dialog"},  # the Rest and Recreation confirms
     "race_button": set(),
     "title_screen_button": set(),  # the Session Error dialog (tests/fixtures/dialogs/session_error)
+    "download_ok_button": set(),  # Data Download over the title screen (tests/fixtures/dialogs/data_download)
+    "rewards_collected_title": {"popup"},  # the Rewards Collected popup (tests/fixtures/dialogs/rewards_collected)
     "start_button": set(),
     "learn_button": set(),
     "go_button": {"unknown"},  # the Inspiration GO! screen

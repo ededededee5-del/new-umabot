@@ -78,6 +78,13 @@ BAND_SHARE = 0.9  # share of BAND_X that must be green for a row to count as ban
 BAND_MIN_H = 30  # px
 BAND_MAX_H = 70  # px; a taller green run is not a title band (a big button, a green screen)
 TITLE_X = (340, 770)  # reference px: the title text box read by OCR (inside the band, clear of its left pattern)
+# A dialog over the landscape title screen is centred on the whole window (x 665-1255, centre 960) instead of the
+# portrait game view (centre 555): live 2026-11-17, "Data Download". Its band, title and prompt sit this far right.
+LANDSCAPE_SHIFT = 405  # reference px
+# Told apart by the band's left end (measured: 256 portrait, 664 landscape; its right end can run on into the side
+# panel's green Log bar) and the button row's left button (Cancel at x 370 or OK at 658 portrait; Cancel at 778).
+LANDSCAPE_BAND_LEFT = 560  # px: a band starting right of this is a landscape dialog's
+LANDSCAPE_BUTTON_X = 740  # px: a button-row match starting right of this is a landscape dialog's
 
 # --- prompt line ----------------------------------------------------------------------------------------------------
 # The prompt is the lowest text line above the button row. Its distance from the buttons is not fixed (the body text
@@ -116,6 +123,9 @@ OTHER_BUTTONS = ("cancel_button", "ok_button")  # a reward popup has neither: wi
 # (dev-m4a cbaa83e63e45, 75e1a1947b35): lettering at (470, 236-238), the carat icon's match at (291, 604-607) 72x72,
 # so the icon sits at dx -179, dy 368-369; the area gives it 20-40 px either way and ends left of "Carats Amount 30".
 REWARD_ICON = (-220, 340, 200, 120)
+# Rewards Collected (live 2026-11-17, an event's 300 carats): lettering at (452, 334), the carat icon's match at
+# (294, 450), so dx -158, dy 116; 30 px either way, ending left of "Carats Amount 300".
+REWARD_ICONS = {"trophy_won": REWARD_ICON, "rewards_collected_title": (-188, 86, 132, 132)}
 
 
 class RegistryError(ValueError):
@@ -196,6 +206,8 @@ def _check(spec: DialogSpec, first: bool, templates: Collection[str]) -> None:
             raise fail(f"a reward popup is closed by a tap on {sorted(REWARD_BUTTONS)} and nothing else")
         if spec.template is None or spec.title or spec.text:
             raise fail("a reward popup is identified by its template only (text read by OCR can't vouch for it)")
+        if spec.template not in REWARD_ICONS:
+            raise fail(f"no measured reward icon area for {spec.template!r} (REWARD_ICONS)")
         if Screen.POPUP not in spec.screens or not set(spec.screens) <= {Screen.POPUP, Screen.UNKNOWN}:
             raise fail("a reward popup is a popup (it has a Close button; unknown while the Close is being pressed)")
         if not spec.verified:
@@ -282,33 +294,51 @@ def title_band(img: np.ndarray, lib: TemplateLibrary | None = None) -> tuple[int
         above = [b for b in bands if b[1] < top]
         if above:
             y0, y1 = above[-1]
-    return TITLE_X[0], y0, TITLE_X[1] - TITLE_X[0], y1 - y0
+    shift = LANDSCAPE_SHIFT if _band_left(ref, (y0 + y1) // 2) > LANDSCAPE_BAND_LEFT else 0
+    return TITLE_X[0] + shift, y0, TITLE_X[1] - TITLE_X[0], y1 - y0
 
 
-def _button_top(img: np.ndarray, lib: TemplateLibrary) -> int | None:
+def _band_left(ref: np.ndarray, y: int) -> int:
+    """The leftmost band-green pixel on row `y` left of BAND_X (reference px): the band's left end. Not the start of
+    the run through BAND_X: the white title letters break that run."""
+    hsv = cv2.cvtColor(ref[y : y + 1, : BAND_X[0]], cv2.COLOR_BGR2HSV)
+    on = np.flatnonzero(_green(hsv, BAND_SAT_MIN, BAND_VAL_MIN)[0])
+    return int(on[0]) if on.size else BAND_X[0]
+
+
+def _button_row(img: np.ndarray, lib: TemplateLibrary) -> tuple[int, int] | None:
+    """(left x, top y) of the button row: its first button's match and the button's top border, or None."""
     for name, offset in BUTTON_ROW:
         m = lib.find(img, name)
         if m is not None:
-            return m.box[1] + offset
+            return m.box[0], m.box[1] + offset
     return None
+
+
+def _button_top(img: np.ndarray, lib: TemplateLibrary) -> int | None:
+    row = _button_row(img, lib)
+    return None if row is None else row[1]
 
 
 def prompt_box(img: np.ndarray, lib: TemplateLibrary) -> tuple[int, int, int, int] | None:
     """The text line just above the dialog's button row (reference px), or None (no button row, no text)."""
     ref = to_reference(img)
-    top = _button_top(ref, lib)
-    if top is None:
+    row = _button_row(ref, lib)
+    if row is None:
         return None
+    left, top = row
+    shift = LANDSCAPE_SHIFT if left > LANDSCAPE_BUTTON_X else 0
+    x0, x1 = PROMPT_X[0] + shift, PROMPT_X[1] + shift
     y1 = top - PROMPT_GAP
     y0 = max(0, y1 - PROMPT_SCAN)
-    hsv = cv2.cvtColor(ref[y0:y1, PROMPT_X[0] : PROMPT_X[1]], cv2.COLOR_BGR2HSV)
+    hsv = cv2.cvtColor(ref[y0:y1, x0:x1], cv2.COLOR_BGR2HSV)
     h, s, v = hsv[..., 0].astype(np.int16), hsv[..., 1], hsv[..., 2]
     ink = (v < INK_VAL_MAX) | ((s >= INK_SAT_MIN) & ((h < 30) | (h > 160)))
     rows = ink.sum(axis=1) >= INK_MIN_PX
     for a, b in reversed(_runs(rows)):  # the lowest line first
         if b - a >= PROMPT_MIN_H:
             top_y = max(0, y0 + a - PROMPT_PAD)
-            return PROMPT_X[0], top_y, PROMPT_X[1] - PROMPT_X[0], y0 + b + PROMPT_PAD - top_y
+            return x0, top_y, x1 - x0, y0 + b + PROMPT_PAD - top_y
     return None
 
 
@@ -424,7 +454,7 @@ def reward_area(img: np.ndarray, spec: DialogSpec, lib: TemplateLibrary) -> tupl
     top = lib.find(img, spec.template)
     if top is None:
         return None
-    dx, dy, w, h = REWARD_ICON
+    dx, dy, w, h = REWARD_ICONS[spec.template]
     return top.box[0] + dx, top.box[1] + dy, w, h
 
 

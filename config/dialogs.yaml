@@ -32,12 +32,20 @@ dialogs:
     title: ["Update"]
     action: pause
     verified: false
+  # The game's own data update (live 2026-11-17; ruling under the owner's autonomy grant): any player accepts it, so
+  # the bot does too. Mid-career "Data Update" offers only Title Screen ("New data is available. Returning to Title
+  # Screen."); a restart gets there as well. On the title screen "Data Download" ("Additional data (0.02 MB) needs to
+  # be downloaded.", Cancel / OK, centred on the landscape screen) gets OK, after the whole view is read for carats.
+  # Before this the bot sat 4 hours on these two, burning its restart budget.
   - id: data_download
-    kind: stop
+    kind: info
     screens: [dialog, popup, unknown]
     title: ["Data Download"]
-    action: pause
-    verified: false
+    action: tap
+    button: download_ok_button  # ok_button's search ends at x 820; this OK is at x 1064
+    ocr_confirm: true
+    then: [loading, title, home]
+    verified: true
   # A lost goal race (M4.1 Task 11, plan ruling 4): the game offers a retry (an alarm clock) in place of Next. No frame
   # of it exists yet, so the titles are guesses; until the first real frame (Task 14) the navigator's `on_unknown: pause`
   # on view_results and tap_placing is what actually stops the bot. Never confirmed, never Escaped: pause and look.
@@ -109,6 +117,13 @@ dialogs:
     action: restart
     then: [title, loading, home]
     verified: false
+  - id: data_update  # see data_download above
+    kind: error
+    screens: [dialog, popup, unknown]
+    title: ["Data Update"]
+    action: restart
+    then: [title, loading, home]
+    verified: true
   - id: maintenance
     kind: error
     screens: [dialog, popup, unknown]
@@ -418,15 +433,17 @@ dialogs:
     checkbox: untick
     then: [result]
     verified: true
-  # Over the REWARDS event page (dev-d 856c7481f880): the event's point rewards, Close. A reward row with the carat
-  # icon makes it the carat entry (Escape and pause): only the owner decides on a dialog that shows carats.
+  # Over the REWARDS event page (dev-d 856c7481f880): the event's point rewards, Close. Live 2026-11-17 it gave 300
+  # carats and the bot paused on it as a carat dialog after Meisho Doto's S. Now a reward like trophy_won (ruling under
+  # the owner's autonomy grant: closing a gift spends nothing): named by its lettering, only with no OK/Cancel and
+  # every carat icon inside its first reward row's icon (REWARD_ICONS); a carat anywhere else is the carat entry.
   - id: rewards_collected
-    kind: info
-    screens: [popup]
-    title: ["Rewards Collected"]
+    kind: reward
+    screens: [popup, unknown]
+    template: rewards_collected_title
     action: tap
     button: close_button
-    then: [result]
+    then: [result, rewards]
     verified: true
   # After the last REWARDS page (dev-d c58b04a6cfce): Tazuna's advice, Close and Edit Team. Close only (the owner's old
   # UmaBot: CAREER_COMPLETE_CLOSE, reader.py 68f5fb9); Edit Team is never tapped.
