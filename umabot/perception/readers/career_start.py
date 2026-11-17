@@ -181,6 +181,37 @@ def read_trainee(frame: Frame, ocr: Ocr) -> str:
     return f"{_line(ocr, img, TRAINEE_TITLE, 'trainee')} {_line(ocr, img, TRAINEE_NAME, 'trainee')}"
 
 
+# Trainee Select's grid scrollbar (golden-d 2ca73a7ec2bd: thumb y 552-667 at the top; live 2026-11-17 004723: 738-854
+# at the bottom): a grey ~124 thumb on a ~211 track, x 834-837, the track y 552-855.
+GRID_BAR_X0, GRID_BAR_X1, GRID_BAR_TOP, GRID_BAR_BOTTOM = 834, 838, 545, 862
+GRID_THUMB_GREY = (100, 150)
+GRID_THUMB_MIN = 40  # px: shorter grey runs are the portraits' frames brushing the bar
+GRID_THUMB_TOP, GRID_THUMB_END = 552, 854  # the thumb's first row at the top, its last at the bottom
+GRID_SLACK = 3
+
+
+def grid_ends(frame: Frame) -> tuple[bool, bool]:
+    """(at the top, at the bottom) of Trainee Select's portrait grid, from its scrollbar's thumb. The game opens the
+    grid scrolled to the last trainee played (live 2026-11-17), so the picker can't assume the top."""
+    img = to_reference(frame.image)
+    gray = cv2.cvtColor(img[GRID_BAR_TOP : GRID_BAR_BOTTOM + 1, GRID_BAR_X0:GRID_BAR_X1], cv2.COLOR_BGR2GRAY)
+    lo, hi = GRID_THUMB_GREY
+    on = [bool(lo <= v <= hi) for v in gray.mean(axis=1)]
+    best: tuple[int, int] | None = None
+    start: int | None = None
+    for i, v in enumerate([*on, False]):
+        if v and start is None:
+            start = i
+        elif not v and start is not None:
+            if best is None or i - start > best[1] - best[0]:
+                best = (start, i)
+            start = None
+    if best is None or best[1] - best[0] < GRID_THUMB_MIN:
+        raise Unsure("trainee_grid", "the grid's scrollbar shows no thumb")
+    top, end = GRID_BAR_TOP + best[0], GRID_BAR_TOP + best[1] - 1
+    return top <= GRID_THUMB_TOP + GRID_SLACK, end >= GRID_THUMB_END - GRID_SLACK
+
+
 def legacy_empty(frame: Frame) -> bool:
     """True when either legacy slot is empty (its green '+')."""
     img = to_reference(frame.image)

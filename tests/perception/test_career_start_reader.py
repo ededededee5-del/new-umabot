@@ -16,6 +16,7 @@ from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.career_start import (
     START_TEXT,
     friend_empty,
+    grid_ends,
     legacy_empty,
     parse_tp,
     read_borrow_rows,
@@ -52,6 +53,20 @@ def fx(rel: str) -> Frame:
 
 
 # --- pixel tests (fast) ----------------------------------------------------------------------------------------------
+
+
+def test_the_trainee_grids_scrollbar_says_top_or_bottom() -> None:
+    # live 2026-11-17: Trainee Select opened scrolled to the last trainee played (Sakura Bakushin O, the bottom row),
+    # and the picker's drags down had no effect
+    assert grid_ends(fx(TRAINEE)) == (True, False)
+    assert grid_ends(fx("screens/trainee_select/live-20261117-004723-bottom.png")) == (False, True)
+
+
+def test_a_grid_with_no_thumb_is_unsure() -> None:
+    img = cv2.imread(str(FIX / TRAINEE))
+    img[540:870, 834:838] = 211  # the bare track
+    with pytest.raises(Unsure):
+        grid_ends(Frame(image=img, t=1.0, viewport=VP))
 
 
 def test_legacy_slots_empty_or_filled() -> None:

@@ -62,6 +62,7 @@ def readers(**over: object) -> StartReaders:
         tp=lambda f: 100,
         scenario=lambda f: "grand_concert",
         trainee=lambda f: "[Gilded Shrine to Glory] Kitasan Black",
+        grid_ends=lambda f: (True, False),
         legacy_empty=lambda f: False,
         friend_empty=lambda f: True,
         start_lit=lambda f: False,
@@ -350,8 +351,62 @@ def test_the_grid_edges_only_change_the_selection() -> None:
     for i in range(1, 11):
         e = GRAPH.edge(f"trainee_cell_{i}")
         assert e.src is Screen.TRAINEE_SELECT and set(e.dst) == {Screen.TRAINEE_SELECT} and not e.commit
-    e = GRAPH.edge("trainee_grid_down")
-    assert e.src is Screen.TRAINEE_SELECT and set(e.dst) == {Screen.TRAINEE_SELECT} and not e.commit
+    for name in ("trainee_grid_down", "trainee_grid_up"):
+        e = GRAPH.edge(name)
+        assert e.src is Screen.TRAINEE_SELECT and set(e.dst) == {Screen.TRAINEE_SELECT} and not e.commit
+
+
+class Grid:
+    """The scrollbar as the reader reads it: `pos` rows down of `rows - 2` scrollable ones; the drags move it."""
+
+    def __init__(self, pos: int, rows: int) -> None:
+        self.pos, self.last = pos, rows - 2
+
+    def __call__(self, f: Frame) -> tuple[bool, bool]:
+        return self.pos == 0, self.pos == self.last
+
+    def apply(self, step: Step) -> Step:
+        if step == Do("trainee_grid_down"):
+            assert self.pos < self.last, "a drag down at the bottom has no effect"
+            self.pos += 1
+        if step == Do("trainee_grid_up"):
+            assert self.pos > 0, "a drag up at the top has no effect"
+            self.pos -= 1
+        return step
+
+
+def test_a_grid_opened_scrolled_down_goes_back_to_the_top_first(tmp_path: Path) -> None:
+    # live 2026-11-17: Trainee Select opened on the last trainee played, at the bottom of the grid
+    creek = find_plan(load_plans(), "[Murmuring Stream] Super Creek")
+    shown, grid = Shown(OWNED[0]), Grid(pos=1, rows=3)
+    p = StartPolicy(Career(), creek, readers(trainee=shown, grid_ends=grid), tmp_path, log=lambda s: None, roster=OWNED)
+    step = lambda: grid.apply(p.next(obs(Screen.TRAINEE_SELECT), CTX))  # noqa: E731
+    assert step() == Do("trainee_grid_up")
+    assert step() == Do("trainee_grid_down")  # row 3 (index 12): one drag from the top
+    assert step() == Do("trainee_cell_8")
+    shown.name = creek.card
+    assert step() == Do("trainee_next")
+
+
+def test_the_grid_is_never_dragged_past_its_bottom(tmp_path: Path) -> None:
+    shown, grid = Shown(OWNED[0]), Grid(pos=0, rows=3)  # never changes: the trainee is nowhere
+    p = StartPolicy(Career(), TEIO, readers(trainee=shown, grid_ends=grid), tmp_path, log=lambda s: None, roster=OWNED)
+    with pytest.raises(PauseRequested, match="not found"):
+        for _ in range(200):
+            grid.apply(p.next(obs(Screen.TRAINEE_SELECT), CTX))
+    assert grid.pos == 1
+
+
+def test_a_trainee_past_the_bottom_row_guess_scans_the_bottom_view(tmp_path: Path) -> None:
+    # the roster says row 3, but the grid has only one row to scroll: the guess stops at the bottom and scans
+    creek = find_plan(load_plans(), "[Murmuring Stream] Super Creek")
+    # Creek at index 17: the fourth row
+    roster = [*OWNED[:-1], *[f"[Card {i}] Trainee {i}" for i in range(12, 17)], OWNED[-1]]
+    shown, grid = Shown(OWNED[0]), Grid(pos=0, rows=3)
+    rd = readers(trainee=shown, grid_ends=grid)
+    p = StartPolicy(Career(), creek, rd, tmp_path, log=lambda s: None, roster=roster)
+    steps = [grid.apply(p.next(obs(Screen.TRAINEE_SELECT), CTX)) for _ in range(3)]
+    assert steps[:2] == [Do("trainee_grid_down"), Do("trainee_cell_1")]
 
 
 # --- borrowing a followed trainer's legacy (owner 2026-11-16: "Yes, follow both") ----------------------------------

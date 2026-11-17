@@ -105,6 +105,7 @@ class StartReaders:
     tp: Callable[[Frame], int]
     scenario: Callable[[Frame], str | None]
     trainee: Callable[[Frame], str]
+    grid_ends: Callable[[Frame], tuple[bool, bool]]  # Trainee Select's grid: (at the top, at the bottom)
     legacy_empty: Callable[[Frame], bool]
     friend_empty: Callable[[Frame], bool]
     start_lit: Callable[[Frame], bool]
@@ -118,6 +119,7 @@ def real_start_readers(lib: TemplateLibrary, ocr: Ocr) -> StartReaders:
         tp=lambda f: cs.read_tp(f, ocr),
         scenario=lambda f: cs.read_scenario(f, ocr),
         trainee=lambda f: cs.read_trainee(f, ocr),
+        grid_ends=cs.grid_ends,
         legacy_empty=cs.legacy_empty,
         friend_empty=cs.friend_empty,
         start_lit=cs.start_lit,
@@ -156,6 +158,8 @@ class StartPolicy:
         self.grid_drags = 0
         self.grid_tried: set[tuple[int, int]] = set()  # (drags, cell) tapped
         self.grid_guessed = False
+        self.grid_topped = False  # the grid was seen at its top: the drag count from there is the top shown row
+        self.grid_ups = 0
         self.use_tp_items = use_tp_items  # drink a Toughness 30 when TP is short (owner rule: items yes, carats never)
         self.tp_refills = 0
         self.plan = plan
@@ -276,15 +280,23 @@ class StartPolicy:
         if same_card(got, self.plan.card):
             self.log(f"start: trainee {got}: Next")
             return Do("trainee_next")
+        at_top, at_bottom = self.readers.grid_ends(obs.frame)
+        if not self.grid_topped:  # the game opens the grid on the last trainee played (live 2026-11-17)
+            if not at_top and self.grid_ups < MAX_GRID_DRAGS:
+                self.grid_ups += 1
+                return Do("trainee_grid_up")
+            if not at_top:
+                self._pause(obs, f"Trainee Select: the grid stays scrolled after {self.grid_ups} drags up")
+            self.grid_topped = True
         if not self.grid_guessed:
             index = next((i for i, c in enumerate(self.roster) if same_card(c, self.plan.card)), None)
             if index is not None:
                 row, col = divmod(index, GRID_COLS)
-                if row > self.grid_drags + 1 and self.grid_drags < MAX_GRID_DRAGS:
+                if row > self.grid_drags + 1 and self.grid_drags < MAX_GRID_DRAGS and not at_bottom:
                     self.grid_drags += 1
                     return Do("trainee_grid_down")
                 self.grid_guessed = True
-                if row >= self.grid_drags:
+                if self.grid_drags <= row <= self.grid_drags + 1:
                     cell = (row - self.grid_drags) * GRID_COLS + col + 1
                     self.grid_tried.add((self.grid_drags, cell))
                     self.log(f"start: Trainee Select shows {got!r}: {self.plan.card} at roster cell {cell}")
@@ -294,7 +306,7 @@ class StartPolicy:
             if (self.grid_drags, cell) not in self.grid_tried:
                 self.grid_tried.add((self.grid_drags, cell))
                 return Do(f"trainee_cell_{cell}")
-        if self.grid_drags < MAX_GRID_DRAGS:
+        if self.grid_drags < MAX_GRID_DRAGS and not at_bottom:
             self.grid_drags += 1
             return Do("trainee_grid_down")
         self._pause(

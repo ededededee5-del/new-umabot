@@ -608,6 +608,12 @@ edges:
     to: [trainee_select]
     timeout_s: 10
     change: true
+  - id: trainee_grid_up  # one row up: the game opens the grid on the last trainee played (live 2026-11-17); the
+    from: trainee_select  # policy drags only while the scrollbar says the grid isn't at its top
+    drag: {from: [551, 637], to: [551, 770]}
+    to: [trainee_select]
+    timeout_s: 10
+    change: true
   - id: back_legacy
     from: legacy_select
     tap: {template: setup_back}
