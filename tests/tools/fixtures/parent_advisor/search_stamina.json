@@ -1,0 +1,55 @@
+{
+ "_note": "Shaped like uma.moe's GET /api/v3/search response (SearchResponse in https://uma.moe/api/docs/openapi.yaml, read 2026-11-17). Not a recording: the session's API key was refused (401), so trainer ids and names here are invented.",
+ "items": [
+  {
+   "account_id": "100000000001",
+   "trainer_name": "StaminaNine",
+   "follower_num": 120,
+   "inheritance": {
+    "inheritance_id": 1,
+    "main_parent_id": 104501,
+    "parent_left_id": 101701,
+    "parent_right_id": 103001,
+    "parent_rank": 25000,
+    "blue_sparks": [209],
+    "pink_sparks": [3402, 1103],
+    "main_win_saddles": [10, 20, 30],
+    "left_win_saddles": [10],
+    "right_win_saddles": [20, 99]
+   }
+  },
+  {
+   "account_id": "100000000002",
+   "trainer_name": "LowAffinity",
+   "follower_num": 5,
+   "inheritance": {
+    "inheritance_id": 2,
+    "main_parent_id": 1041,
+    "parent_left_id": 1052,
+    "parent_right_id": 1105,
+    "parent_rank": 26000,
+    "blue_sparks": [209, 103],
+    "pink_sparks": []
+   }
+  },
+  {
+   "account_id": "100000000003",
+   "trainer_name": "LongPink",
+   "follower_num": null,
+   "inheritance": {
+    "inheritance_id": 3,
+    "main_parent_id": 101301,
+    "parent_left_id": 100301,
+    "parent_right_id": 102601,
+    "parent_rank": 24000,
+    "blue_sparks": [107, 205],
+    "pink_sparks": [3406]
+   }
+  },
+  {"account_id": "100000000004", "trainer_name": "SupportOnly", "follower_num": 1, "inheritance": null}
+ ],
+ "total": "4",
+ "page": 0,
+ "limit": 100,
+ "total_pages": 1
+}
