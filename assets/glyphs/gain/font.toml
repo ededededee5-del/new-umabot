@@ -262,3 +262,11 @@ file = "4_2.png"
 dx = -1
 dy = -4
 sources = ["f336ae875df8"]
+
+# added by tools/add_gain_glyph.py 2026-11-16: '3' at the '+' near x 314 scored 0.891 on the existing variants (gold boosted digit).
+[[glyph]]
+char = "3"
+file = "3_3.png"
+dx = -1
+dy = -5
+sources = ["209f99e72559"]
