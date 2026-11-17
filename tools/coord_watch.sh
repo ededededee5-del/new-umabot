@@ -16,7 +16,8 @@ while true; do
   sleep "$POLL"
   git fetch -q "$REMOTE" coord 2>/dev/null || continue
   now="$(blob)"
-  if [ -n "$now" ] && [ "$now" != "$start" ]; then
+  # only a new message from the cloud counts, not the PC marking messages read
+  if [ -n "$now" ] && [ "$now" != "$start" ] && git diff "$start" "$now" | grep -q '^+## .*from cloud'; then
     echo "coord_watch: TO_PC.md changed on $REMOTE/coord ($(git log -1 --format='%h %s' "$REMOTE/coord"))"
     git diff "$start" "$now" | sed -n 's/^+//p' | grep -v '^++' | head -120
     exit 0
