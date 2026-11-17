@@ -51,7 +51,7 @@ from umabot.policy.flows.base import FlowContext
 from umabot.policy.flows.lessons import MAX_LEARNS_PER_TURN, lessons_due
 from umabot.policy.flows.skills import SKILL_RESERVE, skills_due
 from umabot.policy.memory import CareerMemory
-from umabot.policy.planner.lessons import lesson_pick
+from umabot.policy.planner.lessons import LessonContext, lesson_pick
 from umabot.policy.planner.races import GoalPlanner
 from umabot.policy.planner.turn import TurnDecider
 from umabot.policy.scenarios.grand_concert import GrandConcert
@@ -212,7 +212,19 @@ class PolicyPlayer:
     def spend_lessons(self, car: C.Career, energy: int | None) -> None:
         for _ in range(MAX_LEARNS_PER_TURN):
             cards = car.gc.cards()
-            card = lesson_pick(cards, dict(car.gc.wallet), energy, car.turn, self.scenario.concert_turns())
+            kb = self.scenario.kb()
+            ctx = LessonContext(
+                points=dict(car.gc.wallet),
+                energy=energy,
+                turn=car.turn,
+                concert_turns=self.scenario.concert_turns(),
+                period_songs=car.gc.interval_songs,  # bought songs only, as the live memory counts them
+                period_techniques=car.gc.interval_techniques,
+                songs_total=len(car.gc.learned),
+                cfg=kb.songs,
+                tokens=kb.tokens,
+            )
+            card = lesson_pick(cards, ctx)
             if card is None:
                 return
             car.gc.buy(card.index - 1)

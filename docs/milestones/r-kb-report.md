@@ -101,3 +101,33 @@ tokens come from. The simulated careers already buy about 14.5–15.3 songs and 
 tokens aren't the binding constraint. The song planner (U2) is the next test of that.
 
 The code stays, with `kb.tokens.enabled: false`. Task 7's waste guard reads the price from it.
+
+## §U2 Song planner (Task 7): REJECTED, switch off
+
+`kb.songs` adds rules on top of the greedy lesson pick:
+- the Classic cap: hold a song past `classic_song_cap` unless it's a friendship or SP song;
+- the waste guard: with 3 songs in and the concert next turn, buy a technique only when its immediate value beats
+  its token cost;
+- no cap in Senior.
+
+The live flow and the sim count songs and techniques per concert period (memory `period_*`, `car.gc.interval_*`).
+
+| Variant | Kitasan | El Condor Pasa | Maruzensky | Pooled (tune) | Verdict |
+|---|---|---|---|---|---|
+| on (cap 4, guard on) | +54 ± 61 | −81 ± 61 | +169 ± 63 | +47 ± 35 | REJECT |
+| cap 3 | +41 ± 65 | −61 ± 62 | +170 ± 67 | +50 ± 37 | REJECT |
+| cap 5 | +59 ± 61 | −64 ± 60 | +176 ± 62 | +57 ± 35 | REJECT |
+| cap 4, guard off | −0 ± 3 | +10 ± 19 | −9 ± 13 | +0 ± 8 | REJECT |
+
+**Reading.**
+- The Classic cap almost never binds: with the guard off, the planner is the greedy pick.
+- The waste guard moves rating by about ±50 to 170 per trainee, in both directions, and isn't significant pooled.
+- The simulated careers buy about 14.5–15.3 songs whatever the order. The song count is set by how often the shop
+  offers songs (a technique-count cadence) and by the token supply, not by which learnable card is picked first.
+- Reaching 18 songs would take more tokens (rainbows), or more techniques earlier to unlock songs sooner. That's a
+  different lever.
+- The simulator's Grand Concert module is marked experimental (its technique cadence is unverified), so this verdict
+  is the simulator's.
+
+The code stays, with `kb.songs.enabled: false`. The live flow keeps the period counts in memory, so a later planner
+or a live check can use them.

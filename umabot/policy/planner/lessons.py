@@ -12,8 +12,14 @@ The rules, unchanged:
   it most and no card earns it), drops 60;
 - an energy technique waits while energy is high (>= 70) and the next concert is more than two turns away.
 
-The design's full planner (cadence counter, reserve, song plan: spec §4.4) replaces this later; this is the old bot's
-greedy pick, which played live careers.
+With `kb.songs` on (knowledge-base plan Task 7, U2), a song planner per concert period applies on top:
+- a learnable song is bought while the period has fewer than 3 (Great Success, KB-A 6.4), as before;
+- in the Classic turns a song past `classic_song_cap` waits unless it ranks in the top `cap_exempt_rank` (the
+  friendship and SP songs): the tokens are banked for the next period (KB-A 6.4);
+- waste guard: with 3 songs in and the concert at most 1 turn away, a technique is bought only when its immediate
+  value beats the tokens it costs, because its progress toward a song resets at the concert (KB-B Part C);
+- from Senior on there is no cap: songs whenever learnable, toward 18.
+Out of scope: reserving a song through "Schedule this song?" (never recorded: the bot must never open that dialog).
 """
 
 from __future__ import annotations
@@ -21,8 +27,11 @@ from __future__ import annotations
 import difflib
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 
 from umabot.core.state import LessonCard
+from umabot.policy.scenarios.kb import SongsConfig, TokensConfig
+from umabot.policy.value.tokens import token_price
 
 LESSON_RULE = "GC-LESSON-PICK"  # the old bot's greedy pick (knowledge.py lesson_pick)
 # All 21 buyable songs, best first (old research_notes/grand_concert.md s1 and s5). Global titles; the game decorates
@@ -114,16 +123,80 @@ def hold_energy_technique(card: LessonCard, energy: int | None, turn: int | None
     return energy >= ENERGY_LESSON_HOLD and next_concert is not None and next_concert - turn > 2
 
 
-def lesson_pick(
-    cards: Sequence[LessonCard],
-    points: Mapping[str, int],
-    energy: int | None,
-    turn: int | None,
-    concert_turns: Sequence[int],
-) -> LessonCard | None:
-    """The card to learn, or None: songs first, then the best technique."""
-    ok = [c for c in cards if c.learnable and not hold_energy_technique(c, energy, turn, concert_turns)]
+GREAT_SUCCESS_SONGS = 3  # songs bought before a concert for Great Success (KB-A 6.4)
+_STAT_WORDS = ("speed", "stamina", "power", "guts", "wit", "wisdom")
+
+
+@dataclass(frozen=True)
+class LessonContext:
+    """What the pick knows besides the cards: the totals, energy, turn, the concert turns, and this period's count."""
+
+    points: Mapping[str, int]
+    energy: int | None
+    turn: int | None
+    concert_turns: Sequence[int]
+    period_songs: int = 0  # songs learned toward the next concert (period_counts)
+    period_techniques: int = 0
+    songs_total: int = 0  # songs learned this career
+    cfg: SongsConfig | None = None  # None or disabled: the old greedy pick
+    tokens: TokensConfig | None = None  # the waste guard's token price; None: no guard
+
+
+def period_counts(period_concert: int | None, songs: int, techniques: int, next_concert: int | None) -> tuple[int, int]:
+    """This period's (songs, techniques): the stored counts while they lead up to the same concert, else (0, 0)."""
+    if period_concert is None or next_concert is None or period_concert != next_concert:
+        return (0, 0)
+    return (songs, techniques)
+
+
+def technique_rating(card: LessonCard, cfg: SongsConfig) -> float:
+    """A technique's immediate value in rating points (the waste guard): stats, skill points, energy, hint levels."""
+    low = str(card.effect or "").lower()
+    total = 0.0
+    for word, n in re.findall(r"([a-z]+(?: pt)?)[^+\d]*\+\s*(\d+)", low):
+        amount = int(n)
+        if word in _STAT_WORDS:
+            total += cfg.stat_rating * amount
+        elif word.startswith("skill"):
+            total += cfg.sp_rating * amount
+        elif word == "energy":
+            total += cfg.energy_rating * amount
+        elif word.startswith("hint") or "hint" in word:
+            total += cfg.hint_rating * amount
+    return total
+
+
+def _next_concert(turn: int | None, concert_turns: Sequence[int]) -> int | None:
+    return None if turn is None else min((c for c in concert_turns if c >= turn), default=None)
+
+
+def _song_allowed(card: LessonCard, ctx: LessonContext, cfg: SongsConfig) -> bool:
+    if ctx.period_songs < GREAT_SUCCESS_SONGS or ctx.turn is None:
+        return True
+    first, last = cfg.classic_turns
+    if first <= ctx.turn <= last and ctx.period_songs >= cfg.classic_song_cap:
+        return song_rank(card.name) < cfg.cap_exempt_rank
+    return True
+
+
+def _technique_allowed(card: LessonCard, ctx: LessonContext, cfg: SongsConfig) -> bool:
+    if not cfg.waste_guard or ctx.tokens is None or ctx.turn is None or ctx.period_songs < GREAT_SUCCESS_SONGS:
+        return True
+    nxt = _next_concert(ctx.turn, ctx.concert_turns)
+    if nxt is None or nxt - ctx.turn > 1:
+        return True
+    last = max(ctx.concert_turns, default=0)
+    cost = sum(card.cost.values()) * token_price(ctx.turn, last, ctx.tokens)
+    return technique_rating(card, cfg) > cost
+
+
+def lesson_pick(cards: Sequence[LessonCard], ctx: LessonContext) -> LessonCard | None:
+    """The card to learn, or None: songs first, then the best technique (with the song planner's rules when on)."""
+    ok = [c for c in cards if c.learnable and not hold_energy_technique(c, ctx.energy, ctx.turn, ctx.concert_turns)]
+    cfg = ctx.cfg if ctx.cfg is not None and ctx.cfg.enabled else None
+    if cfg is not None:
+        ok = [c for c in ok if (_song_allowed(c, ctx, cfg) if c.song else _technique_allowed(c, ctx, cfg))]
     songs = [c for c in ok if c.song]
     if songs:
         return min(songs, key=song_key)
-    return max(ok, key=lambda c: technique_key(c, points)) if ok else None
+    return max(ok, key=lambda c: technique_key(c, ctx.points)) if ok else None

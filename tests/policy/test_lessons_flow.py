@@ -408,3 +408,17 @@ def test_a_recorded_confirm_for_another_card_is_cancelled(tmp_path: Path, db: Ru
     assert s.look("lesson_confirm/dev-d-eadb6e7e45e8.png", Screen.DIALOG, CONFIRM) == Cancel()
     with pytest.raises(PauseRequested, match="Composure Training Advanced Class"):
         s.look("lessons/dev-d-c8b3def58c13.png", Screen.LESSONS)
+
+
+def test_a_verified_learn_counts_toward_the_next_concerts_period(tmp_path: Path, db: RunDb) -> None:
+    # KB U2: the song planner's period counts (memory period_concert / period_songs / period_techniques)
+    s = Setup(tmp_path, db)
+    s.screens.lessons = SONGS
+    left = pts(142, 97, 147, 153, 144)
+    s.screens.confirm = LessonConfirmRead(name="Ring Ring Diary", points_left=left)
+    s.lessons()
+    s.confirm()
+    s.screens.lessons = LessonsRead(points=left, cards=NOTHING.cards)
+    s.lessons()
+    m = s.memory()
+    assert (m.period_concert, m.period_songs, m.period_techniques) == (24, 1, 0)  # turn 10: the concert at 24

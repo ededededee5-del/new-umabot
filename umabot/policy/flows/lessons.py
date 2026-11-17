@@ -27,7 +27,7 @@ from umabot.navigation.navigator import Observation
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.lessons import gc_catalogue, same_lesson
 from umabot.policy.flows.base import FlowContext, PendingLesson, pause
-from umabot.policy.planner.lessons import LESSON_RULE, lesson_pick
+from umabot.policy.planner.lessons import LESSON_RULE, LessonContext, lesson_pick, period_counts
 from umabot.supervisor.bot import Cancel, Confirm, Do, Hold, Step
 
 CONFIRM_DIALOG = "lesson_confirm"
@@ -66,14 +66,16 @@ class LessonsFlow:
             fx.store.bump("lessons_learned")
             if learned.song:
                 fx.store.bump("songs_learned")
+            _count_period(fx, learned.song)
         s.lesson_unsure = 0
         if s.lessons_learned >= MAX_LEARNS_PER_TURN:
             pause(fx, obs, f"{s.lessons_learned} learns on turn {fx.ctx.turn}: the Lessons screen looks stuck")
         state = fx.store.memory.last_state
         energy = state.energy if state is not None else None
         turn = state.turn if state is not None else fx.ctx.turn
-        card = lesson_pick(read.cards, read.points, energy, turn, fx.scenario.concert_turns())
-        inputs = _inputs(read, energy)
+        ctx = lesson_context(fx, read.points, energy, turn)
+        card = lesson_pick(read.cards, ctx)
+        inputs = {**_inputs(read, energy), "period_songs": ctx.period_songs, "songs_total": ctx.songs_total}
         if card is None:
             fx.decisions.write(fx.ctx.turn, obs.screen.value, layer="planner", chosen="lessons_done", inputs=inputs)
             return Do("back_lessons")
@@ -129,6 +131,40 @@ class LessonsFlow:
         if read.points_left != pick.left:
             return f"points left over {read.points_left}, expected {pick.left}"
         return None
+
+
+def _next_concert(fx: FlowContext, turn: int | None) -> int | None:
+    return None if turn is None else min((c for c in fx.scenario.concert_turns() if c >= turn), default=None)
+
+
+def lesson_context(fx: FlowContext, points: Mapping[str, int], energy: int | None, turn: int | None) -> LessonContext:
+    """The pick's context: this period's counts from memory (KB U2), the song planner's and token price's config."""
+    m = fx.store.memory
+    songs, techniques = period_counts(m.period_concert, m.period_songs, m.period_techniques, _next_concert(fx, turn))
+    kb = fx.scenario.kb()
+    return LessonContext(
+        points=points,
+        energy=energy,
+        turn=turn,
+        concert_turns=fx.scenario.concert_turns(),
+        period_songs=songs,
+        period_techniques=techniques,
+        songs_total=m.songs_learned,
+        cfg=kb.songs,
+        tokens=kb.tokens,
+    )
+
+
+def _count_period(fx: FlowContext, song: bool) -> None:
+    """A verified Learn counts toward the next concert's period; a new period starts the counts again."""
+    m = fx.store.memory
+    nxt = _next_concert(fx, fx.ctx.turn)
+    songs, techniques = period_counts(m.period_concert, m.period_songs, m.period_techniques, nxt)
+    fx.store.update(
+        period_concert=nxt,
+        period_songs=songs + (1 if song else 0),
+        period_techniques=techniques + (0 if song else 1),
+    )
 
 
 def _inputs(read: LessonsRead, energy: int | None) -> dict[str, object]:

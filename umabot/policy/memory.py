@@ -40,6 +40,10 @@ class CareerMemory(BaseModel):
     # M4.2: Grand Concert lessons (measurements: Learns confirmed, and how many of them were songs)
     lessons_learned: int = 0
     songs_learned: int = 0
+    # KB U2: songs and techniques learned toward the concert `period_concert` (planner/lessons.py period_counts)
+    period_concert: int | None = None
+    period_songs: int = 0
+    period_techniques: int = 0
     # M4.3: skills. Learned this career (verified by the points' drop), the (turn, points) of the latest visit from the
     # turn screen (once per turn and points, old UmaBot `skills_checked`), and the points of the latest visit that
     # bought nothing (wait for 100 more before the next one, old `skills_nobuy_sp`)

@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 from umabot.core.state import PERF, LessonCard, LessonKind
+from umabot.policy.memory import CareerMemory
 from umabot.policy.planner.lessons import (
     ENERGY_LESSON_HOLD,
     GC_SONG_PRIORITY,
+    LessonContext,
     hold_energy_technique,
     lesson_pick,
+    period_counts,
     song_rank,
     technique_value,
 )
+from umabot.policy.scenarios.kb import SongsConfig, TokensConfig
 
 CONCERTS = (24, 36, 48, 60, 72)
 POINTS = dict.fromkeys(PERF, 100)
@@ -30,8 +34,27 @@ def card(
     return LessonCard(index=index, name=name, kind=kind, effect=effect, cost=full, learnable=learnable)
 
 
-def pick(*cards: LessonCard, points: dict[str, int] | None = None, energy: int = 50, turn: int = 10) -> int | None:
-    c = lesson_pick(cards, POINTS if points is None else points, energy, turn, CONCERTS)
+def pick(
+    *cards: LessonCard,
+    points: dict[str, int] | None = None,
+    energy: int = 50,
+    turn: int = 10,
+    songs: int = 0,
+    techniques: int = 0,
+    cfg: SongsConfig | None = None,
+) -> int | None:
+    ctx = LessonContext(
+        points=POINTS if points is None else points,
+        energy=energy,
+        turn=turn,
+        concert_turns=CONCERTS,
+        period_songs=songs,
+        period_techniques=techniques,
+        songs_total=songs,
+        cfg=cfg,
+        tokens=TokensConfig(),
+    )
+    c = lesson_pick(cards, ctx)
     return None if c is None else c.index
 
 
@@ -117,3 +140,52 @@ def test_hold_energy_technique_needs_energy_and_turn() -> None:
     assert not hold_energy_technique(energy, 90, None, CONCERTS)
     assert not hold_energy_technique(energy, 90, 74, CONCERTS)  # after the last concert: nothing to wait for
     assert hold_energy_technique(energy, 90, 10, CONCERTS)
+
+
+# --- knowledge-base plan Task 7 (U2): the song planner ------------------------------------------------------------
+
+ON = SongsConfig(enabled=True)
+LOW_SONG = "Ring Ring Diary"  # low on GC_SONG_PRIORITY
+TOP_SONG = "Precious Treasure Box"  # friendship +10 %: exempt from the Classic cap
+
+
+def song(index: int, name: str, **cost: int) -> LessonCard:
+    return card(index, name, "Speed +10", kind="song", **cost)
+
+
+def test_disabled_planner_is_the_greedy_pick() -> None:
+    cards = (card(1, "Dance Step Basics", "Speed +5"), song(2, LOW_SONG), card(3, "Makeup Basics", "Guts +5"))
+    for turn, songs in ((10, 0), (30, 4), (23, 3)):
+        assert pick(*cards, turn=turn, songs=songs, cfg=SongsConfig()) == pick(*cards, turn=turn, songs=songs)
+        assert pick(*cards, turn=turn, songs=songs, cfg=None) == 2
+
+
+def test_third_song_before_concert_is_bought() -> None:
+    assert pick(card(1, "Dance Step Basics", "Speed +12"), song(2, LOW_SONG), turn=23, songs=2, cfg=ON) == 2
+
+
+def test_classic_fifth_song_is_held_unless_friendship_or_sp() -> None:
+    tech = card(1, "Dance Step Basics", "Speed +5")
+    assert pick(song(2, LOW_SONG), turn=30, songs=4, cfg=ON) is None  # banked
+    assert pick(tech, song(2, LOW_SONG), turn=30, songs=4, cfg=ON) == 1  # the technique, the song waits
+    assert pick(song(2, TOP_SONG), turn=30, songs=4, cfg=ON) == 2  # exempt
+
+
+def test_waste_guard_skips_a_cheap_technique_on_concert_eve() -> None:
+    cheap = card(1, "Makeup Basics", "Guts +5", da=30)
+    assert pick(cheap, turn=23, songs=3, cfg=ON) is None  # 5 stats are worth less than 30 tokens at turn 23
+    assert pick(cheap, turn=23, songs=3, cfg=SongsConfig(enabled=True, waste_guard=False)) == 1
+    assert pick(cheap, turn=20, songs=3, cfg=ON) == 1  # the concert isn't next turn: progress still counts
+    assert pick(cheap, turn=23, songs=2, cfg=ON) == 1  # the period still needs songs: techniques unlock them
+
+
+def test_senior_has_no_song_cap() -> None:
+    assert pick(song(2, LOW_SONG), turn=55, songs=6, cfg=ON) == 2
+
+
+def test_period_counters_reset_after_a_concert() -> None:
+    assert period_counts(24, 3, 5, 24) == (3, 5)
+    assert period_counts(24, 3, 5, 36) == (0, 0)  # the concert at 24 is behind: a new period
+    assert period_counts(None, 3, 5, 24) == (0, 0)
+    saved = CareerMemory(career_id="c", trainee="t", scenario="grand_concert", period_concert=24, period_songs=3)
+    assert period_counts(saved.period_concert, saved.period_songs, saved.period_techniques, 36) == (0, 0)

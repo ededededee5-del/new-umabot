@@ -26,6 +26,23 @@ class TokensConfig(BaseModel):
     scarce_mult: float = 1.5  # Visual (no card earns it) and the wallet's lowest type count this many times
 
 
+class SongsConfig(BaseModel):
+    """U2: the Grand Concert song planner (planner/lessons.py). Off: the old greedy pick, unchanged."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = False
+    classic_song_cap: int = 4  # KB-A 6.4: about 4 songs per Classic concert period; more are banked
+    classic_turns: tuple[int, int] = (25, 48)  # Classic year turns (inclusive)
+    cap_exempt_rank: int = 4  # songs this high on GC_SONG_PRIORITY (the friendship and SP songs) ignore the cap
+    waste_guard: bool = True  # KB-B Part C: technique progress resets at each concert
+    # the waste guard's immediate value of a technique, rating points per unit (config.yaml's own numbers)
+    stat_rating: float = 4.0  # per stat point (scorer.old_bot.points_to_rating)
+    sp_rating: float = 2.6  # per skill point (scorer.sp_rating)
+    energy_rating: float = 4.0  # per energy point (events.energy_value)
+    hint_rating: float = 15.0  # per hint level (events.hint_value)
+
+
 class KbConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -34,3 +51,4 @@ class KbConfig(BaseModel):
     # "multiplier_any": any grade for style and distance. "multiplier_surface": that, with the surface relaxed too.
     skill_filter: SkillFilter = "strict"
     tokens: TokensConfig = TokensConfig()  # U1
+    songs: SongsConfig = SongsConfig()  # U2
