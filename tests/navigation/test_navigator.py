@@ -1744,3 +1744,29 @@ def test_go_takes_a_sibling_edge_when_the_planned_ones_button_is_not_shown(tmp_p
     r = rig(tmp_path, "turn", {("turn", "open_skills"): "skills"}, graph=graph)
     assert r.nav.go(Screen.SKILL_LIST).screen is Screen.SKILL_LIST
     assert r.dev.labels == ["open_skills"]
+
+
+def test_a_flickering_carat_dialog_never_lets_the_dialog_under_it_be_tapped(tmp_path: Path) -> None:
+    # cloud review 2026-11-17 (of c922361): frames alternating carat / an info dialog must not let the dialog go still
+    # and get its button tapped while a carat dialog may be on screen. Carat frames reset the stillness.
+    import dataclasses
+
+    carat_img = np.array(states()["carat"], copy=True)
+    bonus_img = np.array(states()["bonus"], copy=True)
+    r = rig(tmp_path, "turn", {("turn", "open_skills"): "flick"}, extra={"flick": [carat_img, bonus_img]})  # type: ignore[dict-item]
+    base = r.nav.perception
+
+    def classify(f: Frame) -> ScreenGuess:
+        if f.image is carat_img:
+            return ScreenGuess(Screen.CARAT_DIALOG, 1.0)
+        return ScreenGuess(Screen.POPUP, 1.0) if f.image is bonus_img else base.classify(f)
+
+    def identify(f: Frame, g: ScreenGuess) -> DialogSpec | None:
+        if f.image is bonus_img:
+            return REG.get("bonuses_updated")
+        return None if f.image is carat_img else base.identify(f, g)
+
+    r.nav.perception = dataclasses.replace(base, classify=classify, identify=identify)
+    with pytest.raises((NavError, CaratPause, PauseRequested)):
+        r.nav.run("open_skills")
+    assert r.dev.labels == ["open_skills"]  # the bonus dialog's Close was never tapped

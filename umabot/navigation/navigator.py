@@ -493,6 +493,11 @@ class Navigator:
                     carat_since = self.clock() if carat_since is None else carat_since
                     if self.clock() - carat_since >= CARAT_CONFIRM_S:
                         self._carat(obs)
+                    # a carat frame breaks any stillness built so far: a dialog read between carat frames (a
+                    # flicker) needs still_s of carat-free frames before anything is tapped (cloud review, 2026-11-17)
+                    settle.reset()
+                    stuck.reset()
+                    self._id_cache = None
                     self.sleep(cfg.poll_s)
                     continue
                 carat_since = None
