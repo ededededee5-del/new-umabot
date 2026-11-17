@@ -1,0 +1,33 @@
+[Gilded Shrine to Glory] Kitasan Black: pool of 14 cards, 33 candidate decks, 300 careers per finalist
+ successive halving:
+  33 decks on 37 careers: best 15196, 17 go on
+  17 decks on 74 careers: best 15162, 9 go on
+  9 decks on 148 careers: best 15138, 5 go on
+ swap round 1: 45 one-card swaps
+  45 decks on 10 careers: best 15647, 23 go on
+  23 decks on 20 careers: best 15216, 12 go on
+  12 decks on 40 careers: best 14972, 6 go on
+  6 decks on 80 careers: best 15030, 3 go on
+  3 decks on 160 careers: best 14991, 2 go on
+  best swap -123 +- 111: [Experimental Studies on Subject A] Agnes Tachyon LB2@35 -> [Run(my)way] Gold City LB0@30
+ verifying 6 decks on 300 fresh seeds
+[Gilded Shrine to Glory] Kitasan Black: 300 careers per deck on fresh seeds 100001..100300 (6348 careers played in all)
+      #1 rating 15214 +- 76  completed 99%  goal failures 1%  vs live +1340 +- 97
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Peachy Silhouette] Narita Top Road LB2@40; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1385 sta 474 pow 657 gut 470 wit 1035
+      #2 rating 14994 +- 56  completed 100%  goal failures 0%  vs live +1120 +- 81
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Digital's Recharge Station] Agnes Digital LB1@25; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Peachy Silhouette] Narita Top Road LB2@40; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1349 sta 499 pow 761 gut 463 wit 896
+      #3 rating 14957 +- 57  completed 100%  goal failures 0%  vs live +1082 +- 85
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Peachy Silhouette] Narita Top Road LB2@40; [Welcome to Umayuru] Tanino Gimlet LB4@50; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1348 sta 520 pow 715 gut 459 wit 889
+      #4 rating 14949 +- 70  completed 99%  goal failures 1%  vs live +1075 +- 91
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Cute + Cute = ?] Mayano Top Gun LB1@30; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Peachy Silhouette] Narita Top Road LB2@40; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1368 sta 563 pow 636 gut 465 wit 891
+      #5 rating 14899 +- 88  completed 99%  goal failures 1%  vs live +1025 +- 109
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Peachy Silhouette] Narita Top Road LB2@40; [Special Dreamers!] Satono Diamond LB2@40; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1375 sta 483 pow 637 gut 471 wit 966
+ #6 LIVE rating 13874 +- 63  completed 99%  goal failures 1%
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Cute + Cute = ?] Mayano Top Gun LB1@30; [Double Carrot Punch!] Biko Pegasus LB1@35; [Planned Perfection] Riko Kashimoto LB1@35; [Special Dreamers!] Satono Diamond LB2@40; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1276 sta 598 pow 542 gut 513 wit 997
+wrote /tmp/claude-0/-home-user/d12e4a7b-1c76-5ea1-88bc-0af6845431d3/scratchpad/deck2/GildedShrine.json

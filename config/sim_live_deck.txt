@@ -2,4 +2,7 @@
 # levelled to 35 the same evening, the simulator's best use of SP):
 # name:limit break@level, ';'-separated. `umabot sim --deck live` reads the last line. The second card is Biko Pegasus
 # (speed SSR LB1, level 35): until 2026-11-16 this file said Tokai Teio, which the owner doesn't have.
-[Planned Perfection] Riko Kashimoto:1@35;[Double Carrot Punch!] Biko Pegasus:1@35;[Cute + Cute = ?] Mayano Top Gun:1@30;[Special Dreamers!!] Satono Diamond:2@40;[Nothing Hard Work Can't Solve!] Daiwa Scarlet:2@35;[From the Ground Up] Light Hello:4@50
+# 2026-11-17: the owner approved the one-card swap Satono Diamond -> Vodka [An Annoying Supervisor] SR LB3@40
+# (docs/tools/deck_optimizer.md, "Rerun on the corrected simulator"). Previous line, for history:
+# [Planned Perfection] Riko Kashimoto:1@35;[Double Carrot Punch!] Biko Pegasus:1@35;[Cute + Cute = ?] Mayano Top Gun:1@30;[Special Dreamers!!] Satono Diamond:2@40;[Nothing Hard Work Can't Solve!] Daiwa Scarlet:2@35;[From the Ground Up] Light Hello:4@50
+[Planned Perfection] Riko Kashimoto:1@35;[Double Carrot Punch!] Biko Pegasus:1@35;[Cute + Cute = ?] Mayano Top Gun:1@30;[An Annoying Supervisor] Vodka:3@40;[Nothing Hard Work Can't Solve!] Daiwa Scarlet:2@35;[From the Ground Up] Light Hello:4@50
