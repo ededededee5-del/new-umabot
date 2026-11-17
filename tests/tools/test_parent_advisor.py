@@ -163,3 +163,41 @@ def test_client_reads_the_cache_and_never_fetches_offline(tmp_path: Path, monkey
     name = f"search-{hashlib.sha256(query.encode()).hexdigest()[:16]}.json"
     (tmp_path / name).write_text(json.dumps({"query": query, "response": response()}), encoding="utf-8")
     assert client.search(params)["total"] == "4"
+
+
+def test_client_fetch_has_a_timeout_sends_only_the_query_and_caches(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sent: list[tuple[urllib.request.Request, object]] = []
+
+    class Resp:
+        def __enter__(self) -> Resp:
+            return self
+
+        def __exit__(self, *_a: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return json.dumps(response()).encode("utf-8")
+
+    def fake_urlopen(req: urllib.request.Request, timeout: object = None) -> Resp:
+        sent.append((req, timeout))
+        return Resp()
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setenv("UMA_MOE_API_KEY", "uma_k_test")
+    client = pa.Client(tmp_path)
+    params = pa.group_queries([pa.Need("c", 1, 1, "Long", ("stamina", "speed"), ())])[0]
+    assert client.search(params)["total"] == "4"
+    assert client.search(params)["total"] == "4"  # second call served from the cache
+    assert len(sent) == 1
+    req, timeout = sent[0]
+    assert isinstance(timeout, (int, float)) and 0 < timeout <= 60
+    url = urllib.parse.urlsplit(req.full_url)
+    assert f"{url.scheme}://{url.netloc}{url.path}" == pa.SEARCH_URL
+    assert dict(urllib.parse.parse_qsl(url.query)) == params  # nothing but the spark query goes out
+    headers = {k.lower(): v for k, v in req.header_items()}
+    assert set(headers) == {"user-agent", "accept", "x-api-key"}
+    assert "umabot" not in headers["user-agent"].lower()
+    cached = list(tmp_path.glob("search-*.json"))
+    assert len(cached) == 1 and "uma_k_test" not in cached[0].read_text(encoding="utf-8")  # the key is never cached

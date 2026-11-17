@@ -44,7 +44,7 @@ OWNED_JSON = ROOT / "data" / "owned_trainees.json"
 ROSTER_JSON = ROOT / "data" / "roster.json"
 RACES_JSON = ROOT / "data" / "races.json"
 SEARCH_URL = "https://uma.moe/api/v3/search"
-USER_AGENT = "umabot-parent-advisor/1 (private, cached, 1 request per 1.5 s)"
+USER_AGENT = "parent-advisor/1 (cached, 1 request per 1.5 s)"  # generic: names no project, owner or account
 MIN_GAP_S = 1.5
 GROUPS = ("Long", "Medium", "Mile", "Sprint")
 
