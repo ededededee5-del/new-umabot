@@ -272,3 +272,27 @@ def test_a_weak_points_read_counts_when_it_is_the_expected_number(ocr: Ocr, monk
 def test_a_lone_zero_is_told_by_its_shape(name: str, zero: bool) -> None:
     img = cv2.imread(str(FIX / "screens" / "skill_list" / name))
     assert lone_zero(img, POINTS) is zero
+
+
+@pytest.mark.parametrize(
+    ("name", "one"),
+    [
+        ("live-20261116-214253-lone-one.png", True),  # live 2026-11-16: 131 - 130 = 1, OCR read 'TL' at 0.45
+        ("plugin-career-end-sp0.png", False),  # a lone "0"
+        ("fs-20261112-195157-368.png", False),  # 191
+        ("dev-m4a-career-end-learn.png", False),
+    ],
+)
+def test_a_lone_one_is_told_by_its_shape(name: str, one: bool) -> None:
+    from umabot.perception.readers.skills import lone_one
+
+    img = cv2.imread(str(FIX / "screens" / "skill_list" / name))
+    assert lone_one(img, POINTS) is one
+
+
+@pytest.mark.slow
+def test_a_lone_one_counts_only_when_it_is_expected(ocr: Ocr) -> None:
+    frame = fx(FIX / "screens" / "skill_list" / "live-20261116-214253-lone-one.png")
+    assert read_skill_list(frame, ocr, LIB, expect_points=1).points == 1
+    with pytest.raises(Unsure, match="skill points"):
+        read_skill_list(frame, ocr, LIB)  # no expectation: a lone thin blob alone is not a number

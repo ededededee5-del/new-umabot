@@ -155,6 +155,23 @@ ZERO_HOLE_SHARE = 0.2  # the hole's area over the blob's box, at least
 ZERO_HOLE_OFF = 0.2  # the hole's centre within this share of the box's size from the box's centre
 
 
+ONE_ASPECT = (0.2, 0.45)  # a lone "1": one thin blob of a digit's height, no hole (live 2026-11-16: 7 x 19 px)
+
+
+def lone_one(img: np.ndarray, box: Box) -> bool:
+    """One thin orange blob of a digit's height and nothing else in the points box: a lone "1" (OCR read it 'TL' at
+    0.45, live 2026-11-16). Counted only when the caller expects exactly 1 (`_points`)."""
+    x, y, w, h = box
+    hsv = cv2.cvtColor(img[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
+    ink = ((hsv[..., 1] >= ZERO_INK_S) & (hsv[..., 2] >= ZERO_INK_V)).astype(np.uint8)
+    n, _labels, stats, _ = cv2.connectedComponentsWithStats(ink)
+    blobs = [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] >= ZERO_MIN_AREA]
+    if len(blobs) != 1:
+        return False
+    _bx, _by, bw, bh, _ = (int(v) for v in stats[blobs[0]])
+    return ZERO_H[0] <= bh <= ZERO_H[1] and ONE_ASPECT[0] <= bw / bh <= ONE_ASPECT[1]
+
+
 def lone_zero(img: np.ndarray, box: Box) -> bool:
     x, y, w, h = box
     hsv = cv2.cvtColor(img[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
@@ -186,6 +203,8 @@ def _points(img: np.ndarray, text: str, score: float, expect: int | None) -> int
             return expect
         if value == 0 and lone_zero(img, POINTS):
             return 0
+        if expect == 1 and lone_one(img, POINTS):
+            return 1
         raise
 
 
