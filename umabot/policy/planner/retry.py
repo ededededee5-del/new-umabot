@@ -29,6 +29,8 @@ TRY_AGAIN_WORDS = ("try again", "another chance")  # old decide/races.py line 10
 
 RetryAction = Literal["retry", "next", "pause", "escape_pause"]
 _COST = re.compile(r"(\d+)\s*carats?")
+# "You can try again N more time(s)." (live 2026-11-16): the game's own count, 3 a career, not per race
+_TRIES = re.compile(r"(\d+)\s*more\s*time")
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,7 @@ class RetryOffer:
     carat_cost: int | None  # carats the words ask for; 0 = an alarm clock; None = unread
     mentions_carats: bool  # "carat" anywhere in the words, spaces ignored (OCR splits words)
     words: str = field(default="", compare=False)  # the words read, lower case: evidence, not identity
+    tries_left: int | None = field(default=None, compare=False)  # the game's "N more time(s)"; None = unread
 
 
 @dataclass(frozen=True)
@@ -58,7 +61,15 @@ def parse_offer(text: str, try_again: bool) -> RetryOffer:
     alarm = "alarm" in words and not carats
     if cost is None and alarm:
         cost = 0
-    return RetryOffer(try_again=try_again, alarm_clock=alarm, carat_cost=cost, mentions_carats=carats, words=words)
+    t = _TRIES.search(words)
+    return RetryOffer(
+        try_again=try_again,
+        alarm_clock=alarm,
+        carat_cost=cost,
+        mentions_carats=carats,
+        words=words,
+        tries_left=int(t.group(1)) if t else None,
+    )
 
 
 def retry_choice(
@@ -84,10 +95,14 @@ def retry_choice(
     if failed and allowed and offer.try_again:
         if retries >= MAX_RETRIES_PER_RACE:
             return RetryChoice("pause", f"this race was retried {retries} times already (cap {MAX_RETRIES_PER_RACE})")
+        if offer.tries_left == 0:
+            return RetryChoice("pause", "Try Again shows with 0 tries left: a misread, never tapped blind")
         if offer.carat_cost is None and not offer.alarm_clock:
             return RetryChoice("pause", "the retry's cost is unread and no alarm clock is named: it may cost carats")
         what = "goal" if goal_race else "optional"
         n = f"{retries + 1}/{MAX_RETRIES_PER_RACE}"
+        if offer.tries_left is not None:
+            n += f", {offer.tries_left} left this career"
         return RetryChoice("retry", f"lost {what} race: retry with an alarm clock ({n})")
     if failed and goal_race and not offer.try_again:
         return RetryChoice("pause", "a lost goal race and no Try Again on screen: the career may end here")

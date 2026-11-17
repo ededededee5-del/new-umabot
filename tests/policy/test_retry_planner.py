@@ -119,3 +119,51 @@ def test_retries_are_capped_per_race() -> None:
     assert ok.action == "retry"
     capped = retry_choice(offer, goal_race=True, goal_met=False, retries=MAX_RETRIES_PER_RACE)
     assert capped.action == "pause" and str(MAX_RETRIES_PER_RACE) in capped.reason
+
+
+# --- the game's own count: "You can try again N more time(s)." (3 a career, live 2026-11-16, career 718348) ----------
+
+OFFER = "Use an alarm clock to give your trainee another chance? You can try again {n} more time(s)."
+
+
+@pytest.mark.parametrize("n", [3, 2, 1])
+def test_the_tries_left_are_read(n: int) -> None:
+    assert parse_offer(OFFER.format(n=n), try_again=True).tries_left == n
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "You can try again 2 more times.",
+        "you can try again 2 more time (s)",
+        "YOU CAN TRY AGAIN  2  MORE TIME(S)",
+        "You can try again 2more time(s).",
+    ],
+)
+def test_ocr_variants_of_the_count_are_read(text: str) -> None:
+    assert parse_offer(text, try_again=True).tries_left == 2
+
+
+def test_no_count_in_the_words_is_unread() -> None:
+    assert parse_offer(CLOCK, try_again=True).tries_left is None
+
+
+def test_the_count_is_not_a_price() -> None:
+    offer = parse_offer(OFFER.format(n=2), try_again=True)
+    assert offer.carat_cost == 0 and offer.alarm_clock and not offer.mentions_carats
+
+
+def test_the_count_is_evidence_not_identity() -> None:
+    # like `words`: two reads of the same offer compare equal whatever count OCR made of it
+    assert parse_offer(OFFER.format(n=2), try_again=True) == parse_offer(CLOCK, try_again=True)
+
+
+def test_the_last_try_is_still_taken() -> None:
+    c = retry_choice(parse_offer(OFFER.format(n=1), try_again=True), goal_race=True, goal_met=False)
+    assert c.action == "retry" and "1 left" in c.reason
+
+
+def test_zero_tries_left_pauses() -> None:
+    # the game shouldn't offer Try Again with none left: a button with "0 more" is a misread, never tapped blind
+    c = retry_choice(parse_offer(OFFER.format(n=0), try_again=True), goal_race=True, goal_met=False)
+    assert c.action == "pause" and "0" in c.reason
