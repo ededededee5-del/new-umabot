@@ -370,12 +370,14 @@ def _bot_command(
 
 def _start_packets(cfg: UmabotConfig, run: RunContext, log: Callable[[str], None]) -> PacketCapture | None:
     """With `packets.enabled`, record the plugin's packets to `<run>/packets.jsonl` beside the bot. Never fatal: a
-    taken port only means no recording. Nothing reads the packets yet (no decision uses them)."""
+    taken port only means no recording. With `packets.read_state` each turn state read is logged too; no decision
+    uses the packets yet (the screen readers stay the source)."""
     if not cfg.packets.enabled:
         return None
-    from umabot.device.packets import FILE_NAME, PacketCapture
+    from umabot.device.packets import FILE_NAME, PacketCapture, turn_logger
 
-    cap = PacketCapture(run.dir / FILE_NAME, cfg.packets.port, log=lambda s: log(f"packets: {s}"))
+    on_record = turn_logger(log) if cfg.packets.read_state else None
+    cap = PacketCapture(run.dir / FILE_NAME, cfg.packets.port, on_record=on_record, log=lambda s: log(f"packets: {s}"))
     try:
         cap.start()
     except OSError as e:
@@ -1282,6 +1284,22 @@ def packets_show(
     for rec in records:
         typer.echo(summarize(rec))
     typer.echo(f"{len(records)} messages")
+
+
+@packets_app.command("turns")
+def packets_turns(file: Annotated[Path, typer.Argument(help="A packets.jsonl recording")]) -> None:
+    """One line per turn state the recording carries (stats, energy, mood, trainings, events)."""
+    from umabot.device.packets import PacketTurnReader, describe
+
+    if not file.is_file():
+        _refuse(f"no such file: {file}")
+    try:
+        turns = list(PacketTurnReader.read_file(file, log=lambda s: typer.echo(f"warning: {s}")))
+    except (OSError, ValueError) as e:
+        _refuse(f"can't read {file}: {e}")
+    for pt in turns:
+        typer.echo(describe(pt))
+    typer.echo(f"{len(turns)} turn states")
 
 
 label_app = typer.Typer(no_args_is_help=True, help="Check and correct dataset labels.")

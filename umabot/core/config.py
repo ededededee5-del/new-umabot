@@ -179,6 +179,7 @@ class PacketsConfig(_Section):
 
     enabled: bool = False  # true = `umabot run` records packets.jsonl in the run folder alongside the bot
     port: int = Field(17229, ge=1, le=65535)  # UDP port on 127.0.0.1 the plugin sends to
+    read_state: bool = False  # true = also log each turn state read from the packets (decides nothing yet)
 
 
 class UmabotConfig(_Section):

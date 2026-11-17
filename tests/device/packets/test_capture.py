@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from tests.device.packets.builders import REQUEST, RESPONSE, chunk_dgs, iv_dg, key_dg, request_dg
+from tests.device.packets.builders import REQUEST, RESPONSE, chunk_dgs, request_dg
 from umabot.cli.main import app
 from umabot.device.packets import (
     FILE_NAME,
@@ -40,7 +40,7 @@ def wait_for(cond: Callable[[], bool], timeout: float = 3.0) -> None:
 
 
 def full_stream() -> list[bytes]:
-    return [key_dg(), iv_dg(), request_dg(REQUEST), *chunk_dgs(RESPONSE, 3)]
+    return [request_dg(REQUEST), *chunk_dgs(RESPONSE, 3)]
 
 
 # listener
@@ -143,7 +143,7 @@ def test_capture_survives_a_failing_callback(tmp_path: Path) -> None:
     cap = PacketCapture(tmp_path / FILE_NAME, 0, on_record=boom, log=logs.append)
     cap.start()
     try:
-        send(cap.port, key_dg(), iv_dg(), request_dg(REQUEST), request_dg(REQUEST))
+        send(cap.port, request_dg(REQUEST), request_dg(REQUEST))
         wait_for(lambda: cap.recorder.count == 2)
     finally:
         cap.stop()
