@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SIM = ROOT / "tools" / "sim" / "uma-skill-tools"
+TS_NODE = SIM / "node_modules" / "ts-node" / "dist" / "bin.js"
+SETUP_HINT = "cd tools/sim/uma-skill-tools && npm ci --ignore-scripts   # once; node_modules is git-ignored"
 STRATEGY = {"Front": "Nige", "Pace": "Senkou", "Late": "Sasi", "End": "Oikomi"}
 _LINE = re.compile(r"^(min|max|median|mean):\s*(-?\d+(?:\.\d+)?)\s*$", re.MULTILINE)
 
@@ -129,7 +132,7 @@ def uma_json(stats: list[int], style: str, apt: list[str]) -> dict:
 def gain_argv(course: int, ground: str, skill_id: int, nsamples: int, seed: int, horse: Path, wit: bool) -> list[str]:
     argv = [
         "node",
-        str(SIM / "node_modules" / "ts-node" / "dist" / "bin.js"),
+        str(TS_NODE),
         "--transpile-only",
         "tools/gain.ts",
         "-c",
@@ -174,6 +177,16 @@ def simulate(
     return parse_gain(out)
 
 
+def missing_prereqs() -> list[str]:
+    """What gain.ts needs and isn't there: Node on PATH and the vendored tool's node_modules (ts-node)."""
+    out = []
+    if shutil.which("node") is None:
+        out.append("node is not on PATH")
+    if not TS_NODE.is_file():
+        out.append(f"{TS_NODE.relative_to(ROOT)} is missing ({SETUP_HINT})")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--course", type=int, required=True, help="uma-skill-tools course id (Tokyo dirt 1600 = 10611)")
@@ -187,6 +200,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--nsamples", type=int, default=300)
     ap.add_argument("--wit-checks", action="store_true")
     a = ap.parse_args(argv)
+    if missing := missing_prereqs():
+        print("cm_skill_check: cannot run gain.ts: " + "; ".join(missing), file=sys.stderr)
+        return 2
 
     catalog = json.loads(latest_catalog().read_text(encoding="utf-8"))
     names = skill_names(catalog)
@@ -198,17 +214,24 @@ def main(argv: list[str] | None = None) -> int:
 
     print("| Skill | id | mean | median | max | owner's sources |")
     print("|---|---|---|---|---|---|")
+    failed: list[str] = []
     for name in filter(None, (s.strip() for s in a.skills.split(";"))):
         try:
             sid = find_skill(name, names, prefer_inherited=a.inherited)
         except KeyError as e:
             print(f"| {name} | ? | | | | {e} |")
+            failed.append(name)
             continue
         g = simulate(a.course, a.ground, uma, sid, a.nsamples, wit=a.wit_checks)
+        if g is None:
+            failed.append(name)
         src = sources(sid, a.trainee, tskills, owned, supports).describe(tnames)
         cells = f"{g.mean:.2f} | {g.median:.2f} | {g.max:.2f}" if g else "n/a | | "
         print(f"| {names[sid]} | {sid} | {cells} | {src} |")
         sys.stdout.flush()
+    if failed:
+        print(f"cm_skill_check: no gain for {len(failed)} skill(s): {'; '.join(failed)}", file=sys.stderr)
+        return 1
     return 0
 
 

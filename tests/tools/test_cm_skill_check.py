@@ -93,3 +93,21 @@ def test_simulate_failure_is_none():
         raise OSError("node missing")
 
     assert cm.simulate(10611, "soft", cm.uma_json([1, 2, 3, 4, 5], "Late", ["A", "A", "A"]), 1, runner=boom) is None
+
+
+ARGS = ["--course", "10611", "--style", "Pace", "--stats", "1600,700,1200,600,1000", "--skills", "Mile Maven"]
+
+
+def test_main_fails_clearly_without_node_modules(monkeypatch, capsys):
+    monkeypatch.setattr(cm, "TS_NODE", cm.ROOT / "tools" / "sim" / "uma-skill-tools" / "no" / "bin.js")
+    assert cm.main(ARGS) == 2
+    err = capsys.readouterr().err
+    assert "cannot run gain.ts" in err and "npm ci" in err
+
+
+def test_main_exits_nonzero_when_a_gain_is_missing(monkeypatch, capsys):
+    monkeypatch.setattr(cm, "missing_prereqs", lambda: [])
+    monkeypatch.setattr(cm, "simulate", lambda *a, **k: None)
+    assert cm.main(ARGS) == 1
+    out = capsys.readouterr()
+    assert "| Mile Maven | 200681 | n/a" in out.out and "no gain for 1 skill(s): Mile Maven" in out.err
