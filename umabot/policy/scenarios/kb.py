@@ -53,6 +53,17 @@ class EnergyLessonsConfig(BaseModel):
     from_turn: int = 25  # Year 2 (KB-B Part C: "use them from Year 2")
 
 
+class BondConfig(BaseModel):
+    """U6 (KB-B F.2 #4: "3 bonds on one facility = take it"): extra bond value on a facility with at least
+    multi_bond_min support cards still below the bond cap."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = False
+    multi_bond_min: int = 3
+    multi_bond_value: float = 0.0  # old score points (x points_to_rating in the decider), searched
+
+
 class KbConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -63,3 +74,4 @@ class KbConfig(BaseModel):
     tokens: TokensConfig = TokensConfig()  # U1
     songs: SongsConfig = SongsConfig()  # U2
     energy_lessons: EnergyLessonsConfig = EnergyLessonsConfig()  # U4
+    bond: BondConfig = BondConfig()  # U6

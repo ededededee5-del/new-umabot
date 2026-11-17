@@ -190,3 +190,30 @@ Beyond the panel (200 seeds 13001+ each, the change applies to every trainee):
 | Agnes Tachyon | +62 ± 253 | +0% |
 
 Guts stays 0.1513. KB-A's "Guts 1000–1300" didn't hold up in the simulator: more Guts weight costs rating.
+
+## §U6 Bond window and multi-bond bonus (Task 11): REJECTED, unchanged
+
+Run on today's config, with U3 in:
+
+| Change | Pooled (tune) | Verdict |
+|---|---|---|
+| old_bot.early_turns 17 → 24 (KB-A 4.2: every card at 80 bond by turn 24–30) | −56 ± 36 | REJECT |
+| old_bot.early_turns 17 → 30 | −58 ± 38 | REJECT |
+| old_bot.bond_late_factor 0.2573 → 0.1801 / 0.3345 | −5 ± 33 / +3 ± 21 | REJECT |
+| kb.bond multi-bond bonus (≥ 3 cards under the cap: KB-B F.2 #4), value 5 / 10 / 20 | +11 ± 38 / +25 ± 48 / +11 ± 56 | REJECT |
+
+**Reading.** The simulator-tuned bond window (fade by turn 17) beats the knowledge base's "bond until turn 24–30".
+Valuing bond longer pulls training away from stats in the Classic year. The multi-bond rule adds nothing the per-card
+bond term doesn't already give. The code stays, with `kb.bond.enabled: false`.
+
+## §U7 Mood and failure thresholds (Task 12): REJECTED, unchanged
+
+| Change | Kitasan | El Condor Pasa | Maruzensky | Pooled (tune) | Verdict |
+|---|---|---|---|---|---|
+| gates.recreation_mood_max BAD → NORMAL (KB-A 4.3) | −20 ± 107 | +24 ± 99 | −122 ± 108 | −39 ± 60 | REJECT |
+| old_bot.failure_cutoff 7 → 10 (KB-A 4.3) | −13 ± 18 | +6 ± 58 | −24 ± 43 | −10 ± 25 | REJECT |
+| old_bot.failure_cutoff 7 → 5 (control) | +65 ± 55 | +96 ± 92 | +25 ± 47 | +62 ± 39 | REJECT (1.6 SE) |
+
+`hard_failure_cap` stays 20 (spec). Recreating at Normal mood costs turns the simulated policy doesn't get back.
+Allowing 10% failure is neutral. The stricter control (5%) leans positive but doesn't clear 2 SE. It's left for a
+later tuning pass, not shipped.

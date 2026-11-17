@@ -85,7 +85,7 @@ class TurnDecider:
         if ob is not None:
             if read.failure and state.energy < ob.low_energy_below:
                 terms["fail"] *= ob.low_energy_failure_mult
-            bond, hint = support_points(read, state.turn, ob)
+            bond, hint = support_points(read, state.turn, ob, self.scenario.kb().bond)
             if bond:
                 terms["bond"] = bond * ob.points_to_rating
             if hint:

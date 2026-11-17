@@ -165,3 +165,41 @@ def test_off_is_the_rating_model() -> None:
     assert off.rest_value(state(), off.scenario_state(state())) is None
     c = Candidate(kind="train", facility="speed")
     assert off.train_filter(c, read("speed", failure=15, speed=40), off.scenario_state(state())) is None
+
+
+# --- knowledge-base plan Task 11 (U6): the multi-bond bonus -----------------------------------------------------------
+
+
+def _fills(*fills: int) -> FacilityRead:
+    return FacilityRead.model_validate(
+        {
+            "facility": "speed",
+            "level": 1,
+            "gains": {**dict.fromkeys(STATS, 0), "sp": 0, "speed": 10},
+            "failure": 0,
+            "bonds": ("blue",) * len(fills),
+            "bond_fill": fills,
+            "hints": 0,
+            "performance_gain": {},
+        }
+    )
+
+
+def test_multi_bond_bonus_needs_three_unorange_cards() -> None:
+    from umabot.policy.scenarios.kb import BondConfig
+    from umabot.policy.value.old_bot import support_points
+
+    on = BondConfig(enabled=True, multi_bond_value=10.0)
+    base3, _ = support_points(_fills(30, 40, 50), 10, OB)
+    assert support_points(_fills(30, 40, 50), 10, OB, on)[0] == pytest.approx(base3 + 10.0)
+    base2, _ = support_points(_fills(30, 40, 90), 10, OB)  # one is orange already: two under the cap
+    assert support_points(_fills(30, 40, 90), 10, OB, on)[0] == pytest.approx(base2)
+
+
+def test_multi_bond_disabled_is_unchanged() -> None:
+    from umabot.policy.scenarios.kb import BondConfig
+    from umabot.policy.value.old_bot import support_points
+
+    assert support_points(_fills(30, 40, 50), 10, OB, BondConfig(multi_bond_value=10.0)) == support_points(
+        _fills(30, 40, 50), 10, OB
+    )

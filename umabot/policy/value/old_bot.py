@@ -29,6 +29,7 @@ from collections.abc import Mapping
 from typing import Protocol
 
 from umabot.core.state import FacilityRead
+from umabot.policy.scenarios.kb import BondConfig
 
 FINALE_FROM = 73  # old rules_base.py: turns 73-78 are the finale (`(state.turn or 0) >= 73` / `< 73`)
 FRIENDSHIP_BONDS = ("orange", "max")  # a bond bar at or past the friendship line (orange needs >= 80)
@@ -143,10 +144,16 @@ def phase_factor(turn: int, w: OldBotWeights) -> float:
     return 1.0 - (1.0 - w.bond_late_factor) * min(1.0, max(0, turn) / w.early_turns)
 
 
-def support_points(read: FacilityRead, turn: int, w: OldBotWeights) -> tuple[float, float]:
-    """(bond, hint) in old points: bond_weight x phase factor per card under bond_cap; hint_weight per hint."""
+def support_points(
+    read: FacilityRead, turn: int, w: OldBotWeights, multi: BondConfig | None = None
+) -> tuple[float, float]:
+    """(bond, hint) in old points: bond_weight x phase factor per card under bond_cap; hint_weight per hint. With
+    `multi` on (KB U6), a facility with at least multi_bond_min cards under the cap adds multi_bond_value."""
     under = sum(1 for fill in read.bond_fill if fill < w.bond_cap)
-    return under * w.bond_weight * phase_factor(turn, w), read.hints * w.hint_weight
+    bond = under * w.bond_weight * phase_factor(turn, w)
+    if multi is not None and multi.enabled and under >= multi.multi_bond_min:
+        bond += multi.multi_bond_value
+    return bond, read.hints * w.hint_weight
 
 
 def energy_urgency(energy: int) -> float:
