@@ -107,3 +107,13 @@ the same; Maruzensky's best was 16,768 without Gold City, against 16,946 with it
   surviving goal races in the sim should be re-checked at another `sim.race_scale`.
 - The heuristic pre-filter can drop a card the sim would like; raise `--pool` / `--decks` to search wider. The greedy
   swap step only moves one card at a time.
+
+## Rerun on the corrected simulator (2026-11-17, `claude/sim-power`)
+
+Support events no longer inflate Power. Reports: `deck_optimizer_runs/2026-11-17-corrected-sim-*.txt`. The best decks
+still beat the live deck by +1,340 ± 97 (Kitasan Black), +2,052 ± 87 (Maruzensky) and +2,006 ± 134 (Mihono Bourbon),
+and every top deck adds Vodka [An Annoying Supervisor] LB3.
+
+One card at a time: replacing only Satono Diamond with Vodka in the live deck (seeds 11001-11300, 300 careers each):
+Kitasan Black +671 ± 93 (goal failures 6 -> 0), Maruzensky +694 ± 76 (1 -> 0), Mihono Bourbon +1,001 ± 122
+(12 -> 1). Riko Kashimoto stays: her outings aren't fully modelled, so the sim undervalues her.
