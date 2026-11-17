@@ -14,6 +14,7 @@ reading never sees the rating still counting up (one frame, one read).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from functools import cache
 
@@ -29,6 +30,9 @@ RATING_BOX: Box = (520, 528, 230, 58)  # "11,416", left aligned right of "Rating
 BADGE_BOX: Box = (380, 200, 350, 230)  # the big laurel badge's letter(s)
 MAX_RATING = 100000
 MIN_BADGE_SCORE = 0.9  # RapidOCR's score for the badge: the A read 0.991
+# A weaker read still counts when, with everything but letters, digits and "+" dropped, it says exactly the rating's
+# rank: live 2026-11-16 the gold S on its gold laurel read "新S" at 0.63 (Mihono Bourbon, 15,360).
+MIN_WEAK_BADGE_SCORE = 0.5
 
 
 def badge_matches(read: str, expected: str) -> bool:
@@ -61,7 +65,10 @@ def read_career_rank(
     rating = number_from(rating_text, rating_score, 0, MAX_RATING, "rating").value
     expected = (rank_of or _rank_of())(rating)
     if badge_score < MIN_BADGE_SCORE:
-        raise Unsure("rank", f"badge read {badge_text!r} with score {badge_score:.2f}")
+        letters = re.sub(r"[^A-Za-z0-9+]", "", badge_text)
+        if badge_score < MIN_WEAK_BADGE_SCORE or not badge_matches(letters, expected):
+            raise Unsure("rank", f"badge read {badge_text!r} with score {badge_score:.2f}")
+        return CareerRank(rank=expected, rating=rating)
     if not badge_matches(badge_text, expected):
         raise Unsure("rank", f"badge {badge_text!r} but rating {rating} is {expected}")
     return CareerRank(rank=expected, rating=rating)

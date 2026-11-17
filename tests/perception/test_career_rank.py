@@ -114,3 +114,33 @@ def test_a_blank_frame_is_no_concert_result() -> None:
     blank = Frame(image=np.zeros((1080, 1920, 3), np.uint8), t=1.0, viewport=VP)
     with pytest.raises(Unsure, match="concert_result"):
         read_concert_result(blank, LIB)
+
+
+class SplitOcr:
+    """The rating and the badge with their own scores."""
+
+    def __init__(self, rating: tuple[str, float], badge: tuple[str, float]) -> None:
+        self.texts = [rating, badge]
+
+    def read_texts_scored(self, img: np.ndarray, boxes: Sequence[tuple[int, int, int, int]]) -> list[tuple[str, float]]:
+        return self.texts
+
+
+def test_a_weak_badge_with_a_stray_glyph_counts_when_its_letters_are_the_ratings_rank() -> None:
+    # live 2026-11-16 (Mihono Bourbon, S 15,360): the gold S on its gold laurel read '新S' at 0.63
+    def read(rating: tuple[str, float], badge: tuple[str, float]) -> CareerRank:
+        return read_career_rank(fx(RANK_FRAME), SplitOcr(rating, badge), LIB)  # type: ignore[arg-type]
+
+    assert read(("15,360", 0.99), ("新S", 0.63)) == CareerRank(rank="S", rating=15360)
+    with pytest.raises(Unsure, match="rank"):
+        read(("15,360", 0.99), ("新A", 0.63))  # its letters say another rank
+    with pytest.raises(Unsure, match="rank"):
+        read(("15,360", 0.99), ("新", 0.63))  # no letters left
+    with pytest.raises(Unsure, match="rank"):
+        read(("15,360", 0.99), ("S", 0.30))  # too weak to be anything
+
+
+@pytest.mark.slow
+def test_reads_the_live_s_rank() -> None:
+    frame = fx("readers/career_rank/live-20261116-230639-s-laurel.png")
+    assert read_career_rank(frame, Ocr(), LIB) == CareerRank(rank="S", rating=15360)
