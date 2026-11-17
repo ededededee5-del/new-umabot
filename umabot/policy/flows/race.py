@@ -44,6 +44,7 @@ from umabot.policy.flows.base import FlowContext, first_present, pause
 from umabot.policy.planner.races import FAN_RULE, GoalPlanner
 from umabot.policy.planner.retry import retry_choice
 from umabot.supervisor.bot import Cancel, Confirm, Do, Hold, Step
+from umabot.telemetry.anomaly import save_anomaly
 
 MAX_UNSURE = 3  # race list (or banner) reads refused in a row before the flow pauses
 UNSURE_WAIT_S = 0.5
@@ -54,6 +55,7 @@ MAX_ROW_TAPS = 2  # taps on one race row that left another row selected before t
 # only way back to the list is a loop.
 MAX_RACE_BACKOUTS = 1
 GOAL_RACE_RULE = "M4-GOAL-RACE"
+RETRY_OUTCOME_RULE = "M4-GOAL-RETRY-OUTCOME"
 RESULT_BUTTONS = ("result_next", "result_next_chibi")
 LOCK_VIEW_RESULTS = "lock_view_results"  # the padlock on a locked View Results (graph: view_results' guard)
 RACE_SKIP = "race_skip"
@@ -93,6 +95,7 @@ class RaceFlow:
                 return Hold(SKIP_WAIT_S)  # hidden while the gate opens, dimmed while a skip plays
             case Screen.RACE_PLACING:
                 goal_retry_hook(obs, fx)
+                note_retry_outcome(obs, fx)
                 return Do("tap_placing")
             case Screen.RESULT:
                 goal_retry_hook(obs, fx)
@@ -320,3 +323,28 @@ def goal_retry_hook(obs: Observation, fx: FlowContext) -> None:
             "and its tap is never sent blind; the owner retries by hand",
         )
     pause(fx, obs, f"retry offer: {choice.reason}")  # pause and escape_pause alike: nothing is tapped here
+
+
+def note_retry_outcome(obs: Observation, fx: FlowContext) -> None:
+    """After a Try Again, keep the next placing screen and a decision line, once per retry: won, or lost again with no
+    further offer (the game's own limit; Tenno Sho (Spring) 2026-11-16 went on with nothing showing why). Proposal 2
+    of the 2026-11-16 goal-failure review. Nothing is tapped or decided here."""
+    if fx.scratch.goal_retries <= fx.scratch.retry_noted:
+        return
+    fx.scratch.retry_noted = fx.scratch.goal_retries
+    frame = save_anomaly(fx.run_dir, obs.frame, "retried_goal_race")
+    goal = fx.store.memory.goal
+    inputs: dict[str, object] = {
+        "retries": fx.scratch.goal_retries,
+        "goal": goal_label(goal) if goal is not None else None,
+        "frame": str(frame) if frame is not None else None,
+    }
+    fx.decisions.write(
+        fx.ctx.turn,
+        obs.screen.value,
+        layer="gate",
+        chosen="placing_after_retry",
+        rules=(RETRY_OUTCOME_RULE,),
+        inputs=inputs,
+    )
+    fx.log(f"race: the placing after retry {fx.scratch.goal_retries} kept: {frame}")

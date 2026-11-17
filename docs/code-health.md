@@ -57,6 +57,8 @@ Left (not copies, inside the files that must not be touched, or pinned by a test
 - Restart modules no test imports by name (some are covered through `policy/career`/`sim` tests, so this is a lead,
   not proof): `policy/flows/{race,turn,recreation,nav,concert,train_scan}.py`, `sim/grand_concert.py`. Worth a direct test
   or a coverage check (`pytest --cov=umabot/policy/flows --cov=umabot/sim`). `umabot/meta` has no modules.
+  Checked 2026-11-17 (PC): `pytest tests/policy --cov=umabot/policy/flows` gives 97 % (1,103 statements, 32 missed;
+  every flow 93-100 %): the flows are tested through tests/policy/test_*_flow.py, not by import name. Not a gap.
 - `ruff check` and `ruff format --check` pass on the whole tree.
 
 ## 4. Linux CI

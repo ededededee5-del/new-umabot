@@ -66,6 +66,7 @@ class TurnScratch:
     skill_visit: SkillVisit | None = None  # the visit in progress (None: the list wasn't opened by a flow)
     # the lost-goal-race retry (old UmaBot decide/races.py race_result): alarm clocks spent on this turn's race
     goal_retries: int = 0
+    retry_noted: int = 0  # retries whose next placing screen was kept (race.py note_retry_outcome)
     # Recreation's partner picker: taps per row this turn (a row that ignores two is given up), reads refused in a row
     picker_taps: Counter[int] = field(default_factory=Counter)
     picker_unsure: int = 0

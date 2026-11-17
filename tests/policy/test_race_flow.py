@@ -571,3 +571,30 @@ def test_a_race_day_back_from_the_skill_list_is_the_same_race_day(tmp_path: Path
     p._last_plain = Screen.SKILL_LIST
     with pytest.raises(PauseRequested, match="backing out"):
         p.next(obs(Screen.RACE_DAY), ctx(career, 44))
+
+
+def test_a_retried_goal_race_keeps_its_placing_frame_and_a_decision_line(tmp_path: Path, db: RunDb) -> None:
+    """Proposal 2 (Tenno Sho (Spring) 2026-11-16: retried, lost again, no further offer: the career just went on and
+    nothing showed why). After a retry, the next placing screen is kept with a decision line, once per retry."""
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    p = policy(tmp_path, db, try_again=offered("Use an alarm clock to give your trainee another chance?"))
+    assert p.next(obs(Screen.DIALOG, dialog("goal_failed")), ctx(career, 8, opened="goal_failed")) == Confirm()
+    no_offer = policy(tmp_path, db)
+    no_offer._scratch = p._scratch
+    no_offer._last_plain = p._last_plain
+    assert no_offer.next(obs(Screen.RACE_PLACING), ctx(career, 8)) == Do("tap_placing")
+    assert no_offer.next(obs(Screen.RACE_PLACING), ctx(career, 8)) == Do("tap_placing")  # noted once
+    rows = db._db.execute("SELECT chosen, rules_json, inputs_json FROM decisions WHERE turn = 8").fetchall()
+    noted = [r for r in rows if "M4-GOAL-RETRY-OUTCOME" in r[1]]
+    assert len(noted) == 1 and noted[0][0] == "placing_after_retry"
+    assert '"retries": 1' in noted[0][2]
+    assert len(list((tmp_path / "run").rglob("*retried_goal_race*.png"))) == 1
+
+
+def test_a_placing_without_a_retry_is_not_noted(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    p = policy(tmp_path, db)
+    assert p.next(obs(Screen.RACE_PLACING), ctx(career, 8)) == Do("tap_placing")
+    assert not list((tmp_path / "run").rglob("*retried_goal_race*.png"))
