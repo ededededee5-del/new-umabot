@@ -240,11 +240,9 @@ def _panel_settled(img: np.ndarray) -> bool:
     strip = cv2.cvtColor(img[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
     hue = strip[..., 0]
     # the header strip's colour is the trainee's: orange (hue ~5) for most, pink (~159) for Mihono Bourbon (live
-    # 2026-11-16); a strip still sliding in shows the background there
-    # (pink: the measured band only, not every magenta or purple; cloud review 2026-11-17)
-    orange = (
-        ((hue <= 12) | (hue >= 170) | ((hue >= 150) & (hue <= 166))) & (strip[..., 1] > 110) & (strip[..., 2] > 220)
-    )
+    # 2026-11-16), rose (~168) for Haru Urara (live 2026-11-17); a strip still sliding in shows the background there
+    # (pink to red only, not the purples below 150; cloud review 2026-11-17)
+    orange = ((hue <= 12) | (hue >= 150)) & (strip[..., 1] > 110) & (strip[..., 2] > 220)
     x, y, w, h = SKILL_LABEL
     label = cv2.cvtColor(img[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
     teal = (label[..., 0] >= 85) & (label[..., 0] <= 100) & (label[..., 1] > 150)

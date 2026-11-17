@@ -794,3 +794,14 @@ def test_a_pink_stat_panel_is_settled() -> None:
     img = load("live-20261116-214852-pink-panel.png").copy()
     img[662:800, 250:860] = load("live-20261116-214852-pink-panel.png")[640:778, 250:860]  # 22 px low: sliding
     assert not _panel_settled(img)
+
+
+def test_haru_uraras_rose_stat_panel_is_settled() -> None:
+    # live 2026-11-17: Haru Urara's header is hue 168, between Mihono Bourbon's pink and the orange; "sliding in" x3
+    from umabot.perception.readers.training import _panel_settled
+
+    urara = load("live-20261117-010042-urara-panel.png")
+    assert _panel_settled(urara)
+    img = urara.copy()
+    img[662:800, 250:860] = urara[640:778, 250:860]  # 22 px low: sliding
+    assert not _panel_settled(img)
