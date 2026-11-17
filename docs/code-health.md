@@ -26,7 +26,8 @@ and imports nothing from `umabot`.
 | `umabot/app/bot_bridge.py` | `tests/app/test_bot_bridge.py` only (imports `platform.hotkeys`, `platform.input`) | **delete** with its test: `loop_bridge.py` replaced it (its go-live tests already fail on Linux) |
 | `umabot/app/` rest (`api, assets, history, loop_bridge, profiles, settings_store, settings_toml, window`) | `__main__` (`app` command), tests/app | **keep** (the desktop app, ADR 0003/0012). Port `window.py`/`api.py` off `runner`, `config`, `platform`, `vision`, then the modules above can go |
 
-Deleting `actor`, `safety`, `bot_bridge` first is free (no live importer). `screens`, `tools` and `runner` go together with
+**Done 2026-11-17 (owner's decision): `actor`, `safety` and `app/bot_bridge` deleted with their tests**
+(`tests/safety`, `tests/app/test_bot_bridge.py`; `tests/app/test_api.py` now takes `Event` from `loop_bridge`). `screens`, `tools` and `runner` go together with
 `__main__`'s `capture`/`cut-template`/`run` commands. `platform`, `vision`, `config` need `app/window.py` and
 `app/api.py` changed first. Tests that go with each: `tests/{safety,screens,vision,platform,tools}`, `tests/test_runner.py`,
 `tests/test_config.py`, `tests/test_guard_hook.py` (check: it guards the hook, not a module), `tests/app/test_bot_bridge.py`.

@@ -118,7 +118,7 @@ def test_background_url_none_when_file_missing(api):
 
 class StoppingBridge(FakeBridge):
     def poll(self):
-        from umabot.app.bot_bridge import Event
+        from umabot.app.loop_bridge import Event
         return [Event("stopped", "stall", 1.0)]
 
 
