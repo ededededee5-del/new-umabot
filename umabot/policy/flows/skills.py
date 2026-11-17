@@ -30,15 +30,15 @@ Career complete (the end flow calls it: points left there are lost).
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 
 from umabot.core.state import SkillListRead, TurnState
-from umabot.data.skills import load_catalogue
+from umabot.data.skills import Catalogue, load_catalogue
 from umabot.navigation.navigator import Observation
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.skills import same_skill
 from umabot.policy.flows.base import FlowContext, PendingTick, SkillVisit, pause
-from umabot.policy.skills.pick import SKILL_RULE, Offer, learned_by_drop, plan_skills, skill_gains
+from umabot.policy.skills.pick import SKILL_RULE, Offer, learned_by_drop, owned_versions, plan_skills, skill_gains
 from umabot.sim.skill_gain import GainSim
 from umabot.supervisor.bot import Cancel, Confirm, Do, Hold, Step
 
@@ -279,10 +279,30 @@ class SkillsFlow:
             read = fx.readers.skill_confirm(obs.frame)
         except Unsure as e:
             return f"the confirm could not be read: {e}"
-        names = list(v.ticked)
-        if len(read.names) != len(names) or not _same_set(read.names, names):
-            return f"it lists {list(read.names)}, not the ticked {names}"
-        return None
+        owned = v.owned | set(fx.store.memory.skills_bought)
+        return confirm_problem(read.names, list(v.ticked), owned, load_catalogue())
+
+
+def confirm_problem(reads: tuple[str, ...], ticked: list[str], owned: Collection[str], cat: Catalogue) -> str | None:
+    """None when the Learn confirm lists exactly the ticked skills, plus the white of a ticked gold whose white isn't
+    owned (live 2026-11-17: Restless brought Moxie; the game buys the white with its gold, and the gold's row price
+    already includes it). Anything else is a problem: the confirm is cancelled."""
+    have = owned_versions(owned, cat)
+    extras: list[str] = []
+    for name in ticked:
+        info = cat.buyable(name)
+        if info is not None:
+            extras += [s.name for s in cat.lower(info) if s.name not in have and s.name not in extras]
+    left = list(reads)
+    for name in ticked:
+        hit = next((r for r in left if same_skill(r, name)), None)
+        if hit is None:
+            return f"it lists {list(reads)}, not the ticked {ticked}"
+        left.remove(hit)
+    unexpected = [r for r in left if not any(same_skill(r, e) for e in extras)]
+    if unexpected or len(left) != len({e for e in extras if any(same_skill(r, e) for r in left)}):
+        return f"it lists {list(reads)}, not the ticked {ticked}"
+    return None
 
 
 def _same_set(reads: tuple[str, ...], names: list[str]) -> bool:

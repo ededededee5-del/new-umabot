@@ -435,3 +435,36 @@ def test_the_plan_decision_carries_the_simulated_gains(tmp_path: Path, db: RunDb
     assert row.inputs["sim_errors"] == {"Moxie": "timeout after 20 s"}
     course, uma, _ = sim.calls[0]
     assert course == 10602 and uma.style == "Front"  # Maruzensky: Turf Mile -> Tokyo 1600; Front Runner
+
+
+# --- a gold skill brings its white onto the confirm (live 2026-11-17, Maruzensky turn 67) ----------------------------
+
+
+def test_a_gold_skill_bought_without_its_white_lists_the_white_too() -> None:
+    """Restless (gold) was ticked with Moxie (its white) not owned: the game's confirm lists Restless, Moxie and the
+    other ticked skill, and the bot cancelled a correct purchase. The white of a ticked gold may be listed; the
+    white's cost is already in the gold's price (pick.py)."""
+    from umabot.data.skills import load_catalogue
+    from umabot.policy.flows.skills import confirm_problem
+
+    cat = load_catalogue()
+    ticked = ["Restless", "Focus"]
+    assert confirm_problem(("Focus", "Restless", "Moxie"), ticked, set(), cat) is None
+    assert confirm_problem(("Restless", "Focus"), ticked, set(), cat) is None  # the white owned: not listed
+    assert confirm_problem(("Restless", "Focus"), ticked, {"Moxie"}, cat) is None
+
+
+@pytest.mark.parametrize(
+    ("reads", "owned"),
+    [
+        (("Focus", "Restless", "Moxie"), {"Moxie"}),  # the white is owned: listing it again is not this purchase
+        (("Focus", "Restless", "Concentration"), set()),  # a higher version is never brought in
+        (("Focus", "Restless", "Leader's Pride"), set()),  # an unrelated skill
+        (("Focus", "Moxie"), set()),  # the ticked gold is missing
+    ],
+)
+def test_anything_else_on_the_confirm_is_still_a_problem(reads: tuple[str, ...], owned: set[str]) -> None:
+    from umabot.data.skills import load_catalogue
+    from umabot.policy.flows.skills import confirm_problem
+
+    assert confirm_problem(reads, ["Restless", "Focus"], owned, load_catalogue()) is not None
