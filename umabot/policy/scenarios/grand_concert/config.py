@@ -31,6 +31,10 @@ class GoalReadyConfig(_Frozen):
     stat_turns: int = Field(ge=1, le=72)
     stat_margin: float = Field(gt=0)
     escalate: float = Field(ge=0)
+    # stat -> running style -> a multiplier on that stat's floor (goal_ready.floor_for); a style not listed is 1.0
+    style_scale: dict[str, dict[str, float]] = Field(default_factory=dict)
+    # running styles whose Power under its floor lifts GC-TRAIN-09 ("Power only as a rainbow"; planner/turn.py)
+    power_beats_rainbow_rule: tuple[str, ...] = ()
 
 
 class OldBotConfig(_Frozen):

@@ -16,7 +16,7 @@ Ported from the owner's old UmaBot, C:/Users/edede/uma_ref/own/umabot @ 68f5fb9 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from itertools import pairwise
 from typing import Protocol
 
@@ -65,6 +65,12 @@ class GoalReadyWeights(Protocol):
 
     @property
     def escalate(self) -> float: ...  # the weight times (1 + this x the share of the floor still missing)
+
+    @property
+    def style_scale(self) -> Mapping[str, Mapping[str, float]]: ...  # stat -> running style -> floor multiplier
+
+    @property
+    def power_beats_rainbow_rule(self) -> Sequence[str]: ...  # styles whose Power under its floor trains anyway
 
 
 def _interp(x: float, pts: Sequence[tuple[float, float]]) -> float:
@@ -124,12 +130,21 @@ def goal_stat_floor(stat: str, turn: int, races: Sequence[GoalRace], w: GoalRead
     return goal_floor(turn, races, lambda g: career_stat_need(stat, g.turn), w.stat_turns, w.stat_margin)
 
 
-def floor_for(stat: str, turn: int, races: Sequence[GoalRace], w: GoalReadyWeights) -> float | None:
+def floor_for(
+    stat: str, turn: int, races: Sequence[GoalRace], w: GoalReadyWeights, style: str | None = None
+) -> float | None:
+    """The floor for `stat`, times the trainee's running style's `style_scale` (the needs above are fitted on a Front
+    runner, Maruzensky; M7 weak trainees: the simulator's race model blocks Pace, Late and End runners short of Power
+    far more, so their careers ended at the Derby and Kikuka Sho with the floors met)."""
     if stat == "stamina":
-        return goal_stamina_floor(turn, races, w)
-    if stat in ("speed", "power"):
-        return goal_stat_floor(stat, turn, races, w)
-    return None
+        floor = goal_stamina_floor(turn, races, w)
+    elif stat in ("speed", "power"):
+        floor = goal_stat_floor(stat, turn, races, w)
+    else:
+        return None
+    if floor is None or not style:
+        return floor
+    return floor * w.style_scale.get(stat, {}).get(style.lower(), 1.0)
 
 
 def weight_for(stat: str, w: GoalReadyWeights) -> float:

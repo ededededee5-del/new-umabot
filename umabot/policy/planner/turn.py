@@ -26,6 +26,7 @@ FACILITIES = ("speed", "stamina", "power", "guts", "wit")
 WEAK_TURN_RULE = "M4-WEAK-TURN"  # the weak-turn rule of spec 4.3 step 7 (no playbook id)
 CAMP_PREP_RULE = "GC-ENERGY-03"
 NO_CANDIDATE_RULE = "M4-NO-CANDIDATE"  # every training removed without a removing rule to cite (cannot happen today)
+POWER_RAINBOW_RULE = "GC-TRAIN-09"  # Grand Concert: Power only as a rainbow (grand_concert/__init__.py train_filter)
 REST_EV_RULE = "M4-REST-EV"  # old UmaBot decide/home.py `_rest_beats_training` (68f5fb9): Rest beats every training
 
 
@@ -93,7 +94,7 @@ class TurnDecider:
         if stat not in GOAL_STATS or after <= cur:
             return 0.0
         w = self.weights.goal_ready
-        floor = floor_for(stat, turn, self.goals, w)
+        floor = floor_for(stat, turn, self.goals, w, self.plan.style)
         points = goal_ready_value(after - cur, cur, floor, weight_for(stat, w), w.escalate)
         if not points:
             return 0.0
@@ -102,6 +103,16 @@ class TurnDecider:
             return points * self.weights.old_bot.points_to_rating
         per_point = (self.rating.sst(after) - self.rating.sst(cur)) / (after - cur)
         return points * per_point
+
+    def _short_for_goal(self, stat: str, state: TurnState) -> bool:
+        """`stat` is under its goal-ready floor and the trainee's running style is one whose floor lifts GC-TRAIN-09
+        (M7 weak trainees: the rule kept Power training off every simulated Pace/Late/End career, which lost the Derby
+        and Kikuka Sho blocked at Power ~200-280)."""
+        w = self.weights.goal_ready
+        if self.plan.style.lower() not in w.power_beats_rainbow_rule:
+            return False
+        floor = floor_for(stat, state.turn, self.goals, w, self.plan.style)
+        return floor is not None and state.stats[stat] < floor
 
     def decide(
         self, state: TurnState, st: ScenarioState, memory: CareerMemory, reads: Mapping[str, FacilityRead]
@@ -114,6 +125,8 @@ class TurnDecider:
                 continue
             c = Candidate(kind="train", facility=f)
             gone = self.scenario.train_filter(c, read, st)
+            if gone is not None and gone.rule == POWER_RAINBOW_RULE and self._short_for_goal("power", state):
+                gone = None  # a goal race short of Power outranks the rank rule "Power only as a rainbow"
             if gone is not None:
                 removed.append(gone)
                 continue
