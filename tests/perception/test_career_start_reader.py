@@ -62,6 +62,20 @@ def test_the_trainee_grids_scrollbar_says_top_or_bottom() -> None:
     assert grid_ends(fx("screens/trainee_select/live-20261117-004723-bottom.png")) == (False, True)
 
 
+def test_the_selected_cells_green_frame_over_the_scrollbar_still_reads_the_top() -> None:
+    # live 2026-11-17 12:50: El Condor Pasa (last played) selected in the top row's last cell; her green frame covers
+    # the bar at y 553-577 and 645-665, so the thumb read 578-644 and "not at the top": two no-effect drags up
+    assert grid_ends(fx("screens/trainee_select/live-20261117-125013-top-selected.png")) == (True, False)
+
+
+def test_a_green_frame_alone_is_no_thumb() -> None:
+    img = cv2.imread(str(FIX / TRAINEE))
+    img[540:870, 834:838] = 211  # the bare track ...
+    img[553:578, 834:838] = (33, 233, 189)  # ... with only the selection frame's green on it
+    with pytest.raises(Unsure):
+        grid_ends(Frame(image=img, t=1.0, viewport=VP))
+
+
 def test_a_grid_with_no_thumb_is_unsure() -> None:
     img = cv2.imread(str(FIX / TRAINEE))
     img[540:870, 834:838] = 211  # the bare track

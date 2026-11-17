@@ -188,6 +188,10 @@ GRID_THUMB_GREY = (100, 150)
 GRID_THUMB_MIN = 40  # px: shorter grey runs are the portraits' frames brushing the bar
 GRID_THUMB_TOP, GRID_THUMB_END = 552, 854  # the thumb's first row at the top, its last at the bottom
 GRID_SLACK = 3
+# The selected cell's green frame crosses the bar when that cell is in the last column (live 2026-11-17: El Condor Pasa,
+# top row: green at y 553-577 and 645-665 split the thumb). Such rows hide the bar: they join a thumb they touch.
+GRID_FRAME_HUE = (30, 50)  # OpenCV hue of the selection frame's green (measured 37-45)
+GRID_FRAME_SAT = 130
 
 
 def grid_ends(frame: Frame) -> tuple[bool, bool]:
@@ -196,17 +200,23 @@ def grid_ends(frame: Frame) -> tuple[bool, bool]:
     img = to_reference(frame.image)
     gray = cv2.cvtColor(img[GRID_BAR_TOP : GRID_BAR_BOTTOM + 1, GRID_BAR_X0:GRID_BAR_X1], cv2.COLOR_BGR2GRAY)
     lo, hi = GRID_THUMB_GREY
-    on = [bool(lo <= v <= hi) for v in gray.mean(axis=1)]
+    grey = [bool(lo <= v <= hi) for v in gray.mean(axis=1)]
+    hsv = cv2.cvtColor(img[GRID_BAR_TOP : GRID_BAR_BOTTOM + 1, GRID_BAR_X0:GRID_BAR_X1], cv2.COLOR_BGR2HSV)
+    green = (hsv[..., 0] >= GRID_FRAME_HUE[0]) & (hsv[..., 0] <= GRID_FRAME_HUE[1]) & (hsv[..., 1] >= GRID_FRAME_SAT)
+    covered = [bool(r.mean() >= 0.5) for r in green]
+    # runs of thumb or covered rows; the thumb is the run with the most grey rows (covered rows alone are no thumb)
     best: tuple[int, int] | None = None
+    best_grey = 0
     start: int | None = None
-    for i, v in enumerate([*on, False]):
+    for i, v in enumerate([*(g or c for g, c in zip(grey, covered, strict=True)), False]):
         if v and start is None:
             start = i
         elif not v and start is not None:
-            if best is None or i - start > best[1] - best[0]:
-                best = (start, i)
+            n = sum(grey[start:i])
+            if n > best_grey:
+                best, best_grey = (start, i), n
             start = None
-    if best is None or best[1] - best[0] < GRID_THUMB_MIN:
+    if best is None or best_grey < GRID_THUMB_MIN:
         raise Unsure("trainee_grid", "the grid's scrollbar shows no thumb")
     top, end = GRID_BAR_TOP + best[0], GRID_BAR_TOP + best[1] - 1
     return top <= GRID_THUMB_TOP + GRID_SLACK, end >= GRID_THUMB_END - GRID_SLACK
