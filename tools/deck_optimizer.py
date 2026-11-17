@@ -48,6 +48,7 @@ FRIEND_WEIGHT = 0.5  # friend / group cards train no stat of their own: their tr
 BALANCE_PENALTY = 40.0  # heuristic points per type-balance fault (no card of the first priority stat, ...)
 MAX_PER_TYPE = 3  # more cards of one stat type than this is a balance fault
 MAX_FRIENDS = 2  # friend / group cards (the borrow included) beyond this are a balance fault
+MIN_LEVEL_SHARE = 0.5  # a card below half its level cap is never kept in the pool for its type alone
 KEEP = ("seed", "rating", "complete", "failed_goal", "stat_score", "stats")  # result keys a worker sends back
 
 Spec = tuple[str, int]  # ("card_id@level", lb), what umabot.sim.data.support_card reads
@@ -189,6 +190,11 @@ def deck_score(deck: Deck, scores: Mapping[Slot, float], priority: Sequence[str]
     return sum(scores[s] for s in deck.slots) - BALANCE_PENALTY * balance_faults(deck.slots, priority)
 
 
+def _levelled(s: Slot) -> bool:
+    cap = max_level(s.card.rarity, s.lb) if s.card is not None else s.level
+    return s.level >= MIN_LEVEL_SHARE * cap
+
+
 def candidate_pool(
     owned: Sequence[Slot],
     scores: Mapping[Slot, float],
@@ -197,12 +203,14 @@ def candidate_pool(
     per_type: int = 2,
     must: Iterable[Slot] = (),
 ) -> list[Slot]:
-    """The cards the search may use: `must` (the live deck's), the best `per_type` of each type, then the best others,
-    up to `size` (more when `must` and the per-type picks need it). The trainee's own character never."""
+    """The cards the search may use: `must` (the live deck's), the best `per_type` more of each type (only cards at
+    MIN_LEVEL_SHARE of their level cap or more: the owner's level-1 cards would otherwise crowd out strong ones), then
+    the best others, up to `size` (more when `must` and the per-type picks need it). The trainee's own character
+    never."""
     ok = sorted((s for s in owned if s.char != trainee_char), key=lambda s: -scores[s])
     pool: list[Slot] = [s for s in must if s in ok]
     for t in sorted({s.type for s in ok}):
-        pool += [s for s in ok if s.type == t and s not in pool][:per_type]
+        pool += [s for s in ok if s.type == t and s not in pool and _levelled(s)][:per_type]
     pool += [s for s in ok if s not in pool][: max(0, size - len(pool))]
     return sorted(pool, key=lambda s: -scores[s])
 

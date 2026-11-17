@@ -92,6 +92,19 @@ def test_candidate_pool_keeps_each_type_and_the_must_cards_but_not_the_trainee()
     assert len(pool) == 6
 
 
+def test_candidate_pool_keeps_no_low_level_card_for_type_coverage() -> None:
+    """Level-1 cards must not push strong cards out for the sake of their type (2026-11-17 Maruzensky run: level-1
+    guts and friend cards took the places of Narita Top Road and Gold City)."""
+    strong = [slot(i, f"S{i}", "speed", 50 - i) for i in range(6)]
+    junk = [slot(10, "G1", "guts", 1, level=1), slot(11, "G2", "guts", 1, level=1)]
+    junk.append(slot(12, "F1", "friend", 1, level=4))
+    wit = slot(20, "W", "wit", 20)
+    owned = [*strong, *junk, wit]
+    scores = {s: opt.card_score(s.card, opt.stat_weights(TARGETS)) for s in owned if s.card}
+    pool = opt.candidate_pool(owned, scores, "Nobody", size=7, per_type=2)
+    assert {s.card_id for s in pool} == {0, 1, 2, 3, 4, 5, 20}
+
+
 def test_candidate_decks_are_legal_distinct_and_best_first() -> None:
     owned = _owned()
     borrow = slot(99, "Light Hello", "friend", 15)
