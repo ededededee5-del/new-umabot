@@ -460,9 +460,20 @@ def spawn_bot(argv: list[str]) -> Child:
     return spawn_process(argv)
 
 
+def utf8_console(stream: object) -> None:
+    """Make a console stream take any text: a piped stdout on Windows is cp1252, and skill and trainee names carry
+    ○ ☆ ♪ (live 2026-11-16 the loop's child run died echoing "Sunny Days ○"). The log file is the record; the
+    console copy is UTF-8, with anything unwritable replaced."""
+    reconfigure = getattr(stream, "reconfigure", None)
+    if reconfigure is not None:
+        reconfigure(encoding="utf-8", errors="replace")
+
+
 @app.callback()
 def main() -> None:
     """Umabot: Umamusume Career bot (Steam)."""
+    utf8_console(sys.stdout)
+    utf8_console(sys.stderr)
 
 
 @app.command()
