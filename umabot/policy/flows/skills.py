@@ -98,7 +98,9 @@ class SkillsFlow:
         except Unsure as e:
             return self._unsure(obs, fx, f"the skill list could not be read: {e}")
         if v.phase == "learning":
-            v.points = None  # the Learn's result is checked against confirm_points, not the last read
+            # the Learn's result is checked against confirm_points; once it says exactly that, later looks (a scroll
+            # after the Learn, live 2026-11-16 "243" at 0.84) expect it too
+            v.points = read.points if read.points == v.confirm_points else None
             return self._after_learn(obs, fx, v, read)
         if v.phase == "confirming":  # the confirm closed without a Learn (recovery's Escape?): the ticks are unsure
             pause(fx, obs, f"the Learn confirm closed without a Learn; ticked {sorted(v.ticked)}")

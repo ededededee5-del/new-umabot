@@ -208,7 +208,8 @@ def test_each_read_is_told_the_points_a_tick_or_the_learn_should_leave(tmp_path:
     s.step(obs(Screen.DIALOG, CONFIRM), opened="skill_confirm")
     s.step(obs(Screen.POPUP, LEARNED))
     s.on_list(LEARNED_VIEW)
-    assert s.expects == [664, 664, 664 - 162, 664 - 162 - 180, 664 - 502, 664 - 502]
+    s.on_list(LEARNED_VIEW)  # live 2026-11-16: a look after the verified Learn (a scroll) must expect them too
+    assert s.expects == [664, 664, 664 - 162, 664 - 162 - 180, 664 - 502, 664 - 502, 664 - 502]
 
 
 def test_the_list_opened_lower_is_dragged_to_the_top_first(tmp_path: Path, db: RunDb) -> None:
