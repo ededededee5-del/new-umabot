@@ -3,18 +3,11 @@
 # (config/sim_live_deck.txt), 24 careers x the group's owned trainees, coordinate search, kept only above 2 SE, then
 # a holdout on other seeds (scratchpad tune_groups.py). Only Long cleared the holdout clearly:
 #   long:   stamina_weight 1.3501 -> 0.9451, escalate 5 -> 3.5: holdout +860 +- 262 (3.3 SE)
-#   medium: stamina_turns 23 -> 16: +336 +- 224 (1.5 SE); holdout 2026-11-17 on seeds 7001-7040, 10 Medium trainees
-#     (Daiwa Scarlet and Mayano Top Gun skipped: the live deck holds their characters): +574 +- 204 (2.8 SE),
-#     goal failures 194 -> 169 of 400. Shipped.
-#   sprint: stamina_weight -> 0.9451: +253 +- 353; holdout 2026-11-17 (3 x 100): +32 +- 167: not shipped
-#   mile: nothing found
+#   medium: stamina_turns 23 -> 16: +336 +- 224 (1.5 SE): not shipped
+#   sprint: stamina_weight -> 0.9451: +253 +- 353: not shipped; mile: nothing found
 # Watch live: a softer stamina push lost Kikuka Sho once before (2026-11-16, on the broken calendar and wrong deck).
 long:
   scorer:
     goal_ready:
       stamina_weight: 0.9451
       escalate: 3.5
-medium:
-  scorer:
-    goal_ready:
-      stamina_turns: 16
