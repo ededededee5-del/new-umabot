@@ -164,7 +164,8 @@ class PathsConfig(_Section):
 class CareerConfig(_Section):
     """The career policy (M4, plan Task 5)."""
 
-    scenario: Literal["grand_concert"] = "grand_concert"  # which scenario plugin plays the career
+    # which scenario plugin plays the career (M8: ura, unity, trackblazer; their screens are unverified: they pause)
+    scenario: Literal["grand_concert", "ura", "unity", "trackblazer"] = "grand_concert"
     confirm_commits: bool = False  # true = pause before every commit, the decision in the reason (a watch-it mode)
     use_alarm_clocks: bool = True  # alarm clocks may be spent on a retry (carats never are)
     buy_skills: bool = True  # spend skill points (M4.3, GC-SKILL-01); false = the skill list is only backed out of

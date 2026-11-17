@@ -711,3 +711,12 @@ def test_a_go_box_is_no_number(
     img[56:102, 266:326] = img[56:57, 262:263]  # the digits gone: glyphs refuse, OCR reads the box
     s = read_turn(frame(img), ScriptedTurnOcr({**TEXT_ANSWERS, "goal_left": text}), LIB)
     assert s.goal_turns_left is None
+
+
+def test_a_scenario_without_concerts_reads_no_concert_box() -> None:  # M8: URA, Unity Cup, Trackblazer
+    # A Pre-Debut frame: the turn comes from the Make Debut goal (turn 12, 4 turns left), not the concert countdown
+    o = ScriptedTurnOcr({k: v for k, v in TEXT_ANSWERS.items() if k != "concert_in"})
+    s = read_turn(frame(cv2.imread(str(FS_TURN))), o, LIB, concert_turns=())
+    assert s.turn == 8 and s.concert_in is None and s.performance is None
+    assert o.batches == [["goal", "goal_criteria"]]
+    assert s.stats == {"speed": 233, "stamina": 74, "power": 126, "guts": 132, "wit": 173}

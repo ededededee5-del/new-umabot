@@ -951,6 +951,13 @@ def test_real_perception_turn_that_fails_its_checks_is_unsure(monkeypatch: pytes
         real_perception(UmabotConfig(), LIB, REG, NoOcrCalls()).turn(frame_of("turn"))
 
 
+@pytest.mark.parametrize("scenario", ["ura", "unity", "trackblazer"])
+def test_real_perception_pauses_on_another_scenarios_unverified_turn_screen(scenario: str) -> None:  # M8
+    cfg = UmabotConfig.model_validate({"career": {"scenario": scenario}})
+    with pytest.raises(Unsure, match="unverified"):
+        real_perception(cfg, LIB, REG, NoOcrCalls()).turn(frame_of("turn"))
+
+
 @pytest.mark.slow
 def test_real_perception_reads_the_turn_and_names_the_dialog() -> None:
     p = real_perception(UmabotConfig(), LIB, REG, Ocr())

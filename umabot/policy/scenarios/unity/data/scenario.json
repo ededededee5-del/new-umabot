@@ -1,0 +1,12 @@
+{
+ "id": 2,
+ "name": "Unity Cup",
+ "turn_set_id": 2,
+ "stat_caps": {
+  "speed": 1300,
+  "stamina": 1300,
+  "power": 1300,
+  "guts": 1300,
+  "wit": 1800
+ }
+}

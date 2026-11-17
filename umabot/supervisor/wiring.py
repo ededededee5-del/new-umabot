@@ -26,7 +26,13 @@ from umabot.perception.readers.training import read_selected
 from umabot.perception.readers.turn import read_turn
 from umabot.policy.career import CareerPolicy
 from umabot.policy.decisions import config_hash, playbook_commit
-from umabot.policy.readers import real_readers
+from umabot.policy.readers import (
+    for_scenario,
+    reads_as_grand_concert,
+    real_readers,
+    scenario_turn_reader,
+    scenario_turn_state,
+)
 from umabot.policy.scenarios import SCENARIOS_DIR, load_scenario
 from umabot.policy.trainees.plan import TraineePlan
 from umabot.sim.skill_gain import ROOT_DIR as SIM_ROOT
@@ -61,11 +67,16 @@ def real_perception(cfg: UmabotConfig, lib: TemplateLibrary, registry: DialogReg
     def selected(frame: Frame) -> str:
         return read_selected(frame, ocr)[0]
 
-    def turn_state(frame: Frame) -> TurnState:
+    def gc_turn_state(frame: Frame) -> TurnState:
         try:
             return read_turn(frame, ocr, lib)
         except ValueError as e:  # pydantic's ValidationError: the read values are impossible together
             raise Unsure("turn", f"the turn screen read failed its checks: {e}") from e
+
+    scenario = load_scenario(cfg.career.scenario)
+    turn_state: Callable[[Frame], TurnState] = gc_turn_state
+    if not reads_as_grand_concert(scenario):  # M8: no concert box; Unsure (a pause) while the screen is unverified
+        turn_state = scenario_turn_state(scenario, scenario_turn_reader(lib, ocr))
 
     def turn(frame: Frame) -> int:
         return turn_state(frame).turn
@@ -187,7 +198,7 @@ def career_policy(
     return CareerPolicy(
         scenario,
         trainee,
-        real_readers(lib, ocr),
+        for_scenario(real_readers(lib, ocr), scenario, scenario_turn_reader(lib, ocr)),  # M8: other scenarios
         db,
         cfg.career,
         ScreenGraph.load(GRAPH_YAML, lib.names()),

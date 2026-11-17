@@ -63,6 +63,8 @@ class RaceWeights(Protocol):
 
 class ScenarioPolicy(Protocol):
     name: str
+    # screens with no real frame yet in this scenario: their readers pause (M8); () when every one is verified
+    unverified_screens: tuple[str, ...]
 
     @property
     def scorer(self) -> ScorerWeights: ...

@@ -1,0 +1,12 @@
+{
+ "id": 4,
+ "name": "TS Climax",
+ "turn_set_id": 4,
+ "stat_caps": {
+  "speed": 1200,
+  "stamina": 1900,
+  "power": 1200,
+  "guts": 1200,
+  "wit": 1500
+ }
+}

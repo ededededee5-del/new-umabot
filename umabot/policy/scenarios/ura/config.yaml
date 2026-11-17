@@ -1,0 +1,98 @@
+# URA Finale weights and thresholds (M8). Units in comments. Loaded by scenarios/common.py (unknown keys are refused).
+# Copied from grand_concert/config.yaml (2026-11-17): the scorer, gate and event weights are Grand Concert's tuning,
+# not yet tuned for this scenario (no simulator for it yet). Scenario-specific keys are marked M8.
+scorer:  # M6 tuning (2026-11-15): four weights from a coordinate search on the calibrated simulator
+          # (live deck), holdout +877 +- 74 rating on 400 fresh seeds; docs/milestones/r-m6-report.md
+  sp_rating: 2.6      # rating points per skill point (GK03 section 3: 2.0; M6 tuning 2026-11-15: 2.6)
+  fail_cost: 10.0     # rating points lost per failure percent
+  halve_above: 1200   # stat value above which a gain counts half (C-01 default)
+  tie_margin: 1.0     # rating points; candidates closer than this are a tie
+  weak_turn:          # rating points; a best candidate below this is a weak turn (M4.3 tier suite resets these)
+    pre_debut: 0
+    junior: 30
+    classic_1: 60
+    classic_2: 80
+    senior_1: 100
+    senior_2: 120
+    finale: 0
+  goal_ready:         # Stamina/Speed/Power floors for the placing goal races ahead (value/goal_ready.py). Old UmaBot
+                      # Grand Concert tuning (uma_ref/own/umabot @ 68f5fb9, data/rank_weights_grand_concert.json;
+                      # escalate from rules_base.py). Weights are extra stat points per point short; the decider
+                      # values them at the rating those points add.
+    stamina_weight: 1.3501  # stat points per Stamina point below the floor (M6 tuning 0.9451 reverted 2026-11-16: live Kikuka lost on stamina)
+    stamina_turns: 23       # turns; look this far ahead; the need ramps from half to all of it on race day
+    stamina_margin: 1.0331  # aim this far above the fitted need (it is an estimate)
+    speed_weight: 2.0       # the same push for Speed (CAREER_STAT_NEED)
+    power_weight: 2.0       # ... and Power
+    stat_turns: 20          # turns; the Speed/Power window and ramp length
+    stat_margin: 1.05       # margin above the Speed/Power table
+    escalate: 5.0           # weight x (1 + this x the share of the floor still missing); 3 lost to Wit live 11-08
+  old_bot:            # the old UmaBot's training terms the rating model lacks (value/old_bot.py). Source: uma_ref/own/
+                      # umabot @ 68f5fb9: GC = data/rank_weights_grand_concert.json (sim tuning 2026-11-08/10, the
+                      # weights it played Grand Concert 'rank' careers with), WB = uma_bot/game/rules_base.py WEIGHTS.
+                      # Old values in old score units (stat points); `enabled: false` turns every term off to compare.
+    enabled: true
+    points_to_rating: 4.0     # rating points per old score point (WB rating_scale 0.25: "a stat point is worth about 4")
+    need_weight: 1.3036       # GC 1.0028; M6 tuning 2026-11-15; per stat point while below the trainee's target
+    overflow_weight: 0.1424   # GC; per stat point past the target (diminishing returns)
+    stat_weight: {speed: 1.5371, stamina: 0.9277, power: 2.0048, guts: 0.1513, wit: 1.486}  # GC (M6 stamina 0.6494 reverted)
+    wit_soft_cap: 765         # GC; Wit's target never above this (WB: returns fall off past ~600)
+    untargeted_weight: 0.4715 # GC; per point of a stat without a target
+    rank_from_turn: 48        # WB; target value only up to here ("rating from turn 1 failed the Classic goals")
+    rank_full_turn: 72        # WB; rating value only from here, blended in between
+    finale_stat_reserve: 45   # WB; stat points kept under the cap for the three finale races (15 each) before turn 73
+    bond_weight: 6.7505       # GC; per support card whose bond is under bond_cap, times the phase factor
+    bond_cap: 82              # GC; bond bar percent; above it a card no longer needs friendship
+    early_turns: 17           # GC; the bond weight fades linearly to bond_late_factor by this turn
+    bond_late_factor: 0.2573  # GC
+    hint_weight: 5.2268       # GC; per support card showing a skill hint
+    train_energy_weight: 1.065  # GC; per energy point a facility costs (-) or gives (+, Wit), times the urgency
+    facility_energy:          # energy change per facility level 1-5 (old data/scenarios.json, Grand Concert, GameTora)
+      speed: [-19, -20, -21, -23, -25]
+      stamina: [-20, -21, -22, -24, -26]
+      power: [-20, -21, -22, -24, -26]
+      guts: [-20, -21, -22, -24, -26]
+      wit: [5, 5, 5, 5, 5]
+    low_energy_failure_mult: 3.4682  # GC; the failure cost times this below low_energy_below
+    low_energy_below: 40      # percent energy; old plan.rest_energy 30 + 10
+    failure_cutoff: 7         # GC; percent; no training above this ...
+    failure_cutoff_exceptional: 20  # WB; ... except up to this with exceptional_friendship friendship cards
+    exceptional_friendship: 2       # WB
+    failure_cutoff_finale: 20       # WB; turns 73-78
+    hard_failure_cap: 20      # WB HARD_FAILURE_CAP: never above this, whatever a weight says
+    rest_energy_value: 0.25   # WB; per energy point a Rest gives (the part under 100), times its urgency
+    rest_mood_weight: 3.4781  # GC event_mood_weight: the 3% Night Owl roll's mood step
+    rest_odds: [[25, 70, 0], [62, 50, 0], [10, 30, 0], [3, 30, -1]]  # old knowledge.REST_ODDS: % / energy / mood
+    pre_summer_energy: 57     # GC; percent; the turn before camp rests below this (replaces gates.pre_camp_energy_min)
+gates:
+  failure_max: 40            # percent; GC-TRAIN-10 removes a training at or above this
+  failure_ratio: 2.0         # GC-TRAIN-10 removes a training whose stat gains sum to less than ratio x failure percent
+  camp_prep_turns: [35, 59]  # turns; energy is prepared before camp (GC-ENERGY-03)
+  camp_energy_min: 80        # percent energy wanted at those turns
+  recreation_mood_max: BAD   # mood at or below this takes Recreation (GC-ENERGY-04, GC-ENERGY-06)
+  # from the owner's old UmaBot (uma_bot/game/rules_base.py at 68f5fb9; rule ids in grand_concert/__init__.py)
+  rest_floor_energy: 20          # percent; below this Rest without a scan (old rest_floor_energy, M4-REST-FLOOR)
+  camp_rest_floor_energy: 30     # percent; the same in camp (old plan.rest_energy in SUMMER_TURNS)
+  energy_event_turns: [25, 49, 50]  # turns of a guaranteed energy event: the floor waits the turn before; New Year, Shrine visit, raffle (old knowledge.py ENERGY_EVENTS)
+  mood_event_turns: []  # turns of a free mood step: a mood gate waits the turn before (MQA mant_free_bonus.py; M8)
+  pre_camp_energy_min: 70        # percent; the turn before camp rests below this (old pre_summer_energy, M4-PRE-CAMP-REST)
+  pre_camp_mood_max: NORMAL      # the turn before camp takes Recreation at or below this (old pre_summer_mood)
+  pre_goal_mood_max: NORMAL      # the turn before a goal race takes Recreation at or below this (old pre_goal_recreation)
+races:
+  fan_check_turns: 6    # turns; the race list is checked this many turns before a fan goal's deadline (ruling 1)
+  name_match_min: 80    # rapidfuzz ratio (0..100) of the goal's race name to the banner title (plan Task 11)
+  min_aptitude: B       # grade; a fan race needs surface and distance aptitude at least this (GC-RACE-02)
+events:
+  energy_value: 4.0   # rating points per energy percent (GC-ENERGY-08: above the default)
+  mood_value: 40.0    # rating points per mood step
+  token_value: 1.0    # rating points per token (M4.2 shadow prices replace it)
+  hint_value: 15.0    # rating points per skill hint level
+  # from the owner's old UmaBot (uma_bot/game/rules_base.py WEIGHTS, decide/events.py score_effects, commit 68f5fb9);
+  # old score units x 4 rating points (old rating_scale 0.25: "a mid-range stat point is worth about 4")
+  bond_value: 1.2       # rating points per bond point (old event_bond_weight 0.3)
+  low_energy_below: 50  # percent; below this an energy gain counts low_energy_mult times (old `e < 50`)
+  low_energy_mult: 1.5  # old event_low_energy_mult
+cap_slack: 100  # stat points the screen's caps may read above master.mdb's (Grand Concert: +4..+24); M8
+# screens with no real frame yet: their readers pause, saving the frame (the PC session captures them, then removes
+# each from this list); M8
+unverified_screens: [career_turn, training_preview, ura_finale_race]
