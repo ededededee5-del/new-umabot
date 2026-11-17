@@ -169,6 +169,7 @@ class CareerConfig(_Section):
     use_alarm_clocks: bool = True  # alarm clocks may be spent on a retry (carats never are)
     buy_skills: bool = True  # spend skill points (M4.3, GC-SKILL-01); false = the skill list is only backed out of
     use_tp_items: bool = True  # a TP-short Home drinks a Toughness 30 (never carats)
+    guest_legacy: bool = False  # Auto-Select with "Include guests" at every start: a followed trainer's legacy (monies)
     sim_skills: bool = True  # value skills by simulated length gain too (M5, uma-skill-tools); false = rating only
 
 

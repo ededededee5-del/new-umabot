@@ -148,8 +148,10 @@ class StartPolicy:
         use_tp_items: bool = True,
         log: Callable[[str], None] = print,
         roster: Sequence[str] | None = None,
+        guest_legacy: bool = False,
     ) -> None:
         self.career = career
+        self.guest_legacy = guest_legacy  # Auto-Select with "Include guests" every start (config career.guest_legacy)
         self.roster = list(roster) if roster is not None else owned_roster()  # Trainee Select's order
         self.grid_drags = 0
         self.grid_tried: set[tuple[int, int]] = set()  # (drags, cell) tapped
@@ -301,6 +303,11 @@ class StartPolicy:
         )
 
     def _legacy(self, obs: Observation) -> Step:
+        if self.guest_legacy and not self.auto_selected:
+            # owner 2026-11-16: borrow a followed trainer's legacy; Auto-Select with "Include guests" picks it (monies)
+            self.auto_selected = True
+            self.log("start: Auto-Select with guests (a followed trainer's legacy, paid in monies, never carats)")
+            return Do("legacy_auto_select")
         if not self.readers.legacy_empty(obs.frame):
             self.log("start: both legacies set: Next")
             return Do("legacy_next")
@@ -372,7 +379,9 @@ class StartPolicy:
                 return self._final(obs)
             except Unsure as e:
                 return self._unsure(obs, e)
-        if did in ("legacy_auto_select", "skip_scene_confirm"):
+        if did == "legacy_auto_select":
+            return Confirm(tick=self.guest_legacy)  # "Include guests" ticked only when borrowing guests
+        if did == "skip_scene_confirm":
             return Confirm()  # the navigator unticks its box first and confirms only a dialog this run opened
         self._pause(obs, f"career start: dialog {did} was not expected here")
 

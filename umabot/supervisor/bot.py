@@ -76,7 +76,10 @@ class Do:
 
 @dataclass(frozen=True)
 class Confirm:
-    """Confirm the commit dialog this run opened."""
+    """Confirm the commit dialog this run opened. `tick`: its checkbox ticked instead of unticked (only a dialog whose
+    registry entry has a checkbox; the Auto-Select "Include guests" when borrowing a guest legacy, 2026-11-16)."""
+
+    tick: bool = False
 
 
 @dataclass(frozen=True)
@@ -431,7 +434,7 @@ class Bot:
         if isinstance(step, Do):
             return self._do(step.edge_id)
         if isinstance(step, Confirm):
-            return self._confirm(obs)
+            return self._confirm(obs, step.tick)
         if isinstance(step, Cancel):
             return self._cancel(obs)
         assert_never(step)
@@ -524,9 +527,9 @@ class Bot:
             return self._untick(out)
         return out
 
-    def _confirm(self, obs: Observation) -> Observation:
+    def _confirm(self, obs: Observation, tick: bool = False) -> Observation:
         try:
-            out = self.nav.confirm(obs)
+            out = self.nav.confirm(obs, tick=tick)
         except (NavError, GameUnavailable) as e:
             return self._recover(e, "confirm")
         self.log(f"bot: confirmed; on {_where(out)}")

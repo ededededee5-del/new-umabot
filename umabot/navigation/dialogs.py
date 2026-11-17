@@ -543,15 +543,27 @@ def ensure_unticked(
     label: str = "dialog:checkbox",
     tries: int = 2,
 ) -> bool:
-    """Tap the checkbox while it is ticked, at most `tries` times, reading a fresh frame after each tap. True once it
-    reads unticked; False when it stays ticked or no box is found (unsure: the caller cancels the dialog). Every tap
-    goes through `Actor.tap`, so a carat on screen refuses it (CaratBlocked)."""
+    """`ensure_checkbox(want=False)`: the "Do not show again" box unticked."""
+    return ensure_checkbox(actor, frame_fn, lib, want=False, label=label, tries=tries)
+
+
+def ensure_checkbox(
+    actor: Actor,
+    frame_fn: Callable[[], Frame],
+    lib: TemplateLibrary,
+    want: bool,
+    label: str = "dialog:checkbox",
+    tries: int = 2,
+) -> bool:
+    """Tap the checkbox while it isn't `want` (ticked or not), at most `tries` times, reading a fresh frame after each
+    tap. True once it reads `want`; False when it stays wrong or no box is found (unsure: the caller cancels the
+    dialog). Every tap goes through `Actor.tap`, so a carat on screen refuses it (CaratBlocked)."""
     for attempt in range(tries + 1):
         f = frame_fn()
         state = checkbox_ticked(f, lib)
         if state is None:
             return False
-        if not state:
+        if state == want:
             return True
         if attempt == tries:
             break

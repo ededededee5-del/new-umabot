@@ -416,6 +416,7 @@ def _career_policy_for(
             scenario=cfg.career.scenario,
             resumed=resume,
             use_tp_items=cfg.career.use_tp_items,
+            guest_legacy=cfg.career.guest_legacy,
             log=log,
         )
 

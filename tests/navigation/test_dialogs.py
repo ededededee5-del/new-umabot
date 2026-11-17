@@ -927,3 +927,15 @@ def test_a_concert_confirm_and_a_resumed_career_may_land_on_a_result() -> None:
     assert Screen.RESULT in REG.get("concert_start").then
     graph = ScreenGraph.load(ROOT / "config" / "graph.yaml")
     assert Screen.RESULT in graph.edge("resume_career").dst
+
+
+def test_ensure_ticked_taps_an_unticked_box_then_verifies() -> None:
+    # 2026-11-16: Auto-Select's "Include guests" ticked to borrow a followed trainer's legacy (owner's choice)
+    from umabot.navigation.dialogs import ensure_checkbox
+
+    ticked, unticked = img(DLG / TICKED), img(DLG / UNTICKED)
+    dev = FakeDevice([unticked, unticked, ticked], VP)
+    assert ensure_checkbox(actor(dev), dev.frame, LIB, want=True, label="legacy_auto_select:checkbox") is True
+    assert len(dev.clicks) == 1
+    dev = FakeDevice([ticked], VP)
+    assert ensure_checkbox(actor(dev), dev.frame, LIB, want=True) is True and dev.clicks == []

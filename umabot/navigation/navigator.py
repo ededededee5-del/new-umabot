@@ -59,6 +59,7 @@ from umabot.navigation.dialogs import (
     DialogRegistry,
     DialogSpec,
     checkbox_ticked,
+    ensure_checkbox,
     ensure_option,
     ensure_unticked,
     is_item,
@@ -301,9 +302,10 @@ class Navigator:
                 return e
         return edge
 
-    def confirm(self, obs: Observation) -> Observation:
-        """Confirm a commit dialog this run opened: untick "Do not show again", tap its button (Actor.confirm), wait
-        for one of the screens it leads to. Any other dialog is cancelled and refused."""
+    def confirm(self, obs: Observation, tick: bool = False) -> Observation:
+        """Confirm a commit dialog this run opened: untick its checkbox ("Do not show again"; ticked instead with
+        `tick`), tap its button (Actor.confirm), wait for one of the screens it leads to. Any other dialog is
+        cancelled and refused."""
         spec = obs.dialog
         if spec is None or spec.kind != "commit" or spec.id != self.opened or spec.button is None:
             what = "no dialog" if spec is None else spec.id
@@ -316,13 +318,17 @@ class Navigator:
         if cur.dialog is None or cur.dialog.id != spec.id:
             self.opened = None
             raise self._fail("guard", cur, f"confirm refused: {spec.id} is no longer on screen", save=False)
+        if tick and spec.checkbox is None:
+            self.cancel(cur)
+            raise self._fail("guard", cur, f"confirm refused: {spec.id} has no checkbox to tick", save=False)
         if spec.checkbox == "untick":
             try:
-                unticked = ensure_unticked(self.actor, self._settled_frame, self.lib, f"{spec.id}:checkbox")
+                ok = ensure_checkbox(self.actor, self._settled_frame, self.lib, tick, f"{spec.id}:checkbox")
             except CaratBlocked:
                 self._carat(None)
-            if not unticked:
-                self._checkbox_pause(cur, f"still ticked or unreadable after 2 taps on {spec.id}")
+            if not ok:
+                state = "unticked" if tick else "ticked"
+                self._checkbox_pause(cur, f"still {state} or unreadable after 2 taps on {spec.id}")
         if spec.option is not None:
             try:
                 chosen = ensure_option(self.actor, self._settled_frame, self.lib, spec.option, f"{spec.id}:option")
@@ -338,9 +344,9 @@ class Navigator:
         if now.dialog is None or now.dialog.id != spec.id:
             self.opened = None
             raise self._fail("guard", now, f"confirm refused: {spec.id} is no longer on screen")
-        if spec.checkbox == "untick" and checkbox_ticked(f, self.lib) is not False:
-            # Read again on the frame the button is tapped on: a late tap can tick it again after it read grey.
-            self._checkbox_pause(now, f"ticked again (or unreadable) on {spec.id} just before its button")
+        if spec.checkbox == "untick" and checkbox_ticked(f, self.lib) is not tick:
+            # Read again on the frame the button is tapped on: a late tap can flip it again after it read right.
+            self._checkbox_pause(now, f"checkbox flipped (or unreadable) on {spec.id} just before its button")
         if spec.option is not None and option_selected(f, self.lib, spec.option) is not True:
             self._option_pause(now, f"{spec.option} not selected (or unreadable) on {spec.id} just before its button")
         m = self.lib.find(f.image, spec.button)

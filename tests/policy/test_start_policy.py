@@ -352,3 +352,20 @@ def test_the_grid_edges_only_change_the_selection() -> None:
         assert e.src is Screen.TRAINEE_SELECT and set(e.dst) == {Screen.TRAINEE_SELECT} and not e.commit
     e = GRAPH.edge("trainee_grid_down")
     assert e.src is Screen.TRAINEE_SELECT and set(e.dst) == {Screen.TRAINEE_SELECT} and not e.commit
+
+
+# --- borrowing a followed trainer's legacy (owner 2026-11-16: "Yes, follow both") ----------------------------------
+
+
+def test_with_guests_on_auto_select_runs_every_career_with_the_box_ticked(tmp_path: Path) -> None:
+    career = Career()
+    p = StartPolicy(career, KITASAN, readers(), tmp_path, log=lambda s: None, guest_legacy=True)
+    assert p.next(obs(Screen.LEGACY_SELECT), CTX) == Do("legacy_auto_select")  # both slots set: still auto-selects
+    assert p.next(obs(Screen.LEGACY_SELECT, "legacy_auto_select"), CTX) == Confirm(tick=True)
+    assert p.next(obs(Screen.LEGACY_SELECT), CTX) == Do("legacy_next")  # once a start
+
+
+def test_without_guests_the_box_is_never_ticked(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, legacy_empty=lambda f: True)
+    assert p.next(obs(Screen.LEGACY_SELECT), CTX) == Do("legacy_auto_select")
+    assert p.next(obs(Screen.LEGACY_SELECT, "legacy_auto_select"), CTX) == Confirm()
