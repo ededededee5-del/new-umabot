@@ -90,3 +90,21 @@ wit"); `umabot run --live` now holds an OS lock (a36ecb2).
   calibration and both tuning rounds ran on it. Calibration on the fixed calendar against two careers played with the
   shipped weights (db9e0d76eb4f, 3d1f24c36aa0): fit 0.164 (0.238 before). Power still runs ~35 % above live. The
   tuned weights should be searched again on this calendar before more are shipped.
+- Power gap, cause (2026-11-17, cloud, branch claude/sim-power): the support event (UmaAi's generic one) raised a
+  uniformly random stat, so a fifth of ~25 events a career (~120 points) went to Power. The live deck has no Power
+  card and its cards' events (data/events.json) are ~4 % Power, ~25 % Guts. The event now draws the stat from the
+  card's own events. 200 careers, Kitasan, live deck, against the one live frame with all five stats
+  (tests/fixtures/screens/career_turn/live-20261116-031741-camp.png, turn 38: 571 / 316 / 194 / 322 / 455, SP 580):
+  live / simulated median Speed 0.875 -> 0.857, Stamina 1.039 -> 1.013, Power 0.704 -> 0.829, Guts 1.339 -> 1.263,
+  Wit 0.982 -> 0.996, SP 0.746 -> 0.757; fit 0.188 -> 0.145. Final means: Power 617 -> 533, Guts 486 -> 514, Speed
+  1264 -> 1266, Stamina 583 -> 595, Wit 1017 -> 1004; rating 14,040 -> 13,844. The Power that remains over live
+  tracks Speed (both come from Speed training). Guts still runs ~25 % under (Light Hello / Riko outings are not
+  modelled). To check on the PC: `umabot sim-calibrate --career db9e0d76eb4f --career 3d1f24c36aa0 --trainee
+  "Gilded Shrine" --deck live` on this branch.
+- Side effect to watch: the race model (auto-derby score, `RACE_SCORE_SCALE` 2.4 fitted on Kitasan with the inflated
+  Power) now loses more goal races for the weaker owned trainees. Live deck, 20 seeds (9001+) per trainee, goal
+  failures before -> after: Long 70 -> 123 of 180 (Kitasan 0 -> 0 of 20; mostly Kikuka Sho and the Japanese Derby),
+  Medium 100 -> 127 of 200, Mile 15 -> 31 of 100, Sprint 10 -> 15 of 60. Kitasan stays fitted (200 careers: 1 -> 3
+  failures). Whether the others are now too harsh needs their live goal results (the rotation's first Mihono Bourbon,
+  Meisho Doto, Vodka, El Condor Pasa, Haru Urara and Sakura Bakushin O careers): if they clear Kikuka / Derby-class
+  goals live far more often than ~35-60 %, refit the race scale per trainee group, not Power.

@@ -9,6 +9,7 @@ import pytest
 
 from tests.policy.states import turn_state
 from umabot.sim.calibrate import Band, compare, fit_score, live_curve, sim_curve
+from umabot.sim.mechanics import STATS
 from umabot.telemetry.rundb import RunDb
 
 
@@ -115,3 +116,36 @@ def test_the_fan_scale_and_the_entry_criteria_line() -> None:
     assert fans_to_go(state.goal_criteria) == expect
     car.fans = expect + 1
     assert fans_to_go(p.turn_state(car).goal_criteria) == 0
+
+
+def test_a_support_event_raises_the_stats_of_that_cards_own_events() -> None:
+    # The Power gap (sim ~35 % above live, M6): UmaAi's generic support event raised a uniformly random stat, a fifth
+    # of every event on Power. The game's card events raise the card's own stats (data/events.json, GameTora): the
+    # live deck's events are ~4 % Power. Live 2026-11-16 turn 38 (Classic Late Jul, Kitasan, live deck): Power 194,
+    # Guts 322; the simulator's median before this fix: Power 274, Guts 240.
+    from umabot.sim import career as C
+    from umabot.sim.data import card_event_stats, support_card, trainee
+    from umabot.sim.deck import Card
+
+    riko = support_card("[Planned Perfection] Riko Kashimoto", 1)
+    hello = support_card("[From the Ground Up] Light Hello", 4)
+    daiwa = support_card("[Nothing Hard Work Can't Solve!] Daiwa Scarlet", 2)
+    assert riko.event_stats == card_event_stats(riko.name, riko.char_name)
+    assert riko.event_stats["stamina"] + riko.event_stats["guts"] > 0.9 * sum(riko.event_stats.values())
+    assert hello.event_stats["speed"] + hello.event_stats["guts"] > 0.9 * sum(hello.event_stats.values())
+    assert set(daiwa.event_stats) == {"wit"}  # her card and shared events raise Wit only
+
+    tr = trainee("Gilded Shrine")
+    car = C.Career(tr, C.CareerConfig(deck=[daiwa]), seed=1)
+    before = car.display_stats()
+    for _ in range(30):
+        car._support_event()
+    after = car.display_stats()
+    assert after["wit"] > before["wit"] and all(after[s] == before[s] for s in STATS if s != "wit")
+
+    blank = Card(id=0, name="no events", char_name="nobody", type="speed")  # no event data: a random stat (UmaAi)
+    car = C.Career(tr, C.CareerConfig(deck=[blank]), seed=1)
+    before = car.display_stats()
+    for _ in range(60):
+        car._support_event()
+    assert sum(car.display_stats()[s] > before[s] for s in STATS) >= 4

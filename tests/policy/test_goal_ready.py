@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 from tests.policy.states import turn_state
-from umabot.core.state import STATS, FacilityRead
+from umabot.core.state import STATS, FacilityRead, TurnState
 from umabot.policy.memory import CareerMemory
 from umabot.policy.planner.turn import TurnDecider
 from umabot.policy.scenarios.grand_concert import GrandConcert
@@ -20,6 +20,7 @@ from umabot.policy.trainees.plan import find_plan, load_plans
 from umabot.policy.value.goal_ready import (
     career_stamina_need,
     career_stat_need,
+    floor_for,
     goal_ready_value,
     goal_stamina_floor,
     goal_stat_floor,
@@ -168,11 +169,12 @@ def test_plan_goal_races() -> None:
 
 
 def test_every_placing_goal_race_has_a_distance() -> None:
-    """data/races.json (tools/export_races.py) covers every placing goal race of every plan, but the two
-    'race program' goals master.mdb names by number only."""
+    """data/races.json (tools/export_races.py) covers every placing goal race of every plan. The two 'race program'
+    goals master.mdb names by number only are named by data/goal_corrections.json (20002 JBC Sprint, 20003 JBC
+    Classic: GameTora's Haru Urara and Copano Rickey timelines)."""
     distances = load_race_distances()
     missing = {g.race for p in load_plans() for g in goal_races(p, distances) if g.place > 0 and g.distance is None}
-    assert missing == {"race program 20002", "race program 20003"}
+    assert missing == set()
 
 
 def test_an_ambiguous_distance_takes_the_longest() -> None:
@@ -208,7 +210,7 @@ def test_term_is_the_rating_of_the_points_times_the_old_push() -> None:
     s = turn_state(turn=22, stats={**STATS0, "power": 145})
     terms = decider().train_terms(s, read("power", power=10))
     base = RATING.sst(155) - RATING.sst(145)
-    f = floor_of("power", 22)
+    f = floor_for("power", 22, RACES, W, decider().plan.style)  # M7: Admire Vega runs End, a style_scale style
     assert f is not None
     assert terms["stat:power"] == base
     assert terms["goal:power"] == pytest.approx(base / 10 * goal_ready_value(10, 145, f, 2.0, 5.0))
@@ -244,3 +246,43 @@ def test_stamina_is_trained_before_the_derby() -> None:
     assert d.chosen.key == "train:stamina"
     off = TurnDecider(GC, RATING, decider().plan, GC.scorer, goals=())
     assert off.decide(s, GC.scenario_state(s), MEM, reads).chosen.key == "train:wit"
+
+
+# ---------------------------------------------------------------- M7: running style (weak trainees)
+
+
+def gc_with(**goal_ready: object) -> GrandConcert:
+    cfg = GCConfig.load().with_old_bot(False)
+    gr = cfg.scorer.goal_ready.model_copy(update=goal_ready)
+    return GrandConcert(cfg=cfg.model_copy(update={"scorer": cfg.scorer.model_copy(update={"goal_ready": gr})}))
+
+
+def test_a_style_scale_raises_that_styles_floor_only() -> None:
+    w = gc_with(style_scale={"power": {"late": 1.5}}).scorer.goal_ready
+    front = floor_for("power", 22, RACES, w, "Front")
+    assert front is not None and front == floor_for("power", 22, RACES, w)  # no style, no scale
+    assert floor_for("power", 22, RACES, w, "Late") == pytest.approx(1.5 * front)
+    assert floor_for("stamina", 22, RACES, w, "Late") == floor_for("stamina", 22, RACES, w, "Front")
+
+
+def power_only(power: int) -> tuple[TurnState, dict[str, FacilityRead]]:
+    s = turn_state(turn=22, stats={**STATS0, "power": power, "wit": 200})
+    single = read("power", power=14).model_copy(update={"performance_gain": {"vo": 12}})  # not a rainbow
+    return s, {"power": single, "wit": read("wit", wit=6)}
+
+
+def test_power_short_of_its_floor_lifts_the_rainbow_rule_for_the_listed_styles() -> None:
+    """M7: GC-TRAIN-09 ('Power only as a rainbow') kept every simulated Pace/Late/End career off Power training; they
+    lost the Derby and Kikuka Sho at Power ~200-280. Admire Vega's plan runs End."""
+    plan = find_plan(load_plans(), "[Starry Nocturne] Admire Vega")
+    for styles, lifted in (((), False), (("end",), True), (("late",), False)):
+        gc = gc_with(power_beats_rainbow_rule=styles)
+        d = TurnDecider(gc, RATING, plan, gc.scorer, goals=RACES)
+        s, reads = power_only(140)
+        out = d.decide(s, gc.scenario_state(s), MEM, reads)
+        assert any(c.key == "train:power" for c in out.candidates) is lifted
+        assert any(r.rule == "GC-TRAIN-09" for r in out.removed) is not lifted
+    gc = gc_with(power_beats_rainbow_rule=("end",))
+    s, reads = power_only(600)  # above its floor: the rank rule stands
+    out = TurnDecider(gc, RATING, plan, gc.scorer, goals=RACES).decide(s, gc.scenario_state(s), MEM, reads)
+    assert any(r.rule == "GC-TRAIN-09" for r in out.removed)

@@ -62,6 +62,8 @@ class Card:
     lb: int = 4
     fx: dict[str, float] = field(default_factory=dict)  # simulator effect key -> value
     hint_skills: tuple[int, ...] = ()  # skill ids this card can hint (master.mdb single_mode_hint_gain)
+    # stat -> share of the stat points its events give (data/events.json; sim.data.card_event_stats); empty = no data
+    event_stats: dict[str, float] = field(default_factory=dict)
 
     @property
     def stat(self) -> str | None:

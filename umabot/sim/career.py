@@ -11,7 +11,8 @@ Ported from the owner's old UmaBot (C:/Users/edede/uma_ref/own/umabot @ 68f5fb9,
 own code). Mechanics live in mechanics.py (with sources); everything here is bookkeeping. Turns: 1-72 Junior /
 Classic / Senior (24 half-months each, Junior Early Jan = 1: the live turn reader's numbering), 73-78 the finale
 (races on 74 / 76 / 78). Changes from the old file:
-- Grand Concert only (the new bot plays nothing else); the URA branch and the events.json support events are gone;
+- Grand Concert only (the new bot plays nothing else); the URA branch and the events.json support events are gone
+  (UmaAi's generic support event stands in; since the M6 Power fix it raises the stats of the card's own events);
 - the trainee, deck, training table, race calendar and goals come from the new repo's data (umabot/sim/data.py);
 - hints are skill hint levels on the skills the hinting card can teach (master.mdb single_mode_hint_gain), so the
   skill list can be simulated; the old model turned each hint into (1 + hint levels) x 4 skill points;
@@ -212,6 +213,11 @@ class Career:
             0,
         )
         self.log: list[tuple[int, str]] = []
+        self.branch_picks: dict[str, str] = {}  # planned goal -> the race the game picked instead (plan.branches)
+        self._mood_branches = [b for b in tr.plan.branches if b.pick == "mood"]
+        for i, b in enumerate(tr.plan.branches):
+            if b.pick == "random":  # drawn on its own stream: the career's rolls stay the same as without the branch
+                self._swap_goal(b.goals[0], random.Random(f"{seed}:branch:{i}").choice(b.goals))
         self.before_concert: Callable[[Career], None] | None = None
         self.gc = GrandConcert(self)
 
@@ -238,6 +244,26 @@ class Career:
     def next_goal(self) -> Goal | None:
         """The goal the turn screen shows: the next pending one (goals the simulator doesn't check are skipped)."""
         return next((g for g in self.goals if g.status == "pending"), None)
+
+    def _swap_goal(self, planned: str, picked: str) -> None:
+        """The game picked `picked` for the goal the plan has as `planned` (a branch goal)."""
+        if picked == planned:
+            return
+        i = next(i for i, g in enumerate(self.goals) if g.text == planned)
+        self.goals[i] = _goal(self.trainee, picked)
+        self.goals.sort(key=lambda g: g.turn)
+        self.branch_picks[planned] = picked
+        self.log.append((self.turn, f"goal changed: {planned} -> {picked}"))
+
+    def _mood_branch(self) -> None:
+        """A mood branch is decided after its `after` goal race: the mood at that point picks the alternative
+        (Agnes Tachyon: Normal or worse after the Satsuki Sho turns the Derby goal into the NHK Mile Cup)."""
+        for b in list(self._mood_branches):
+            met = any(g.status == "met" and g.race is not None and g.race.name == b.after for g in self.goals)
+            if met:
+                self._mood_branches.remove(b)
+                if b.mood_at_most is not None and self.mood <= b.mood_at_most:
+                    self._swap_goal(b.goals[0], b.goals[1])
 
     def goal_race_today(self) -> Race | None:
         g = next((g for g in self.goals if g.status == "pending" and g.turn == self.turn), None)
@@ -491,14 +517,23 @@ class Career:
                 self._mood(v)
 
     def _support_event(self) -> None:
-        """UmaAi's generic support event (the events.json card events of the old model have no data here)."""
+        """UmaAi's generic support event (its strength, skill points, bond, mood and energy), on a stat drawn from the
+        card's own events (Card.event_stats, data/events.json) rather than UmaAi's uniformly random one: the game's
+        card events raise the card's own stats. Uniform only for a card with no event data. M6 Power gap: with the
+        live deck the uniform draw put ~120 Power a career where its events give ~20 (live turn 38, 2026-11-16:
+        Power 194 / Guts 322; simulated median before: 274 / 240)."""
         if not self.deck:
             return
         i = self.rng.randrange(len(self.deck))
         self.stat["events"] += 1
         self.bond[i] = min(100, self.bond[i] + 5)
-        mult = 1 + self.deck[i].get("event_eff") / 100.0
-        self._add(self.rng.choice(STATS), int(M.EVENT_STRENGTH * mult))
+        card = self.deck[i]
+        mult = 1 + card.get("event_eff") / 100.0
+        if card.event_stats:
+            stat = self.rng.choices(STATS, weights=[card.event_stats.get(s, 0.0) for s in STATS])[0]
+        else:
+            stat = self.rng.choice(STATS)
+        self._add(stat, int(M.EVENT_STRENGTH * mult))
         self.skill_pts += int(M.EVENT_STRENGTH * mult)
         if self.rng.random() < 0.4 * (1.0 - self.turn / 78.0):
             self._mood(1)
@@ -580,6 +615,8 @@ class Career:
         if not action.startswith(("race", "train:")):
             self.log.append((t, action))
         self._random_events()
+        if self._mood_branches:
+            self._mood_branch()
         if goal is not None and goal.status == "pending" and goal.kind == "fans":
             if self.fans < goal.fans:
                 self._fail_goal(goal, f"{self.fans} fans")
@@ -690,6 +727,7 @@ class Career:
             "rating_proxy": rating + 2 * self.skill_pts,  # the old simulator's 2 x unspent skill points
             "skills_bought": list(self.bought),
             "failed_goal": self.failed_goal,
+            "branch_picks": dict(self.branch_picks),
             "complete": self.done and self.failed_goal is None,
             "goals_met": sum(1 for g in checked if g.status == "met"),
             "goals": len(checked),
@@ -712,28 +750,30 @@ def _pick(rows: list[Race], surface: str, distance: int | None) -> Race | None:
     return min(rows, key=lambda r: (r.surface != surface, abs(r.distance - (distance or r.distance)), r.distance))
 
 
+def _goal(tr: Trainee, text: str) -> Goal:
+    plan = tr.plan
+    g = parse_goal(text)
+    if g is not None:
+        turn, name, place = g
+        rows = [r for r in races_on(turn) if r.name == name]
+        debut = M.FINALE_DISTANCE.get(plan.distance) if name == "Junior Make Debut" else None
+        race = _pick(rows, plan.surface.lower(), debut)
+        if race is None:
+            return Goal(turn, "other", text, status="unchecked")
+        return Goal(turn, "race", text, race, place)
+    m = FAN_GOAL.match(text.strip())
+    if m:
+        return Goal(goal_turn(m.group(1)), "fans", text, fans=int(m.group(2).replace(",", "")))
+    return Goal(0, "other", text, status="unchecked")
+
+
 def _goals(tr: Trainee) -> list[Goal]:
     """The plan's career goals (single races and fan goals) and the three finale races (ASSUMPTION, old: each must be
-    won). Other goals ("top 3 in 3 G1 races") are kept as 'other' and not checked."""
+    won). Other goals ("top 3 in 3 G1 races") are kept as 'other' and not checked. A branch goal (plan.branches) starts
+    as its planned race; Career swaps in the race the game picks."""
     plan = tr.plan
     surface = plan.surface.lower()
-    out: list[Goal] = []
-    for text in plan.career_goals:
-        g = parse_goal(text)
-        if g is not None:
-            turn, name, place = g
-            rows = [r for r in races_on(turn) if r.name == name]
-            race = _pick(rows, surface, M.FINALE_DISTANCE.get(plan.distance) if name == "Junior Make Debut" else None)
-            if race is None:
-                out.append(Goal(turn, "other", text, status="unchecked"))
-            else:
-                out.append(Goal(turn, "race", text, race, place))
-            continue
-        m = FAN_GOAL.match(text.strip())
-        if m:
-            out.append(Goal(goal_turn(m.group(1)), "fans", text, fans=int(m.group(2).replace(",", ""))))
-        else:
-            out.append(Goal(0, "other", text, status="unchecked"))
+    out = [_goal(tr, text) for text in plan.career_goals]
     for turn, name in FINALE_NAMES.items():
         race = _pick([r for r in races_on(turn) if r.name == name], surface, M.FINALE_DISTANCE.get(plan.distance))
         if race is not None:

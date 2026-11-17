@@ -25,6 +25,13 @@ scorer:  # M6 tuning (2026-11-15): four weights from a coordinate search on the 
     stat_turns: 20          # turns; the Speed/Power window and ramp length
     stat_margin: 1.05       # margin above the Speed/Power table
     escalate: 5.0           # weight x (1 + this x the share of the floor still missing); 3 lost to Wit live 11-08
+    # M7 weak trainees (docs/research/weak-trainees.md): GC-TRAIN-09 ("Power only as a rainbow") kept every simulated
+    # Pace/Late/End career off Power training, and they lost the Derby and Kikuka Sho blocked at Power ~200-280. For
+    # these styles a Power under its floor lifts the rule, and their Power floor is 1.3x the table (fitted on a Front
+    # runner). Holdout (seeds 12001-12200 x 27 owned trainees): rating +3691 +- 66, incomplete 3054 -> 421; the Front
+    # runners (Kitasan, Maruzensky, Bourbon, Bakushin) are untouched.
+    power_beats_rainbow_rule: [pace, late, end]
+    style_scale: {power: {pace: 1.3, late: 1.3, end: 1.3}}
   old_bot:            # the old UmaBot's training terms the rating model lacks (value/old_bot.py). Source: uma_ref/own/
                       # umabot @ 68f5fb9: GC = data/rank_weights_grand_concert.json (sim tuning 2026-11-08/10, the
                       # weights it played Grand Concert 'rank' careers with), WB = uma_bot/game/rules_base.py WEIGHTS.
