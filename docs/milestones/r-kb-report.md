@@ -50,3 +50,12 @@ Two notes:
 Every grade and cost matches KB-A D8. All 742 existing rows match master.mdb exactly.
 
 Every comparison from here on runs on the new table, on both sides.
+
+## §D-3 Events added (Task 4)
+
+`tools/import_kb_events.py` read KB-A D14:
+- 687 records were certain and 814 were skipped. The skipped ones have conditions, effects it didn't understand,
+  random outcomes run together (a kind listed twice in one choice), or JP-only text.
+- 42 of the certain titles weren't in `data/events.json` (normalized title compare) and were added with `source:
+  "KB-A D14"`. There are 37 support events, 5 trainee outfit events, and 1 scenario event (YAWARA ROAD).
+- The gap analysis estimated 107 missing titles. The rest are uncertain lines, and the importer refuses to guess.
