@@ -1,0 +1,39 @@
+# Knowledge-base upgrades: simulator and live report
+
+Plan: `docs/superpowers/plans/2026-11-17-knowledge-base-upgrades.md`. Spec:
+`docs/superpowers/specs/2026-11-17-knowledge-base-upgrades-design.md`.
+
+Harness: `python tools/sim_panel.py` (config A vs B on the same seeds, `--deck live`). Seeds: tune 1..200 and
+holdout 13001..13400 per trainee.
+
+The panel:
+- `[Gilded Shrine to Glory] Kitasan Black` (medium)
+- `[El☆Número 1] El Condor Pasa` (mile)
+- `[Hot☆Summer Night] Maruzensky` (sprint/mile)
+
+To keep an upgrade, all three must hold on the holdout:
+1. The pooled gain is over 2 SE.
+2. No trainee is below −2 SE.
+3. No trainee's completion drops by more than 1%.
+
+## §0 Baseline (HEAD ea145c4, today's config.yaml)
+
+| Trainee | Seeds | Completed | Mean rating | p10–p90 | S or better | Songs | Great concerts |
+|---|---|---|---|---|---|---|---|
+| Kitasan Black | tune 200 | 100% | 14,437 | 13,436–15,480 | 50% | 14.6 | 3.8 |
+| El Condor Pasa | tune 200 | 100% | 14,286 | 13,152–15,561 | 40% | 14.4 | 3.8 |
+| Maruzensky | tune 200 | 100% | 15,689 | 14,363–16,938 | 88% | 15.3 | 3.9 |
+| Kitasan Black | holdout 400 | 100% | 14,321 | 13,288–15,460 | 45% | | |
+| El Condor Pasa | holdout 400 | 100% | 14,430 | 13,201–15,711 | 46% | | |
+| Maruzensky | holdout 400 | 100% | 15,731 | 14,490–16,916 | 90% | | |
+
+Live reference: every finished career of these trainees completed. El Condor Pasa scored S 15,176; Maruzensky
+scored S+ 17,366; Kitasan's tuned careers averaged S 14,923 (r-m6-report).
+
+**Step 0 verdict: no refit needed.** Every panel trainee completes ≥ 90% (in fact 100%) in the simulator, so
+`RACE_SCORE_SCALE` stays 2.4.
+
+Two notes:
+- The simulator runs a little pessimistic against the live results.
+- The simulator buys about 14.5–15.3 songs and earns about 3.8 Great Successes out of 5 concerts. That's the room
+  U2 is aimed at (the target is 18 songs and 5 of 5).
