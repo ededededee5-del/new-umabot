@@ -37,7 +37,9 @@ from umabot.telemetry.rundb import RunDb
 # A turn that takes more steps than this is stuck (live 2026-11-14: a menu event looped for 5 hours, 6,378 taps on
 # one turn, and nothing paused). A normal turn takes tens of steps; the career's opening scenes a few hundred at most.
 MAX_STEPS_PER_TURN = 600
-RACE_DAY_SCREENS = (Screen.RACE_DAY, Screen.RACE_LIST)  # a race day reached from these is the same race day
+# a race day reached from these is the same race day: its list, and the skill list it can open and back out of
+# (cloud review 2026-11-17: a skills visit from a race day would otherwise reset the turn's scratch)
+RACE_DAY_SCREENS = (Screen.RACE_DAY, Screen.RACE_LIST, Screen.SKILL_LIST)
 MAX_RECOVERIES_PER_EDGE = 1  # the same edge recovered more often than this in one turn pauses
 
 

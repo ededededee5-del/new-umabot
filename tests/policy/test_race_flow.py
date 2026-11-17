@@ -561,3 +561,13 @@ def test_a_try_again_offer_that_names_carats_is_never_confirmed(tmp_path: Path, 
     p = policy(tmp_path, db, try_again=offered("Purchase an Alarm Clock for 10 Carats?"))
     with pytest.raises(PauseRequested, match="carats"):
         p.next(obs(Screen.DIALOG, dialog("goal_failed")), ctx(career, 8, opened="goal_failed"))
+
+
+def test_a_race_day_back_from_the_skill_list_is_the_same_race_day(tmp_path: Path, db: RunDb) -> None:
+    # cloud review 2026-11-17: race day -> skill list -> back must keep the turn's scratch (backouts, retries)
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    p._scratch = TurnScratch(turn=44, race_backouts=1)
+    p._last_plain = Screen.SKILL_LIST
+    with pytest.raises(PauseRequested, match="backing out"):
+        p.next(obs(Screen.RACE_DAY), ctx(career, 44))

@@ -68,9 +68,10 @@ FIRST_TRAINING_TURN = 1
 @dataclass
 class CareerConfig:
     deck: list[Card] = field(default_factory=list)
-    # Goal-race retries, as the bot's Try Again (umabot/policy/planner/retry.py, wired 97dfe86, live 2026-11-16): at
-    # most ALARM_PER_RACE on one race, this many in the career (the owner's clocks are not counted: generous enough)
-    alarm_clocks: int = 9
+    # Goal-race retries, as the bot's Try Again (umabot/policy/planner/retry.py, wired 97dfe86): the game allows 3 in a
+    # whole career (live 2026-11-16: two used on Kikuka Sho left "1 more time(s)" for Tenno Sho Spring), and the bot
+    # spends at most ALARM_PER_RACE on one race
+    alarm_clocks: int = 3
     # ASSUMPTION (old): what two parents give at each inheritance (blue sparks + the flat part), display points
     inherit_stats: dict[str, int] = field(
         default_factory=lambda: {"speed": 28, "stamina": 28, "power": 8, "guts": 8, "wit": 8}
