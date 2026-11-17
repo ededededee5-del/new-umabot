@@ -18,8 +18,8 @@ from __future__ import annotations
 import math
 import random
 from collections.abc import Sequence
-from itertools import pairwise
 
+from umabot.core.mathtools import interpolate
 from umabot.policy.value.goal_ready import career_stamina_need
 
 STATS = ("speed", "stamina", "power", "guts", "wit")
@@ -220,16 +220,6 @@ RACE_P90_SHIFT = math.exp(1.2816 * RACE_NOISE_SIGMA)
 # M6 calibration (2026-11-15, Grand Concert, the owner's live deck): 1.8 lost a goal race in 19 % of simulated careers,
 # the live careers lost none (3 of 3, 14 races each); 2.2 -> 96 % complete, 2.6 -> 100 %: 2.4.
 RACE_SCORE_SCALE = 2.4
-
-
-def interpolate(x: float, pts: Sequence[tuple[float, float]]) -> float:
-    """auto-derby mathtools.interpolate: piecewise linear, clamped to the end points."""
-    if x <= pts[0][0]:
-        return pts[0][1]
-    for (x0, y0), (x1, y1) in pairwise(pts):
-        if x <= x1:
-            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-    return pts[-1][1]
 
 
 def race_score(
