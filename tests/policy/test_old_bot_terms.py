@@ -79,7 +79,8 @@ def test_stat_value_blends_between_turns_48_and_72() -> None:
 
 
 def test_past_the_target_counts_at_overflow() -> None:
-    terms = decider().train_terms(state(turn=10, wit=760), read("wit", wit=10))  # Wit's target 1000, soft cap 765
+    target = min(PLAN.targets["wit"], OB.wit_soft_cap)  # Wit's target, never above the soft cap (KB U3: 1100)
+    terms = decider().train_terms(state(turn=10, wit=target - 5), read("wit", wit=10))
     assert terms["stat:wit"] == pytest.approx(
         (5 * OB.need_weight + 5 * OB.overflow_weight) * OB.stat_weight["wit"] * P2R
     )
