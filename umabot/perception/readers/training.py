@@ -239,7 +239,9 @@ def _panel_settled(img: np.ndarray) -> bool:
     x, y, w, h = LABEL_STRIP
     strip = cv2.cvtColor(img[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
     hue = strip[..., 0]
-    orange = ((hue <= 12) | (hue >= 170)) & (strip[..., 1] > 110) & (strip[..., 2] > 220)
+    # the header strip's colour is the trainee's: orange (hue ~5) for most, pink (~159) for Mihono Bourbon (live
+    # 2026-11-16); a strip still sliding in shows the background there
+    orange = ((hue <= 12) | (hue >= 150)) & (strip[..., 1] > 110) & (strip[..., 2] > 220)
     x, y, w, h = SKILL_LABEL
     label = cv2.cvtColor(img[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
     teal = (label[..., 0] >= 85) & (label[..., 0] <= 100) & (label[..., 1] > 150)

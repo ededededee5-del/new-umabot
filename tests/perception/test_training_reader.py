@@ -783,3 +783,14 @@ def test_a_gold_boosted_one_is_read(ocr: Ocr) -> None:
     r = read_facility(frame(load("live-20261116-192124-gold-1.png")), ocr, LIB)
     assert (r.facility, r.level) == ("speed", 5)
     assert r.gains == gains(speed=11, power=9, sp=6)
+
+
+def test_a_pink_stat_panel_is_settled() -> None:
+    # live 2026-11-16: Mihono Bourbon's stat panel header is pink (hue ~159), not orange; "still sliding in" x3
+    from umabot.perception.readers.training import _panel_settled
+
+    assert _panel_settled(load("live-20261116-214852-pink-panel.png"))
+    assert _panel_settled(load(FS))  # the orange one still is
+    img = load("live-20261116-214852-pink-panel.png").copy()
+    img[662:800, 250:860] = load("live-20261116-214852-pink-panel.png")[640:778, 250:860]  # 22 px low: sliding
+    assert not _panel_settled(img)
