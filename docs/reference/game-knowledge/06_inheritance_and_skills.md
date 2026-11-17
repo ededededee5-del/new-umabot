@@ -20,6 +20,16 @@ Sparks proc at career start and at the two **Inspiration events (early April, Cl
 - Star odds for whites and greens improve with rating (B–SS 45/50/5; SS–UE 20/70/10; UE+ 17.5/70/12.5).
 - You can reroll the sparks at the end of a run for TP (Erzzy).
 
+**Second source (KB-B Part G, creators, 2026-11-17; `docs/reference/knowledge-base-2026-11-17/`):**
+- Blue odds by final stat: < 600 → 90/10/0 %; **600–1099 → 50/45/5 %** (the line above has 45/50/5); ≥ 1100 →
+  20/70/10 %.
+- Each stat has about a 20% chance of being the one that sparks.
+- So for parent farming, push the target stat to ≥ 600, ideally ≥ 1100.
+- Pink: about 25% per A-aptitude, and about 20% for an A-affinity spark. Keep unwanted aptitudes below A in parents.
+- White: about 20% per learned skill or G1 win, ◎ about 25%, a gold about 40% for its white. Skills shared across the
+  lineage roll more often (about 20% → 35%).
+- Blue start bonus per spark: 1★ +5, 2★ +12, 3★ +21 (KB-A Part 5).
+
 **For a bot:** parent runs (`goal=parent`) want one 1100+ stat for a 3★ blue chance, A aptitudes in the target distance and style, many cheap white skills learned (each is a spark roll), G1 wins shared with the planned partner (affinity) and the scenario spark.
 UmaBot's `game/parent.py` already covers most of this. Add the "> 1100 → 10 % 3★" rule and the white-skill count.
 

@@ -72,5 +72,10 @@ description: Umamusume Pretty Derby (Global) game knowledge for UmaBot. Use when
   - Grand Concert and other scenario notes, turn-by-turn strategy, race mechanics, inheritance.
 - **Grand Concert playbook:** `docs/reference/grand-concert-playbook.md`, built from 5 guide videos, 3 UG runs, the guide and the game knowledge. It has rule ids GC-*, confidences, checkpoint targets for S/S+, a conflicts table and the new screen readings M4 needs. Video notes are in `docs/reference/videos/`.
 - **Community guide:** `docs/reference/umamusume-global-reference-document.txt` (Erzzy's Global reference, CC BY-NC). Strategy, required stamina, racing styles, skills, uma-specific tips. Its banner and tier sections are dated.
+- **Knowledge bases (2026-11-17):** `docs/reference/knowledge-base-2026-11-17/`.
+  - A holds rules plus master.mdb data appendices D1–D14 (search by `## D<n>`). B holds creator rules, including
+    the Grand Masters playbook.
+  - Its README lists what already matches the repo and the known errors (D4 rest rows, B's summer rest, D10
+    affinity).
 - Treat all of these as (verify) evidence under the rules of evidence above. The game's data (master.mdb) and our own logs win. Formulas may be JP-tuned.
 - The simulator source that came with the game-knowledge zip is AGPL/GPL and lives in `C:\Users\edede\uma_ref\D\game-knowledge-2026-11-03\`: ideas only.
