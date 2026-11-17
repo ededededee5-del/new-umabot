@@ -1123,6 +1123,35 @@ def event_report(
             typer.echo(f"    {n:>4} x {why}")
 
 
+@app.command("cm-team")
+def cm_team(
+    plan: Annotated[Path, typer.Option(help="CM plan (config/cm/cm<N>.yaml)")] = ROOT / "config" / "cm" / "cm22.yaml",
+    db: Annotated[Path | None, typer.Option(help="Run DB (default: the config's); read from a copy")] = None,
+    gains: Annotated[Path | None, typer.Option(help="Skill gains from tools/cm_skill_check.py --plan --out")] = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Champions Meeting team from finished careers (M9): the best veteran per plan slot, scored in lengths, and
+    what each slot lacks. Reads a copy of the run DB; sends nothing to the game."""
+    from umabot.meta.cm.plan import PlanError, load_plan
+    from umabot.meta.cm.team import Roster, pick_team, render_report
+    from umabot.meta.cm.veterans import load_veterans
+
+    try:
+        p = load_plan(plan)
+        if gains is not None:
+            p = p.with_gains(gains)
+    except PlanError as e:
+        typer.echo(str(e))
+        raise typer.Exit(1) from e
+    path = db if db is not None else _run_db(_load(config))
+    try:
+        vets = load_veterans(path)
+    except FileNotFoundError as e:
+        typer.echo(f"no run DB at {path}")
+        raise typer.Exit(1) from e
+    typer.echo(render_report(pick_team(vets, p, Roster.load(ROOT / "data" / "roster.json")), p), nl=False)
+
+
 @app.command("sim-calibrate")
 def sim_calibrate(
     career: Annotated[list[str], typer.Option(help="Live career id (a prefix is enough); repeat for several")],

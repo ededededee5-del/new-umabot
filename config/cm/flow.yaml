@@ -1,0 +1,80 @@
+# Champions Meeting screen flow (M9, umabot/meta/cm/flow.py). No frame of any CM screen exists yet: every step is
+# unverified and pauses. Screen names and button words are from NateScarlet/auto-derby (MIT, JP client)
+# auto_derby/jobs/champions_meeting.py and templates/__init__.py (CHAMPIONS_MEETING_ENTRY_BUTTON, _CONFIRM_TITLE,
+# _USING_TICKET, _REGISTER_BUTTON, _RACE_BUTTON, _REWARD_BUTTON); the Global layout is
+# unverified. Carats: the entry confirm must show it uses an entry ticket (auto-derby stops when it doesn't), and
+# any carat icon or the word "carat" is the carat dialog (Escape, pause) before any step here is looked at.
+steps:
+  - id: open_cm
+    screen: home
+    does: "Home -> Race tab -> the Champions Meeting banner"
+    capture: "Home with the Race tab open (the CM banner visible), 2 frames"
+    action: pause
+    verified: false
+  - id: cm_top
+    screen: cm_top
+    does: "the CM event page (Register / Entry / Reward buttons, round and date)"
+    capture: "CM top page, before registration, during a round (Entry lit), after the round (Reward lit); 2 frames each"
+    action: pause
+    verified: false
+  - id: choose_league
+    screen: cm_league
+    does: "League Selection (Open or Graded) in the selection window; it locks when Round 1 starts"
+    capture: "League Selection page and its confirm dialog (Cancel it)"
+    action: pause
+    verified: false
+    note: the league rule is the owner's choice (docs/milestones/m9-questions.md)
+  - id: register_team
+    screen: cm_team_edit
+    does: "Team registration: three slots, each picks a veteran from the Veteran list (the team picker's choice)"
+    capture: "Team edit page with 0 and 3 members, and the Veteran picker list (scrolled top and once down)"
+    action: pause
+    verified: false
+  - id: confirm_registration
+    screen: cm_register_confirm
+    does: "the Register confirm dialog"
+    capture: "Register confirm dialog (Cancel it)"
+    action: pause
+    verified: false
+  - id: enter_round
+    screen: cm_top
+    does: "Entry (one daily entry per race); greyed when no entries are left (auto-derby stops there)"
+    capture: "CM top with Entry lit and with Entry greyed (no entries left)"
+    action: pause
+    verified: false
+  - id: confirm_entry
+    screen: cm_entry_confirm
+    does: "the entry confirm: must show it uses an entry ticket, never carats; OK only then"
+    capture: "Entry confirm dialog with tickets left (Cancel it), and the one with none left: check it for carats"
+    action: pause
+    verified: false
+  - id: opponents
+    screen: cm_opponents
+    does: "the opponents list / paddock for the round race, then Race"
+    capture: "Opponent list and the race start button, 2 frames"
+    action: pause
+    verified: false
+  - id: race_watch
+    screen: race_view
+    does: "the race itself (skip), as in careers"
+    capture: "CM race view with its skip button, and the placing screen"
+    action: pause
+    verified: false
+  - id: race_result
+    screen: cm_result
+    does: "the round result (wins, points), Next back to the CM top; repeat entries while any are left"
+    capture: "Round result page (a win and a loss), each Next page until the CM top"
+    action: pause
+    verified: false
+  - id: claim_rewards
+    screen: cm_rewards
+    does: "Reward after the round / finals: the rewards list and its popup (gives carats: the reward rule applies)"
+    capture: "Reward button page, the rewards list, and the popup after claiming"
+    action: pause
+    verified: false
+  - id: finals
+    screen: cm_finals
+    does: "the finals entry (one race decides the rewards)"
+    capture: "Finals entry page and its confirm (Cancel it)"
+    action: pause
+    verified: false

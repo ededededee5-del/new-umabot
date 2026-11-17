@@ -83,6 +83,33 @@ dialogs:
     title: ["Follow Trainer"]
     action: pause
     verified: false
+  # Champions Meeting (M9, config/cm/flow.yaml): no frame of any CM dialog yet, titles guessed from NateScarlet/
+  # auto-derby (MIT, JP) templates CHAMPIONS_MEETING_CONFIRM_TITLE / _REGISTER_BUTTON / _REWARD_BUTTON. Registered so a
+  # CM dialog pauses instead of being Escaped as unregistered; each becomes a commit/info entry once captured.
+  - id: cm_league_select
+    kind: stop
+    screens: [dialog, popup, unknown]
+    title: ["League Selection", "Select League"]
+    action: pause
+    verified: false
+  - id: cm_register_confirm
+    kind: stop
+    screens: [dialog, popup, unknown]
+    title: ["Register Team", "Team Registration"]
+    action: pause
+    verified: false
+  - id: cm_entry_confirm
+    kind: stop
+    screens: [dialog, popup, unknown]
+    title: ["Confirm Entry", "Use Entry Ticket"]
+    action: pause
+    verified: false
+  - id: cm_rewards
+    kind: stop
+    screens: [dialog, popup, unknown]
+    title: ["Claim Rewards", "Champions Meeting Rewards"]
+    action: pause
+    verified: false
 
   # golden-c ba91f04f3c5c: "Returning to Title screen due to inactivity." with one "Title Screen" button. Tapped, and the
   # career goes on from the title (live 2026-11-14: pausing here cost an hour). The owner's old UmaBot
