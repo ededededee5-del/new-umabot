@@ -68,3 +68,60 @@ RESPONSE = {
     "response_code": 1,
 }
 REQUEST = {"viewer_id": 123456789, "device_id": "dev-1", "device_name": "PC", "dmm_onetime_token": "tok", "command": 7}
+
+
+def _command(
+    cid: int, partners: list[int], gains: list[tuple[int, int]], fail: int, hints: list[int] | None = None
+) -> dict[str, Any]:
+    return {
+        "command_type": 1, "command_id": cid, "is_enable": 1, "level": 2, "failure_rate": fail,
+        "training_partner_array": partners, "tips_event_partner_array": hints or [],
+        "params_inc_dec_info_array": [{"target_type": t, "value": v} for t, v in gains],
+    }  # fmt: skip
+
+
+def career_body(turn: int = 30, **chara: Any) -> dict[str, Any]:
+    """A synthetic Career home response (Grand Live, scenario 3) with the field names UmaLauncher reads
+    (qwcan/UmaLauncher helper_table.py, training_tracker.py, constants.py) and honse-tracker's Global example
+    (jalbarrang/honse-tracker docs/idle-career-format.example.json). All values are made up."""
+    info: dict[str, Any] = {
+        "turn": turn, "card_id": 106801, "scenario_id": 3, "vital": 72, "max_vital": 100, "motivation": 4,
+        "speed": 420, "stamina": 300, "power": 280, "guts": 150, "wiz": 260,
+        "max_speed": 1200, "max_stamina": 1200, "max_power": 1200, "max_guts": 1200, "max_wiz": 1200,
+        "skill_point": 345, "fans": 12000, "chara_effect_id_array": [3],
+        "evaluation_info_array": [
+            {"training_partner_id": 1, "evaluation": 85}, {"training_partner_id": 2, "evaluation": 40},
+            {"training_partner_id": 102, "evaluation": 20},
+        ],
+        "viewer_id": 123456789,
+    }  # fmt: skip
+    info.update(chara)
+    commands = [
+        _command(101, [1, 102], [(1, 14), (3, 5), (30, 4), (10, -20)], 6, hints=[1]),
+        _command(105, [], [(2, 9), (4, 3), (30, 2), (10, -22)], 8),
+        _command(102, [2], [(3, 10), (2, 4), (30, 3), (10, -21)], 7),
+        _command(103, [], [(4, 8), (1, 4), (3, 4), (30, 2), (10, -23)], 9),
+        _command(106, [], [(5, 9), (1, 2), (30, 5), (10, 5)], 0),
+        {"command_type": 7, "command_id": 701, "is_enable": 1, "params_inc_dec_info_array": []},
+    ]
+    live = [
+        {"command_id": 101, "performance_inc_dec_info_array": [{"performance_type": 1, "value": 3}]},
+        {"command_id": 106, "performance_inc_dec_info_array": [{"performance_type": 5, "value": 2}]},
+    ]
+    event = {
+        "event_id": 8003, "chara_id": 1068, "story_id": 830003001, "play_timing": 1,
+        "event_contents_info": {
+            "support_card_id": 30036, "show_clear": 0,
+            "choice_array": [{"select_index": 1, "receive_item_id": 0}, {"select_index": 2, "receive_item_id": 0}],
+        },
+    }  # fmt: skip
+    return {
+        "data_headers": {"viewer_id": 123456789, "sid": "abc", "servertime": 1700000000},
+        "data": {
+            "chara_info": info,
+            "home_info": {"command_info_array": commands},
+            "live_data_set": {"command_info_array": live},
+            "unchecked_event_array": [event],
+        },
+        "response_code": 1,
+    }
