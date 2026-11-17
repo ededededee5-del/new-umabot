@@ -17,10 +17,20 @@ class Profile:
     style: str = ""
     surface: str = ""
     stat_targets: dict = field(default_factory=dict)
+    rotation: tuple[str, ...] = ()  # cards new careers take in turn (umabot loop --trainee A --trainee B ...)
+
+    def cards(self) -> list[str]:
+        """The trainee cards the career loop plays: the rotation, else the profile's own trainee."""
+        if self.rotation:
+            return list(self.rotation)
+        return [self.trainee_name] if self.trainee_name else []
 
 
 def _parse(key: str, data: dict) -> Profile:
     trainee = data.get("trainee") or {}
+    rotation = data.get("rotation", [])
+    if not isinstance(rotation, list) or not all(isinstance(c, str) and c for c in rotation):
+        raise TypeError("rotation must be a list of trainee card names")
     return Profile(
         key=key,
         name=str(data["name"]),
@@ -31,6 +41,7 @@ def _parse(key: str, data: dict) -> Profile:
         style=str(data.get("style", "")),
         surface=str(data.get("surface", "")),
         stat_targets=dict(data.get("stat_targets") or {}),
+        rotation=tuple(rotation),
     )
 
 

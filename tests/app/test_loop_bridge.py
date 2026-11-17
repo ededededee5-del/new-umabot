@@ -105,3 +105,41 @@ def test_stop_ends_the_process(tmp_path: Path) -> None:
     b.start()
     b.stop()
     assert s.procs[0].killed and not b.live_session
+
+
+# --- a trainee rotation (umabot loop --trainee A --trainee B ...; 5329472) ----------------------------------------
+
+KITA, MARU = "[Gilded Shrine to Glory] Kitasan Black", "[Hot☆Summer Night] Maruzensky"
+
+
+def rotation_bridge(tmp_path: Path, spawn: Spawner) -> LoopBridge:
+    cfg = tmp_path / "umabot.yaml"
+    cfg.write_text("safety:\n  dry_run: true\n", encoding="utf-8")
+    live = live_config(cfg, tmp_path / "app_live.yaml")
+    return LoopBridge(lambda: [KITA, MARU], cfg, live, spawn=spawn)
+
+
+def test_go_live_gives_the_loop_every_card_of_a_rotation(tmp_path: Path) -> None:
+    s = Spawner(["loop: a new career (finished 0)"])
+    b = rotation_bridge(tmp_path, s)
+    b.start()
+    ok, _ = b.go_live()
+    argv = s.procs[-1].argv
+    assert ok and argv.count("--trainee") == 2
+    assert argv[argv.index("--trainee") + 1] == KITA and argv[len(argv) - argv[::-1].index("--trainee")] == MARU
+
+
+def test_the_shadow_run_of_a_rotation_watches_with_its_first_card(tmp_path: Path) -> None:
+    s = Spawner(["bot: do x (on career_turn)"])
+    b = rotation_bridge(tmp_path, s)
+    b.start()
+    argv = s.procs[0].argv
+    assert "run" in argv and argv.count("--trainee") == 1 and argv[argv.index("--trainee") + 1] == KITA
+
+
+def test_an_empty_rotation_refuses_to_start(tmp_path: Path) -> None:
+    s = Spawner([])
+    cfg = tmp_path / "umabot.yaml"
+    cfg.write_text("safety:\n  dry_run: true\n", encoding="utf-8")
+    b = LoopBridge(lambda: [], cfg, tmp_path / "app_live.yaml", spawn=s)
+    assert not b.start() and s.procs == []
