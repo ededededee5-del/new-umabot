@@ -124,6 +124,7 @@ def number_fonts() -> NumberFonts:
 LABEL_STRIP: Box = (280, 702, 460, 12)
 SKILL_LABEL: Box = (756, 702, 70, 12)
 LABEL_MIN_ORANGE, LABEL_MIN_TEAL = 0.5, 0.45
+LABEL_HUE_SPREAD = 6  # the header strip's hue around its most common value
 
 CARD_SLOTS = 6
 BAR_TOP0, SLOT_PITCH, BAR_SLACK = 234, 97, 4  # first bar's inner top row; distance between portraits
@@ -239,10 +240,16 @@ def _panel_settled(img: np.ndarray) -> bool:
     x, y, w, h = LABEL_STRIP
     strip = cv2.cvtColor(img[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
     hue = strip[..., 0]
-    # the header strip's colour is the trainee's: orange (hue ~5) for most, pink (~159) for Mihono Bourbon (live
-    # 2026-11-16), rose (~168) for Haru Urara (live 2026-11-17); a strip still sliding in shows the background there
-    # (pink to red only, not the purples below 150; cloud review 2026-11-17)
-    orange = ((hue <= 12) | (hue >= 150)) & (strip[..., 1] > 110) & (strip[..., 2] > 220)
+    # the header strip takes the trainee's own colour: orange (hue ~5) for most, pink (~159) Mihono Bourbon, rose
+    # (~168) Haru Urara, blue (~117) Meisho Doto (live 2026-11-16/17). Any one strong colour filling the strip counts
+    # (hue within LABEL_HUE_SPREAD of its most common value, wrapping at 180); a strip still sliding in shows the
+    # varied background there, and the teal Skill Pts label below must be in place too.
+    strong = (strip[..., 1] > 110) & (strip[..., 2] > 220)
+    if not strong.any():
+        return False
+    mode = int(np.bincount(hue[strong].astype(np.int64).ravel(), minlength=180).argmax())
+    dist = np.abs(hue.astype(np.int16) - mode)
+    orange = strong & (np.minimum(dist, 180 - dist) <= LABEL_HUE_SPREAD)
     x, y, w, h = SKILL_LABEL
     label = cv2.cvtColor(img[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
     teal = (label[..., 0] >= 85) & (label[..., 0] <= 100) & (label[..., 1] > 150)

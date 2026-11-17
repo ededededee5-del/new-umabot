@@ -796,6 +796,25 @@ def test_a_pink_stat_panel_is_settled() -> None:
     assert not _panel_settled(img)
 
 
+@pytest.mark.parametrize(
+    "name",
+    [
+        "live-20261117-010042-urara-panel.png",  # rose, hue 168
+        "live-20261117-023128-doto-panel.png",  # blue, hue 117 (Meisho Doto, live 2026-11-17)
+        "live-20261116-214852-pink-panel.png",  # pink, hue ~159
+    ],
+)
+def test_any_trainees_header_colour_is_settled_and_a_sliding_one_is_not(name: str) -> None:
+    # the header strip takes the trainee's own colour: any one strong colour counts, the teal label must be in place
+    from umabot.perception.readers.training import _panel_settled
+
+    img = load(name)
+    assert _panel_settled(img)
+    sliding = img.copy()
+    sliding[662:800, 250:860] = img[640:778, 250:860]  # 22 px low
+    assert not _panel_settled(sliding)
+
+
 def test_haru_uraras_rose_stat_panel_is_settled() -> None:
     # live 2026-11-17: Haru Urara's header is hue 168, between Mihono Bourbon's pink and the orange; "sliding in" x3
     from umabot.perception.readers.training import _panel_settled
