@@ -192,6 +192,51 @@ def test_goals_come_from_the_trainee_plan(tr):
     assert kikuka.race is not None and kikuka.race.distance == 3000 and kikuka.place == 3
 
 
+def test_tachyon_gets_the_nhk_mile_cup_only_when_her_mood_after_satsuki_is_normal_or_worse():
+    # 94 of 100 simulated careers failed the NHK Mile Cup while the plan listed it next to the Derby; in the game it
+    # replaces the Derby (Report: A Clear Gaze) when her mood after the Satsuki Sho is Normal or worse
+    tach = trainee("[Tach-nology] Agnes Tachyon")
+    for mood, nhk in ((3, True), (4, False)):
+        car = Career(tach, CareerConfig(deck=[]), seed=1)
+        assert not any("NHK" in g.text for g in car.goals)
+        next(g for g in car.goals if g.race is not None and g.race.name == "Satsuki Sho").status = "met"
+        car.mood = mood
+        car._mood_branch()
+        names = [g.race.name for g in car.goals if g.race is not None]
+        assert ("NHK Mile Cup" in names) is nhk and ("Tokyo Yushun (Japanese Derby)" in names) is not nhk
+        assert [g.turn for g in car.goals] == sorted(g.turn for g in car.goals)
+
+
+def test_tachyon_branch_is_decided_in_play():
+    tach = trainee("[Tach-nology] Agnes Tachyon")
+    seen = set()
+    for seed in range(12):
+        car = Career(tach, CareerConfig(deck=[]), seed=seed)
+        for s in STATS:
+            car._add(s, 700)  # strong enough to win the debut and place in the spring goals
+        car.fans = 20000  # the spring goals' entry fans (resting races nothing)
+        while car.turn <= 31:
+            car.step("rest")
+        assert not car.done and car.stat["race_goal"] == 3  # Debut, Yayoi Sho, Satsuki Sho
+        nhk = "Classic Late May: Tokyo Yushun (Japanese Derby) (top 5)" in car.branch_picks
+        assert nhk is (car.mood <= 3)  # nothing on turn 32 has moved the mood yet
+        seen.add(nhk)
+    assert seen == {True, False}
+
+
+def test_fukukitaru_races_of_destiny_are_drawn_per_career():
+    fuku = trainee("[Rising☆Fortune] Matikanefukukitaru")
+    first, second = set(), set()
+    for seed in range(40):
+        names = [g.race.name for g in Career(fuku, CareerConfig(deck=[]), seed=seed).goals if g.race is not None]
+        a = [n for n in names if n in ("Yayoi Sho", "Spring Stakes", "Mainichi Hai")]
+        b = [n for n in names if n in ("Hakodate Kinen", "Kokura Kinen", "Sapporo Kinen")]
+        assert len(a) == 1 and len(b) == 1
+        first.add(a[0])
+        second.add(b[0])
+    assert len(first) == 3 and len(second) == 3
+
+
 def test_race_calendar_and_fans():
     jc = [r for r in races_on(70) if r.name == "Japan Cup"]
     assert jc and jc[0].grade == "G1" and jc[0].distance == 2400 and jc[0].fans[0] > jc[0].fans[1]

@@ -213,6 +213,11 @@ class Career:
             0,
         )
         self.log: list[tuple[int, str]] = []
+        self.branch_picks: dict[str, str] = {}  # planned goal -> the race the game picked instead (plan.branches)
+        self._mood_branches = [b for b in tr.plan.branches if b.pick == "mood"]
+        for i, b in enumerate(tr.plan.branches):
+            if b.pick == "random":  # drawn on its own stream: the career's rolls stay the same as without the branch
+                self._swap_goal(b.goals[0], random.Random(f"{seed}:branch:{i}").choice(b.goals))
         self.before_concert: Callable[[Career], None] | None = None
         self.gc = GrandConcert(self)
 
@@ -239,6 +244,26 @@ class Career:
     def next_goal(self) -> Goal | None:
         """The goal the turn screen shows: the next pending one (goals the simulator doesn't check are skipped)."""
         return next((g for g in self.goals if g.status == "pending"), None)
+
+    def _swap_goal(self, planned: str, picked: str) -> None:
+        """The game picked `picked` for the goal the plan has as `planned` (a branch goal)."""
+        if picked == planned:
+            return
+        i = next(i for i, g in enumerate(self.goals) if g.text == planned)
+        self.goals[i] = _goal(self.trainee, picked)
+        self.goals.sort(key=lambda g: g.turn)
+        self.branch_picks[planned] = picked
+        self.log.append((self.turn, f"goal changed: {planned} -> {picked}"))
+
+    def _mood_branch(self) -> None:
+        """A mood branch is decided after its `after` goal race: the mood at that point picks the alternative
+        (Agnes Tachyon: Normal or worse after the Satsuki Sho turns the Derby goal into the NHK Mile Cup)."""
+        for b in list(self._mood_branches):
+            met = any(g.status == "met" and g.race is not None and g.race.name == b.after for g in self.goals)
+            if met:
+                self._mood_branches.remove(b)
+                if b.mood_at_most is not None and self.mood <= b.mood_at_most:
+                    self._swap_goal(b.goals[0], b.goals[1])
 
     def goal_race_today(self) -> Race | None:
         g = next((g for g in self.goals if g.status == "pending" and g.turn == self.turn), None)
@@ -590,6 +615,8 @@ class Career:
         if not action.startswith(("race", "train:")):
             self.log.append((t, action))
         self._random_events()
+        if self._mood_branches:
+            self._mood_branch()
         if goal is not None and goal.status == "pending" and goal.kind == "fans":
             if self.fans < goal.fans:
                 self._fail_goal(goal, f"{self.fans} fans")
@@ -700,6 +727,7 @@ class Career:
             "rating_proxy": rating + 2 * self.skill_pts,  # the old simulator's 2 x unspent skill points
             "skills_bought": list(self.bought),
             "failed_goal": self.failed_goal,
+            "branch_picks": dict(self.branch_picks),
             "complete": self.done and self.failed_goal is None,
             "goals_met": sum(1 for g in checked if g.status == "met"),
             "goals": len(checked),
@@ -722,28 +750,30 @@ def _pick(rows: list[Race], surface: str, distance: int | None) -> Race | None:
     return min(rows, key=lambda r: (r.surface != surface, abs(r.distance - (distance or r.distance)), r.distance))
 
 
+def _goal(tr: Trainee, text: str) -> Goal:
+    plan = tr.plan
+    g = parse_goal(text)
+    if g is not None:
+        turn, name, place = g
+        rows = [r for r in races_on(turn) if r.name == name]
+        debut = M.FINALE_DISTANCE.get(plan.distance) if name == "Junior Make Debut" else None
+        race = _pick(rows, plan.surface.lower(), debut)
+        if race is None:
+            return Goal(turn, "other", text, status="unchecked")
+        return Goal(turn, "race", text, race, place)
+    m = FAN_GOAL.match(text.strip())
+    if m:
+        return Goal(goal_turn(m.group(1)), "fans", text, fans=int(m.group(2).replace(",", "")))
+    return Goal(0, "other", text, status="unchecked")
+
+
 def _goals(tr: Trainee) -> list[Goal]:
     """The plan's career goals (single races and fan goals) and the three finale races (ASSUMPTION, old: each must be
-    won). Other goals ("top 3 in 3 G1 races") are kept as 'other' and not checked."""
+    won). Other goals ("top 3 in 3 G1 races") are kept as 'other' and not checked. A branch goal (plan.branches) starts
+    as its planned race; Career swaps in the race the game picks."""
     plan = tr.plan
     surface = plan.surface.lower()
-    out: list[Goal] = []
-    for text in plan.career_goals:
-        g = parse_goal(text)
-        if g is not None:
-            turn, name, place = g
-            rows = [r for r in races_on(turn) if r.name == name]
-            race = _pick(rows, surface, M.FINALE_DISTANCE.get(plan.distance) if name == "Junior Make Debut" else None)
-            if race is None:
-                out.append(Goal(turn, "other", text, status="unchecked"))
-            else:
-                out.append(Goal(turn, "race", text, race, place))
-            continue
-        m = FAN_GOAL.match(text.strip())
-        if m:
-            out.append(Goal(goal_turn(m.group(1)), "fans", text, fans=int(m.group(2).replace(",", ""))))
-        else:
-            out.append(Goal(0, "other", text, status="unchecked"))
+    out = [_goal(tr, text) for text in plan.career_goals]
     for turn, name in FINALE_NAMES.items():
         race = _pick([r for r in races_on(turn) if r.name == name], surface, M.FINALE_DISTANCE.get(plan.distance))
         if race is not None:

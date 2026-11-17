@@ -168,11 +168,12 @@ def test_plan_goal_races() -> None:
 
 
 def test_every_placing_goal_race_has_a_distance() -> None:
-    """data/races.json (tools/export_races.py) covers every placing goal race of every plan, but the two
-    'race program' goals master.mdb names by number only."""
+    """data/races.json (tools/export_races.py) covers every placing goal race of every plan. The two 'race program'
+    goals master.mdb names by number only are named by data/goal_corrections.json (20002 JBC Sprint, 20003 JBC
+    Classic: GameTora's Haru Urara and Copano Rickey timelines)."""
     distances = load_race_distances()
     missing = {g.race for p in load_plans() for g in goal_races(p, distances) if g.place > 0 and g.distance is None}
-    assert missing == {"race program 20002", "race program 20003"}
+    assert missing == set()
 
 
 def test_an_ambiguous_distance_takes_the_longest() -> None:

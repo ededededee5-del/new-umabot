@@ -1,0 +1,48 @@
+{
+ "source": "Checked 2026-11-17 against GameTora's career timelines (gametora.com/umamusume/characters/<card id>, Global) for every owned trainee; Agnes Tachyon's condition also from docs/reference/umamusume-global-reference-document.txt ('Uma-Specific Tips'). trainee_plans.json (from trainee_guide.xlsx) flattens a goal the game picks from several races into one goal per race; umabot/policy/trainees/plan.py applies these corrections when it loads a plan.",
+ "program_names": {
+  "race program 20002": "JBC Sprint",
+  "race program 20003": "JBC Classic"
+ },
+ "cancelled": [
+  {
+   "cards": ["[Clippety-Tippety-Clop] Matikanetannhauser"],
+   "goal": "Senior Late Nov: Japan Cup (top 3)",
+   "why": "GameTora: 'Japan Cup Objective 9 - Always cancelled' (the story scratches her; the race is never run)"
+  }
+ ],
+ "branches": [
+  {
+   "cards": ["[Tach-nology] Agnes Tachyon"],
+   "goals": ["Classic Late May: Tokyo Yushun (Japanese Derby) (top 5)", "Classic Early May: NHK Mile Cup (top 5)"],
+   "pick": "mood",
+   "after": "Satsuki Sho",
+   "mood_at_most": 3,
+   "why": "objective 4, decided in 'Report: A Clear Gaze' (Late April): the NHK Mile Cup replaces the Derby when her mood after the Satsuki Sho is Normal or worse"
+  },
+  {
+   "cards": ["[Peak Blue] Daiwa Scarlet", "[Nuit Étoilée de Scarlet] Daiwa Scarlet"],
+   "goals": ["Classic Late May: Japanese Oaks (top 5)", "Classic Late May: Tokyo Yushun (Japanese Derby) (top 5)"],
+   "pick": "first",
+   "why": "objective 4, decided in the event 'Her' (condition unknown; both are 2400 m turf on the same turn)"
+  },
+  {
+   "cards": ["[Rising☆Fortune] Matikanefukukitaru", "[Lucky Tidings] Matikanefukukitaru"],
+   "goals": ["Classic Early Mar: Yayoi Sho (top 5)", "Classic Late Mar: Spring Stakes (top 5)", "Classic Late Mar: Mainichi Hai (top 5)"],
+   "pick": "random",
+   "why": "objective 2, picked at random in 'After the Debut: Race of Destiny'"
+  },
+  {
+   "cards": ["[Rising☆Fortune] Matikanefukukitaru", "[Lucky Tidings] Matikanefukukitaru"],
+   "goals": ["Senior Early Aug: Kokura Kinen (top 2)", "Senior Early Jul: Hakodate Kinen (top 2)", "Senior Late Aug: Sapporo Kinen (top 2)"],
+   "pick": "random",
+   "why": "objective 7, picked at random in 'After the Takarazuka Kinen: Run to Your Destiny!'"
+  },
+  {
+   "cards": ["[Crystalline] Mejiro Ardan"],
+   "goals": ["Classic Late Oct: Kikuka Sho (run)", "Classic Late Oct: Tenno Sho (Autumn) (top 3)"],
+   "pick": "first",
+   "why": "two goals on one turn: the game runs one race a turn, so they are alternatives (not checked on GameTora: not owned)"
+  }
+ ]
+}
