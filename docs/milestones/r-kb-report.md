@@ -281,3 +281,14 @@ Data:
 
 Pending: the live confirmation (Task 14, needs the owner's OK). The simulator ran pessimistic against the live
 results before today (§0), so the live gain may differ.
+
+### U8 beyond the panel (final review's spot-check)
+
+`kb.skill_filter` strict → multiplier_any, 200 seeds 13001+ each, today's config otherwise:
+
+| Trainee | Gain | Completion |
+|---|---|---|
+| Gold Ship (End, Long) | +858 ± 23 | +0% |
+| Super Creek (Murmuring Stream, Long) | +387 ± 16 | +0% |
+| Rice Shower (Long) | +544 ± 18 | +0% |
+| Manhattan Cafe (Long) | +716 ± 21 | +0% |
