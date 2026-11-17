@@ -11,7 +11,8 @@ Ported from the owner's old UmaBot (C:/Users/edede/uma_ref/own/umabot @ 68f5fb9,
 own code). Mechanics live in mechanics.py (with sources); everything here is bookkeeping. Turns: 1-72 Junior /
 Classic / Senior (24 half-months each, Junior Early Jan = 1: the live turn reader's numbering), 73-78 the finale
 (races on 74 / 76 / 78). Changes from the old file:
-- Grand Concert only (the new bot plays nothing else); the URA branch and the events.json support events are gone;
+- Grand Concert only (the new bot plays nothing else); the URA branch and the events.json support events are gone
+  (UmaAi's generic support event stands in; since the M6 Power fix it raises the stats of the card's own events);
 - the trainee, deck, training table, race calendar and goals come from the new repo's data (umabot/sim/data.py);
 - hints are skill hint levels on the skills the hinting card can teach (master.mdb single_mode_hint_gain), so the
   skill list can be simulated; the old model turned each hint into (1 + hint levels) x 4 skill points;
@@ -491,14 +492,23 @@ class Career:
                 self._mood(v)
 
     def _support_event(self) -> None:
-        """UmaAi's generic support event (the events.json card events of the old model have no data here)."""
+        """UmaAi's generic support event (its strength, skill points, bond, mood and energy), on a stat drawn from the
+        card's own events (Card.event_stats, data/events.json) rather than UmaAi's uniformly random one: the game's
+        card events raise the card's own stats. Uniform only for a card with no event data. M6 Power gap: with the
+        live deck the uniform draw put ~120 Power a career where its events give ~20 (live turn 38, 2026-11-16:
+        Power 194 / Guts 322; simulated median before: 274 / 240)."""
         if not self.deck:
             return
         i = self.rng.randrange(len(self.deck))
         self.stat["events"] += 1
         self.bond[i] = min(100, self.bond[i] + 5)
-        mult = 1 + self.deck[i].get("event_eff") / 100.0
-        self._add(self.rng.choice(STATS), int(M.EVENT_STRENGTH * mult))
+        card = self.deck[i]
+        mult = 1 + card.get("event_eff") / 100.0
+        if card.event_stats:
+            stat = self.rng.choices(STATS, weights=[card.event_stats.get(s, 0.0) for s in STATS])[0]
+        else:
+            stat = self.rng.choice(STATS)
+        self._add(stat, int(M.EVENT_STRENGTH * mult))
         self.skill_pts += int(M.EVENT_STRENGTH * mult)
         if self.rng.random() < 0.4 * (1.0 - self.turn / 78.0):
             self._mood(1)

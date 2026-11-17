@@ -133,7 +133,33 @@ def support_card(key: int | str, lb: int) -> Card:
             found = [r for r in found if r["rarity"] == rarity] or found[:1]
     if not found:
         raise ValueError(f"support card {key!r} is not in data/sim/support_cards.json")
-    return card_from_record(found[0], lb, level)
+    card = card_from_record(found[0], lb, level)
+    card.event_stats = dict(card_event_stats(card.name, card.char_name))
+    return card
+
+
+@cache
+def card_event_stats(name: str, char_name: str) -> dict[str, float]:
+    """The share of each stat in a support card's events: its own titled events and its character's shared (or Pal)
+    events in data/events.json (GameTora, Global), each choice's certain stat gains, a choice weighted 1 / choices.
+    Only stats with a share are listed; empty when the database has no stat-giving event for the card.
+
+    Why: UmaAi's generic support event raises a uniformly random stat, so a fifth of every event landed on Power even
+    with the owner's live deck, which has no Power card and whose events are ~4 % Power (M6: Power ran ~35 % above
+    live, Guts below it)."""
+    from umabot.policy.events.database import EventDatabase, norm
+
+    own, shared = norm(name), norm(char_name)
+    points = dict.fromkeys(STATS, 0.0)
+    for e in EventDatabase.load().events:
+        if not e.owner_type.startswith("support") or norm(e.owner) not in (own, shared) or not e.choices:
+            continue
+        for effects in e.choices:
+            for eff in effects:
+                if eff.kind == "stat" and eff.key in points and eff.amount > 0:
+                    points[eff.key] += eff.amount / len(e.choices)
+    total = sum(points.values())
+    return {s: v / total for s, v in points.items() if v > 0} if total else {}
 
 
 def deck_from(specs: Sequence[tuple[int | str, int]], trainee: str) -> list[Card]:
