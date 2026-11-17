@@ -61,7 +61,12 @@ def owned_versions(owned: Collection[str], cat: Catalogue) -> set[str]:
 
 
 def skill_value(
-    info: SkillInfo, plan: TraineePlan, owned: Collection[str], cat: Catalogue, gain: float | None = None
+    info: SkillInfo,
+    plan: TraineePlan,
+    owned: Collection[str],
+    cat: Catalogue,
+    gain: float | None = None,
+    apt_rule: str = "strict",
 ) -> float | None:
     """The rating this purchase adds (plus the plan prior and GAIN_RATING per バ身 of simulated gain), or None when it
     is never bought."""
@@ -70,7 +75,7 @@ def skill_value(
     if info.negative:
         return float(-info.grade)  # removing a × skill gives back its penalty (~3 rating per SP, 03 §1)
     listed = info.name in plan.skills_buy
-    if not listed and not matches_aptitudes(info, plan.aptitudes):
+    if not listed and not matches_aptitudes(info, plan.aptitudes, apt_rule):
         return None
     m = apt_mult(info, plan.aptitudes)
     have = [s.grade for s in cat.lower(info) if s.name in owned]
@@ -110,15 +115,17 @@ def plan_skills(
     plan: TraineePlan,
     cat: Catalogue,
     gains: Mapping[str, float] | None = None,
+    apt_rule: str = "strict",
 ) -> dict[str, float]:
-    """{name: value} of the best set of offered skills for `budget` points. Deterministic for the same inputs."""
+    """{name: value} of the best set of offered skills for `budget` points. Deterministic for the same inputs.
+    `apt_rule`: which aptitude conditions may be bought (data/skills.py matches_aptitudes; KbConfig.skill_filter)."""
     have = owned_versions(owned, cat)
     groups: dict[int, list[Item]] = {}
     for i, offer in enumerate(offers):
         info = cat.buyable(offer.name)
         if info is None or offer.name in have or offer.cost <= 0:
             continue
-        v = skill_value(info, plan, have, cat, (gains or {}).get(offer.name))
+        v = skill_value(info, plan, have, cat, (gains or {}).get(offer.name), apt_rule)
         if v is not None:
             groups.setdefault(info.group, []).append((v, i, offer))
     chosen = knapsack(list(groups.values()), budget)

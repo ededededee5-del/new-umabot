@@ -104,11 +104,24 @@ def apt_mult(info: SkillInfo, aptitudes: Mapping[str, str]) -> float:
     return m
 
 
-def matches_aptitudes(info: SkillInfo, aptitudes: Mapping[str, str]) -> bool:
-    """Every condition the skill names (style, distance, surface) is one the trainee has at A or S."""
-    return all(
-        not keys or any(aptitudes.get(k) in GOOD for k in keys) for keys in (info.styles, info.distances, info.grounds)
-    )
+FAIR = frozenset("SABC")  # B or C: the rating counts at x0.9 (KB-A 2.4)
+
+
+def matches_aptitudes(info: SkillInfo, aptitudes: Mapping[str, str], rule: str = "strict") -> bool:
+    """Every condition the skill names (style, distance, surface) is one the trainee may buy under `rule`.
+
+    strict: A or S for all three (GP "Spend everything"). multiplier: B or better for style and distance (the rating
+    scales by apt_mult), surface still A or S. multiplier_any: any grade for style and distance. multiplier_surface:
+    multiplier_any, and any surface too (the in-game multiplier ignores surface: KB-A 2.4, tags 101-104 / 201-204)."""
+    if rule not in ("strict", "multiplier", "multiplier_any", "multiplier_surface"):
+        raise ValueError(f"unknown skill filter rule {rule!r}")
+    style_ok = {"strict": GOOD, "multiplier": FAIR}.get(rule)  # None: any grade
+
+    def ok(keys: tuple[str, ...], allowed: frozenset[str] | None) -> bool:
+        return not keys or allowed is None or any(aptitudes.get(k) in allowed for k in keys)
+
+    ground_ok = None if rule == "multiplier_surface" else GOOD
+    return ok(info.styles, style_ok) and ok(info.distances, style_ok) and ok(info.grounds, ground_ok)
 
 
 def _read(path: Path) -> list[SkillInfo]:

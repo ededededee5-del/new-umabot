@@ -209,3 +209,57 @@ def test_skill_gains_without_a_state_asks_nothing() -> None:
     sim = ClockSim([0.0])
     assert skill_gains([Offer("Moxie", 180)], plan(), None, CAT, sim) == ({}, {})
     assert sim.asked == []
+
+
+# --- knowledge-base plan Task 5 (U8): the aptitude filter rule --------------------------------------------------------
+
+from umabot.data.skills import SkillInfo, matches_aptitudes  # noqa: E402
+from umabot.policy.scenarios.grand_concert.config import GCConfig  # noqa: E402
+from umabot.policy.scenarios.kb import KbConfig  # noqa: E402
+
+APT = {"Front": "A", "Mile": "A", "Sprint": "B", "Long": "G", "Turf": "A", "Dirt": "C"}
+
+
+def _skill(distances: tuple[str, ...] = (), grounds: tuple[str, ...] = ()) -> SkillInfo:
+    return SkillInfo(1, "x", 1, 180, 100, 1, (), distances, grounds)
+
+
+def test_strict_drops_a_b_distance_skill() -> None:
+    assert not matches_aptitudes(_skill(distances=("Sprint",)), APT)
+    assert not matches_aptitudes(_skill(distances=("Sprint",)), APT, "strict")
+
+
+def test_multiplier_keeps_a_b_distance_skill_at_point_nine() -> None:
+    s = _skill(distances=("Sprint",))
+    assert matches_aptitudes(s, APT, "multiplier")
+    assert apt_mult(s, APT) == pytest.approx(0.9)
+
+
+def test_multiplier_still_drops_a_g_distance_skill_unless_any() -> None:
+    s = _skill(distances=("Long",))
+    assert not matches_aptitudes(s, APT, "multiplier")
+    assert matches_aptitudes(s, APT, "multiplier_any")
+    assert apt_mult(s, APT) == pytest.approx(0.7)
+
+
+def test_multiplier_still_drops_c_ground_unless_surface_rule() -> None:
+    s = _skill(grounds=("Dirt",))
+    assert not matches_aptitudes(s, APT, "multiplier")
+    assert not matches_aptitudes(s, APT, "multiplier_any")
+    assert matches_aptitudes(s, APT, "multiplier_surface")
+
+
+def test_plan_skills_passes_the_rule_through() -> None:
+    sprint = next(i for i in CAT.skills if i.distances == ("Sprint",) and i.rarity == 1 and i.base_cost)
+    offers = [Offer(sprint.name, sprint.base_cost or 100)]
+    mile_only = plan(aptitudes={**MARU.aptitudes, "Sprint": "B"}, skills_buy=(), skills_skip=())
+    assert sprint.name not in plan_skills(offers, set(), 10_000, mile_only, CAT)
+    assert sprint.name in plan_skills(offers, set(), 10_000, mile_only, CAT, apt_rule="multiplier")
+
+
+def test_kb_section_defaults_leave_behaviour_unchanged() -> None:
+    assert KbConfig().skill_filter == "strict"  # a scenario without a kb section buys as before
+
+
+def test_grand_concert_ships_the_kept_skill_filter() -> None:
+    assert GCConfig.load().kb.skill_filter == "multiplier_any"  # r-kb-report §U8: holdout +608 +- 6

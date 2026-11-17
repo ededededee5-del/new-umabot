@@ -25,6 +25,7 @@ from umabot.policy.events.chooser import EventOverride, EventWeights
 from umabot.policy.memory import CareerMemory
 from umabot.policy.scenarios.base import ScenarioState
 from umabot.policy.scenarios.grand_concert.config import EventsConfig, GatesConfig, RacesConfig, ScorerConfig
+from umabot.policy.scenarios.kb import KbConfig
 from umabot.policy.types import ActionKind, Candidate, Removed, TurnDecision
 from umabot.policy.value.old_bot import FINALE_FROM, failure_cutoff, rainbow_cards, rest_points
 
@@ -117,6 +118,7 @@ class CommonConfig(_Frozen):
     cap_slack: int = Field(ge=0, le=300)
     # screens with no real frame yet: their reader pauses (the PC session captures them, then empties this list)
     unverified_screens: tuple[str, ...]
+    kb: KbConfig = KbConfig()  # knowledge-base upgrade switches (umabot/policy/scenarios/kb.py)
 
     @classmethod
     def load(cls, path: Path) -> Self:
@@ -238,6 +240,9 @@ class CommonScenario:
         if not ob.enabled or st.camp or st.turn >= FINALE_FROM or st.turn + 1 in self.cfg.gates.energy_event_turns:
             return None
         return rest_points(state.energy, ob) * ob.points_to_rating
+
+    def kb(self) -> KbConfig:
+        return self.cfg.kb
 
     def event_weights(self) -> EventWeights:
         e, sc = self.cfg.events, self.cfg.scorer

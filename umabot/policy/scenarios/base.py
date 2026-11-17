@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict
 from umabot.core.state import FacilityRead, TurnState
 from umabot.policy.events.chooser import EventOverride, EventWeights
 from umabot.policy.memory import CareerMemory
+from umabot.policy.scenarios.kb import KbConfig
 from umabot.policy.types import Candidate, Removed, TurnDecision
 from umabot.policy.value.goal_ready import GoalReadyWeights
 from umabot.policy.value.old_bot import OldBotWeights
@@ -99,6 +100,10 @@ class ScenarioPolicy(Protocol):
 
     def event_weights(self) -> EventWeights:
         """The event chooser's weights (this scenario's `events:` and `scorer:` config)."""
+        ...
+
+    def kb(self) -> KbConfig:
+        """The knowledge-base upgrade switches (this scenario's `kb:` config; defaults without one)."""
         ...
 
     def event_overrides(self) -> tuple[EventOverride, ...]:

@@ -11,6 +11,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from umabot.core.state import STATS, Mood
+from umabot.policy.scenarios.kb import KbConfig
 
 CONFIG_YAML = Path(__file__).parent / "config.yaml"
 GROUPS_YAML = Path(__file__).parent / "groups.yaml"  # per-distance-group overrides (2026-11-16)
@@ -154,6 +155,7 @@ class GCConfig(_Frozen):
     gates: GatesConfig
     races: RacesConfig
     events: EventsConfig
+    kb: KbConfig = KbConfig()  # knowledge-base upgrade switches (umabot/policy/scenarios/kb.py)
 
     @classmethod
     def load(cls, path: Path = CONFIG_YAML, distance: str | None = None) -> GCConfig:

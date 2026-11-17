@@ -224,7 +224,8 @@ class PolicyPlayer:
     def visit_skills(self, car: C.Career, memory: CareerMemory) -> CareerMemory:
         self.stats.skill_visits += 1
         offers = [Offer(n, c) for n, c in car.skill_offers()]
-        want = plan_skills(offers, car.owned, car.skill_pts - SKILL_RESERVE, car.plan, catalogue())
+        budget = car.skill_pts - SKILL_RESERVE
+        want = plan_skills(offers, car.owned, budget, car.plan, catalogue(), apt_rule=self.scenario.kb().skill_filter)
         cost = {o.name: o.cost for o in offers}
         for name in want:
             car.learn(name, cost[name])

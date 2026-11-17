@@ -15,6 +15,7 @@ from umabot.policy.scenarios.base import ScenarioState
 from umabot.policy.scenarios.grand_concert.config import GCConfig
 from umabot.policy.scenarios.grand_concert.facts import GCFacts, load_facts
 from umabot.policy.scenarios.grand_concert.state import GCState
+from umabot.policy.scenarios.kb import KbConfig
 from umabot.policy.types import ActionKind, Candidate, Removed, TurnDecision
 from umabot.policy.value.old_bot import FINALE_FROM, failure_cutoff, rainbow_cards, rest_points
 
@@ -153,6 +154,9 @@ class GrandConcert:
         if not ob.enabled or st.camp or st.turn >= FINALE_FROM or st.turn + 1 in self.cfg.gates.energy_event_turns:
             return None
         return rest_points(state.energy, ob) * ob.points_to_rating
+
+    def kb(self) -> KbConfig:
+        return self.cfg.kb
 
     def event_weights(self) -> EventWeights:
         e, sc = self.cfg.events, self.cfg.scorer

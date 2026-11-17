@@ -59,3 +59,21 @@ Every comparison from here on runs on the new table, on both sides.
 - 42 of the certain titles weren't in `data/events.json` (normalized title compare) and were added with `source:
   "KB-A D14"`. There are 37 support events, 5 trainee outfit events, and 1 scenario event (YAWARA ROAD).
 - The gap analysis estimated 107 missing titles. The rest are uncertain lines, and the importer refuses to guess.
+
+## §U8 Skill shop: B/C/G-aptitude skills scored at their multiplier (Task 5)
+
+`kb.skill_filter` controls which skills the shop may buy when a skill's condition names a distance or style the
+trainee doesn't have at A. The rating then counts at the aptitude multiplier (B/C ×0.9, D–F ×0.8, G ×0.7; KB-A
+2.4).
+
+| Rule | Seeds | Kitasan | El Condor Pasa | Maruzensky | Pooled | Verdict |
+|---|---|---|---|---|---|---|
+| multiplier (B+) | tune | +897 ± 13 | +0 ± 0 | +470 ± 13 | +455 ± 6 | KEEP |
+| multiplier_any | tune | +1,140 ± 17 | +216 ± 12 | +515 ± 14 | +624 ± 8 | KEEP |
+| multiplier_surface | tune | same as multiplier_any | | | +624 ± 8 | (no surface-only offers) |
+| **multiplier_any** | **holdout** | **+1,103 ± 13** | **+218 ± 8** | **+504 ± 11** | **+608 ± 6** | **KEEP** |
+
+Completion was +0 throughout, and so was the stat score. The gain comes entirely from skill rating: the skill points
+left over at the end now buy skills that still add rating. Shipped as `kb.skill_filter: multiplier_any`.
+
+Caveat for CM careers (recorded in m9-questions.md): CM builds buy from their slot's list, not by rating.

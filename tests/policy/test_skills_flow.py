@@ -234,7 +234,8 @@ def test_buy_skills_off_backs_out(tmp_path: Path, db: RunDb) -> None:
 def test_nothing_worth_buying_backs_out_and_waits_for_more_points(tmp_path: Path, db: RunDb) -> None:
     s = Setup(tmp_path, db)
     s.open()
-    only = view(664, buy("Be Still", 180, 1, hint=0), top=True, bottom=True)  # Late Surger: Maruzensky has G
+    # dearer than the points (KB U8 buys off-aptitude skills for rating, so a G-style one is no longer "nothing")
+    only = view(664, buy("Be Still", 700, 1, hint=0), top=True, bottom=True)
     assert s.on_list(only) == Do("back_skills")
     assert s.memory().skills_nobuy_sp == 664
     assert [r.chosen for r in db.decisions(s.career)][-1] == "skills:none"
@@ -366,7 +367,7 @@ def test_skills_open_once_a_turn_and_wait_after_a_visit_that_bought_nothing(tmp_
     s = Setup(tmp_path, db)
     st = turn_state(turn=60, skill_pts=650)
     assert s.step(obs(Screen.CAREER_TURN), turn=60, state=st) == Do("open_skills")
-    assert s.on_list(view(650, buy("Be Still", 180, 1, hint=0), top=True, bottom=True)) == Do("back_skills")
+    assert s.on_list(view(650, buy("Be Still", 700, 1, hint=0), top=True, bottom=True)) == Do("back_skills")
     assert s.step(obs(Screen.CAREER_TURN), turn=60, state=st) != Do("open_skills")  # once a turn
     later = turn_state(turn=61, skill_pts=700)
     assert s.step(obs(Screen.CAREER_TURN), turn=61, state=later) != Do("open_skills")  # 650 + 100 not reached

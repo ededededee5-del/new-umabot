@@ -18,3 +18,12 @@ session).
    trainee (Urara, or a borrowed-spark Maruzensky) be allowed into slot 1 when her score beats Pasa's?
 6. **CM-mode careers.** Brief 3 is offline only: no career runs with CM weights yet. The plan's targets and skill picks
    are ready for that; which trainee first (Pasa ace is the advice doc's order)?
+
+## Knowledge-base U8 and CM careers (2026-11-17)
+
+Grand Concert's `kb.skill_filter` is now `multiplier_any`. Rating careers buy skills whose distance or style
+condition the trainee doesn't have at A, because they still add rating at ×0.9 / ×0.8 / ×0.7 (KB-A 2.4).
+
+A CM ace or debuffer career must not do this. Its skill points belong to the course's race skills, which come from
+the slot's list in `config/cm/*.yaml`. When the CM career flow is built, it should buy from that list, or set
+`kb.skill_filter: strict`. Lucky Seven (KB-B H.4: never buy) has no simulated gain, so it's never on a slot list.

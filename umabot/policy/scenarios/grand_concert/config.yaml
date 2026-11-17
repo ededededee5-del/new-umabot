@@ -96,3 +96,7 @@ events:
   bond_value: 1.2       # rating points per bond point (old event_bond_weight 0.3)
   low_energy_below: 50  # percent; below this an energy gain counts low_energy_mult times (old `e < 50`)
   low_energy_mult: 1.5  # old event_low_energy_mult
+kb:                   # knowledge-base upgrades (docs/superpowers/specs/2026-11-17-knowledge-base-upgrades-design.md); each
+                      # switch stays at the old behaviour until its paired simulator test passes (docs/milestones/r-kb-report.md)
+  skill_filter: multiplier_any  # U8 (KB-A 2.4): strict | multiplier | multiplier_any | multiplier_surface. KEPT 2026-11-17:
+                                # holdout +608 +- 6 pooled, completion +0 (docs/milestones/r-kb-report.md §U8)
