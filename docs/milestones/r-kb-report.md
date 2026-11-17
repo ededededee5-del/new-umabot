@@ -37,3 +37,16 @@ Two notes:
 - The simulator runs a little pessimistic against the live results.
 - The simulator buys about 14.5–15.3 songs and earns about 3.8 Great Successes out of 5 concerts. That's the room
   U2 is aimed at (the target is 18 songs and 5 of 5).
+
+## §D-2 Skills added (Task 3)
+
+`tools/add_missing_skills.py` was run against a fresh read-only copy of master.mdb (2026-11-17). It added 10 rows:
+
+- Three golds at 508 each: Crescent Gale (150 SP), Sharp Arc (150), Master of Declines (170).
+- Three uniques: Hands in the Air Like Ya Don't Care!, A Warm Cup for You, Fresh☆Parlor.
+- Their inherited whites (180 each, 200 SP).
+- One negative: Gonna Be Ur #1 FRFR (−174).
+
+Every grade and cost matches KB-A D8. All 742 existing rows match master.mdb exactly.
+
+Every comparison from here on runs on the new table, on both sides.
