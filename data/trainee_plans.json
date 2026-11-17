@@ -507,7 +507,7 @@
    "surface": "Turf",
    "targets": {
     "speed": 1600,
-    "stamina": 800,
+    "stamina": 900,
     "power": 1000,
     "guts": 500,
     "wit": 1100
@@ -515,8 +515,8 @@
    "priority": [
     "speed",
     "wit",
-    "power",
     "stamina",
+    "power",
     "guts"
    ],
    "skills_buy": [
@@ -7609,7 +7609,7 @@
    "surface": "Turf",
    "targets": {
     "speed": 1500,
-    "stamina": 1000,
+    "stamina": 1100,
     "power": 1000,
     "guts": 500,
     "wit": 1000
@@ -9515,17 +9515,17 @@
    "distance": "Medium",
    "surface": "Turf",
    "targets": {
-    "speed": 1600,
-    "stamina": 800,
+    "speed": 1500,
+    "stamina": 1000,
     "power": 1000,
     "guts": 500,
     "wit": 1100
    },
    "priority": [
     "speed",
+    "stamina",
     "wit",
     "power",
-    "stamina",
     "guts"
    ],
    "skills_buy": [
@@ -9791,17 +9791,17 @@
    "distance": "Medium",
    "surface": "Turf",
    "targets": {
-    "speed": 1600,
-    "stamina": 800,
+    "speed": 1500,
+    "stamina": 1000,
     "power": 1000,
     "guts": 500,
     "wit": 1100
    },
    "priority": [
     "speed",
+    "stamina",
     "wit",
     "power",
-    "stamina",
     "guts"
    ],
    "skills_buy": [
@@ -10234,7 +10234,7 @@
    "surface": "Turf",
    "targets": {
     "speed": 1500,
-    "stamina": 1000,
+    "stamina": 1100,
     "power": 1000,
     "guts": 500,
     "wit": 1000
@@ -10822,7 +10822,7 @@
    "surface": "Turf",
    "targets": {
     "speed": 1600,
-    "stamina": 800,
+    "stamina": 900,
     "power": 1000,
     "guts": 500,
     "wit": 1100
@@ -10830,8 +10830,8 @@
    "priority": [
     "speed",
     "wit",
-    "power",
     "stamina",
+    "power",
     "guts"
    ],
    "skills_buy": [
@@ -11579,7 +11579,7 @@
    "surface": "Turf",
    "targets": {
     "speed": 1500,
-    "stamina": 1000,
+    "stamina": 1100,
     "power": 1000,
     "guts": 500,
     "wit": 1000
@@ -13796,7 +13796,7 @@
    "surface": "Turf",
    "targets": {
     "speed": 1500,
-    "stamina": 1000,
+    "stamina": 1100,
     "power": 1000,
     "guts": 500,
     "wit": 1000
@@ -13935,17 +13935,17 @@
    "distance": "Medium",
    "surface": "Turf",
    "targets": {
-    "speed": 1600,
-    "stamina": 800,
+    "speed": 1500,
+    "stamina": 1000,
     "power": 1000,
     "guts": 500,
     "wit": 1000
    },
    "priority": [
     "speed",
+    "stamina",
     "wit",
     "power",
-    "stamina",
     "guts"
    ],
    "skills_buy": [
@@ -14226,17 +14226,17 @@
    "distance": "Medium",
    "surface": "Turf",
    "targets": {
-    "speed": 1600,
-    "stamina": 800,
+    "speed": 1500,
+    "stamina": 1000,
     "power": 1000,
     "guts": 500,
     "wit": 1000
    },
    "priority": [
     "speed",
+    "stamina",
     "wit",
     "power",
-    "stamina",
     "guts"
    ],
    "skills_buy": [
@@ -15569,17 +15569,17 @@
    "distance": "Medium",
    "surface": "Turf",
    "targets": {
-    "speed": 1600,
-    "stamina": 800,
+    "speed": 1500,
+    "stamina": 1000,
     "power": 1000,
     "guts": 500,
     "wit": 1000
    },
    "priority": [
     "speed",
+    "stamina",
     "wit",
     "power",
-    "stamina",
     "guts"
    ],
    "skills_buy": [
@@ -15720,7 +15720,7 @@
    "surface": "Turf",
    "targets": {
     "speed": 1600,
-    "stamina": 800,
+    "stamina": 900,
     "power": 1000,
     "guts": 500,
     "wit": 1100
@@ -15728,8 +15728,8 @@
    "priority": [
     "speed",
     "wit",
-    "power",
     "stamina",
+    "power",
     "guts"
    ],
    "skills_buy": [
@@ -16145,7 +16145,7 @@
    "surface": "Turf",
    "targets": {
     "speed": 1600,
-    "stamina": 800,
+    "stamina": 900,
     "power": 1000,
     "guts": 500,
     "wit": 1000
