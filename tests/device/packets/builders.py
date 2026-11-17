@@ -43,16 +43,23 @@ def encrypt(obj: Any, key: bytes = KEY, iv: bytes = IV) -> bytes:
 
 
 def response_dg(obj: Any, key: bytes = KEY, iv: bytes = IV) -> bytes:
+    """The type-0 ciphertext datagram alone (the key and iv follow it: see `response_dgs`)."""
     return dg(0, encrypt(obj, key, iv))
 
 
+def response_dgs(obj: Any, key: bytes = KEY, iv: bytes = IV) -> list[bytes]:
+    """A whole response as CarrotBlender sends it: ciphertext, then its key, then its iv (UmaLauncher
+    carrotjuicer.py decrypts when the iv arrives)."""
+    return [response_dg(obj, key, iv), key_dg(key), iv_dg(iv)]
+
+
 def chunk_dgs(obj: Any, n: int = 3, key: bytes = KEY, iv: bytes = IV) -> list[bytes]:
-    """`04 n` followed by n type-5 chunks that concatenate to the encrypted response."""
+    """`04 n`, n type-5 chunks that concatenate to the encrypted response, then its key and iv."""
     blob = encrypt(obj, key, iv)
     size = -(-len(blob) // n)
     parts = [blob[i * size : (i + 1) * size] for i in range(n)]
     assert all(parts)
-    return [bytes([4, n]), *[dg(5, p) for p in parts]]
+    return [bytes([4, n]), *[dg(5, p) for p in parts], key_dg(key), iv_dg(iv)]
 
 
 RESPONSE = {
