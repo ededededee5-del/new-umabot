@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from umabot.supervisor.career_loop import LOW_TP_WAIT_S, POPUP_POLL_S, RESTART_BUDGET_WAIT_S, CareerLoop, RunResult
+from umabot.supervisor.career_loop import (
+    LOW_TP_WAIT_S,
+    POPUP_POLL_S,
+    RESTART_BUDGET_WAIT_S,
+    CareerLoop,
+    RunResult,
+    exit_line,
+)
 
 OK = RunResult(0, "career over: rank S, rating 15135\nbot: exit OK (0)")
 
@@ -20,6 +27,7 @@ class Rig:
         self.slept: list[float] = []
         self.popup = list(popup)
         self.notes: list[str] = []
+        self.logs: list[str] = []
 
     def run(self, new: bool) -> RunResult:
         self.calls.append(new)
@@ -31,7 +39,7 @@ class Rig:
             sleep=self.slept.append,
             carat_popup=lambda: self.popup.pop(0) if len(self.popup) > 1 else self.popup[0],
             notify=self.notes.append,
-            log=lambda s: None,
+            log=self.logs.append,
             careers=careers,
             new=new,
         )
@@ -208,3 +216,20 @@ def test_an_unknown_stop_is_resumed_once_per_career_even_between_other_stops() -
     r = Rig([start_failed, nothing, start_failed, nothing, start_failed])
     out = r.loop().run()
     assert r.calls == [True, False, True] and out.stopped is not None and "trainee_grid_up" in out.stopped
+
+
+def test_a_wait_says_how_long_and_why() -> None:
+    # soak 2026-11-18: the loop slept 20 min after a restart-budget stop without a line saying so
+    r = Rig([paused("restart budget: 3 game restarts in the last 3600 s"), OK])
+    r.loop(careers=1).run()
+    assert any("waiting 20 min" in s and "restart budget" in s for s in r.logs)
+
+
+def test_the_exit_line_names_the_bots_own_exit_not_the_ocr_start_up_lines() -> None:
+    # soak 2026-11-18: "run exited 3: [INFO] ... [RapidOCR] download_file.py:60: File exists ..." (stderr's tail)
+    out = "bot: turn 41 seen\nbot: paused: x (frame f.png)\nbot: exit PAUSED (3): x\n"
+    err = "[INFO] 2026-11-18 [RapidOCR] main.py:63: Using model\n"
+    assert exit_line(out, err) == "bot: exit PAUSED (3): x"
+    assert exit_line("", "Traceback (most recent call last):\nValueError: boom\n") == (
+        "Traceback (most recent call last): | ValueError: boom"
+    )
