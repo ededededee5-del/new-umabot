@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Literal, NoReturn
+from typing import TYPE_CHECKING, Annotated, Any, Literal, NoReturn
 
 import cv2
 import typer
@@ -368,15 +368,34 @@ def _bot_command(
     raise typer.Exit(int(code))
 
 
+_PACKET_TURNS: list[Any] = [None]  # this run's PacketTurnReader once packets are read (packets.read_state)
+
+
+def _packet_turn() -> Any:
+    """The newest turn state the packets carried this run, or None."""
+    reader = _PACKET_TURNS[0]
+    return None if reader is None else reader.latest
+
+
 def _start_packets(cfg: UmabotConfig, run: RunContext, log: Callable[[str], None]) -> PacketCapture | None:
     """With `packets.enabled`, record the plugin's packets to `<run>/packets.jsonl` beside the bot. Never fatal: a
     taken port only means no recording. With `packets.read_state` each turn state read is logged too; no decision
     uses the packets yet (the screen readers stay the source)."""
     if not cfg.packets.enabled:
         return None
-    from umabot.device.packets import FILE_NAME, PacketCapture, turn_logger
+    from umabot.device.packets import FILE_NAME, PacketCapture
+    from umabot.device.packets.turn import PacketTurnReader, describe
 
-    on_record = turn_logger(log) if cfg.packets.read_state else None
+    on_record = None
+    if cfg.packets.read_state:
+        reader = PacketTurnReader(log=lambda s: log(f"packets: {s}"))
+        _PACKET_TURNS[0] = reader  # the career policy reads `latest` (career.packet_facilities)
+
+        def on_record(rec: dict[str, Any]) -> None:
+            pt = reader.feed(rec)
+            if pt is not None:
+                log(f"packets: {describe(pt)}")
+
     cap = PacketCapture(run.dir / FILE_NAME, cfg.packets.port, on_record=on_record, log=lambda s: log(f"packets: {s}"))
     try:
         cap.start()
@@ -434,6 +453,7 @@ def _career_policy_for(
             shadow=not live_ok,
             approved_commits=int(resume),
             log=log,
+            packet_turn=_packet_turn if cfg.career.packet_facilities and cfg.packets.read_state else None,
             **extra,
         )
 

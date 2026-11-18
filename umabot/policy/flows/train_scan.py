@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from functools import cache
 
-from umabot.core.state import TurnState
+from umabot.core.state import FacilityRead, TurnState
+from umabot.device.packets.turn import packet_facility_reads
 from umabot.navigation.navigator import Observation
 from umabot.perception.readers.base import Unsure
 from umabot.policy.flows.base import FlowContext, pause
@@ -45,6 +46,9 @@ class TrainScanFlow:
         scratch.unsure = 0
         scratch.scans[read.facility] = read
         decision = scratch.decision
+        source = "screen"
+        if decision is None and fx.cfg.packet_facilities and self._from_packets(fx, state, read):
+            source = "packets"
         if decision is None:
             for f in FACILITIES:
                 if f not in scratch.scans:
@@ -63,6 +67,7 @@ class TrainScanFlow:
                 "phase": st.phase,
                 "camp": st.camp,
                 "scans": {f: [r.failure, r.level, dict(r.gains)] for f, r in scratch.scans.items()},
+                "source": source,
             }
             fx.decisions.write(state.turn, obs.screen.value, decision, inputs=inputs)
         chosen = decision.chosen
@@ -72,6 +77,23 @@ class TrainScanFlow:
             return Do("train")
         scratch.expect = chosen.facility
         return Do(f"select_{chosen.facility}")
+
+    def _from_packets(self, fx: FlowContext, state: TurnState, read: FacilityRead) -> bool:
+        """Speed (career.packet_facilities): the facilities not read yet come from the game's packets when the packet
+        is this turn's and the facility on screen reads exactly as the packet has it (gains and failure). Anything
+        else leaves the scan as it was: the screen stays the source and nothing is guessed."""
+        pt = fx.readers.packet_turn()
+        if pt is None or pt.turn != state.turn:
+            return False
+        reads = packet_facility_reads(pt)
+        mine = reads.get(read.facility)
+        if mine is None or mine.gains != read.gains or mine.failure != read.failure or set(reads) != set(FACILITIES):
+            fx.log(f"scan: the packets disagree with the screen on {read.facility}; scanning")
+            return False
+        for f, r in reads.items():
+            fx.scratch.scans.setdefault(f, r)
+        fx.log(f"scan: {read.facility} matches the packets; the other facilities come from them")
+        return True
 
     def _turn_state(self, fx: FlowContext) -> TurnState | None:
         """The turn being played: the turn screen read this turn, or the last one saved in the memory (a resume that

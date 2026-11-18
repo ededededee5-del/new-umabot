@@ -24,6 +24,7 @@ from umabot.core.state import (
     SkipQuick,
     TurnState,
 )
+from umabot.device.packets.turn import PacketTurn
 from umabot.device.port import Frame
 from umabot.navigation.dialogs import prompt_box
 from umabot.perception.match.templates import TemplateLibrary
@@ -69,6 +70,8 @@ class CareerReaders:
     turn_state: Callable[[Frame], TurnState]
     facility: Callable[[Frame, str | None], FacilityRead]  # (frame, the facility just selected)
     has: Callable[[Frame, str], bool]  # is this template on the frame?
+    # the newest turn state from the game's packets (device/packets), or None: no packets, or a bad message
+    packet_turn: Callable[[], PacketTurn | None] = lambda: None
     # --- M4.1 Task 11 ---
     race_list: Callable[[Frame], RaceListRead] = field(default_factory=lambda: not_built("race_list"))
     goal: Callable[[str], Goal] = parse_goal  # the turn screen's goal line (raises Unsure("goal"))

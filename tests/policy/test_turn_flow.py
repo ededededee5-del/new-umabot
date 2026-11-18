@@ -381,3 +381,99 @@ def test_resumed_turn_rescans_before_training(tmp_path: Path, db: RunDb) -> None
     assert g.dev.labels[:5] == ["select_stamina", "select_power", "select_guts", "select_wit", "select_speed"]
     assert g.dev.labels.count("train") == 1 and g.dev.labels[-1] == "train"
     assert g.dev.labels.count("select_speed") == 1
+
+
+# --- speed: the other facilities from the packets (owner 2026-11-17; 296 select taps a career, ~2.4 s each) -----------
+
+
+def _packet_turn(turn: int, speed_gain: int = 10) -> object:
+    from umabot.device.packets.turn import PacketFacility, PacketTurn
+
+    def pf(name: str, cid: int, **g: int) -> PacketFacility:
+        return PacketFacility(
+            facility=name,  # type: ignore[arg-type]
+            command_id=cid,
+            level=1,
+            enabled=True,
+            failure=0,
+            gains={**dict.fromkeys(STATS, 0), "sp": 0, **g},
+            energy=-20,
+            partners=(1, 102),
+            bonds=(30, 40),
+            hints=(1,),
+            performance_gain={"vo": 12, "da": 8},
+        )
+
+    return PacketTurn(
+        t=1.0,
+        turn=turn,
+        year="junior",
+        scenario_id=6,
+        card_id=106801,
+        energy=70,
+        max_energy=100,
+        mood=Mood.GOOD,
+        stats=dict.fromkeys(STATS, 100),
+        caps=dict.fromkeys(STATS, 1300),
+        skill_pts=100,
+        fans=1000,
+        effects=(),
+        facilities=(
+            pf("speed", 101, speed=speed_gain),
+            pf("stamina", 105, stamina=40),
+            pf("power", 102, power=9),
+            pf("guts", 103, guts=8),
+            pf("wit", 106, wit=7),
+        ),
+        events=(),
+    )
+
+
+def test_packet_facility_reads_mirror_the_screen_reads() -> None:
+    from umabot.device.packets.turn import packet_facility_reads
+
+    reads = packet_facility_reads(_packet_turn(8))  # type: ignore[arg-type]
+    assert set(reads) == set(FACILITIES)
+    s = reads["stamina"]
+    assert (s.facility, s.level, s.failure, s.gains["stamina"], s.hints) == ("stamina", 1, 0, 40, 1)
+    assert s.bond_fill == (30, 40) and s.bonds == ("blue", "blue")
+    assert s.performance_gain == {"vo": 12, "da": 8}
+
+
+def _packet_policy(tmp_path: Path, db: RunDb, pt: object) -> tuple[CareerPolicy, str]:
+    career = db.open_career()
+    readers = CareerReaders(
+        turn_state=lambda f: turn_state(),
+        facility=lambda f, expect: read("speed", speed=10, power=0),
+        has=lambda f, name: False,
+        packet_turn=lambda: pt,  # type: ignore[arg-type,return-value]
+    )
+    p = CareerPolicy(
+        load_scenario("grand_concert"),
+        PLAN,
+        readers,
+        db,
+        CareerConfig(packet_facilities=True),
+        GRAPH,
+        tmp_path / "run",
+        log=lambda s: None,
+    )
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, turn_state(turn=8))) == Do("open_training")
+    return p, career
+
+
+def test_a_packet_that_agrees_with_the_screen_spares_the_other_four_taps(tmp_path: Path, db: RunDb) -> None:
+    p, career = _packet_policy(tmp_path, db, _packet_turn(8))
+    got = p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8))
+    last = db.decisions(career)[-1]
+    assert last.inputs["source"] == "packets" and last.chosen.startswith("train:")  # decided on the first look
+    assert got == Do(f"select_{last.chosen.split(':')[1]}")  # straight to the pick: no scan taps
+
+
+def test_a_packet_that_disagrees_or_is_stale_falls_back_to_the_scan(tmp_path: Path, db: RunDb) -> None:
+    p, career = _packet_policy(tmp_path, db, _packet_turn(8, speed_gain=11))  # the screen reads Speed +10
+    assert p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8)) == Do("select_stamina")  # the scan's next tap
+    assert not db.decisions(career)[-1].chosen.startswith("train:")  # no decision yet: the scan goes on
+    p, career = _packet_policy(tmp_path, db, _packet_turn(7))  # last turn's packet
+    p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8))
+    assert all(r.inputs.get("source") != "packets" for r in db.decisions(career))

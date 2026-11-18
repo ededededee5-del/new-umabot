@@ -22,7 +22,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-from umabot.core.state import PERF, STATS, Mood, Year
+from umabot.core.state import PERF, STATS, Bond, FacilityRead, Mood, Year
 from umabot.device.packets.recorder import read_records
 
 Facility = Literal["speed", "stamina", "power", "guts", "wit"]
@@ -289,6 +289,32 @@ def describe(pt: PacketTurn) -> str:
     for e in pt.events:
         line += f" | event {e.event_id} story {e.story_id} choices {list(e.choices)}"
     return line
+
+
+def _bond_colour(value: int) -> Bond:
+    """The gauge colour the screen shows (sim/adapter.py bond_colour: blue < 60, green < 80, orange < 100)."""
+    return "max" if value >= 100 else "orange" if value >= 80 else "green" if value >= 60 else "blue"
+
+
+def packet_facility_reads(pt: PacketTurn) -> dict[str, FacilityRead]:
+    """The turn's facilities as the training screen's reader returns them (speed, owner 2026-11-17): the bot reads
+    one facility on screen, and when the packet agrees with it the other four come from here instead of four taps.
+    Disabled facilities are left out; the level is capped at the screen's 5."""
+    out: dict[str, FacilityRead] = {}
+    for f in pt.facilities:
+        if not f.enabled:
+            continue
+        out[f.facility] = FacilityRead(
+            facility=f.facility,
+            level=min(f.level, 5),
+            gains={k: min(v, 100) for k, v in f.gains.items()},
+            failure=min(f.failure, 99),
+            bonds=tuple(_bond_colour(b) for b in f.bonds),
+            bond_fill=f.bonds,
+            hints=min(len(f.hints), 6),
+            performance_gain=dict(f.performance_gain),
+        )
+    return out
 
 
 def turn_logger(log: Callable[[str], None]) -> Callable[[dict[str, Any]], None]:

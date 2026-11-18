@@ -8,12 +8,14 @@ warning clock, the live fault); recovery beats the heartbeat itself while it wai
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from umabot.core.config import DEFAULT_PATH, ROOT, UmabotConfig
 from umabot.core.state import TurnState
+from umabot.device.packets.turn import PacketTurn
 from umabot.device.port import Frame, GameUnavailable
 from umabot.navigation.dialogs import DialogRegistry, DialogSpec
 from umabot.navigation.graph import ScreenGraph
@@ -182,6 +184,7 @@ def career_policy(
     approved_commits: int = 0,
     log: Callable[[str], None] = print,
     config_file: Path = DEFAULT_PATH,
+    packet_turn: Callable[[], PacketTurn | None] | None = None,
 ) -> CareerPolicy:
     """The career policy for `trainee` (M4): the scenario plugin the config names, the real readers, the graph. Every
     decision row it writes carries the hash of `config_file` plus the scenario's own config and playbook files, and
@@ -195,10 +198,13 @@ def career_policy(
         scenario_dir / "events.yaml",
         scenario_dir / "data" / "playbook.yaml",
     ]
+    readers = for_scenario(real_readers(lib, ocr), scenario, scenario_turn_reader(lib, ocr))  # M8: other scenarios
+    if packet_turn is not None:  # speed: the facilities the screen doesn't show come from the packets
+        readers = dataclasses.replace(readers, packet_turn=packet_turn)
     return CareerPolicy(
         scenario,
         trainee,
-        for_scenario(real_readers(lib, ocr), scenario, scenario_turn_reader(lib, ocr)),  # M8: other scenarios
+        readers,
         db,
         cfg.career,
         ScreenGraph.load(GRAPH_YAML, lib.names()),
