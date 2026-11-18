@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from umabot.core.config import InputConfig
-from umabot.device.port import GameUnavailable, StopRequested
+from umabot.device.port import GameHung, GameUnavailable, StopRequested
 
 EXPECTED_PLUGIN_API = 3  # Hachimi Edge 0.33.1's plugin API; the plugin refuses to run on any other
 MAX_REPLY_BYTES = 65536
@@ -223,6 +223,7 @@ class PluginLink:
 
 class ClientWindow(Protocol):
     def client_rect(self) -> Any: ...  # a Rect: left, top, width, height in screen pixels
+    def is_hung(self) -> bool: ...  # Windows' "(Not Responding)" (IsHungAppWindow)
 
 
 class StopChecks(Protocol):
@@ -339,6 +340,7 @@ class PluginTapper:
             # The plugin is there and said no (point outside the screen, main thread stalled): the tap was not made.
             # The mouse is not a substitute for a refusal.
             raise GameUnavailable(f"the plugin refused the tap {label!r}: {err}") from err
+        self._raise_if_hung(label, err)
         if self.fallback_to_mouse and self.mouse is not None:
             self.log(f"plugin not available ({err}); clicking {label} with the mouse instead")
             self.mouse.click(screen_xy, label)
@@ -384,7 +386,14 @@ class PluginTapper:
         _, uh = self.input_cfg.plugin_ui_size
         return float((y0 - y1) * (REF_H / r.height) * (uh / ah))
 
+    def _raise_if_hung(self, label: str, err: object) -> None:
+        """The plugin went quiet because the game hung (live 2026-11-17 18:53): a mouse click on a frozen window does
+        nothing (and met the parked cursor's failsafe corner). GameHung instead: recovery restarts the game."""
+        if self.window.is_hung():
+            raise GameHung(f"the game is not responding (the plugin: {err}); {label!r} was not clicked")
+
     def _drag_fallback(self, start_xy: tuple[int, int], end_xy: tuple[int, int], label: str, why: str) -> None:
+        self._raise_if_hung(label, why)
         if self._can_fall_back():
             assert self.mouse is not None
             self.log(f"{why}; dragging {label} with the mouse instead")

@@ -37,6 +37,7 @@ class Win32(Protocol):
     def frame_bounds(self, hwnd: int) -> tuple[int, int, int, int]: ...
     def root_window_at(self, x: int, y: int) -> int: ...
     def is_iconic(self, hwnd: int) -> bool: ...
+    def is_hung(self, hwnd: int) -> bool: ...
     def show_window(self, hwnd: int, cmd: int) -> None: ...
     def set_foreground(self, hwnd: int) -> None: ...
     def get_foreground(self) -> int: ...
@@ -114,6 +115,11 @@ class Win32Api:
 
         return bool(win32gui.IsIconic(hwnd))
 
+    def is_hung(self, hwnd: int) -> bool:
+        """Windows' own "(Not Responding)" test: no message handled for about 5 s (IsHungAppWindow). It never sends
+        the window anything, so it can't block on a hung game."""
+        return bool(ctypes.windll.user32.IsHungAppWindow(hwnd))
+
     def show_window(self, hwnd: int, cmd: int) -> None:
         import win32gui
 
@@ -178,6 +184,9 @@ class GameWindow:
 
     def is_minimised(self) -> bool:
         return self.api.is_iconic(self.hwnd)
+
+    def is_hung(self) -> bool:
+        return self.api.is_hung(self.hwnd)
 
     def is_foreground(self) -> bool:
         return self.api.get_foreground() == self.hwnd

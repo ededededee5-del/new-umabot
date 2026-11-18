@@ -22,7 +22,7 @@ import pytest
 from tests.navigation.script_device import VP, FakeClock, ScriptDevice
 from umabot.core.config import ConfigError, NavConfig, RecoveryConfig, load_config
 from umabot.device.fake import FakeLifecycle
-from umabot.device.port import Frame, GameUnavailable, OwnerActivity
+from umabot.device.port import Frame, GameHung, GameUnavailable, OwnerActivity
 from umabot.navigation.actor import Actor
 from umabot.navigation.dialogs import DialogRegistry, DialogSpec
 from umabot.navigation.graph import ScreenGraph
@@ -627,6 +627,15 @@ def test_a_covered_game_pauses_as_owner_activity_instead_of_restarting(tmp_path:
     with pytest.raises(OwnerActivity, match="another window is in front"):
         r.rec.recover(GameUnavailable("no fresh frame from either capture method"))
     assert r.lc.closes == 0 and r.lc.launches == 0 and r.db.events("restart") == []
+
+
+def test_a_hung_game_restarts_although_its_ghost_window_is_in_front(tmp_path: Path) -> None:
+    # live 2026-11-17 18:53: the game stopped responding. Windows shows a "(Not Responding)" ghost window in front of
+    # it, which is not the owner's screen: a hung game is what a restart is for.
+    clock = FakeClock()
+    r = make(tmp_path, clock, FakeNav(clock, go=[TURN]), in_front=lambda: False)
+    assert r.rec.recover(GameHung("the game is not responding")) is TURN
+    assert r.lc.closes == 1 and r.lc.launches == 1
 
 
 def test_a_closed_game_still_restarts_whatever_is_in_front(tmp_path: Path) -> None:

@@ -24,6 +24,11 @@ class GameUnavailable(Exception):
     """No usable frame: the game is closed, minimised, or capture stopped delivering."""
 
 
+class GameHung(GameUnavailable):
+    """The game window is hung (Windows' "(Not Responding)"): recovery restarts it even though the ghost window
+    Windows shows in front of it makes the game look covered (live 2026-11-17)."""
+
+
 @dataclass(frozen=True)
 class Frame:
     """One captured game image. A dataclass, not pydantic, because it holds a numpy array."""

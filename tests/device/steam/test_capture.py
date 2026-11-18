@@ -5,7 +5,7 @@ import pytest
 
 from umabot.core.config import CaptureConfig
 from umabot.core.geometry import Rect
-from umabot.device.port import GameUnavailable
+from umabot.device.port import GameHung, GameUnavailable
 from umabot.device.steam.capture import Capturer, crop_client
 
 CFG = CaptureConfig()  # stale_after_ms = 1500
@@ -16,12 +16,16 @@ def textured(h: int, w: int, seed: int = 0) -> np.ndarray:
 
 
 class FakeWin:
-    def __init__(self, rect: Rect, minimised: bool = False) -> None:
+    def __init__(self, rect: Rect, minimised: bool = False, hung: bool = False) -> None:
         self.rect = rect
         self.minimised = minimised
+        self.hung = hung
 
     def is_minimised(self) -> bool:
         return self.minimised
+
+    def is_hung(self) -> bool:
+        return self.hung
 
     def client_rect(self) -> Rect:
         return self.rect
@@ -42,7 +46,12 @@ FULL = Rect(left=0, top=0, width=1920, height=1080)
 
 
 def make(
-    primary: Src, fallback: Src, rect: Rect = FULL, now: float = 10.0, minimised: bool = False
+    primary: Src,
+    fallback: Src,
+    rect: Rect = FULL,
+    now: float = 10.0,
+    minimised: bool = False,
+    hung: bool = False,
 ) -> tuple[Capturer, list[str], Callable[[float], None]]:
     lines: list[str] = []
     clock = {"now": now}
@@ -50,8 +59,20 @@ def make(
     def set_now(v: float) -> None:
         clock["now"] = v
 
-    cap = Capturer(FakeWin(rect, minimised), primary, fallback, CFG, clock=lambda: clock["now"], log=lines.append)
+    win = FakeWin(rect, minimised, hung)
+    cap = Capturer(win, primary, fallback, CFG, clock=lambda: clock["now"], log=lines.append)
     return cap, lines, set_now
+
+
+def test_a_hung_game_is_unavailable_without_printwindow() -> None:
+    # live 2026-11-17 18:53: the game stopped responding; PrintWindow sends it a paint message and blocked the bot for
+    # minutes. A hung window raises GameUnavailable instead, so recovery restarts the game.
+    a, b = textured(1080, 1920, 1), textured(1080, 1920, 2)
+    fallback = Src(b, 10.0)
+    cap, _, _ = make(Src(a, 8.0), fallback, hung=True)  # the primary is stale (a hung game draws nothing new)
+    with pytest.raises(GameHung, match="not responding"):
+        cap.frame()
+    assert fallback.calls == 0
 
 
 def test_uses_primary_when_fresh() -> None:

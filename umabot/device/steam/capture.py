@@ -18,7 +18,7 @@ import numpy as np
 from umabot.core.config import CaptureConfig
 from umabot.core.geometry import Rect, Viewport
 from umabot.device.calibrate import detect_viewport
-from umabot.device.port import Frame, GameUnavailable
+from umabot.device.port import Frame, GameHung, GameUnavailable
 
 _PW_CLIENTONLY_RENDERFULLCONTENT = 0x1 | 0x2
 
@@ -31,6 +31,7 @@ class FrameSource(Protocol):
 
 class CaptureWindow(Protocol):
     def is_minimised(self) -> bool: ...
+    def is_hung(self) -> bool: ...
     def client_rect(self) -> Rect: ...
 
 
@@ -144,6 +145,10 @@ class Capturer:
             raise GameUnavailable("game window is minimised")
         client = self.window.client_rect()
         got = self._usable(self.primary, client, "primary")
+        if got is None and self.window.is_hung():
+            # PrintWindow sends the window a paint message: a hung game never answers and the bot blocked for minutes
+            # (live 2026-11-17 18:53). Unavailable instead, so recovery restarts the game.
+            raise GameHung("the game is not responding (Windows: hung window); no PrintWindow fallback")
         if got is None:
             self.log("capture fallback: the primary frame was stale, blank or the wrong size")
             got = self._usable(self.fallback, client, "fallback")

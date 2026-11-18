@@ -52,7 +52,7 @@ from pathlib import Path
 from typing import NoReturn, Protocol
 
 from umabot.core.config import RecoveryConfig
-from umabot.device.port import GameLifecycle, GameUnavailable, OwnerActivity, StopRequested
+from umabot.device.port import GameHung, GameLifecycle, GameUnavailable, OwnerActivity, StopRequested
 from umabot.navigation.navigator import NO_BACK, NavError, NavErrorKind, Observation, PauseRequested
 from umabot.navigation.watch import diff, thumb
 from umabot.perception.classify.screens import Screen
@@ -205,7 +205,8 @@ class Recovery:
 
     def recover(self, err: NavError | GameUnavailable) -> Observation:
         """Climb the ladder until the game is back on a known still screen (returned), or raise `Paused`."""
-        if isinstance(err, GameUnavailable) and self._covered():
+        # a hung game's "(Not Responding)" ghost window is in front of it: that is not the owner's screen (GameHung)
+        if isinstance(err, GameUnavailable) and not isinstance(err, GameHung) and self._covered():
             # Live 2026-11-14: the owner opened Discord over the game, the capture went stale and recovery restarted
             # the game under them. A running game whose window isn't in front is someone else's screen.
             raise OwnerActivity(

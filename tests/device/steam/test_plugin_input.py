@@ -12,7 +12,7 @@ import pytest
 
 from umabot.core.config import InputConfig, UmabotConfig
 from umabot.core.geometry import Rect
-from umabot.device.port import GameUnavailable, StopRequested
+from umabot.device.port import GameHung, GameUnavailable, StopRequested
 from umabot.device.steam.plugin_input import (
     PluginLink,
     PluginTapper,
@@ -115,11 +115,15 @@ def plugin() -> Iterator[FakePlugin]:
 
 
 class FakeWindow:
-    def __init__(self, rect: Rect | None = None) -> None:
+    def __init__(self, rect: Rect | None = None, hung: bool = False) -> None:
         self.rect = rect or Rect(left=100, top=50, width=1920, height=1080)
+        self.hung = hung
 
     def client_rect(self) -> Rect:
         return self.rect
+
+    def is_hung(self) -> bool:
+        return self.hung
 
 
 class NoKeys:
@@ -261,6 +265,27 @@ def test_tap_outside_the_game_window_stops(plugin: FakePlugin, tmp_path: Path) -
     with pytest.raises(StopRequested, match="outside the game window"):
         t.click((50, 50), "x")
     assert plugin.taps() == []
+
+
+def test_a_hung_game_is_not_clicked_with_the_mouse(plugin: FakePlugin, tmp_path: Path) -> None:
+    # live 2026-11-17 18:53: the game hung, the plugin timed out, and the mouse fallback clicked a frozen window (and
+    # met the parked cursor's failsafe corner). A hung game is GameHung: recovery restarts it instead.
+    mouse = FakeMouse()
+    t = tapper(plugin, tmp_path, mouse=mouse, window=FakeWindow(hung=True))
+    plugin.stop()
+    t.link.close()
+    with pytest.raises(GameHung, match="not responding"):
+        t.click((500, 500), "choose_2")
+    assert mouse.clicks == []
+
+
+def test_a_responding_game_still_falls_back_to_the_mouse(plugin: FakePlugin, tmp_path: Path) -> None:
+    mouse = FakeMouse()
+    t = tapper(plugin, tmp_path, mouse=mouse)
+    plugin.stop()
+    t.link.close()
+    t.click((500, 500), "choose_2")
+    assert mouse.clicks == [((500, 500), "choose_2")]
 
 
 def test_refused_tap_raises_and_does_not_fall_back_to_the_mouse(plugin: FakePlugin, tmp_path: Path) -> None:
