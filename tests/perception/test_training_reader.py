@@ -832,3 +832,11 @@ def test_a_gold_boosted_four_in_the_second_slot_is_read(ocr: Ocr) -> None:
     r = read_facility(frame(load("live-20261117-200033-gold-4.png")), ocr, LIB)
     assert (r.facility, r.level) == ("speed", 4)
     assert r.gains == gains(speed=14, power=10, sp=8)
+
+
+@pytest.mark.slow
+def test_a_gold_boosted_six_is_read(ocr: Ocr) -> None:
+    # live 2026-11-17 Maruzensky turn 69: a gold "+6" behind a chevron scored 0.898 (tools/add_gain_glyph.py)
+    r = read_facility(frame(load("live-20261117-223537-gold-6.png")), ocr, LIB)
+    assert (r.facility, r.level) == ("wit", 5)
+    assert r.gains == gains(speed=6, wit=24, sp=10)

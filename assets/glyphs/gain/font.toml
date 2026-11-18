@@ -286,3 +286,11 @@ file = "4_3.png"
 dx = -1
 dy = -4
 sources = ["d37c0be00fe1"]
+
+# added by tools/add_gain_glyph.py 2026-11-17: '6' at the '+' near x 314 scored 0.898 on the existing variants (gold boosted digit).
+[[glyph]]
+char = "6"
+file = "6_2.png"
+dx = -1
+dy = -4
+sources = ["f0b1b9b1b20b"]
