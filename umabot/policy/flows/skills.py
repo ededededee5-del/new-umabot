@@ -159,19 +159,24 @@ class SkillsFlow:
         v.phase = "buy" if v.want else "done"
 
     def _buy(self, obs: Observation, fx: FlowContext, v: SkillVisit, read: SkillListRead) -> Step:
-        if len(v.ticked) < MAX_TICKS:
+        cat = load_catalogue()
+        owned = v.owned | set(fx.store.memory.skills_bought)
+        room = confirm_lines(list(v.ticked), owned, cat) < MAX_TICKS  # the confirm's lines, a gold's white counted
+        if room:
             for r in read.rows:
                 if r.state != "buy" or r.name not in v.want or r.name in v.ticked or r.cost is None or r.plus is None:
                     continue
                 if r.cost > read.points:
                     continue  # the points left can't pay for it (its '+' would be dimmed): the plan was for less
+                if not tick_fits(list(v.ticked), r.name, owned, cat):
+                    continue  # its white would push the confirm past MAX_TICKS lines: the next Learn buys it
                 if v.round_points is None:
                     v.round_points = read.points
                 v.pending = PendingTick(name=r.name, cost=r.cost, points=read.points)
                 fx.log(f"skills: tick {r.name} ({r.cost} of {read.points} points)")
                 return Do(f"skill_plus_{r.plus}")
         left = [n for n in v.want if n not in v.ticked]
-        if left and len(v.ticked) < MAX_TICKS and not read.top and v.ups < 2 * MAX_SCROLLS + 2:
+        if left and room and not read.top and v.ups < 2 * MAX_SCROLLS + 2:
             v.ups += 1
             return Do("skill_scroll_up")
         if v.ticked:
@@ -281,6 +286,24 @@ class SkillsFlow:
             return f"the confirm could not be read: {e}"
         owned = v.owned | set(fx.store.memory.skills_bought)
         return confirm_problem(read.names, list(v.ticked), owned, load_catalogue())
+
+
+def confirm_lines(ticked: list[str], owned: Collection[str], cat: Catalogue) -> int:
+    """How many names the Learn confirm will list: the ticked skills plus the white of each ticked gold whose white is
+    neither owned nor ticked (the game buys it with its gold). The confirm shows MAX_TICKS lines without scrolling
+    (live 2026-11-17, Kitasan turn 41: five ticks with Taking the Lead made six and the sixth was out of view)."""
+    have = owned_versions(owned, cat)
+    extras: set[str] = set()
+    for name in ticked:
+        info = cat.buyable(name)
+        if info is not None:
+            extras |= {s.name for s in cat.lower(info) if s.name not in have and s.name not in ticked}
+    return len(ticked) + len(extras)
+
+
+def tick_fits(ticked: list[str], name: str, owned: Collection[str], cat: Catalogue) -> bool:
+    """Ticking `name` keeps the Learn confirm within MAX_TICKS lines (confirm_lines)."""
+    return confirm_lines([*ticked, name], owned, cat) <= MAX_TICKS
 
 
 def confirm_problem(reads: tuple[str, ...], ticked: list[str], owned: Collection[str], cat: Catalogue) -> str | None:

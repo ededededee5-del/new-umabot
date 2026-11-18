@@ -469,3 +469,33 @@ def test_anything_else_on_the_confirm_is_still_a_problem(reads: tuple[str, ...],
     from umabot.policy.flows.skills import confirm_problem
 
     assert confirm_problem(reads, ["Restless", "Focus"], owned, load_catalogue()) is not None
+
+
+# --- the confirm's five lines count a gold's white (live 2026-11-17, Kitasan turn 41) -------------------------------
+
+
+def test_confirm_lines_count_a_gold_s_unowned_white() -> None:
+    """Five ticks with Taking the Lead (gold) and Early Lead (its white) not owned listed six lines; the confirm shows
+    five, the reader read five, and the bot cancelled a correct purchase. A tick that would make more than five lines
+    waits for the next Learn."""
+    from umabot.data.skills import load_catalogue
+    from umabot.policy.flows.skills import confirm_lines
+
+    cat = load_catalogue()
+    whites = ["Front Runner Savvy ○", "Stamina Eater", "Front Runner Straightaways ○", "Long Straightaways ○"]
+    assert confirm_lines(whites, set(), cat) == 4
+    assert confirm_lines([*whites, "Taking the Lead"], set(), cat) == 6  # the gold brings Early Lead
+    assert confirm_lines([*whites, "Taking the Lead"], {"Early Lead"}, cat) == 5  # the white owned: not listed
+    assert confirm_lines(["Taking the Lead", "Early Lead"], set(), cat) == 2  # both ticked: two lines, not three
+
+
+def test_a_tick_that_would_overflow_the_confirm_waits() -> None:
+    from umabot.data.skills import load_catalogue
+    from umabot.policy.flows.skills import tick_fits
+
+    cat = load_catalogue()
+    four = ["Front Runner Savvy ○", "Stamina Eater", "Front Runner Straightaways ○", "Long Straightaways ○"]
+    assert tick_fits(four, "Moxie", set(), cat)  # five lines
+    assert not tick_fits(four, "Taking the Lead", set(), cat)  # six: the gold waits for the next Learn
+    assert tick_fits(four, "Taking the Lead", {"Early Lead"}, cat)
+    assert not tick_fits([*four, "Moxie"], "Focus", set(), cat)  # five ticked already
