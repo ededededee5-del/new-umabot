@@ -298,3 +298,4 @@ results before today (§0), so the live gain may differ.
 | # | Trainee | Result | Before (post-M6 live) | Notes |
 |---|---|---|---|---|
 | 1 | Kitasan Black | **S+ 16,596** (stat score 10,980) | S, mean 14,923 | 18 songs (Girls' Legend U, I Wanna Win with You bought). Four first-time situations met and fixed: game hang (95a371b), confirm overflow with a gold's white (e4bae42), Song Acquired popup and a gold '4' (7199e82), tinted lesson cards (4fff1d8) |
+| 2 | El Condor Pasa | **S+ 16,235** (stat score 10,417) | S 15,176 (her last live career) | 81.9 min, one run, no pauses; median 40 s a turn |
