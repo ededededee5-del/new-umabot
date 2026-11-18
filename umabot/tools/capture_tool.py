@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import time
-import tomllib
 from datetime import datetime
 from pathlib import Path
 
@@ -21,19 +20,34 @@ def save_frame(frame: np.ndarray, label: str, out_dir: Path) -> Path:
     return p
 
 
-def _write_toml(path: Path, data: dict[str, dict]) -> None:
-    lines = []
-    for name in sorted(data):
-        lines.append(f"[{name}]")
-        for key, val in data[name].items():
-            if isinstance(val, list):
-                lines.append(f"{key} = [{', '.join(str(v) for v in val)}]")
-            elif isinstance(val, str):
-                lines.append(f'{key} = "{val}"')
-            else:
-                lines.append(f"{key} = {val}")
-        lines.append("")
-    path.write_text("\n".join(lines), encoding="utf-8")
+def _set_entry(path: Path, name: str, values: dict[str, object]) -> None:
+    """Write one template's keys into templates.toml as text, leaving every other line as it was (comments, other
+    keys, inline tables). A new name is appended; an existing one gets these keys replaced (or added) in place.
+    Re-dumping the parsed file lost every comment and broke inline tables (soak 2026-11-18)."""
+
+    def line(key: str, val: object) -> str:
+        if isinstance(val, list):
+            return f"{key} = [{', '.join(str(v) for v in val)}]"
+        return f"{key} = {val}"
+
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    head = next((i for i, ln in enumerate(lines) if ln.split("#", 1)[0].strip() == f"[{name}]"), None)
+    if head is None:
+        if lines and lines[-1].strip():
+            lines.append("")
+        lines += [f"[{name}]", *(line(k, v) for k, v in values.items()), ""]
+    else:
+        end = next((i for i in range(head + 1, len(lines)) if lines[i].lstrip().startswith("[")), len(lines))
+        todo = dict(values)
+        for i in range(head + 1, end):
+            key = lines[i].split("=", 1)[0].strip()
+            if key in todo:
+                comment = lines[i].split("#", 1)[1] if "#" in lines[i] else None
+                lines[i] = line(key, todo.pop(key)) + (f"  #{comment}" if comment is not None else "")
+        while end > head + 1 and not lines[end - 1].strip():
+            end -= 1
+        lines[end:end] = [line(k, v) for k, v in todo.items()]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def cut_template(frame_path: Path, name: str, box: tuple[int, int, int, int], lib_dir: Path,
@@ -47,10 +61,8 @@ def cut_template(frame_path: Path, name: str, box: tuple[int, int, int, int], li
     cv2.imwrite(str(lib_dir / f"{name}.png"), frame[y:y + h, x:x + w])
     sx, sy = max(0, x - search_pad), max(0, y - search_pad)
     ex, ey = min(REF_W, x + w + search_pad), min(REF_H, y + h + search_pad)
-    toml_path = lib_dir / "templates.toml"
-    data = tomllib.loads(toml_path.read_text(encoding="utf-8")) if toml_path.exists() else {}
-    data[name] = {"box": [x, y, w, h], "threshold": threshold, "search": [sx, sy, ex - sx, ey - sy]}
-    _write_toml(toml_path, data)
+    values = {"box": [x, y, w, h], "threshold": threshold, "search": [sx, sy, ex - sx, ey - sy]}
+    _set_entry(lib_dir / "templates.toml", name, values)
 
 
 def capture_loop(capturer, label: str, out_dir: Path, count: int = 1, every: float = 1.0) -> list[Path]:
