@@ -329,3 +329,15 @@ def test_closing_stale_careers_leaves_only_the_new_one_open(tmp_path: Path) -> N
     assert db.current_career() == new
     assert db.close_other_careers(new) == []
     db.close()
+
+
+def test_a_shadow_career_left_open_is_never_resumed(tmp_path: Path) -> None:
+    # live 2026-11-17: the app's Stop kills a shadow run, so its career row stays open; the app's Go Live runs
+    # `umabot loop --resume`, which must resume the real career, not the shadow's
+    db = RunDb(tmp_path / "u.sqlite", clock=Clock().now)
+    real = db.open_career("run")
+    db.open_career("shadow")
+    assert db.current_career() == real
+    db.end_career(real)
+    assert db.current_career() is None
+    db.close()

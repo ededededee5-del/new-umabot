@@ -143,8 +143,10 @@ class RunDb:
         return career_id
 
     def current_career(self) -> str | None:
+        # a shadow run's row is never resumed (the app's Stop kills it before it can end its row, live 2026-11-17)
         row = self._db.execute(
-            "SELECT career_id FROM careers WHERE ended IS NULL ORDER BY started DESC, rowid DESC LIMIT 1"
+            "SELECT career_id FROM careers WHERE ended IS NULL AND IFNULL(note, '') != 'shadow' "
+            "ORDER BY started DESC, rowid DESC LIMIT 1"
         ).fetchone()
         return None if row is None else str(row[0])
 
