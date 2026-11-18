@@ -120,6 +120,9 @@ class NavConfig(_Section):
     poll_s: float = Field(0.1, gt=0)  # seconds between frames while waiting
     still_s: float = Field(0.4, gt=0)  # a screen counts as still after this long without change, seconds
     still_diff: float = Field(1.5, gt=0)  # consecutive thumbnails this close count as no change (0..255)
+    # speed: an input may go out on the observation its decision was made on when that is at most this old, seconds
+    # (0 = always wait for a fresh still screen); the screen is still compared with it just before the input
+    reuse_obs_s: float = Field(0.0, ge=0, le=5)
     # An edge's change_region counts as changed above this (mean grey difference, 0..255). Measured live 2026-11-13 on
     # the event text box: still noise <= 1.34, new text pages 5.9-14.3.
     region_change_diff: float = Field(3.0, gt=0)

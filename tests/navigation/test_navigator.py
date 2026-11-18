@@ -1770,3 +1770,31 @@ def test_a_flickering_carat_dialog_never_lets_the_dialog_under_it_be_tapped(tmp_
     with pytest.raises((NavError, CaratPause, PauseRequested)):
         r.nav.run("open_skills")
     assert r.dev.labels == ["open_skills"]  # the bonus dialog's Close was never tapped
+
+
+# --- speed: the observation a decision was made on is reused for its input (nav.reuse_obs_s, owner 2026-11-17) --------
+
+
+def test_a_fresh_observation_is_reused_for_the_next_input(tmp_path: Path) -> None:
+    cfg = CFG.model_copy(update={"reuse_obs_s": 1.5})
+    r = rig(tmp_path, "event", {("event", "advance_event"): "event2"}, cfg=cfg)
+    seen = r.nav.observe()
+    t0 = r.clock.now()
+    r.nav.run("advance_event", seen)
+    sent_after = r.dev.input_times["advance_event"] - t0
+    assert sent_after < CFG.still_s  # no second wait for stillness before the tap
+
+
+def test_a_stale_or_unused_observation_waits_for_stillness_as_before(tmp_path: Path) -> None:
+    r = rig(tmp_path, "event", {("event", "advance_event"): "event2"})  # reuse off (0)
+    seen = r.nav.observe()
+    t0 = r.clock.now()
+    r.nav.run("advance_event", seen)
+    assert r.dev.input_times["advance_event"] - t0 >= CFG.still_s
+    cfg = CFG.model_copy(update={"reuse_obs_s": 1.5})
+    r = rig(tmp_path, "event", {("event", "advance_event"): "event2"}, cfg=cfg)
+    seen = r.nav.observe()
+    r.clock.sleep(2.0)  # older than reuse_obs_s
+    t0 = r.clock.now()
+    r.nav.run("advance_event", seen)
+    assert r.dev.input_times["advance_event"] - t0 >= CFG.still_s

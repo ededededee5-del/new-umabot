@@ -435,7 +435,7 @@ class Bot:
         if isinstance(step, Go):
             return self._go(step.target, obs)
         if isinstance(step, Do):
-            return self._do(step.edge_id)
+            return self._do(step.edge_id, obs)
         if isinstance(step, Confirm):
             return self._confirm(obs, step.tick)
         if isinstance(step, Cancel):
@@ -504,7 +504,7 @@ class Bot:
         except KeyError:
             return True  # a dialog the registry doesn't know: keep the record as if it commits
 
-    def _do(self, edge_id: str) -> Observation:
+    def _do(self, edge_id: str, seen: Observation | None = None) -> Observation:
         edge = self.nav.graph.edge(edge_id)
         if self._commits(edge):
             if self.turn is None:
@@ -514,7 +514,7 @@ class Bot:
                 self._intent = (self.turn, edge_id)
                 self.log(f"bot: turn {self.turn}: {edge_id} intended")
         try:
-            out = self.nav.run(edge_id)
+            out = self.nav.run(edge_id, seen)
         except NavError as e:
             if e.unsent and e.obs is not None:  # the screen moved on before the input: look again, nothing to recover
                 self.log(f"bot: {edge_id} not sent: the screen is already {_where(e.obs)}")

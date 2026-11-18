@@ -237,10 +237,18 @@ class Navigator:
         except _TimedOut as t:
             raise self._fail("timeout", t.obs, f"no still known screen within {wait_s:g} s") from None
 
-    def run(self, edge_id: str) -> Observation:
-        """Send the edge's one input and return the still screen it arrived at."""
+    def run(self, edge_id: str, seen: Observation | None = None) -> Observation:
+        """Send the edge's one input and return the still screen it arrived at. `seen`: the observation the caller
+        decided on; with `reuse_obs_s` it stands in for a fresh one while it is that young and not a dialog (speed: one
+        stillness wait less per input). The screen is compared with it just before the input either way."""
         edge = self.graph.edge(edge_id)
-        return self._run(edge, self.observe())
+        fresh = (
+            seen is not None
+            and self.cfg.reuse_obs_s > 0
+            and seen.dialog is None
+            and self.clock() - seen.frame.t <= self.cfg.reuse_obs_s
+        )
+        return self._run(edge, seen if fresh and seen is not None else self.observe())
 
     def go(self, target: Screen, stop: Collection[Screen] = ()) -> Observation:
         """Walk the graph to `target` over non-commit edges, re-planning when a step lands elsewhere. Stops early on
