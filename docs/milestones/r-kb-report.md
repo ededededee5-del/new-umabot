@@ -299,3 +299,21 @@ results before today (§0), so the live gain may differ.
 |---|---|---|---|---|
 | 1 | Kitasan Black | **S+ 16,596** (stat score 10,980) | S, mean 14,923 | 18 songs (Girls' Legend U, I Wanna Win with You bought). Four first-time situations met and fixed: game hang (95a371b), confirm overflow with a gold's white (e4bae42), Song Acquired popup and a gold '4' (7199e82), tinted lesson cards (4fff1d8) |
 | 2 | El Condor Pasa | **S+ 16,235** (stat score 10,417) | S 15,176 (her last live career) | 81.9 min, one run, no pauses; median 40 s a turn |
+| 3 | Maruzensky (speed test) | **S 15,830** (stat score 10,176) | S+ 17,366 (her one earlier live career) | 57.9 min with every speed switch on; one pause (a gold '6', b41a287). One concert was a plain Success (4 of 5 Great). Inside the simulator's range for her (p10–p90 ≈ 15,200–17,900); one career can't tell a speed side effect from luck |
+
+## Speed (owner 2026-11-17)
+
+| Career | Config | Bot time | Median turn | Facility taps | Lessons visits | 15 s timeouts |
+|---|---|---|---|---|---|---|
+| Kitasan Black | before | ~87 min | 44 s | 296 | 59 (38 empty) | 6 |
+| El Condor Pasa | before | 81.9 min | 40 s | | | 3 recoveries |
+| **Maruzensky** | **every speed switch on** (`tap-speed.yaml`) | **57.9 min** | **26 s** | **39** | **23** | **1** |
+
+The speed switches:
+- `career.packet_facilities`: 65 uses, 0 disagreements with the screen.
+- `career.skip_empty_lessons`.
+- `career.skill_visit_points` at 1000. This had no visible effect: still 9 skill visits, because the visits before goal races dominate.
+- `nav.reuse_obs_s` at 1.5 and `nav.still_s` at 0.3.
+- The new event arrivals in the graph.
+
+That's about 24 minutes saved, roughly 30% faster. The switches stay off in `config/umabot.yaml` until the owner chooses them for the loop.
