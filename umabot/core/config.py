@@ -174,6 +174,7 @@ class CareerConfig(_Section):
     sim_skills: bool = True  # value skills by simulated length gain too (M5, uma-skill-tools); false = rating only
     # speed (owner 2026-11-17: shorten a career; each switch can be turned off alone)
     skip_empty_lessons: bool = False  # skip a Lessons visit the last empty visit's shop says can't buy anything
+    skill_visit_points: int = Field(600, ge=100, le=9999)  # skill points that open the list after the last Inspiration
 
 
 class PacketsConfig(_Section):

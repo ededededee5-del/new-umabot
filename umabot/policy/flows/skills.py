@@ -359,7 +359,7 @@ def skills_due(state: TurnState, fx: FlowContext) -> str | None:
     late = turn >= FINAL_TURN and sp >= FINAL_POINTS
     goal = mem.goal
     pre_goal = state.goal_turns_left == 1 and sp >= PRE_GOAL_POINTS and goal is not None and goal.kind == "race"
-    if not (late or pre_goal or sp >= VISIT_POINTS):
+    if not (late or pre_goal or sp >= fx.cfg.skill_visit_points):  # VISIT_POINTS unless the config says (speed)
         return None
     if turn < LAST_INSPIRATION_TURN and not pre_goal:
         return None  # hints keep stacking until the last Inspiration: buy after it

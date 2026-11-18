@@ -363,6 +363,14 @@ def test_skills_due_ports_the_old_visit_points(
     assert (got == Do("open_skills")) is opens
 
 
+@pytest.mark.parametrize(("sp", "opens"), [(700, False), (1000, True)])
+def test_the_visit_points_follow_the_config(tmp_path: Path, db: RunDb, sp: int, opens: bool) -> None:
+    # speed (owner 2026-11-17): a skill visit costs ~100 s, so career.skill_visit_points can make them rarer
+    s = Setup(tmp_path, db, cfg=CareerConfig(skill_visit_points=1000))
+    st = turn_state(turn=60, skill_pts=sp, goal_turns_left=4, goal_text="Run in Junior Make Debut")
+    assert (s.step(obs(Screen.CAREER_TURN), turn=60, state=st) == Do("open_skills")) is opens
+
+
 def test_skills_open_once_a_turn_and_wait_after_a_visit_that_bought_nothing(tmp_path: Path, db: RunDb) -> None:
     s = Setup(tmp_path, db)
     st = turn_state(turn=60, skill_pts=650)
