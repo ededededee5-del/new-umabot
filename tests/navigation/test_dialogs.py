@@ -423,6 +423,24 @@ def test_the_word_carat_read_on_a_dialog_is_a_carat_dialog(where: str) -> None:
     assert spec is not None and spec.id == "carat"
 
 
+@pytest.mark.parametrize(
+    ("name", "x"), [("live-20261118-153035-career.png", 683), ("live-20261118-141954-title.png", 1092)]
+)
+def test_retry_button_on_the_connection_error_dialog(name: str, x: int) -> None:
+    # The dialog sits in the portrait game view during a career and in the middle of the landscape title screen.
+    m = LIB.find(fx(f"connection_error/{name}").image, "retry_button")
+    assert m is not None and abs(m.center[0] - x) <= 10 and abs(m.center[1] - 704) <= 10
+
+
+def test_an_error_dialog_may_tap_only_when_verified_with_a_button(tmp_path: Path) -> None:
+    retry = {"id": "connection_error", "kind": "error", "screens": ["dialog"], "title": ["Connection Error"]}
+    load(tmp_path, [CARAT, {**retry, "action": "tap", "button": "retry_button", "verified": True}])
+    with pytest.raises(RegistryError, match="needs a button"):
+        load(tmp_path, [CARAT, {**retry, "action": "tap", "verified": True}])
+    with pytest.raises(RegistryError, match="error dialog"):
+        load(tmp_path, [CARAT, {**retry, "action": "back", "verified": True}])
+
+
 def test_go_button_on_inspiration_frame() -> None:
     f = fx("inspiration_go/golden-b-29b058928dd8.png")
     ocr = FakeOcr()

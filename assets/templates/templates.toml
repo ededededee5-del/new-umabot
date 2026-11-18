@@ -688,6 +688,11 @@ threshold = 0.85
 search = [260, 560, 590, 300]
 
 # --- Dialogs centred on the landscape title screen (live 2026-11-17) ---
+[retry_button]  # "Retry" on the game's Connection Error dialog, live 2026-11-18 153035-579 (in a career; the title
+box = [650, 688, 66, 36]  # screen shows the same dialog centred at x 1092: tests/fixtures/dialogs/connection_error)
+threshold = 0.85
+search = [610, 648, 560, 116]
+
 [download_ok_button]  # "OK" on the Data Download dialog over the title screen, from runs 20261117-065617-a1ba45ef
 box = [1064, 687, 52, 34]  # 065659-410 (tests/fixtures/dialogs/data_download); ok_button's search stops at x 820
 threshold = 0.85

@@ -27,6 +27,7 @@ from umabot.navigation.dialogs import DialogRegistry, DialogSpec, checkbox_ticke
 from umabot.navigation.graph import ScreenGraph
 from umabot.navigation.navigator import (
     CARAT_CONFIRM_S,
+    ERROR_RETRIES,
     CaratPause,
     NavError,
     Navigator,
@@ -200,6 +201,7 @@ def states() -> dict[str, np.ndarray | Sequence[np.ndarray]]:
         "event2": image("screens/event_dialogue/golden-b-4d3589c67416.png"),
         "choice": image("screens/event_choice/dev-a-13e50cbd826e.png"),
         "session": image("dialogs/session_error/golden-c-ba91f04f3c5c.png"),
+        "conn": image("dialogs/connection_error/live-20261118-153035-career.png"),
         "loading": image("screens/loading/dev-a-46e9ab28d5f6.png"),
         "paddock": image("screens/paddock/dev-a-44f31707739c.png"),
         "badge": image("screens/career_turn/fs-20261112-195119-792.png").copy(),  # a turn screen that is "Connecting"
@@ -236,6 +238,7 @@ DIALOGS: dict[str, str | None] = {
     "menu": "career_menu",
     "carat": "carat",
     "session": "session_error",
+    "conn": "connection_error",
 }
 PLACED = {  # buttons with no template yet (Task 6), placed on the states that show them
     "training_button": {"turn": (552, 840)},
@@ -974,10 +977,27 @@ def test_stop_dialog_pauses(tmp_path: Path) -> None:
 
 
 def test_error_dialog_raises(tmp_path: Path) -> None:
-    r = rig(tmp_path, "session", dialogs={"session": "connection_error"})
+    r = rig(tmp_path, "session", dialogs={"session": "network_error"})  # an error entry that restarts at once
     with pytest.raises(NavError, match="error_dialog"):
         r.nav.observe()
     assert no_input(r.dev)
+
+
+def test_connection_error_taps_retry(tmp_path: Path) -> None:
+    # Soak 2026-11-18: the game's servers dropped connections for an hour; each Connection Error restarted the game
+    # and three of them spent the hour's restart budget. The dialog's own Retry is what a player presses.
+    r = rig(tmp_path, "conn", {("conn", "connection_error:retry_button"): "turn"}, screens={"conn": Screen.DIALOG})
+    obs = r.nav.observe()
+    assert r.dev.labels == ["connection_error:retry_button"] and obs.screen is Screen.CAREER_TURN
+    button = TemplateLibrary(TEMPLATES).find(states()["conn"], "retry_button")  # type: ignore[arg-type]
+    assert button is not None and r.dev.clicks[0] == (ref_to_norm(*button.center), "connection_error:retry_button")
+
+
+def test_connection_error_restarts_after_retries_fail(tmp_path: Path) -> None:
+    r = rig(tmp_path, "conn", {("conn", "connection_error:retry_button"): "conn"}, screens={"conn": Screen.DIALOG})
+    with pytest.raises(NavError, match="error_dialog"):
+        r.nav.observe()
+    assert r.dev.labels == ["connection_error:retry_button"] * ERROR_RETRIES and r.dev.keys == []
 
 
 def test_unregistered_dialog_raises(tmp_path: Path) -> None:

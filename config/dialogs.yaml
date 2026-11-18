@@ -124,12 +124,13 @@ dialogs:
     verified: true
 
   # --- error: restart the game (titles from UAT's Global list; no frame yet, call 8) ---------------------------------
-  - id: connection_error
+  - id: connection_error  # soak 2026-11-18: Retry first (twice), then a restart; frames tests/fixtures/dialogs/
     kind: error
     screens: [dialog, popup, unknown]
     title: ["Connection Error"]
-    action: restart
-    verified: false
+    action: tap
+    button: retry_button
+    verified: true
   - id: network_error
     kind: error
     screens: [dialog, popup, unknown]

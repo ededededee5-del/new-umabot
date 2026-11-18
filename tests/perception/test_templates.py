@@ -103,6 +103,7 @@ EXPECTED = {
     "ok_button": {"dialog"},  # the Rest and Recreation confirms
     "race_button": set(),
     "title_screen_button": set(),  # the Session Error dialog (tests/fixtures/dialogs/session_error)
+    "retry_button": set(),  # the Connection Error dialog (tests/fixtures/dialogs/connection_error)
     "download_ok_button": set(),  # Data Download over the title screen (tests/fixtures/dialogs/data_download)
     "rewards_collected_title": {"popup"},  # the Rewards Collected popup (tests/fixtures/dialogs/rewards_collected)
     "start_button": set(),
