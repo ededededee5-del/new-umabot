@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import re
 import sys
+import time
 from dataclasses import asdict
 from pathlib import Path
 from typing import Callable
 
-from umabot.app import assets, history as _history
+from umabot.app import assets, history as _history, live as _live
 from umabot.app.profiles import get_profile
 from umabot.app.settings_store import SettingsStore
 from umabot.app.settings_toml import read_dry_run, set_dry_run
@@ -81,6 +82,8 @@ class AppApi:
         self._bot_config = Path(bot_config) if bot_config is not None else None
         self._live_config = Path(live_config) if live_config is not None else None
         self._run_db = Path(run_db)
+        self._live: dict | None = None  # the last Dashboard snapshot (given back, stale, when the DB can't be read)
+        self._now: Callable[[], float] = time.time
         self.on_icon_changed: Callable[[Path], None] | None = None
         self._beep: Callable[[], None] = _beep
 
@@ -180,6 +183,18 @@ class AppApi:
             for r in rows:
                 r["trainee"] = "Trainee hidden" if r["trainee"] else None
         return rows
+
+    def live(self) -> dict:
+        """The Dashboard snapshot (umabot/app/live.py), read-only; the JS polls it at most once a second."""
+        snap = _live.live_snapshot(self._run_db, last=self._live, now=self._now())
+        self._live = snap
+        if self._store.load().hide_names:
+            snap = dict(snap)
+            if snap.get("trainee"):
+                snap["trainee"] = "Trainee hidden"
+            if snap.get("last_career") and snap["last_career"].get("trainee"):
+                snap["last_career"] = {**snap["last_career"], "trainee": "Trainee hidden"}
+        return snap
 
     def rating_trend(self, trainee: str | None = None) -> dict:
         hide = self._store.load().hide_names

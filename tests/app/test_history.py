@@ -128,3 +128,15 @@ def test_api_without_a_db(tmp_path):
     api = api_for(tmp_path, tmp_path / "nope.sqlite")
     assert api.history() == []
     assert api.rating_trend()["points"] == []
+
+
+def test_history_leaves_out_shadow_careers(tmp_path):
+    path = tmp_path / "umabot.sqlite"
+    db = RunDb(path, clock=Clock().now)
+    play(db, "Maru", 15000)
+    cid = db.open_career("shadow")
+    mem = CareerMemory(career_id=cid, trainee="Shadow", scenario="grand_concert", turn=78)
+    db.save_memory(cid, 78, mem.model_dump_json())
+    db.end_career(cid)
+    db.close()
+    assert [r["trainee"] for r in history(path)] == ["Maru"]

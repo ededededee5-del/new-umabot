@@ -20,7 +20,7 @@ STATS = ("speed", "stamina", "power", "guts", "wit")
 _SQL = (
     "SELECT c.career_id, c.started, c.ended, c.note, "
     "(SELECT m.data_json FROM memory m WHERE m.career_id = c.career_id ORDER BY m.rowid DESC LIMIT 1) "
-    "FROM careers c WHERE c.ended IS NOT NULL ORDER BY c.ended DESC, c.rowid DESC"
+    "FROM careers c WHERE c.ended IS NOT NULL AND c.note != 'shadow' ORDER BY c.ended DESC, c.rowid DESC"
 )
 
 
