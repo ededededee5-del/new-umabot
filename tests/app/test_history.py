@@ -140,3 +140,13 @@ def test_history_leaves_out_shadow_careers(tmp_path):
     db.end_career(cid)
     db.close()
     assert [r["trainee"] for r in history(path)] == ["Maru"]
+
+
+def test_history_rows_carry_the_songs_learned(tmp_path):
+    path = tmp_path / "umabot.sqlite"
+    db = RunDb(path, clock=Clock().now)
+    cid = db.open_career("run")
+    db.save_memory(cid, 78, CareerMemory(career_id=cid, trainee="Maru", scenario="gc", songs_learned=17).model_dump_json())
+    db.end_career(cid)
+    db.close()
+    assert history(path)[0]["songs"] == 17

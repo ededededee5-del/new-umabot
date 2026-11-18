@@ -58,6 +58,12 @@ def _beep() -> None:
         pass
 
 
+def _open_in_explorer(path: Path) -> None:
+    import os
+
+    os.startfile(str(path))  # type: ignore[attr-defined]  # noqa: S606 (a folder or picture under runs/ only)
+
+
 def _find_window():
     from umabot.platform.window import GameWindow
 
@@ -90,6 +96,7 @@ class AppApi:
         self._owned = ROOT / "data" / "owned_trainees.json"
         self._plans = ROOT / "data" / "trainee_plans.json"
         self._pictures = PictureCache(assets.user_web_dir() / "pictures")
+        self._open: Callable[[Path], None] = _open_in_explorer
         self.on_icon_changed: Callable[[Path], None] | None = None
         self._beep: Callable[[], None] = _beep
 
@@ -132,6 +139,14 @@ class AppApi:
         }
 
     def _keys(self) -> dict:
+        if self._bot_config is not None:  # the new bot's own hotkeys (config/umabot.yaml safety.pause_key/stop_key)
+            from umabot.core.config import ConfigError, load_config
+
+            try:
+                safety = load_config(self._bot_config).safety
+                return {"pause": safety.pause_key, "stop": safety.stop_key}
+            except (ConfigError, OSError):
+                return {"pause": "F8", "stop": "F9"}
         from umabot.config import Settings, load_settings
 
         try:
@@ -241,6 +256,31 @@ class AppApi:
         if not isinstance(card_id, int) or isinstance(card_id, bool) or card_id <= 0:
             return None
         return self._pictures.url_for(card_id)
+
+    def open_path(self, what: str) -> dict:
+        """Open the runs folder ("runs") or a saved frame inside it in Explorer; nothing outside runs/ is opened."""
+        runs = self._run_db.parent.resolve()
+        try:
+            target = runs if what == "runs" else Path(str(what)).resolve()
+        except (OSError, ValueError):
+            return {"ok": False, "error": "not a path"}
+        if not (target == runs or runs in target.parents) or not target.exists():
+            return {"ok": False, "error": "only the runs folder and its frames can be opened"}
+        try:
+            self._open(target)
+        except OSError as e:
+            return {"ok": False, "error": str(e)}
+        return {"ok": True}
+
+    def reset_look(self) -> dict:
+        """Settings > Appearance > Reset all: every look setting back to its default. The profile, the window placement,
+        the icon, the background file and the Bot overrides are kept."""
+        from umabot.app.settings_store import AppSettings
+
+        s = self._store.load()
+        keep = {k: getattr(s, k) for k in ("active_profile", "window", "icon", "background_file", "bot")}
+        self._store.save(AppSettings(**keep))
+        return {"ok": True, "settings": self._store.load().to_dict()}
 
     def clear_pictures(self) -> dict:
         return {"ok": True, "removed": self._pictures.clear()}

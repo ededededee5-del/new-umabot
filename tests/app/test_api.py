@@ -235,3 +235,39 @@ def test_saving_while_running_says_next_career(tmp_path):
     assert a.bot_settings()["career.guest_legacy"]["value"] is True
     assert a.bot_settings()["nav.still_s"]["value"] == 0.4
     assert cfg.read_text(encoding="utf-8") == "safety:\n  dry_run: true\n"
+
+
+def _api_with_bot_config(tmp_path, text="safety:\n  dry_run: true\n  pause_key: F6\n  stop_key: F7\n"):
+    cfg = tmp_path / "umabot.yaml"
+    cfg.write_text(text, encoding="utf-8")
+    return AppApi(SettingsStore(tmp_path / "app.json"), PROFILES, FakeBridge(), settings_toml=tmp_path / "s.toml",
+                  changelog=tmp_path / "c.md", bot_config=cfg, live_config=tmp_path / "app_live.yaml",
+                  dry_config=tmp_path / "app_dry.yaml", run_db=tmp_path / "runs" / "umabot.sqlite")
+
+
+def test_keys_come_from_the_bot_config(tmp_path):
+    assert _api_with_bot_config(tmp_path).get_state()["keys"] == {"pause": "F6", "stop": "F7"}
+
+
+def test_open_path_only_opens_the_runs_folder_and_frames_in_it(tmp_path):
+    a = _api_with_bot_config(tmp_path)
+    opened = []
+    a._open = opened.append
+    runs = tmp_path / "runs"
+    (runs / "r1" / "anomalies").mkdir(parents=True)
+    frame = runs / "r1" / "anomalies" / "x.png"
+    frame.write_bytes(b"png")
+    assert a.open_path("runs")["ok"] and opened[-1] == runs
+    assert a.open_path(str(frame))["ok"] and opened[-1] == frame
+    assert not a.open_path(str(tmp_path / "app.json"))["ok"]
+    assert not a.open_path(str(runs / ".." / "app.json"))["ok"]
+    assert len(opened) == 2
+
+
+def test_reset_look_keeps_profile_window_icon_and_bot(tmp_path):
+    a = _api_with_bot_config(tmp_path)
+    a._store.update({"theme": "Sakura", "radius": 14, "active_profile": "kita", "window": {"x": 1, "y": 2, "w": 900, "h": 700},
+                     "bot": {"career.guest_legacy": True}, "hide_names": True})
+    s = a.reset_look()["settings"]
+    assert s["theme"] == "Midnight" and s["radius"] == 8 and s["hide_names"] is False
+    assert s["active_profile"] == "kita" and s["window"]["w"] == 900 and s["bot"] == {"career.guest_legacy": True}

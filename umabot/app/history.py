@@ -45,6 +45,7 @@ def _row(career_id: str, started: float, ended: float, note: str, memory_json: s
         "rating": final["rating"] if final else None,
         "stats": {k: stats[k] for k in STATS if k in stats},
         "skills": len(mem.get("skills_bought") or []),
+        "songs": mem.get("songs_learned"),
         "fans": last.get("fans") if last.get("fans") is not None else mem.get("fans"),
         "minutes": round(max(0.0, ended - started) / 60.0, 1),
         "turns": mem.get("turn"),
