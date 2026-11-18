@@ -73,8 +73,9 @@ app part of that.
 - Any path where a click in the app spends carats or sends input to the game. The app sends no input. Safety rules
   are unchanged and the carat lock is always shown on.
 - Editing `config/umabot.yaml`'s `safety.dry_run`. Bot settings live in a file the app owns
-  (`config/app_settings.json` for looks; bot switches go into the generated `config/app_live.yaml` and a matching
-  app-owned overrides file). `config/umabot.yaml` is never written.
+  (`config/app_settings.json` for looks and the bot overrides). The app generates `config/app_dry.yaml` and
+  `config/app_live.yaml` from `config/umabot.yaml` plus those overrides (call 1). `config/umabot.yaml` is never
+  written.
 - Losing what works today: Start/Stop, Go Live/Go Dry, the Safety permission, the history chart, profiles, the
   window placement over the side panel, hotkeys, background pictures/GIFs. Their existing tests keep passing.
 
