@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Callable
 
 from umabot.app import assets, history as _history, live as _live, roster as _roster
+from umabot.app.pictures import PictureCache
 from umabot.app.profiles import get_profile
 from umabot.app.settings_store import SettingsStore
 from umabot.app.settings_toml import read_dry_run, set_dry_run
@@ -86,6 +87,7 @@ class AppApi:
         self._now: Callable[[], float] = time.time
         self._owned = ROOT / "data" / "owned_trainees.json"
         self._plans = ROOT / "data" / "trainee_plans.json"
+        self._pictures = PictureCache(assets.user_web_dir() / "pictures")
         self.on_icon_changed: Callable[[Path], None] | None = None
         self._beep: Callable[[], None] = _beep
 
@@ -204,6 +206,15 @@ class AppApi:
             for r in rows:
                 r.update(card="Trainee hidden", name="Trainee hidden", outfit="")
         return rows
+
+    def picture(self, card_id) -> str | None:
+        """The trainee picture's page path, or None while it downloads (or when GameTora has none)."""
+        if not isinstance(card_id, int) or isinstance(card_id, bool) or card_id <= 0:
+            return None
+        return self._pictures.url_for(card_id)
+
+    def clear_pictures(self) -> dict:
+        return {"ok": True, "removed": self._pictures.clear()}
 
     def rating_trend(self, trainee: str | None = None) -> dict:
         hide = self._store.load().hide_names
