@@ -189,14 +189,24 @@ class CareerPolicy:
         return self._store
 
     def _scratch_for(self, ctx: BotContext, obs: Observation) -> TurnScratch:
-        """A new scratch when the turn changes, or on a race day not reached from the race day or its list: a race-day
-        turn shows no turn screen, so the turn read stays the last one (live 2026-11-16: turn 41's race, then turn
-        42's race day; turn 43's rest and event, then turn 44's race day, where turn 43's fan check still stood)."""
+        """A new scratch when the turn changes, or on a race day (or race list) not reached from the race day, its list
+        or the turn screen: a race-day turn shows no turn screen, so the turn read stays the last one (live 2026-11-16:
+        turn 41's race, then turn 42's race day; turn 43's rest and event, then turn 44's race day, where turn 43's
+        fan check still stood; soak 2026-11-18: an event, then turn 42's race list with no race day screen)."""
         turn = ctx.turn if ctx.turn is not None else 0
         last, plain = self._last_plain, obs.dialog is None
         if plain:
             self._last_plain = obs.screen
-        new_race_day = plain and obs.screen is Screen.RACE_DAY and last is not None and last not in RACE_DAY_SCREENS
+        # soak 2026-11-18 turn 41: an event can lead straight to the next turn's goal race list, with no race day
+        # screen either; a list the bot opens itself always comes from the turn screen
+        new_race_day = (
+            plain
+            and last is not None
+            and (
+                (obs.screen is Screen.RACE_DAY and last not in RACE_DAY_SCREENS)
+                or (obs.screen is Screen.RACE_LIST and last not in (*RACE_DAY_SCREENS, Screen.CAREER_TURN))
+            )
+        )
         if self._scratch is None or self._scratch.turn != turn or new_race_day:
             self._scratch = TurnScratch(turn=turn)
         return self._scratch

@@ -71,6 +71,12 @@ class RaceFlow:
             return self._entry_dialog(obs, fx)
         match obs.screen:
             case Screen.RACE_DAY:
+                if fx.scratch.race_entered and fx.ctx.recovered is not None:
+                    # soak 2026-11-18 turn 73: a Connection Error right after the entry's confirm, a game restart, back
+                    # on the race day: the entry never started a race, so it is entered again (recoveries per edge
+                    # stay bounded by MAX_RECOVERIES_PER_EDGE)
+                    fx.log(f"race: back on the race day after a recovery ({fx.ctx.recovered}): entering again")
+                    fx.scratch.race_entered = False
                 if fx.scratch.race_entered:
                     pause(fx, obs, "a race day while the last race's entry stands: the entry did not start a race")
                 if fx.scratch.race_backouts:

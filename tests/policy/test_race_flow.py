@@ -452,6 +452,42 @@ def test_a_race_day_after_another_turns_event_is_a_new_turn(tmp_path: Path, db: 
     assert p._scratch is not None and not p._scratch.fan_checked and p._scratch.race_backouts == 0
 
 
+def test_a_race_list_straight_after_an_event_is_a_new_turn(tmp_path: Path, db: RunDb) -> None:
+    # soak 2026-11-18 turn 41 (Kitasan): the turn's fan check backed out of the list, then the training's event (the
+    # Reporter's Appraisal) led straight to turn 42's goal race list (St. Lite Kinen) with no turn screen and no race
+    # day screen between. The stale fan check backed out again and paused as a loop.
+    career = db.open_career()
+    remember(db, career, goal=DERBY)
+    read = lst(row("G2", 2200, 5400, selected=True, goal=True), fans=23509)
+    p = policy(tmp_path, db, race_list=lambda f: read)
+    p._scratch = TurnScratch(turn=41, fan_checked=True, race_backouts=1)
+    p._last_plain = Screen.EVENT_DIALOGUE
+    assert p.next(obs(Screen.RACE_LIST), ctx(career, 41)) == Do("enter_race")
+
+
+def test_a_race_list_opened_from_the_turn_screen_is_the_same_turn(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    remember(db, career, goal=Goal(kind="fans", race=None, place=None, fans=5000))
+    read = lst(row("G2", 2200, 5400, selected=True), fans=23509)
+    p = policy(tmp_path, db, race_list=lambda f: read)
+    p._scratch = TurnScratch(turn=41, fan_checked=True, race_backouts=1)
+    p._last_plain = Screen.CAREER_TURN
+    with pytest.raises(PauseRequested, match="backed out"):
+        p.next(obs(Screen.RACE_LIST), ctx(career, 41))
+
+
+def test_a_race_day_after_a_game_restart_enters_again(tmp_path: Path, db: RunDb) -> None:
+    # soak 2026-11-18 turn 73 (Maruzensky): a Connection Error right after the entry's confirm, the game restarted
+    # and came back on the race day: the entry never started a race, so it is entered again, not paused on.
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    p._scratch = TurnScratch(turn=73, race_entered=True)
+    p._last_plain = Screen.RACE_LIST
+    recovered = BotContext(career, 73, None, None, recovered="error_dialog:observe")
+    assert p.next(obs(Screen.RACE_DAY), recovered) == Do("race_day")
+    assert p._scratch is not None and not p._scratch.race_entered
+
+
 # --- the back-out loop guard (old UmaBot home.py race_backouts) -------------------------------------------------------
 
 
