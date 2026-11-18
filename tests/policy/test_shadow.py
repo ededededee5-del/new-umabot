@@ -186,12 +186,12 @@ def test_a_dialog_beat_is_looked_at_with_its_dialog(tmp_path: Path, db: RunDb) -
 
 
 def opening_loop(tmp_path: Path, db: RunDb, career: str) -> tuple[ShadowLoop, list[str]]:
-    """The opening screen (no flow: every look is refused), its picture changing every 5 s."""
+    """Support Formation (no career flow: every look is refused), its picture changing every 5 s."""
     clock = Clock()
     dev = FakeDevice(clock, lambda t: np.full((1080, 1920, 3), 10 + 10 * (int(t // 5) % 2), np.uint8))
     logs: list[str] = []
     opening = Perception(
-        classify=lambda f: ScreenGuess(Screen.OPENING, 1.0),
+        classify=lambda f: ScreenGuess(Screen.SUPPORT_FORMATION, 1.0),
         identify=lambda f, g: None,
         selected=lambda f: "",
         turn=lambda f: None,
@@ -213,7 +213,7 @@ def test_a_repeated_log_line_is_written_once_with_a_count(tmp_path: Path, db: Ru
     loop.run(max_s=29)
     shadow = [line for line in logs if line.startswith("shadow:")]
     assert shadow == [
-        "shadow: refused on opening: no flow for opening",
+        "shadow: refused on support_formation: no flow for support_formation",
         "shadow: (the line above came 5 more times)",
     ]
 

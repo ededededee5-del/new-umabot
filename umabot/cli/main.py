@@ -697,9 +697,22 @@ def loop_cmd(
         finally:
             s.close()
 
+    def played_hours() -> float:
+        """The bot's play time since local midnight, every run in the run DB (safety.daily_cap_hours)."""
+        from datetime import datetime
+
+        midnight = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+        db = RunDb(_run_db(cfg))
+        try:
+            return db.play_seconds_since(midnight) / 3600.0
+        finally:
+            db.close()
+
     out = CareerLoop(
         one,
         carat_popup=carat_popup,
+        played_hours=played_hours,
+        cap_hours=cfg.safety.daily_cap_hours,
         notify=lambda text: notifier.notify("Umabot", text, "warning"),
         log=log,
         careers=careers,

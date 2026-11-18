@@ -424,3 +424,10 @@ def test_without_guests_the_box_is_never_ticked(tmp_path: Path) -> None:
     p, _ = starter(tmp_path, legacy_empty=lambda f: True)
     assert p.next(obs(Screen.LEGACY_SELECT), CTX) == Do("legacy_auto_select")
     assert p.next(obs(Screen.LEGACY_SELECT, "legacy_auto_select"), CTX) == Confirm()
+
+
+def test_the_careers_own_end_screens_are_handed_over_after_a_restart(tmp_path: Path) -> None:
+    # audit 2026-11-18 §3: a resumed run whose first look was one of these paused "career start: nothing to do on X"
+    for screen in (Screen.ON_STAGE, Screen.GRAND_LIVE, Screen.SPARKS, Screen.REWARDS, Screen.RECREATION_PICKER):
+        p, career = starter(tmp_path, resumed=True)
+        assert p.next(obs(screen), CTX) == Hold(0.5) and career.seen == [screen], screen

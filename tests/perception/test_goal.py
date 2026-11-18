@@ -77,3 +77,19 @@ def test_fans_to_go(line: str, n: int) -> None:
 @pytest.mark.parametrize("line", [None, "", "Run in Junior Make Debut", "Place top 3 in Arima Kinen", "fans to go"])
 def test_fans_to_go_is_unknown_for_anything_else(line: str | None) -> None:  # never guessed: no action on it
     assert fans_to_go(line) is None
+
+
+# audit 2026-11-18 §2: each OCR variant of "fans" was fixed one at a time ("ans" 11-15, "tans" 11-17), and each new one
+# stopped a live career. "Earn N ..." is only ever the fans goal: a short word close to "fans" is read as it.
+@pytest.mark.parametrize(
+    ("text", "fans"),
+    [("Earn 6000 fars", 6000), ("Earn 6000 fan5", 6000), ("Earn 9000 fams", 9000), ("Earn 9000 tans.", 9000)],
+)
+def test_a_misread_fans_word_is_still_the_fans_goal(text: str, fans: int) -> None:
+    assert parse_goal(text) == Goal(kind="fans", race=None, place=None, fans=fans)
+
+
+@pytest.mark.parametrize("text", ["Earn 6000", "Earn 6000 wins", "Earn 6000 fans in Arima Kinen", "Earn 6000 x"])
+def test_an_earn_line_that_isnt_about_fans_is_still_unsure(text: str) -> None:
+    with pytest.raises(Unsure, match="goal"):
+        parse_goal(text)

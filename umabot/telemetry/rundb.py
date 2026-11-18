@@ -305,6 +305,18 @@ class RunDb:
             "INSERT INTO events VALUES (?, ?, ?, ?)", (run_id, self.clock(), kind, json.dumps(dict(data), default=str))
         )
 
+    def play_seconds_since(self, since_t: float) -> float:
+        """Seconds of bot runs since `since_t` (the daily play cap): each run that wrote a `start` event counts from
+        it (or from `since_t`) to its `exit` event, or to its last event when it died without one."""
+        rows = self._db.execute(
+            "SELECT MIN(CASE WHEN kind = 'start' THEN t END), MAX(CASE WHEN kind = 'exit' THEN t END), MAX(t) "
+            "FROM events GROUP BY run_id HAVING MIN(CASE WHEN kind = 'start' THEN t END) IS NOT NULL AND MAX(t) >= ?",
+            (since_t,),
+        ).fetchall()
+        return float(
+            sum(max(0.0, (end if end is not None else last) - max(start, since_t)) for start, end, last in rows)
+        )
+
     def race_days_after(self, career_id: str, turn: int) -> int:
         """Race days the bot logged for this career after turn `turn` (the last turn it had read). By turn, not time:
         on race day the bot still records rows under that turn (the race entry), after the race_day event."""

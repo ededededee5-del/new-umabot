@@ -8,6 +8,9 @@ Scope: the bot (everything under `umabot/` except the desktop app). Sources:
 
 This is a report only. No code was changed, and no run was started.
 
+**Update, the same day:** §3 and §5 are done, §2's goal line is done, and §4 turned out to be fixed already (see each
+section's "Done" line).
+
 ## Bottom line
 
 The bot plays a Grand Concert career well when it gets to the end. It made 28 finished careers:
@@ -80,6 +83,8 @@ Live evidence, all stops:
 
 Fix: add the saved frames to the datasets and recut the glyphs (the `add-perception-reader` skill), and make the goal parser tolerate OCR noise around the word "fans". Each stop is safe, but each one ends an unattended career.
 
+**Goal line done (2026-11-18):** any short word close to "fans" after "Earn N" is now the fans goal (`umabot/perception/readers/goal.py`); "wins" or a longer line still stops. The two logged misreads were already fixed one variant at a time. The digit glyphs, skill points, Lessons cost and rank badge are still open: they need the saved frames labelled.
+
 ### 3. The career loop gives up on any stop it doesn't know (effort: S–M)
 `umabot/supervisor/career_loop.py:106-116` resumes after only a few stop reasons:
 - restart budget;
@@ -94,13 +99,22 @@ Everything else ends the loop. Several of those other stops would clear with a p
 
 Fix: give `CareerPolicy` a flow for `opening` (tap through, like the start policy does). Add the missing screens to `IN_CAREER`. Let the loop retry once with `--resume` on any pause that isn't a carat, a misread or a safety stop.
 
+**Done (2026-11-18):**
+- `OpeningFlow` (`umabot/policy/flows/nav.py`) skips the opening scene and its confirm, and pauses after 3 skips.
+- The five screens are added to `IN_CAREER`.
+- The loop resumes once per career after a stop it doesn't know. It never resumes after a misread, a carat or a safety stop (`NEVER_RESUME` in `career_loop.py`).
+
 ### 4. Skill-buy confirm check cancels on garbled names (effort: S)
 On 11-17, three careers paused with "Learn confirm cancelled". Two causes were fixed the same day (60e3f9e and e4bae42: a gold skill's white version joins the confirm list). The third is still open. The confirm list was read as `'GOO Nst. F∞;'`, so it couldn't be matched against the ticked skills (`umabot/policy/flows/skills.py:275-288`).
 
 Cancelling is the safe choice. But a fuzzy match of each confirm line against the catalogue, with Cancel only when a line matches nothing, would keep the safety and stop most of these pauses.
 
+**Correction (2026-11-18): this was already fixed.** "G00 1st. F∞;" is the skill's real name, and a9589ef (11-17 14:29, two minutes after that run stopped) matches O and 0 alike. All three logged cases pass with the current `confirm_problem`.
+
 ### 5. The daily play-time cap is not enforced (effort: S)
 `daily_cap_hours: 10.0` exists in `umabot/core/config.py:35`, but nothing reads it. An unattended loop has no play-time limit. That is a safety stopgap you'd reasonably assume is on. Fix: the loop checks the day's play time before each new career, and the cap shows in the app.
+
+**Done (2026-11-18):** `umabot loop` starts no new career once today's bot play time reaches `safety.daily_cap_hours`, then stops and notifies. The time is counted from each run's start to exit in the run DB (`RunDb.play_seconds_since`), from local midnight. A career already in progress is finished. Time you play by hand is not counted. It doesn't show in the app yet.
 
 ### 6. Dialogs with guessed titles that pause (effort: S each, needs a frame)
 `config/dialogs.yaml` has 11 entries marked `verified: false`. The ones a normal career can meet:
@@ -169,9 +183,9 @@ Capture each of these when it next appears, and register it properly.
 
 | # | What | Effort | Why now |
 |---|---|---|---|
-| 1 | Daily cap enforced (§5) | S | Safety, cheap |
-| 2 | Loop resumes after recoverable stops; `opening` flow; `IN_CAREER` screens (§3) | S–M | Turns many stops into nothing |
-| 3 | Skill confirm fuzzy match (§4) and goal-line "fans" tolerance (§2) | S | Two known stop reasons |
+| 1 | ~~Daily cap enforced (§5)~~ done | S | Safety, cheap |
+| 2 | ~~Loop resumes after recoverable stops; `opening` flow; `IN_CAREER` screens (§3)~~ done | S–M | Turns many stops into nothing |
+| 3 | ~~Skill confirm (§4, already fixed) and goal-line "fans" tolerance (§2)~~ done | S | Two known stop reasons |
 | 4 | Supervised soak, 5–10 careers, with your OK (§1) | M | Gives the real failure list |
 | 5 | Digit glyphs, skill points, Lessons cost and rank badge from the soak's saved frames (§2) | M | Whatever the soak shows most |
 | 6 | Capture and register the guessed dialogs as they appear (§6) | S each | |

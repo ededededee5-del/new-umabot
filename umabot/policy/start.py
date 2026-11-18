@@ -84,6 +84,12 @@ IN_CAREER = frozenset(
         Screen.CONCERT_LIVE,
         Screen.CAREER_COMPLETE,
         Screen.CONTINUE_CAREER,
+        # the career's own end and picker screens: a restart's resume can look at one first (audit 2026-11-18)
+        Screen.ON_STAGE,
+        Screen.GRAND_LIVE,
+        Screen.SPARKS,
+        Screen.REWARDS,
+        Screen.RECREATION_PICKER,
     }
 )
 SETUP = frozenset(

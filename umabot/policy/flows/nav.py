@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
-from umabot.policy.flows.base import FlowContext
-from umabot.supervisor.bot import Do, Go, Hold, Step
+from umabot.policy.flows.base import FlowContext, pause
+from umabot.supervisor.bot import Confirm, Do, Go, Hold, Step
+
+MAX_OPENING_SKIPS = 3  # opening-scene skips in one run before it pauses (the start policy's MAX_SKIPS)
 
 
 class NavFlow:
@@ -15,6 +17,24 @@ class NavFlow:
         if obs.screen is Screen.LOADING:
             return Hold(1.0)
         return Go(Screen.CAREER_TURN)
+
+
+class OpeningFlow:
+    """A new career's opening scene met by the career policy: a resume after a game restart lands on it, and only the
+    start policy (--new-career) knew it (audit 2026-11-18: "no flow for opening" stopped the loop). Its skip button,
+    then "Would you like to skip this scene?" Skip, as the start policy does; the navigator unticks "Do not show
+    again" before confirming."""
+
+    def __init__(self) -> None:
+        self.skips = 0
+
+    def step(self, obs: Observation, fx: FlowContext) -> Step:
+        if obs.dialog is not None:
+            return Confirm()  # skip_scene_confirm, the only dialog this flow is given
+        if self.skips >= MAX_OPENING_SKIPS:
+            pause(fx, obs, f"still an opening scene after {self.skips} skips")
+        self.skips += 1
+        return Do("skip_scene")
 
 
 BACK_EDGES = {Screen.SKILL_LIST: "back_skills", Screen.LESSONS: "back_lessons"}

@@ -20,7 +20,7 @@ from umabot.policy.flows.concert import ConcertFlow, ResultFlow
 from umabot.policy.flows.end import EndFlow
 from umabot.policy.flows.event import EventFlow
 from umabot.policy.flows.lessons import LessonsFlow
-from umabot.policy.flows.nav import NavFlow
+from umabot.policy.flows.nav import NavFlow, OpeningFlow
 from umabot.policy.flows.race import RaceFlow
 from umabot.policy.flows.recreation import RecreationFlow
 from umabot.policy.flows.skills import SkillsFlow
@@ -51,6 +51,7 @@ def default_flows(skill_sim: GainSim | None = None) -> dict[Screen, Flow]:
     lessons = LessonsFlow()
     end = EndFlow()
     return {
+        Screen.OPENING: OpeningFlow(),  # a resume after a game restart can land on it (audit 2026-11-18)
         Screen.CONCERT: concert,
         Screen.CONCERT_LIVE: concert,
         Screen.ON_STAGE: concert,
@@ -91,6 +92,7 @@ def default_dialog_flows() -> dict[str, Flow]:
         "complete_career_confirm": EndFlow(),
         "sparks_keep": EndFlow(),
         "career_summary": EndFlow(),  # the Sparks confirm's arrival: held, so the navigator's next look closes it
+        "skip_scene_confirm": OpeningFlow(),  # its "skip this scene?" (only Confirm: the counter isn't used)
         "lesson_confirm": LessonsFlow(),
         "skill_confirm": SkillsFlow(),
         "skills_learned": SkillsFlow(),  # the Learn's arrival: held, so the navigator's next look closes it

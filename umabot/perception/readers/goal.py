@@ -17,8 +17,10 @@ _FIRST_WORD = r"[1TtlIi]st"  # "1st" as OCR reads it
 _RUN = re.compile(r"^run\s+in\s+(?P<race>.+)$", re.IGNORECASE)
 _FIRST = re.compile(rf"^place\s+{_FIRST_WORD}\s+in\s+(?P<race>.+)$", re.IGNORECASE)
 _TOP = re.compile(r"^place\s+top\s*(?P<n>\d{1,2})\s+in\s+(?P<race>.+)$", re.IGNORECASE)
-# OCR drops the f of "fans" (live 2026-11-15) or reads it t (live 2026-11-17)
-_FANS = re.compile(r"^earn\s+(?P<n>\d[\d,]*)\s+[ft]?ans?$", re.IGNORECASE)
+# "Earn N fans" is the only goal that starts "Earn". OCR drops the f (live 2026-11-15), reads it t (live 2026-11-17),
+# and so on: one short word close to "fans" is it (audit 2026-11-18; "wins" or a longer line stays unsure).
+_FANS = re.compile(r"^earn\s+(?P<n>\d[\d,]*)\s+(?P<word>[^\s]{2,6})$", re.IGNORECASE)
+FANS_LIKE = 0.7  # difflib ratio against "fans": ans/fan .86, tans/fars/fan5/fams .75, wins .5
 
 # OCR confusions seen in race names on the dev frames, each as (misread, right): golden-c baa61e72e858 "ORA Finale
 # Quallfier", golden-e 30d62e6ea736 "Osaka Hal", dev-a 4e141edc0023 "Asanl Hal F.S.". Whole words only.
@@ -29,10 +31,16 @@ def _fix_race(name: str) -> str:
     return " ".join(OCR_FIXES.get(w, w) for w in name.split())
 
 
+def _fans_word(word: str) -> bool:
+    import difflib
+
+    return difflib.SequenceMatcher(None, word.lower().strip(".,:;!"), "fans").ratio() >= FANS_LIKE
+
+
 def parse_goal(text: str) -> Goal:
     t = " ".join((text or "").split())
     try:
-        if m := _FANS.match(t):
+        if (m := _FANS.match(t)) and _fans_word(m["word"]):
             return Goal(kind="fans", fans=int(m["n"].replace(",", "")))
         if m := _FIRST.match(t):
             return Goal(kind="race", race=_fix_race(m["race"]), place=1)

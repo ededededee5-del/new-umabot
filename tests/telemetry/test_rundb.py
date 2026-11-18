@@ -341,3 +341,24 @@ def test_a_shadow_career_left_open_is_never_resumed(tmp_path: Path) -> None:
     db.end_career(real)
     assert db.current_career() is None
     db.close()
+
+
+def test_play_time_counts_each_run_from_start_to_exit_within_the_day(tmp_path: Path) -> None:
+    # safety.daily_cap_hours (audit 2026-11-18 §5): the loop needs the day's play time, whoever started the runs
+    t = [0.0]
+    db = RunDb(tmp_path / "r.sqlite", clock=lambda: t[0])
+
+    def at(s: float, run: str, kind: str) -> None:
+        t[0] = s
+        db.event(run, kind, {})
+
+    at(500.0, "a", "start")  # began before the day: counted from the day's start (1000)
+    at(1600.0, "a", "exit")
+    at(2000.0, "b", "start")
+    at(2100.0, "b", "recovery")
+    at(2900.0, "b", "pause")  # no exit (it died): its last event ends it
+    at(3000.0, "c", "start")
+    at(3500.0, "c", "exit")
+    at(100.0, "old", "start")
+    at(900.0, "old", "exit")  # ended before the day: not counted
+    assert db.play_seconds_since(1000.0) == 600.0 + 900.0 + 500.0

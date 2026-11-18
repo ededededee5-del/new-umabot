@@ -32,7 +32,7 @@ class SafetyConfig(_Section):
     stop_key: FKey = "F9"
     failsafe_corner_px: int = Field(5, ge=0)  # mouse in a screen corner (px) stops the bot
     owner_move_px: int = Field(8, ge=1)  # cursor moved this far (px) since the bot's last click = the owner is using it
-    daily_cap_hours: float = Field(10.0, gt=0)  # play time per day (hours); soak tests turn it off explicitly
+    daily_cap_hours: float = Field(10.0, gt=0)  # bot play per day (h): `umabot loop` starts no new career past it
 
     @model_validator(mode="after")
     def _distinct_keys(self) -> SafetyConfig:

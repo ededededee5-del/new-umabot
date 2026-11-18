@@ -329,3 +329,25 @@ def test_a_turn_that_never_ends_pauses(tmp_path: Path, db: RunDb) -> None:
     with pytest.raises(PauseRequested, match="no new turn"):
         p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 8))
     p.next(obs(Screen.EVENT_DIALOGUE), ctx(career, 9))  # the count starts over on a new turn
+
+
+# --- a resume that lands on the opening scene (audit 2026-11-18 §3: "no flow for opening" ended the loop) ------------
+
+
+def test_a_resumed_opening_scene_is_skipped(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = make_policy(tmp_path, db)
+    assert p.next(obs(Screen.OPENING), ctx(career, None)) == Do("skip_scene")
+    skip = DialogRegistry.load(ROOT / "config" / "dialogs.yaml", LIB.names(), log=lambda s: None).get(
+        "skip_scene_confirm"
+    )
+    assert p.next(obs(Screen.DIALOG, skip), ctx(career, None, opened="skip_scene_confirm")) == Confirm()
+
+
+def test_an_opening_scene_that_wont_skip_pauses(tmp_path: Path, db: RunDb) -> None:
+    career = db.open_career()
+    p = make_policy(tmp_path, db)
+    for _ in range(3):
+        assert p.next(obs(Screen.OPENING), ctx(career, None)) == Do("skip_scene")
+    with pytest.raises(PauseRequested, match="opening scene after 3 skips"):
+        p.next(obs(Screen.OPENING), ctx(career, None))

@@ -140,3 +140,71 @@ def test_a_resume_with_an_unknown_trainee_picks_none_when_the_rotation_has_sever
     assert resume_card(Rotation(["A", "B"]), None) is None  # unknown: the loop stops rather than guess
     assert resume_card(Rotation(["A"]), None) == "A"  # one card: it's that one
     assert resume_card(Rotation(["A", "B"]), "B") == "B"
+
+
+# --- the daily play cap (safety.daily_cap_hours; audit 2026-11-18 §5: it was never enforced) --------------------------
+
+
+def capped(r: Rig, played: float, cap: float = 10.0, new: bool = True, careers: int = 99) -> CareerLoop:
+    loop = r.loop(careers=careers, new=new)
+    loop.played_hours = lambda: played
+    loop.cap_hours = cap
+    return loop
+
+
+def test_no_new_career_once_the_days_play_reaches_the_cap() -> None:
+    r = Rig([OK])
+    out = capped(r, played=10.0).run()
+    assert r.calls == [] and out.stopped is not None and "daily play cap" in out.stopped and r.notes
+
+
+def test_under_the_cap_careers_start() -> None:
+    r = Rig([OK])
+    out = capped(r, played=9.5, careers=1).run()
+    assert r.calls == [True] and out.finished == 1
+
+
+def test_a_career_in_progress_is_finished_past_the_cap() -> None:  # a half-played career is never left behind
+    r = Rig([paused("restart budget: 3 game restarts in the last 3600 s"), OK, OK])
+    loop = capped(r, played=11.0, new=False)
+    out = loop.run()
+    assert r.calls == [False, False] and out.finished == 1 and "daily play cap" in (out.stopped or "")
+
+
+# --- a stop the loop doesn't know is resumed once (audit 2026-11-18 §3) -----------------------------------------------
+
+
+def test_an_unknown_navigation_stop_is_resumed_once() -> None:
+    r = Rig([paused("no flow for opening"), OK])
+    out = r.loop(careers=1).run()
+    assert r.calls == [True, False] and out.finished == 1 and out.stopped is None
+
+
+def test_the_same_unknown_stop_twice_in_a_row_stops() -> None:
+    r = Rig([paused("career start: nothing to do on sparks"), paused("career start: nothing to do on sparks")])
+    out = r.loop().run()
+    assert r.calls == [True, False] and out.stopped is not None and "sparks" in out.stopped and r.notes
+
+
+def test_misreads_and_safety_stops_are_never_resumed() -> None:
+    for why in (
+        "turn 53: the training screen was unreadable 3 times",
+        "the Lessons screen could not be read: card 2 cost da: read '14' with score 0.88",
+        "the goal line 'Earn 5000 ans' is not understood",
+        "skills: Learn confirm cancelled: it lists ['Focus'], not the ticked ['Moxie']",
+        "carat",
+        "confirm_commits: about to train on turn 9",
+        "turn mismatch: the screen says 40, the DB 41",
+        "stop key pressed",
+    ):
+        r = Rig([paused(why), OK])
+        out = r.loop().run()
+        assert r.calls == [True] and out.stopped is not None, why
+
+
+def test_an_unknown_stop_is_resumed_once_per_career_even_between_other_stops() -> None:
+    start_failed = paused("no_effect:trainee_grid_up ended in recovery again before the career started")
+    nothing = paused("recovery failed: no_career: edge open_career: no career in progress (start one first)")
+    r = Rig([start_failed, nothing, start_failed, nothing, start_failed])
+    out = r.loop().run()
+    assert r.calls == [True, False, True] and out.stopped is not None and "trainee_grid_up" in out.stopped

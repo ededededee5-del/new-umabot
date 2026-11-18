@@ -10,7 +10,12 @@ progress) and reads what it printed:
 - the game lost focus, the failsafe, the plugin connection: wait FOCUS_WAIT_S, resume;
 - a carat dialog right after "career over" (the event's Rewards Collected lists carats; the owner closes it by hand):
   notify, wait until no carat shows, resume (the end screens);
-- anything else (a carat mid-career, an unreadable screen, a refused start): stop and notify. Never guessed past.
+- a misread, a carat mid-career, a refused start or another safety stop (NEVER_RESUME): stop and notify. Never
+  guessed past;
+- any other stop (a screen the career policy had no step for, say after a game restart): resume once; the same stop
+  again before a career finishes stops (audit 2026-11-18 §3).
+No new career starts once the day's play time reaches the cap (`played_hours` against `cap_hours`, config
+safety.daily_cap_hours); a career in progress is still finished (audit 2026-11-18 §5).
 The loop never edits a config: live play needs `safety.dry_run: false` in the config it is given, as `umabot run` does.
 """
 
@@ -33,6 +38,22 @@ POPUP_POLL_S = 30.0
 GAME_WAIT_S = 60.0
 NEW_CAREER_WAIT_S = 30.0  # a breath between careers (the game's end screens settle)
 
+# stops a resume must not paper over: misreads (the owner decides whether to retry those), carats, and safety stops
+NEVER_RESUME = (
+    "unreadable",
+    "could not be read",
+    "not understood",
+    "unsure",
+    "read '",
+    "mismatch",
+    "learn confirm",
+    "carat",
+    "confirm_commits",
+    "another trainee",
+    "stop key",
+    "owner",
+)
+_NUMBERS = re.compile(r"\d+")
 _PAUSE = re.compile(r"bot: exit PAUSED \(\d+\): (?P<why>.*)$", re.MULTILINE)
 _OVER = re.compile(r"career over: rank ", re.MULTILINE)
 
@@ -62,7 +83,11 @@ class CareerLoop:
         careers: int = 1_000_000,
         new: bool = True,
         max_rounds: int = 10_000,
+        played_hours: Callable[[], float] = lambda: 0.0,  # the bot's play time today, in hours
+        cap_hours: float | None = None,  # no new career once played_hours() reaches this
     ) -> None:
+        self.played_hours = played_hours
+        self.cap_hours = cap_hours
         self.run_one = run
         self.sleep = sleep
         self.carat_popup = carat_popup
@@ -76,9 +101,14 @@ class CareerLoop:
     def run(self) -> LoopResult:
         finished = 0
         new = self.new
+        resumed: set[str] = set()  # unknown stops resumed after since the last finished career (numbers blanked)
         for _ in range(self.max_rounds):
             if finished >= self.careers:
                 return LoopResult(finished, None)
+            if new and self.cap_hours is not None:
+                played = self.played_hours()
+                if played >= self.cap_hours:
+                    return self._stop(finished, f"daily play cap reached: {played:.1f} h of {self.cap_hours:g} h today")
             if not self.game_ready():
                 self.log(f"loop: the game isn't up: waiting {GAME_WAIT_S:g} s")
                 self.sleep(GAME_WAIT_S)
@@ -89,6 +119,8 @@ class CareerLoop:
             finished += over
             m = _PAUSE.search(res.text)
             why = m.group("why").strip() if m else ""
+            if over:
+                resumed.clear()
             if res.code == 0:
                 new = True
                 if finished < self.careers:
@@ -112,6 +144,10 @@ class CareerLoop:
                 new = True
             elif any(k in why for k in ("could not be brought to the front", "failsafe", "lost the plugin")):
                 self.sleep(FOCUS_WAIT_S)
+                new = False
+            elif why and not any(k in why.lower() for k in NEVER_RESUME) and _NUMBERS.sub("#", why) not in resumed:
+                self.log(f"loop: resuming once after an unknown stop: {why}")
+                resumed.add(_NUMBERS.sub("#", why))
                 new = False
             else:
                 return self._stop(finished, why or _tail(res.text))
