@@ -126,6 +126,43 @@ class DesktopApi(AppApi):
     def window_close(self) -> None:
         self._win and self._win.destroy()
 
+    # --- Settings > Appearance / Window -----------------------------------
+    def set_opacity(self, percent: int) -> None:
+        hwnd = _hwnd(self._win) if self._win else None
+        if not hwnd:
+            return
+        import ctypes
+
+        u = ctypes.windll.user32
+        GWL_EXSTYLE, WS_EX_LAYERED, LWA_ALPHA = -20, 0x80000, 0x2
+        u.SetWindowLongW(hwnd, GWL_EXSTYLE, u.GetWindowLongW(hwnd, GWL_EXSTYLE) | WS_EX_LAYERED)
+        u.SetLayeredWindowAttributes(hwnd, 0, opacity_alpha(percent), LWA_ALPHA)
+
+    def set_on_top(self, on: bool) -> None:
+        if self._win:
+            self._win.on_top = bool(on)
+
+    def set_start_with_windows(self, on: bool) -> dict:
+        """Only when the owner flips the toggle: write or delete HKCU Run "Umabot" (no admin rights needed)."""
+        import sys
+        import winreg
+
+        pythonw = Path(sys.executable).with_name("pythonw.exe")
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+                if on:
+                    cmd = run_key_command(str(pythonw if pythonw.exists() else sys.executable), ROOT)
+                    winreg.SetValueEx(k, "Umabot", 0, winreg.REG_SZ, cmd)
+                else:
+                    try:
+                        winreg.DeleteValue(k, "Umabot")
+                    except FileNotFoundError:
+                        pass
+        except OSError as e:
+            return {"ok": False, "error": str(e)}
+        self._store.update({"start_with_windows": bool(on)})
+        return {"ok": True, "error": None}
+
     def start_run(self) -> dict:
         out = super().start_run()
         if out["started"] and self._win and self._store.load().keep_over_side_panel:
@@ -143,13 +180,29 @@ class DesktopApi(AppApi):
     def poll_events(self) -> list[dict]:
         events = super().poll_events()
         if self._win and any(e["kind"] == "stopped" for e in events):
-            self._win.on_top = False
+            self._win.on_top = self._store.load().always_on_top
             if self._normal_geometry:
                 x, y, w, h = self._normal_geometry
                 self._win.resize(w, h)
                 self._win.move(x, y)
                 self._normal_geometry = None
         return events
+
+
+def opacity_alpha(percent: int) -> int:
+    """Window opacity percent (clamped to 40-100, so the window never disappears) as a layered-window alpha."""
+    return round(max(40, min(100, int(percent))) * 255 / 100)
+
+
+def run_key_command(python: str, root: Path) -> str:
+    """The HKCU Run value that starts the app at sign-in: the same command as the desktop shortcut. `root` is the
+    working folder the shortcut uses; a Run value has none, so `-m umabot` must be importable from the interpreter
+    (the project's own venv, which has the package installed in editable mode)."""
+    del root
+    return f'"{python}" -m umabot app'
+
+
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 
 def _hwnd(win) -> int | None:

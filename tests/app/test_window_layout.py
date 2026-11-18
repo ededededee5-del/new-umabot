@@ -40,3 +40,21 @@ def test_geometry_kept_when_fine():
 def test_geometry_grows_to_min_size_and_fits_screen():
     assert sane_geometry({"x": 0, "y": 0, "w": 100, "h": 100}, SCREEN) == {"x": 0, "y": 0, "w": 880, "h": 600}
     assert sane_geometry({"x": 0, "y": 0, "w": 5000, "h": 3000}, SCREEN) == {"x": 0, "y": 0, "w": 1920, "h": 1080}
+
+
+def test_opacity_alpha_clamps_and_scales():
+    from umabot.app.window import opacity_alpha
+
+    assert opacity_alpha(40) == 102
+    assert opacity_alpha(100) == 255
+    assert opacity_alpha(10) == 102
+    assert opacity_alpha(150) == 255
+
+
+def test_run_key_command_quotes_paths_with_spaces():
+    from pathlib import Path
+
+    from umabot.app.window import run_key_command
+
+    cmd = run_key_command(r"C:\Program Files\New umabot\.venv\Scripts\pythonw.exe", Path(r"C:\Program Files\New umabot"))
+    assert cmd == r'"C:\Program Files\New umabot\.venv\Scripts\pythonw.exe" -m umabot app'
