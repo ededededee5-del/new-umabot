@@ -1,6 +1,7 @@
 """Opens the Umabot desktop window (pywebview / WebView2) and wires it to the bot."""
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 from umabot.app import assets
@@ -135,8 +136,12 @@ class DesktopApi(AppApi):
 
         u = ctypes.windll.user32
         GWL_EXSTYLE, WS_EX_LAYERED, LWA_ALPHA = -20, 0x80000, 0x2
-        u.SetWindowLongW(hwnd, GWL_EXSTYLE, u.GetWindowLongW(hwnd, GWL_EXSTYLE) | WS_EX_LAYERED)
-        u.SetLayeredWindowAttributes(hwnd, 0, opacity_alpha(percent), LWA_ALPHA)
+        style = u.GetWindowLongW(hwnd, GWL_EXSTYLE)
+        set_style, alpha = opacity_plan(percent, bool(style & WS_EX_LAYERED))
+        if set_style:
+            u.SetWindowLongW(hwnd, GWL_EXSTYLE, style | WS_EX_LAYERED)
+        if alpha is not None:
+            u.SetLayeredWindowAttributes(hwnd, 0, alpha, LWA_ALPHA)
 
     def set_on_top(self, on: bool) -> None:
         """Win32 SetWindowPos: pywebview's on_top sets WinForms TopMost from this (non-UI) thread, which doesn't
@@ -210,6 +215,14 @@ def opacity_alpha(percent: int) -> int:
     return round(max(40, min(100, int(percent))) * 255 / 100)
 
 
+def opacity_plan(percent: int, layered: bool) -> tuple[bool, int | None]:
+    """(set the layered style?, alpha to set or None). A plain window at 100 % needs no Win32 call at all: changing the
+    style from the API thread sends messages to the UI thread, so it is done only when opacity is really used."""
+    if not layered and percent >= 100:
+        return False, None
+    return (not layered), opacity_alpha(percent)
+
+
 def run_key_command(python: str, root: Path) -> str:
     """The HKCU Run value that starts the app at sign-in: the same command as the desktop shortcut. `root` is the
     working folder the shortcut uses; a Run value has none, so `-m umabot` must be importable from the interpreter
@@ -264,7 +277,10 @@ def run_app() -> None:
 
     bridge = LoopBridge(trainee, bot_cfg, live_cfg, dry=dry_cfg)
     api = DesktopApi(store, profiles, bridge, bot_config=bot_cfg, live_config=live_cfg, dry_config=dry_cfg)
-    api.write_bot_configs()
+    try:
+        api.write_bot_configs()
+    except Exception as e:  # noqa: BLE001 - a broken umabot.yaml must not stop the app opening; Start reports it
+        print(f"app: could not write the bot configs: {e}", file=sys.stderr)
     s = store.load()
     geo = sane_geometry(s.window, _virtual_screen()) or {"x": None, "y": None, "w": 1200, "h": 760}
     assets.default_icon_path()

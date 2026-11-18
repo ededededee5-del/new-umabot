@@ -269,7 +269,7 @@ def test_reset_look_keeps_profile_window_icon_and_bot(tmp_path):
     a._store.update({"theme": "Sakura", "radius": 14, "active_profile": "kita", "window": {"x": 1, "y": 2, "w": 900, "h": 700},
                      "bot": {"career.guest_legacy": True}, "hide_names": True})
     s = a.reset_look()["settings"]
-    assert s["theme"] == "Midnight" and s["radius"] == 8 and s["hide_names"] is False
+    assert s["theme"] == "Midnight" and s["radius"] == 8 and s["hide_names"] is True  # privacy is kept
     assert s["active_profile"] == "kita" and s["window"]["w"] == 900 and s["bot"] == {"career.guest_legacy": True}
 
 

@@ -14,7 +14,7 @@ from functools import cache
 from pathlib import Path
 from statistics import median
 
-from umabot.app.history import STATS, history
+from umabot.app.history import STATS
 
 TURNS = 78
 QUIET_S = 900.0  # an open career with no new row for this long is a run that died without closing it: idle
@@ -46,6 +46,7 @@ def empty_snapshot() -> dict:
         "minutes_left": None,
         "rating_estimate": None,
         "stale": False,
+        "updated": None,  # time of the newest row of the shown career (the app tells a stopped run from a slow one)
     }
 
 
@@ -169,6 +170,7 @@ def _snapshot(con: sqlite3.Connection, now: float) -> dict:
             if want == "run" and not has_turns:
                 continue
             career = (cid, "playing" if want == "run" else "watching", started)
+            snap["updated"] = t
             break
         if career:
             break
@@ -243,6 +245,22 @@ def _snapshot(con: sqlite3.Connection, now: float) -> dict:
         data = _json(data_json)
         problems.append({"t": t, "reason": str(data.get("reason") or ""), "frame": data.get("frame")})
     snap["problems"] = problems
+    # the last finished career with a read result: newest first, a bounded look (not every career's memory)
+    for _cid, ended, mem_json in con.execute(
+        "SELECT c.career_id, c.ended, (SELECT m.data_json FROM memory m WHERE m.career_id = c.career_id "
+        "ORDER BY m.rowid DESC LIMIT 1) FROM careers c WHERE c.ended IS NOT NULL AND c.note != 'shadow' "
+        "ORDER BY c.ended DESC, c.rowid DESC LIMIT 20"
+    ):
+        mem = _json(mem_json)
+        final = mem.get("final")
+        if isinstance(final, dict):
+            snap["last_career"] = {
+                "trainee": mem.get("trainee"),
+                "rank": final.get("rank"),
+                "rating": final.get("rating"),
+                "ended": ended,
+            }
+            break
     if career:
         items += [{"t": p["t"], "icon": "pause", "title": f"Paused: {p['reason']}", "detail": ""} for p in problems]
         snap["activity"] = sorted(items, key=lambda a: -a["t"])[:ACTIVITY]
@@ -263,7 +281,4 @@ def live_snapshot(db_path: Path | str, last: dict | None = None, now: float | No
             con.close()
     except sqlite3.Error:
         return {**(last or empty_snapshot()), "stale": True}
-    done = next((r for r in history(path) if r["result"] == "complete"), None)
-    if done:
-        snap["last_career"] = {k: done[k] for k in ("trainee", "rank", "rating", "ended")}
     return snap

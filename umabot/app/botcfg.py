@@ -72,7 +72,7 @@ def current_values(src: Path) -> dict[str, object]:
     """Each BOT_KEYS value as `src` (with the bot's defaults) has it."""
     try:
         cfg = UmabotConfig.model_validate(_load(src))
-    except ValidationError:
+    except (ValidationError, yaml.YAMLError):
         cfg = UmabotConfig()
     out = {}
     for key in BOT_KEYS:

@@ -456,7 +456,8 @@ function renderStatus() {
   let st = STATUS.idle, text = STATUS.idle.label;
   const turn = snap.turn ? ` · turn ${snap.turn}` : "";
   if (botPaused) { st = STATUS.paused; text = "Paused"; }
-  else if (snap.mode === "playing") { st = STATUS.playing; text = `Playing${turn}`; }
+  else if (snap.mode === "playing") { st = STATUS.playing; text = `${state && state.safety.live_session ? "Live" : "Playing"}${turn}`; }
+  else if (state && state.running && state.safety.live_session) { st = STATUS.playing; text = `Live${turn}`; }
   else if (snap.mode === "watching" || (state && state.running)) { st = STATUS.watching; text = `Watching${turn}`; }
   else if (stoppedBad && Date.now() - stoppedAt < 60000) { st = STATUS.stopped; text = "Stopped"; }
   if (snap.stale) text += " · reconnecting";
@@ -1103,7 +1104,10 @@ let starting = false;
 async function startRun() {
   if (starting) return;
   starting = true;
-  try { await api.start_run(); go("run"); } finally { starting = false; await refresh(); }
+  try {
+    const r = await api.start_run();
+    if (r && r.error) toast(r.error, true); else go("run");
+  } finally { starting = false; await refresh(); }
 }
 function confirmDialog(text) {
   $("#confirmText").textContent = text;

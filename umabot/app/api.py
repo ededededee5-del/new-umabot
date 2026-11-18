@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 import sys
 import time
+
+import yaml
 from dataclasses import asdict
 from pathlib import Path
 from typing import Callable
@@ -25,6 +27,7 @@ JS_SETTABLE = {"theme", "accent", "background", "dim", "blur", "glass", "density
                "custom_colors", "grid", "colorful_icons", "font", "radius", "border", "rainbow_border", "opacity",
                "solid_when_focused", "watermark", "pause_unfocused", "animations", "anim_speed", "anim_style",
                "button_sound", "fanfare", "show_version", "nav_arrows", "mac_buttons", "always_on_top", "toast"}
+PLAYING_QUIET_S = 60.0  # a playing career with no new row this long, and no bot of the app's running: idle
 _HEADING = re.compile(r"^##\s+(\S+)\s+[—-]\s+(\S+)\s*$")
 
 
@@ -173,7 +176,19 @@ class AppApi:
             self._beep()
         return [{"kind": e.kind, "text": e.text, "t": e.t} for e in events]
 
+    def _refresh_configs(self) -> str | None:
+        """Rewrite the app's bot configs from the current config/umabot.yaml (the owner may have edited it since the
+        app opened). An error message when it can't be read."""
+        try:
+            self.write_bot_configs()
+        except (yaml.YAMLError, OSError, ValueError) as e:
+            return f"config/umabot.yaml could not be read: {e}"
+        return None
+
     def start_run(self) -> dict:
+        error = self._refresh_configs()
+        if error:
+            return {"started": False, "running": bool(self._bridge.running), "error": error}
         started = bool(self._bridge.start())
         return {"started": started, "running": bool(self._bridge.running)}
 
@@ -182,6 +197,9 @@ class AppApi:
         return {"running": bool(self._bridge.running)}
 
     def go_live(self) -> dict:
+        error = self._refresh_configs()
+        if error:
+            return {"ok": False, "message": error}
         ok, message = self._bridge.go_live()
         return {"ok": ok, "message": message}
 
@@ -240,8 +258,15 @@ class AppApi:
 
     def live(self) -> dict:
         """The Dashboard snapshot (umabot/app/live.py), read-only; the JS polls it at most once a second."""
-        snap = _live.live_snapshot(self._run_db, last=self._live, now=self._now())
+        now = self._now()
+        snap = _live.live_snapshot(self._run_db, last=self._live, now=now)
         self._live = snap
+        if not self._bridge.running and not snap.get("stale"):
+            # the app's Stop kills the bot, which leaves its career row open: no bot of the app's = not watching, and
+            # a career (a loop started elsewhere) with no new row for a minute is not playing
+            quiet = snap.get("updated") is None or now - snap["updated"] > PLAYING_QUIET_S
+            if snap["mode"] == "watching" or (snap["mode"] == "playing" and quiet):
+                snap = {**snap, "mode": "idle"}
         if self._store.load().hide_names:
             snap = dict(snap)
             if snap.get("trainee"):
@@ -254,7 +279,7 @@ class AppApi:
         rows = _roster.roster(self._run_db, self._owned, self._plans)
         if self._store.load().hide_names:
             for r in rows:
-                r.update(card="Trainee hidden", name="Trainee hidden", outfit="")
+                r.update(card="Trainee hidden", name="Trainee hidden", outfit="", card_id=None, chara_id=None)
         return rows
 
     def picture(self, card_id) -> str | None:
@@ -270,7 +295,9 @@ class AppApi:
             target = runs if what == "runs" else Path(str(what)).resolve()
         except (OSError, ValueError):
             return {"ok": False, "error": "not a path"}
-        if not (target == runs or runs in target.parents) or not target.exists():
+        picture = target.suffix.lower() in (".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp")
+        inside = target == runs or runs in target.parents
+        if not inside or not (target.is_dir() or (picture and target.is_file())):
             return {"ok": False, "error": "only the runs folder and its frames can be opened"}
         try:
             self._open(target)
@@ -284,7 +311,14 @@ class AppApi:
         from umabot.app.settings_store import AppSettings
 
         s = self._store.load()
-        keep = {k: getattr(s, k) for k in ("active_profile", "window", "icon", "background_file", "bot")}
+        keep = {
+            k: getattr(s, k)
+            for k in (
+                "active_profile", "window", "icon", "background_file", "bot",
+                # window behaviour, privacy and notices are not "look"
+                "start_with_windows", "keep_over_side_panel", "always_on_top", "hide_names", "toast", "sound_on_stop",
+            )
+        }
         self._store.save(AppSettings(**keep))
         return {"ok": True, "settings": self._store.load().to_dict()}
 
