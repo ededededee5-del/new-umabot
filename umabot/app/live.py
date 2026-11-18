@@ -230,6 +230,10 @@ def _snapshot(con: sqlite3.Connection, now: float) -> dict:
                 break
     else:
         items = []
+        newest = con.execute(  # idle: the Problems tab shows the last real career's pauses, not every run's
+            "SELECT started FROM careers WHERE note != 'shadow' ORDER BY started DESC, rowid DESC LIMIT 1"
+        ).fetchone()
+        since = newest[0] if newest else 0.0
 
     problems = []
     for t, data_json in con.execute(

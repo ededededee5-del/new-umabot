@@ -139,8 +139,24 @@ class DesktopApi(AppApi):
         u.SetLayeredWindowAttributes(hwnd, 0, opacity_alpha(percent), LWA_ALPHA)
 
     def set_on_top(self, on: bool) -> None:
-        if self._win:
-            self._win.on_top = bool(on)
+        """Win32 SetWindowPos: pywebview's on_top sets WinForms TopMost from this (non-UI) thread, which doesn't
+        take."""
+        if not self._win:
+            return
+        hwnd = _hwnd(self._win)
+        if hwnd:
+            import ctypes
+            from ctypes import wintypes
+
+            set_pos = ctypes.windll.user32.SetWindowPos
+            set_pos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                ctypes.c_uint]
+            HWND_TOPMOST, HWND_NOTOPMOST = -1, -2
+            # ASYNCWINDOWPOS posts the change to the window's own thread: a plain SetWindowPos from this API thread
+            # waits on the UI thread, which can be waiting on this call (the app froze at start, 2026-11-18)
+            SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE, SWP_ASYNCWINDOWPOS = 0x1, 0x2, 0x10, 0x4000
+            set_pos(hwnd, HWND_TOPMOST if on else HWND_NOTOPMOST, 0, 0, 0, 0,
+                    SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS)
 
     def set_start_with_windows(self, on: bool) -> dict:
         """Only when the owner flips the toggle: write or delete HKCU Run "Umabot" (no admin rights needed)."""
@@ -174,13 +190,13 @@ class DesktopApi(AppApi):
                 self._normal_geometry = (self._win.x, self._win.y, self._win.width, self._win.height)
                 self._win.resize(r.width, r.height)
                 self._win.move(r.left, r.top)
-                self._win.on_top = True
+                self.set_on_top(True)
         return out
 
     def poll_events(self) -> list[dict]:
         events = super().poll_events()
         if self._win and any(e["kind"] == "stopped" for e in events):
-            self._win.on_top = self._store.load().always_on_top
+            self.set_on_top(self._store.load().always_on_top)
             if self._normal_geometry:
                 x, y, w, h = self._normal_geometry
                 self._win.resize(w, h)
@@ -200,6 +216,24 @@ def run_key_command(python: str, root: Path) -> str:
     (the project's own venv, which has the package installed in editable mode)."""
     del root
     return f'"{python}" -m umabot app'
+
+
+def clear_http_cache(storage: Path) -> list[Path]:
+    """Delete WebView2's HTTP and script caches under the app's profile (stored settings and Local Storage stay), so a
+    new version's index.html/app.js/app.css is loaded instead of the cached old page."""
+    import shutil
+
+    removed = []
+    root = Path(storage) / "EBWebView"
+    if not root.is_dir():
+        return removed
+    for profile in root.iterdir():
+        for name in ("Cache", "Code Cache"):
+            d = profile / name
+            if d.is_dir():
+                shutil.rmtree(d, ignore_errors=True)
+                removed.append(d)
+    return removed
 
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -263,4 +297,5 @@ def run_app() -> None:
 
     win.events.shown += on_shown
     win.events.closing += on_closing
+    clear_http_cache(assets.data_dir() / "webview")  # a new version's page, not the cached old one
     webview.start(private_mode=False, storage_path=str(assets.data_dir() / "webview"))

@@ -271,3 +271,15 @@ def test_reset_look_keeps_profile_window_icon_and_bot(tmp_path):
     s = a.reset_look()["settings"]
     assert s["theme"] == "Midnight" and s["radius"] == 8 and s["hide_names"] is False
     assert s["active_profile"] == "kita" and s["window"]["w"] == 900 and s["bot"] == {"career.guest_legacy": True}
+
+
+def test_save_settings_accepts_the_new_look_fields_but_not_app_owned_ones(tmp_path):
+    a = _api_with_bot_config(tmp_path)
+    got = a.save_settings({"solid_when_focused": False, "opacity": 60, "theme": "Sakura", "rainbow_border": True,
+                           "custom_colors": {"bg": "#101010"}, "font": "Georgia", "anim_style": "snappy",
+                           "bot": {"career.guest_legacy": True}, "window": {"x": 1, "y": 1, "w": 900, "h": 700},
+                           "icon": "C:/evil.png", "active_profile": "x", "start_with_windows": True})
+    assert got["solid_when_focused"] is False and got["opacity"] == 60 and got["theme"] == "Sakura"
+    assert got["rainbow_border"] is True and got["custom_colors"] == {"bg": "#101010"} and got["font"] == "Georgia"
+    assert got["bot"] == {} and got["window"] is None and got["icon"] is None and got["start_with_windows"] is False
+    assert got["active_profile"] != "x"

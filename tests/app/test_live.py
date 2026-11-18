@@ -192,3 +192,15 @@ def test_api_live_keeps_the_last_snapshot_and_hides_names(tmp_path):
     SettingsStore(tmp_path / "s.json").update({"hide_names": True})
     api._run_db = path
     assert api.live()["trainee"] == "Trainee hidden"
+
+
+def test_idle_problems_are_only_the_last_careers(tmp_path):
+    db, clock, path = db_at(tmp_path)
+    db.event("old", "pause", {"reason": "an old career's pause", "frame": None})
+    cid = db.open_career("run")
+    db.event("new", "pause", {"reason": "the last career's pause", "frame": None})
+    db.end_career(cid)
+    db.close()
+    snap = live_snapshot(path, now=clock.t)
+    assert snap["mode"] == "idle"
+    assert [p["reason"] for p in snap["problems"]] == ["the last career's pause"]

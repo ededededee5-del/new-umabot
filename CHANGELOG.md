@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — 2026-11-18
+- A new look in the style of Real: the Umabot ▾ section menu, back and forward arrows, and a status dot (Playing, Watching, Paused, Stopped)
+- The Overview is a live Dashboard: the trainee's picture, turn and goal, stats against their caps, energy, mood, skill points, songs, the last decision and why, and an estimate of the rating so far
+- Activity, Log and Problems tabs under the Dashboard; Problems opens the frame the bot saved
+- Careers and Roster pages with picture cards (pictures from GameTora, kept on your PC)
+- Settings rebuilt: 11 themes plus your own colours, fonts, corner radius, window opacity, always on top, start with Windows, sounds and more
+- Bot settings (the speed-ups, legacy borrowing, packet recording) are set in the app and never change config/umabot.yaml
+- Hotkeys now show the bot's own keys
+
 ## 0.1.0 — 2026-11-12
 - Desktop app: Home, Live run and Settings in the dark, Real-style look
 - Custom themes, accent colours, picture and GIF backgrounds, and your own app icon

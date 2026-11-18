@@ -309,12 +309,16 @@ function pictureInto(box, cardId, name) {
   const url = cardId ? pictures[cardId] : null;
   if (url) { const img = el("img"); img.alt = ""; img.src = url; img.onerror = () => { clear(box).appendChild(initialsTile(name)); }; box.appendChild(img); return; }
   box.appendChild(initialsTile(name));
-  if (!cardId || pictures[cardId] === null || !api.picture) return;
-  pictures[cardId] = null;  // asked; ask again in 6 s if it was still downloading
+  if (!cardId || pictures[cardId] === null || pictures[cardId] === false || !api.picture) return;
+  pictures[cardId] = null;  // asked: the first ask starts the download, so ask again a few times while it runs
+  askPicture(cardId, 6);
+}
+function askPicture(cardId, tries) {
   Promise.resolve(api.picture(cardId)).then((u) => {
-    if (u) { pictures[cardId] = u; document.querySelectorAll(`[data-card="${cardId}"]`).forEach((b) => pictureInto(b, cardId, b.dataset.name)); }
-    else setTimeout(() => { if (pictures[cardId] === null) delete pictures[cardId]; }, 6000);
-  }).catch(() => {});
+    if (u) { pictures[cardId] = u; document.querySelectorAll(`[data-card="${cardId}"]`).forEach((b) => pictureInto(b, cardId, b.dataset.name)); if (state && state.settings.background === "trainee") applyBackground(); }
+    else if (tries > 1) setTimeout(() => askPicture(cardId, tries - 1), 2000);
+    else pictures[cardId] = false;  // none on GameTora (or offline): the initials stay this session
+  }).catch(() => { pictures[cardId] = false; });
 }
 function pictureBox(cls, cardId, name) {
   const b = el("div", cls);
@@ -373,6 +377,7 @@ function applyTheme() {
   document.documentElement.classList.toggle("light", light);
   app.classList.toggle("grid-on", !!s.grid);
   app.classList.toggle("rainbow", !!s.rainbow_border && s.animations);
+  app.classList.toggle("rainbow-still", !!s.rainbow_border && !s.animations);  // animations off: a still rainbow
   app.classList.toggle("colorful-icons", !!s.colorful_icons);
   app.classList.toggle("mac-buttons", !!s.mac_buttons);
   app.classList.toggle("watermark", !!s.watermark);
@@ -913,7 +918,7 @@ function settingsSections() {
         settingsRow({ icon: "bot", title: "Logo watermark", sub: "A faint tiled Umabot logo behind the app", control: toggle(s.watermark, set("watermark")) }),
       ] },
       { header: "Motion and sound", rows: [
-        settingsRow({ icon: "sparkle", title: "Animations", sub: "Turn UI motion on or off", control: toggle(s.animations, set("animations")), help: matchMedia("(prefers-reduced-motion: reduce)").matches ? "Windows asks for reduced motion, so animations stay off." : "" }),
+        settingsRow({ icon: "sparkle", title: "Animations", sub: "Turn UI motion on or off", control: toggle(s.animations, set("animations")), help: reducedMotion() ? "Windows asks for reduced motion, so animations stay off." : "" }),
         settingsRow({ icon: "clock", title: "Animation speed", sub: "Shared timing for transitions", control: slider(0.5, 2, 0.1, s.anim_speed, (v) => `${Number(v).toFixed(1)}×`, set("anim_speed"), liveVar("--anim", "")) }),
         settingsRow({ icon: "wave", title: "Animation style", sub: "How things move", control: segmented([["smooth", "Smooth"], ["snappy", "Snappy"], ["minimal", "Minimal"]], s.anim_style, set("anim_style")) }),
         settingsRow({ icon: "volume", title: "Button sound", sub: "A short sound when you press a button", control: dropdown([["none", "None"], ["click", "Click"], ["soft", "Soft"]], s.button_sound, (v) => { clickSound(v); save({ button_sound: v }); }) }),
@@ -986,13 +991,15 @@ function settingsSections() {
     ] },
   ];
 }
+function reducedMotion() { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
 function windowLookRows() {
   const s = state.settings;
   const set = (key) => (v) => save({ [key]: v });
   return [
     settingsRow({ icon: "radius", title: "Corner radius", sub: "Roundness of the window and cards", control: slider(0, 20, 1, s.radius, (v) => String(v), set("radius"), liveVar("--radius", "px")) }),
     settingsRow({ icon: "minus", title: "Border thickness", sub: "Outline of the window", control: slider(0, 4, 1, s.border, (v) => String(v), set("border"), liveVar("--border-w", "px")) }),
-    settingsRow({ icon: "sparkle", title: "Rainbow border", sub: "Animate the outline through the colours", control: toggle(s.rainbow_border, set("rainbow_border")) }),
+    settingsRow({ icon: "sparkle", title: "Rainbow border", sub: "Animate the outline through the colours", control: toggle(s.rainbow_border, set("rainbow_border")),
+      help: reducedMotion() ? "Windows asks for reduced motion (animation effects are off), so the rainbow stands still." : "" }),
     settingsRow({ icon: "contrast", title: "Window opacity", sub: "See the game through the app", control: slider(40, 100, 1, s.opacity, (v) => `${v}%`, set("opacity")) }),
     settingsRow({ icon: "circle", title: "Solid when focused", sub: "Opaque while you use it", control: toggle(s.solid_when_focused, set("solid_when_focused")) }),
   ];

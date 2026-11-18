@@ -17,8 +17,14 @@ from umabot.app.settings_toml import read_dry_run, set_dry_run
 
 ROOT = Path(__file__).resolve().parents[2]
 # Keys the page may change. Files, the window and the profile are set by Python only.
+# what the page may change through save_settings; the bot overrides, window placement, icon, profile and the
+# start-with-Windows flag each have their own call (save_bot_settings, the window code, choose_icon, ...)
 JS_SETTABLE = {"theme", "accent", "background", "dim", "blur", "glass", "density", "hide_names", "sound_on_stop",
-               "keep_over_side_panel"}
+               "keep_over_side_panel",
+               # the Real-style look (restyle 2026-11-17)
+               "custom_colors", "grid", "colorful_icons", "font", "radius", "border", "rainbow_border", "opacity",
+               "solid_when_focused", "watermark", "pause_unfocused", "animations", "anim_speed", "anim_style",
+               "button_sound", "fanfare", "show_version", "nav_arrows", "mac_buttons", "always_on_top", "toast"}
 _HEADING = re.compile(r"^##\s+(\S+)\s+[—-]\s+(\S+)\s*$")
 
 
@@ -73,7 +79,7 @@ def _find_window():
 class AppApi:
     def __init__(self, store: SettingsStore, profiles_dir: Path, bridge, settings_toml: Path = ROOT / "config" / "settings.toml",
                  changelog: Path = ROOT / "CHANGELOG.md", find_window: Callable = _find_window,
-                 screen_size: Callable = _screen_size, dialogs=None, version: str = "0.1.0",
+                 screen_size: Callable = _screen_size, dialogs=None, version: str = "0.2.0",
                  bot_config: Path | None = None, live_config: Path | None = None, dry_config: Path | None = None,
                  run_db: Path = ROOT / "runs" / "umabot.sqlite"):
         self._store = store

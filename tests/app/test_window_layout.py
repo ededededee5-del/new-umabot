@@ -58,3 +58,17 @@ def test_run_key_command_quotes_paths_with_spaces():
 
     cmd = run_key_command(r"C:\Program Files\New umabot\.venv\Scripts\pythonw.exe", Path(r"C:\Program Files\New umabot"))
     assert cmd == r'"C:\Program Files\New umabot\.venv\Scripts\pythonw.exe" -m umabot app'
+
+
+def test_clear_http_cache_removes_only_the_page_caches(tmp_path):
+    from umabot.app.window import clear_http_cache
+
+    prof = tmp_path / "EBWebView" / "Default"
+    for d in ("Cache/Cache_Data", "Code Cache/js", "Local Storage/leveldb"):
+        (prof / d).mkdir(parents=True)
+        (prof / d / "f").write_text("x")
+    removed = clear_http_cache(tmp_path)
+    assert sorted(p.name for p in removed) == ["Cache", "Code Cache"]
+    assert (prof / "Local Storage" / "leveldb" / "f").exists()
+    assert not (prof / "Cache").exists() and not (prof / "Code Cache").exists()
+    assert clear_http_cache(tmp_path / "missing") == []

@@ -330,8 +330,11 @@ dialog[open] { animation: pop var(--t) var(--ease); }
 .anim-snappy { --ease: cubic-bezier(0.5, 0, 0.1, 1); --t: calc(90ms / var(--anim)); }
 .anim-minimal .screen, .anim-minimal .menu, .anim-minimal dialog[open], .anim-minimal .pcard:hover { animation: none; transform: none; }
 .no-anim *, .no-anim *::before, .no-anim *::after { animation: none !important; transition: none !important; }
+.app.rainbow-still { border-image: linear-gradient(135deg, #f87171, #fb923c, #facc15, #4ade80, #60a5fa, #a78bfa) 1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* Windows asks for no motion: the rainbow outline stays, standing still */
+  .app.rainbow { border-image: linear-gradient(135deg, #f87171, #fb923c, #facc15, #4ade80, #60a5fa, #a78bfa) 1; }
 }
 @media (max-width: 860px) {
   .dash-row { grid-template-columns: 1fr; }
