@@ -440,3 +440,12 @@ def test_choice_row_marks_the_tutorial_are_you_sure() -> None:
     # live 2026-11-14: "Yep!" on top ends the tutorial, "On second thought..." (last) goes back to the menu
     img = cv2.imread(str(FIXTURES / "menu_events" / "dev-m4a-tutorial-are-you-sure.png"))
     assert len(LIB.find_all(img, "choice_row")) == 2
+
+
+def test_an_event_may_end_on_the_race_list_lessons_or_the_recreation_picker() -> None:
+    # live 2026-11-17 (Kitasan): advance_event ended on race_list 4 times, on lessons and on recreation_picker once
+    # each; none was an arrival, so each waited out its 15 s timeout and recovery backed out (~17 s each)
+    edges = ["advance_event", "choose_top", "choose_2", "choose_3", "choose_4", "choose_5"]
+    for e in edges:
+        dst = set(GRAPH.edge(e).dst)
+        assert {"race_list", "lessons", "recreation_picker"} <= {s.value for s in dst}, e

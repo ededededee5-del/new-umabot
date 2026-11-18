@@ -408,7 +408,7 @@ edges:
   - id: advance_event
     from: event_dialogue
     tap: {at: [555, 905]}
-    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker]
     timeout_s: 15
     change: true
     change_region: [264, 790, 580, 160]  # the text box: a new page can move the whole frame by < still_diff
@@ -418,7 +418,7 @@ edges:
   - id: event_skip_on
     from: event_dialogue
     tap: {at: [562, 1053]}
-    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker]
     timeout_s: 15
     change: true
     change_region: [500, 1030, 135, 48]
@@ -432,7 +432,7 @@ edges:
   - id: choose_top  # the policy's choice (M4); top = the first option
     from: event_choice
     tap: {template: choice_row, pick: top}
-    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
@@ -440,28 +440,28 @@ edges:
   - id: choose_2
     from: event_choice
     tap: {template: choice_row, index: 2}
-    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
   - id: choose_3
     from: event_choice
     tap: {template: choice_row, index: 3}
-    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
   - id: choose_4
     from: event_choice
     tap: {template: choice_row, index: 4}
-    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
   - id: choose_5
     from: event_choice
     tap: {template: choice_row, index: 5}
-    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
@@ -470,7 +470,7 @@ edges:
   - id: choose_last
     from: event_choice
     tap: {template: choice_row, pick: bottom}
-    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading]  # like advance_event (live 2026-11-14: a choice led straight to race day)
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker]  # like advance_event (live 2026-11-14: a choice led straight to race day)
     timeout_s: 15
     commit: true
     confirm: true
