@@ -68,3 +68,37 @@ def test_concurrent_updates_keep_both_changes(tmp_path):
     assert errors == []
     s = store.load()
     assert s.dim == 39 and s.hide_names is True
+
+
+# --- the Real-style customisation (app restyle plan Task 1) ------------------------------------------------------------
+
+import pytest  # noqa: E402
+
+NEW_THEMES = ("Turf", "Dirt", "Sakura", "Trophy Blue", "Gold Ship", "Grand Live", "Light", "Custom")
+
+
+def test_old_file_loads_with_new_defaults():
+    old = {"theme": "Navy", "accent": "#60a5fa", "dim": 30, "glass": False}
+    s = AppSettings.from_dict(old)
+    assert (s.theme, s.accent, s.dim, s.glass) == ("Navy", "#60a5fa", 30, False)
+    assert s.radius == 8 and s.anim_style == "smooth" and s.opacity == 100 and s.bot == {}
+
+
+def test_bad_values_fall_back_one_by_one():
+    s = AppSettings.from_dict({"radius": 99, "opacity": "x", "theme": "Nope", "accent": "#123456", "anim_speed": 9})
+    assert (s.radius, s.opacity, s.theme, s.accent, s.anim_speed) == (8, 100, "Midnight", "#123456", 1.0)
+
+
+def test_custom_colors_keep_only_valid_hex():
+    s = AppSettings.from_dict({"custom_colors": {"bg": "#000000", "text": "red", "zzz": "#ffffff"}})
+    assert s.custom_colors == {"bg": "#000000"}
+
+
+@pytest.mark.parametrize("theme", NEW_THEMES)
+def test_new_theme_names_are_accepted(theme):
+    assert AppSettings.from_dict({"theme": theme}).theme == theme
+
+
+def test_bot_overrides_keep_only_known_keys_with_plain_values():
+    s = AppSettings.from_dict({"bot": {"career.guest_legacy": True, "nav.still_s": 0.3, "x": [1], 5: True}})
+    assert s.bot == {"career.guest_legacy": True, "nav.still_s": 0.3}

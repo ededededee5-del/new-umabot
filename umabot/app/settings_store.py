@@ -8,11 +8,24 @@ import json
 import os
 import re
 import threading
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-THEMES = ("Midnight", "Graphite", "Navy", "Forest")
-BACKGROUNDS = ("none", "picture", "gif")
+THEMES = (
+    "Midnight", "Graphite", "Navy", "Forest",  # the first app's themes (old settings files keep them)
+    "Turf", "Dirt", "Sakura", "Trophy Blue", "Gold Ship", "Grand Live", "Light", "Custom",  # restyle 2026-11-17
+)
+BACKGROUNDS = ("none", "picture", "gif", "trainee", "track")
+ANIM_STYLES = ("smooth", "snappy", "minimal")
+BUTTON_SOUNDS = ("none", "click", "soft")
+FONTS = ("Segoe UI", "Bahnschrift", "Consolas", "Georgia", "Trebuchet MS", "Verdana")
+COLOR_KEYS = ("bg", "surface", "surface2", "border", "text", "muted", "accent", "glow", "danger", "warning", "success")
+# the bot config keys the app's Bot page may override (umabot/app/botcfg.py writes them into the app's own configs)
+BOT_OVERRIDE_KEYS = (
+    "career.packet_facilities", "career.skip_empty_lessons", "career.skill_visit_points",
+    "nav.reuse_obs_s", "nav.still_s", "career.guest_legacy", "packets.enabled", "packets.read_state",
+    "career.buy_skills", "career.use_alarm_clocks",
+)
 DENSITIES = ("comfortable", "compact")
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -33,6 +46,30 @@ class AppSettings:
     icon: str | None = None
     active_profile: str = "maruzensky-mile"
     window: dict | None = None
+    # --- the Real-style customisation (restyle 2026-11-17; docs/superpowers/specs/2026-11-17-app-restyle-design.md)
+    custom_colors: dict = field(default_factory=dict)  # COLOR_KEYS -> #rrggbb, for the Custom theme
+    grid: bool = False
+    colorful_icons: bool = False
+    font: str = "Segoe UI"
+    radius: int = 8  # px, 0-20
+    border: int = 1  # px, 0-4
+    rainbow_border: bool = False
+    opacity: int = 100  # percent, 40-100
+    solid_when_focused: bool = True
+    watermark: bool = False
+    pause_unfocused: bool = False
+    animations: bool = True
+    anim_speed: float = 1.0  # x, 0.5-2.0
+    anim_style: str = "smooth"
+    button_sound: str = "none"
+    fanfare: bool = True
+    show_version: bool = False
+    nav_arrows: bool = True
+    mac_buttons: bool = False
+    always_on_top: bool = False
+    start_with_windows: bool = False
+    toast: bool = True
+    bot: dict = field(default_factory=dict)  # BOT_OVERRIDE_KEYS -> value (bool, int or float)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -45,6 +82,28 @@ class AppSettings:
 
         def pick(key, ok):
             return v[key] if key in v and ok(v[key]) else getattr(base, key)
+
+        def within(key, lo, hi, kind=int):
+            """A new field (restyle): in range or its default (no clamping)."""
+            x = v.get(key)
+            ok = isinstance(x, (int, float)) and not isinstance(x, bool) and lo <= x <= hi
+            return kind(x) if ok else getattr(base, key)
+
+        def flag(key):
+            return pick(key, lambda x: isinstance(x, bool))
+
+        colors = v.get("custom_colors")
+        colors = (
+            {k: c for k, c in colors.items() if k in COLOR_KEYS and isinstance(c, str) and _HEX.match(c)}
+            if isinstance(colors, dict)
+            else {}
+        )
+        bot = v.get("bot")
+        bot = (
+            {k: x for k, x in bot.items() if k in BOT_OVERRIDE_KEYS and isinstance(x, (bool, int, float))}
+            if isinstance(bot, dict)
+            else {}
+        )
 
         def clamp(key, lo, hi):
             try:
@@ -70,6 +129,29 @@ class AppSettings:
             icon=pick("icon", lambda x: x is None or isinstance(x, str)),
             active_profile=pick("active_profile", lambda x: isinstance(x, str) and bool(x)),
             window=window,
+            custom_colors=colors,
+            grid=flag("grid"),
+            colorful_icons=flag("colorful_icons"),
+            font=pick("font", lambda x: x in FONTS),
+            radius=within("radius", 0, 20),
+            border=within("border", 0, 4),
+            rainbow_border=flag("rainbow_border"),
+            opacity=within("opacity", 40, 100),
+            solid_when_focused=flag("solid_when_focused"),
+            watermark=flag("watermark"),
+            pause_unfocused=flag("pause_unfocused"),
+            animations=flag("animations"),
+            anim_speed=within("anim_speed", 0.5, 2.0, float),
+            anim_style=pick("anim_style", lambda x: x in ANIM_STYLES),
+            button_sound=pick("button_sound", lambda x: x in BUTTON_SOUNDS),
+            fanfare=flag("fanfare"),
+            show_version=flag("show_version"),
+            nav_arrows=flag("nav_arrows"),
+            mac_buttons=flag("mac_buttons"),
+            always_on_top=flag("always_on_top"),
+            start_with_windows=flag("start_with_windows"),
+            toast=flag("toast"),
+            bot=bot,
         )
 
 
