@@ -422,3 +422,26 @@ def test_a_verified_learn_counts_toward_the_next_concerts_period(tmp_path: Path,
     s.lessons()
     m = s.memory()
     assert (m.period_concert, m.period_songs, m.period_techniques) == (24, 1, 0)  # turn 10: the concert at 24
+
+
+# --- speed: a Lessons visit that can't buy anything is skipped (owner 2026-11-17; Kitasan: 38 of 59 visits empty) -----
+
+
+def test_an_empty_visit_remembers_the_shop(tmp_path: Path, db: RunDb) -> None:
+    s = Setup(tmp_path, db)
+    s.screens.lessons = NOTHING
+    s.lessons()
+    m = s.memory()
+    assert m.lesson_shop == NOTHING.cards and m.lesson_shop_concert == 24  # turn 10: the concert at 24
+
+
+def test_shop_can_buy() -> None:
+    from umabot.policy.flows.lessons import shop_can_buy
+
+    cards = NOTHING.cards
+    dear = {t: max(c.cost[t] for c in cards) for t in PERF}
+    poor = dict.fromkeys(PERF, 0)
+    assert shop_can_buy(cards, 24, 24, poor) is False  # same shop, still too poor: skip the visit
+    assert shop_can_buy(cards, 24, 24, dear) is True  # the points now cover a remembered card
+    assert shop_can_buy(cards, 24, 36, poor) is True  # a concert since: the shop may have changed
+    assert shop_can_buy(None, None, 24, poor) is True  # nothing remembered: look

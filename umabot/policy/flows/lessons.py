@@ -20,7 +20,7 @@ purpose; if it opens anyway, the pick edge never reaches `lesson_confirm` and th
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from umabot.core.state import PERF, LessonCard, LessonsRead, TurnState
 from umabot.navigation.navigator import Observation
@@ -77,6 +77,8 @@ class LessonsFlow:
         card = lesson_pick(read.cards, ctx)
         inputs = {**_inputs(read, energy), "period_songs": ctx.period_songs, "songs_total": ctx.songs_total}
         if card is None:
+            # speed: remember the shop this visit left unbought, for the next turn's lessons_due (shop_can_buy)
+            fx.store.update(lesson_shop=read.cards, lesson_shop_concert=_next_concert(fx, turn))
             fx.decisions.write(fx.ctx.turn, obs.screen.value, layer="planner", chosen="lessons_done", inputs=inputs)
             return Do("back_lessons")
         left = {t: read.points[t] - card.cost[t] for t in PERF}
@@ -184,11 +186,28 @@ def affordable(points: Mapping[str, int]) -> bool:
     return any(all(points.get(t, 0) >= v for t, v in k.cost.items()) for k in gc_catalogue())
 
 
+def shop_can_buy(
+    shop: Sequence[LessonCard] | None, shop_concert: int | None, next_concert: int | None, points: Mapping[str, int]
+) -> bool:
+    """Whether a Lessons visit can buy anything, from the last visit that bought nothing: its three cards stay until a
+    Learn or a concert changes them, so with the same concert ahead and none of them affordable, the visit is skipped.
+    Nothing remembered, or another concert ahead: True (look)."""
+    if shop is None or shop_concert is None or shop_concert != next_concert:
+        return True
+    return any(all(points.get(t, 0) >= v for t, v in c.cost.items()) for c in shop)
+
+
 def lessons_due(state: TurnState, lessons_open: bool, fx: FlowContext) -> bool:
-    """The turn screen's lesson step: once a turn, while lessons are open and the totals can buy something."""
-    return (
+    """The turn screen's lesson step: once a turn, while lessons are open and the totals can buy something (with
+    `career.skip_empty_lessons`: something on the shop the last empty visit saw, or a new shop)."""
+    if not (
         lessons_open
         and "turn" not in fx.scratch.lessons_opened
         and state.performance is not None
         and affordable(state.performance)
-    )
+    ):
+        return False
+    if not fx.cfg.skip_empty_lessons:
+        return True
+    m = fx.store.memory
+    return shop_can_buy(m.lesson_shop, m.lesson_shop_concert, _next_concert(fx, state.turn), state.performance)

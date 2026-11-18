@@ -172,6 +172,8 @@ class CareerConfig(_Section):
     use_tp_items: bool = True  # a TP-short Home drinks a Toughness 30 (never carats)
     guest_legacy: bool = False  # Auto-Select with "Include guests" at every start: a followed trainer's legacy (monies)
     sim_skills: bool = True  # value skills by simulated length gain too (M5, uma-skill-tools); false = rating only
+    # speed (owner 2026-11-17: shorten a career; each switch can be turned off alone)
+    skip_empty_lessons: bool = False  # skip a Lessons visit the last empty visit's shop says can't buy anything
 
 
 class PacketsConfig(_Section):

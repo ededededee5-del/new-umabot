@@ -10,7 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from umabot.core.state import FinalResult, Goal, TurnState
+from umabot.core.state import FinalResult, Goal, LessonCard, TurnState
 from umabot.telemetry.rundb import RunDb
 
 
@@ -44,6 +44,10 @@ class CareerMemory(BaseModel):
     period_concert: int | None = None
     period_songs: int = 0
     period_techniques: int = 0
+    # speed: the shop of the last Lessons visit that bought nothing, and the concert it led up to (flows/lessons.py
+    # shop_can_buy): the next turn skips Lessons until the points can buy one of these cards or a concert has passed
+    lesson_shop: tuple[LessonCard, ...] | None = None
+    lesson_shop_concert: int | None = None
     # M4.3: skills. Learned this career (verified by the points' drop), the (turn, points) of the latest visit from the
     # turn screen (once per turn and points, old UmaBot `skills_checked`), and the points of the latest visit that
     # bought nothing (wait for 100 more before the next one, old `skills_nobuy_sp`)
