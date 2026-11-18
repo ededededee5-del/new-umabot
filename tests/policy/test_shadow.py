@@ -180,3 +180,52 @@ def test_a_dialog_beat_is_looked_at_with_its_dialog(tmp_path: Path, db: RunDb) -
     assert step.step == "cancel"  # a Rest dialog the policy didn't ask for is cancelled, never confirmed
     assert isinstance(REST_CONFIRM, DialogSpec) and GRAPH is not None
     assert turn_state(turn=8) == STATE_8
+
+
+# --- watch runs that keep being refused (live 2026-11-18: 84 frames, 118 MB, in four minutes) -------------------------
+
+
+def opening_loop(tmp_path: Path, db: RunDb, career: str) -> tuple[ShadowLoop, list[str]]:
+    """The opening screen (no flow: every look is refused), its picture changing every 5 s."""
+    clock = Clock()
+    dev = FakeDevice(clock, lambda t: np.full((1080, 1920, 3), 10 + 10 * (int(t // 5) % 2), np.uint8))
+    logs: list[str] = []
+    opening = Perception(
+        classify=lambda f: ScreenGuess(Screen.OPENING, 1.0),
+        identify=lambda f, g: None,
+        selected=lambda f: "",
+        turn=lambda f: None,
+        turn_state=None,
+    )
+    policy = make_policy(tmp_path, db, shadow=True)
+    loop = ShadowLoop(dev, opening, policy, career, NavConfig(), clock.now, clock.sleep, lambda: False, logs.append)
+    return loop, logs
+
+
+def test_a_repeated_refusal_keeps_one_frame(tmp_path: Path, db: RunDb) -> None:
+    loop, _ = opening_loop(tmp_path, db, db.open_career("shadow"))
+    loop.run(max_s=29)  # six pictures, six refusals for the same reason
+    assert len(list((tmp_path / "run" / "anomalies").glob("*.png"))) == 1
+
+
+def test_a_repeated_log_line_is_written_once_with_a_count(tmp_path: Path, db: RunDb) -> None:
+    loop, logs = opening_loop(tmp_path, db, db.open_career("shadow"))
+    loop.run(max_s=29)
+    shadow = [line for line in logs if line.startswith("shadow:")]
+    assert shadow == [
+        "shadow: refused on opening: no flow for opening",
+        "shadow: (the line above came 5 more times)",
+    ]
+
+
+def test_lines_that_differ_only_in_numbers_count_as_the_same(tmp_path: Path, db: RunDb) -> None:
+    logs: list[str] = []
+    loop = ShadowLoop(None, None, None, "c", NavConfig(), lambda: 0.0, lambda s: None, lambda: True, logs.append)  # type: ignore[arg-type]
+    for n in (3, 4, 5):
+        loop._say(f"shadow: refused on training_preview: unreadable {n} times")
+    loop._say("shadow: do train on training_preview")
+    assert logs == [
+        "shadow: refused on training_preview: unreadable 3 times",
+        "shadow: (the line above came 2 more times)",
+        "shadow: do train on training_preview",
+    ]

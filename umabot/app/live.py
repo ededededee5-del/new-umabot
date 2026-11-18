@@ -58,6 +58,27 @@ def _json(text: str | None) -> dict:
     return v if isinstance(v, dict) else {}
 
 
+# a watched career's decisions were never carried out: they read as what the bot would have done
+_WOULD = (
+    ("Trained ", "Would train "),
+    ("Rested", "Would rest"),
+    ("Recreation", "Would pick recreation"),
+    ("Learned ", "Would learn "),
+    ("Bought ", "Would buy "),
+    ("Event: picked ", "Event: would pick "),
+    ("Held the concert", "Would hold the concert"),
+    ("Career complete", "Would finish the career"),
+    ("Raced", "Would race"),
+)
+
+
+def _would(title: str) -> str:
+    for done, would in _WOULD:
+        if title.startswith(done):
+            return would + title[len(done):]
+    return title
+
+
 def _activity(screen: str, chosen: str) -> tuple[str, str] | None:
     """(icon, title) for a decision worth telling the owner about; None for bookkeeping steps (scan, done, back)."""
     kind, _, arg = chosen.partition(":")
@@ -217,6 +238,8 @@ def _snapshot(con: sqlite3.Connection, now: float) -> dict:
                 icon_title = _activity(screen, chosen)
             if icon_title is None:
                 continue
+            if mode == "watching":
+                icon_title = (icon_title[0], _would(icon_title[1]))
             detail = ""
             if chosen.startswith("train:"):
                 inputs = _json(inputs_json)

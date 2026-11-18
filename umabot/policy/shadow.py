@@ -11,12 +11,19 @@ Two ways in:
 
 Shadow never stops on a refusal. A policy that pauses (`PauseRequested`) or is unsure (`Unsure`) is a finding, logged
 as `refused`, not a failure of the run. The decision rows go through the policy's own `DecisionLog` (`shadow = 1`).
+
+A watch run keeps looking while the owner plays, so the same refusal comes back on every new picture (live 2026-11-18:
+84 frames, 118 MB, in four minutes, most of them "no flow for opening"). The loop keeps the first frame saved for each
+reason and deletes the repeats, and writes a line that repeats the one before it (numbers aside) only as a count.
 """
 
 from __future__ import annotations
 
+import contextlib
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
@@ -34,6 +41,7 @@ from umabot.policy.career import CareerPolicy
 from umabot.policy.readers import CareerReaders
 from umabot.supervisor.bot import BotContext, Step, _describe
 
+_NUMBERS = re.compile(r"\d+")
 NOT_LOOKED_AT = frozenset({Screen.TRANSITION, Screen.UNKNOWN})  # a recorded beat the real bot never acts on
 
 
@@ -54,26 +62,33 @@ def _viewport(img: np.ndarray) -> Viewport:
     return Viewport(client=full, game=full)
 
 
+def _same(line: str) -> str:
+    """A line or reason with its numbers blanked: "unreadable 3 times" and "unreadable 4 times" are the same finding."""
+    return _NUMBERS.sub("#", line)
+
+
 def _look(
     policy: CareerPolicy,
     career_id: str,
     obs: Observation,
     state: TurnState | None,
     turn: int | None,
-) -> tuple[str, int | None, str | None]:
-    """One `policy.next`: (step, decision seq, refused). The step is what it would do; nothing is executed."""
+) -> tuple[str, int | None, str | None, Path | None]:
+    """One `policy.next`: (step, decision seq, refused, the frame the refusal saved). The step is what it would do;
+    nothing is executed."""
     rows_before = len(policy.db.decisions(career_id))
     step: Step | None = None
     refused: str | None = None
+    frame: Path | None = None
     try:
         step = policy.next(obs, BotContext(career_id, turn, None, None, state=state))
     except PauseRequested as e:
-        refused = e.reason
+        refused, frame = e.reason, e.frame
     except Unsure as e:
         refused = str(e)
     rows = policy.db.decisions(career_id)
     seq = rows[-1].seq if len(rows) > rows_before else None
-    return ("" if step is None else _describe(step)), seq, refused
+    return ("" if step is None else _describe(step)), seq, refused, frame
 
 
 def shadow_session(
@@ -116,7 +131,7 @@ def _beat_step(
             turn = state.turn
         except Unsure as e:
             return ShadowStep(fid, beat.screen.value, None, turn, "", None, str(e))
-    step, seq, refused = _look(policy, career_id, obs, state, turn)
+    step, seq, refused, _ = _look(policy, career_id, obs, state, turn)
     return ShadowStep(fid, beat.screen.value, beat.dialog, turn, step, seq, refused)
 
 
@@ -142,19 +157,57 @@ class ShadowLoop:
         self.sleep = sleep
         self.stopped = stopped
         self.log = log
+        self._last_line: str | None = None  # the last line written, numbers blanked
+        self._repeats = 0  # lines like it held back since
+        self._framed: set[str] = set()  # refusal reasons (numbers blanked) that already have a saved frame
+
+    def _say(self, line: str) -> None:
+        """Log a line, or count it when it repeats the line before (numbers aside); the count is written before the
+        next different line, or when the run ends."""
+        key = _same(line)
+        if key == self._last_line:
+            self._repeats += 1
+            return
+        self._flush()
+        self._last_line = key
+        self.log(line)
+
+    def _flush(self) -> None:
+        if self._repeats:
+            n = self._repeats
+            self.log(f"shadow: (the line above came {n} more time{'s' if n != 1 else ''})")
+        self._repeats = 0
+
+    def _keep_first_frame(self, reason: str, frame: Path | None) -> None:
+        """A refusal's frame is kept the first time its reason comes up; a repeat's frame is deleted."""
+        if frame is None:
+            return
+        key = _same(reason)
+        if key not in self._framed:
+            self._framed.add(key)
+            return
+        with contextlib.suppress(OSError):
+            frame.unlink()
 
     def run(self, max_s: float | None = None) -> int:
         """Watch and decide until `stopped()` or `max_s` seconds; returns the number of decisions logged."""
+        before = len(self.policy.db.decisions(self.career_id))
+        try:
+            self._watch(max_s)
+        finally:
+            self._flush()
+        return len(self.policy.db.decisions(self.career_id)) - before
+
+    def _watch(self, max_s: float | None) -> None:
         t0 = self.clock()
         still = Stillness(self.cfg.still_diff, self.cfg.still_s)
         decided: np.ndarray | None = None  # the thumbnail the last decision was made on
-        before = len(self.policy.db.decisions(self.career_id))
         turn: int | None = None
         while not self.stopped() and (max_s is None or self.clock() - t0 < max_s):
             try:
                 f = self.device.frame()
             except GameUnavailable as e:
-                self.log(f"shadow: no frame ({e})")
+                self._say(f"shadow: no frame ({e})")
                 self.sleep(self.cfg.poll_s)
                 continue
             guess = self.perception.classify(f)
@@ -169,7 +222,6 @@ class ShadowLoop:
                 continue
             decided = th
             turn = self._decide(f, guess, turn)
-        return len(self.policy.db.decisions(self.career_id)) - before
 
     def _decide(self, f: Frame, guess: ScreenGuess, turn: int | None) -> int | None:
         dialog = self.perception.identify(f, guess)
@@ -179,9 +231,11 @@ class ShadowLoop:
                 state = self.perception.turn_state(f)
                 turn = state.turn
             except Unsure as e:
-                self.log(f"shadow: refused on {guess.screen.value}: {e}")
+                self._say(f"shadow: refused on {guess.screen.value}: {e}")
                 return turn
-        step, _, refused = _look(self.policy, self.career_id, Observation(f, guess, dialog), state, turn)
+        step, _, refused, frame = _look(self.policy, self.career_id, Observation(f, guess, dialog), state, turn)
         where = guess.screen.value if dialog is None else f"{guess.screen.value}/{dialog.id}"
-        self.log(f"shadow: refused on {where}: {refused}" if refused else f"shadow: {step} on {where}")
+        if refused:
+            self._keep_first_frame(refused, frame)
+        self._say(f"shadow: refused on {where}: {refused}" if refused else f"shadow: {step} on {where}")
         return turn

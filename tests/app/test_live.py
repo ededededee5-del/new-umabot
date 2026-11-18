@@ -204,3 +204,22 @@ def test_idle_problems_are_only_the_last_careers(tmp_path):
     snap = live_snapshot(path, now=clock.t)
     assert snap["mode"] == "idle"
     assert [p["reason"] for p in snap["problems"]] == ["the last career's pause"]
+
+
+def test_watching_activity_says_what_the_bot_would_do(tmp_path):
+    db, clock, path = db_at(tmp_path)
+    cid = db.open_career("shadow")
+    memory(db, cid, turn=30, last_state=state(30))
+    decide(db, cid, 30, "training_preview", "train:speed")
+    decide(db, cid, 31, "race_list", "race", {"goal": "race:Satsuki Sho:3"})
+    decide(db, cid, 32, "career_turn", "rest")
+    decide(db, cid, 33, "skill_list", "skills:Focus")
+    db.close()
+    snap = live_snapshot(path, now=clock.t)
+    assert snap["mode"] == "watching"
+    assert [a["title"] for a in snap["activity"]] == [
+        "Would buy Focus",
+        "Would rest",
+        "Would race Satsuki Sho",
+        "Would train Speed",
+    ]
