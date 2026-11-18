@@ -292,3 +292,9 @@ results before today (§0), so the live gain may differ.
 | Super Creek (Murmuring Stream, Long) | +387 ± 16 | +0% |
 | Rice Shower (Long) | +544 ± 18 | +0% |
 | Manhattan Cafe (Long) | +716 ± 21 | +0% |
+
+## §live-final Live confirmation (Task 14)
+
+| # | Trainee | Result | Before (post-M6 live) | Notes |
+|---|---|---|---|---|
+| 1 | Kitasan Black | **S+ 16,596** (stat score 10,980) | S, mean 14,923 | 18 songs (Girls' Legend U, I Wanna Win with You bought). Four first-time situations met and fixed: game hang (95a371b), confirm overflow with a gold's white (e4bae42), Song Acquired popup and a gold '4' (7199e82), tinted lesson cards (4fff1d8) |
