@@ -75,7 +75,7 @@ def test_history_newest_first_and_fields(tmp_path):
         "S+",
         7,
         "complete",
-        20.0,
+        10.0,  # opened, then the memory 10 min later (the row's end 10 min after that is not play time)
     )
     assert top["stats"] == STATS
     assert rows[0]["rank"] is None and rows[0]["result"] == "unfinished"  # unread stays None, never 0
@@ -150,3 +150,29 @@ def test_history_rows_carry_the_songs_learned(tmp_path):
     db.end_career(cid)
     db.close()
     assert history(path)[0]["songs"] == 17
+
+
+def test_history_leaves_out_dev_tool_rows_and_careers_that_never_read_a_trainee(tmp_path):
+    # owner 2026-11-18: blank "Trainee · unfinished" cards from `umabot tour`/`nav` and runs that died at the start
+    path = tmp_path / "umabot.sqlite"
+    db = RunDb(path, clock=Clock().now)
+    play(db, "Maru", 15000)
+    for note in ("tour", "nav"):
+        cid = db.open_career(note)
+        db.save_memory(cid, 1, CareerMemory(career_id=cid, trainee="Tool", scenario="gc").model_dump_json())
+        db.end_career(cid)
+    db.end_career(db.open_career("run"))  # no memory: no trainee was ever read
+    db.close()
+    assert [r["trainee"] for r in history(path)] == ["Maru"]
+
+
+def test_minutes_stop_at_the_last_thing_the_bot_wrote(tmp_path):
+    # a career row left open is ended by a later run, days afterwards (live DB: 2,000-5,000 "minutes")
+    path = tmp_path / "umabot.sqlite"
+    clock = Clock()
+    db = RunDb(path, clock=clock.now)
+    cid = play(db, "Maru", None, end=False)  # opened at t, memory at t + 10 min
+    clock.t += 3 * 24 * 3600
+    db.end_career(cid)
+    db.close()
+    assert history(path)[0]["minutes"] == 10.0

@@ -247,15 +247,24 @@ dialog[open] { animation: pop var(--t) var(--ease); }
 
 /* picture cards */
 .pic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 14px; }
-.pcard { min-width: 0; transition: transform var(--t) var(--ease); }
-.pcard:hover { transform: translateY(-2px); }
-.pthumb { position: relative; aspect-ratio: 4 / 3; border-radius: calc(var(--radius) + 2px); overflow: hidden; background: var(--surface2); border: 1px solid var(--border); }
+/* one solid panel per card: the names sit on the card, not on the app's background picture (owner 2026-11-18) */
+.pcard { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px); overflow: hidden; transition: transform var(--t) var(--ease), border-color var(--t) var(--ease); }
+.pcard:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.app.glass .pcard { background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(12px); }
+.pthumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--surface2); border-bottom: 1px solid var(--border); }
 .pthumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; }
 .initials { width: 100%; height: 100%; display: grid; place-items: center; font-size: 30px; font-weight: 700; color: rgba(255, 255, 255, 0.85); }
 .pthumb .tl, .pthumb .tr, .pthumb .bl { position: absolute; display: flex; gap: 4px; flex-wrap: wrap; }
 .pthumb .tl { top: 7px; left: 7px; } .pthumb .tr { top: 7px; right: 7px; } .pthumb .bl { bottom: 7px; left: 7px; }
-.pcat { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 11.5px; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ptitle { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcat { display: block; color: var(--muted); font-size: 11.5px; padding: 8px 10px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ptitle { font-weight: 700; padding: 1px 10px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* chips over a picture: a dark backing so they read on any art (the 18 % tints vanished, owner 2026-11-18) */
+.pthumb .chip { background: rgba(12, 12, 16, 0.84); color: #f4f4f5; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px); }
+.pthumb .chip[data-tone="yellow"] { color: #fde047; border-color: rgba(253, 224, 71, 0.45); }
+.pthumb .chip[data-tone="green"] { color: #86efac; border-color: rgba(134, 239, 172, 0.45); }
+.pthumb .chip[data-tone="blue"] { color: #93c5fd; border-color: rgba(147, 197, 253, 0.45); }
+.pthumb .chip[data-tone="red"] { color: #fca5a5; border-color: rgba(252, 165, 165, 0.45); }
+.pthumb .chip[data-tone="purple"] { color: #d8b4fe; border-color: rgba(216, 180, 254, 0.45); }
 
 /* ---------- dashboard ---------- */
 .dash { padding: var(--pad); display: flex; flex-direction: column; gap: 12px; max-width: 1100px; }
@@ -340,3 +349,13 @@ dialog[open] { animation: pop var(--t) var(--ease); }
   .dash-row { grid-template-columns: 1fr; }
   .sidebar { width: 170px; }
 }
+
+/* resize edges: the frameless window has none of its own (pywebview sets FormBorderStyle None) */
+#resizers i { position: fixed; z-index: 9999; display: block; }
+#resizers [data-edge="n"], #resizers [data-edge="s"] { left: 14px; right: 14px; height: 8px; cursor: ns-resize; }
+#resizers [data-edge="e"], #resizers [data-edge="w"] { top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }
+#resizers [data-edge="n"] { top: 0; } #resizers [data-edge="s"] { bottom: 0; }
+#resizers [data-edge="e"] { right: 0; } #resizers [data-edge="w"] { left: 0; }
+#resizers [data-edge="ne"], #resizers [data-edge="nw"], #resizers [data-edge="se"], #resizers [data-edge="sw"] { width: 14px; height: 14px; }
+#resizers [data-edge="ne"] { top: 0; right: 0; cursor: nesw-resize; } #resizers [data-edge="sw"] { bottom: 0; left: 0; cursor: nesw-resize; }
+#resizers [data-edge="nw"] { top: 0; left: 0; cursor: nwse-resize; } #resizers [data-edge="se"] { bottom: 0; right: 0; cursor: nwse-resize; }

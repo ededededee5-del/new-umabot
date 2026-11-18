@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2026-11-18
+- Drag any edge or corner to resize the window; it can now shrink to fit over the game's side panel
+- Roster and Careers cards are solid panels: ratings and career counts sit on a dark backing and read on any picture
+- Careers lists only real careers (no blank "Trainee" cards from tool runs), and their minutes stop at the bot's last move
+- Watching: Activity says what the bot would do ("Would train Wit"), one frame is kept per kind of problem, and repeated log lines show as a count
+
 ## 0.2.0 — 2026-11-18
 - A new look in the style of Real: the Umabot ▾ section menu, back and forward arrows, and a status dot (Playing, Watching, Paused, Stopped)
 - The Overview is a live Dashboard: the trainee's picture, turn and goal, stats against their caps, energy, mood, skill points, songs, the last decision and why, and an estimate of the rating so far

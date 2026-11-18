@@ -15,7 +15,8 @@ WEB_INDEX = Path(__file__).resolve().parent / "web" / "index.html"
 SIDE_PANEL_REF_X = 1000  # the game's side panel starts here in the 1920-wide reference frame; the bot clicks left of 960
 
 
-MIN_W, MIN_H = 880, 600
+# small enough to sit over a windowed game's side panel (619 px at a 1291 px client); the sidebar collapses below this
+MIN_W, MIN_H = 560, 440
 
 
 def side_panel_rect(game_client: Rect, scale: float = 1.0) -> Rect:
@@ -24,6 +25,26 @@ def side_panel_rect(game_client: Rect, scale: float = 1.0) -> Rect:
     s = scale if scale > 0 else 1.0
     return Rect(round((game_client.left + offset) / s), round(game_client.top / s),
                 round((game_client.width - offset) / s), round(game_client.height / s))
+
+
+EDGES = frozenset({"n", "s", "e", "w", "ne", "nw", "se", "sw"})
+
+
+def resize_rect(edge: str, start: Rect, dx: int, dy: int, min_w: int, min_h: int) -> Rect:
+    """The window after dragging `edge` ("n", "se", ...) by (dx, dy) from `start`. A drag past the minimum size stops
+    there, with the opposite side where it was."""
+    if edge not in EDGES:
+        return start
+    left, top, right, bottom = start.left, start.top, start.left + start.width, start.top + start.height
+    if "w" in edge:
+        left = min(left + dx, right - min_w)
+    if "e" in edge:
+        right = max(right + dx, left + min_w)
+    if "n" in edge:
+        top = min(top + dy, bottom - min_h)
+    if "s" in edge:
+        bottom = max(bottom + dy, top + min_h)
+    return Rect(left, top, right - left, bottom - top)
 
 
 def sane_geometry(geo: dict | None, screen: Rect, min_w: int = MIN_W, min_h: int = MIN_H) -> dict | None:
@@ -123,6 +144,39 @@ class DesktopApi(AppApi):
         else:
             self._win.maximize()
             self._maximized = True
+
+    def window_resize_begin(self) -> bool:
+        """A drag on one of the page's resize edges starts: remember where the window is (physical pixels)."""
+        hwnd = _hwnd(self._win) if self._win else None
+        if not hwnd or getattr(self, "_maximized", False):
+            self._resize_start = None
+            return False
+        import ctypes
+        from ctypes import wintypes
+
+        r = wintypes.RECT()
+        ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(r))
+        self._resize_start = (Rect(r.left, r.top, r.right - r.left, r.bottom - r.top), _dpi_scale(self._win))
+        return True
+
+    def window_resize_to(self, edge: str, dx: float, dy: float) -> None:
+        """The drag moved (dx, dy) page pixels from where it started. The frameless window has no edges of its own
+        (pywebview sets FormBorderStyle None), so the page draws them and this sizes the window."""
+        start = getattr(self, "_resize_start", None)
+        hwnd = _hwnd(self._win) if self._win else None
+        if not start or not hwnd:
+            return
+        rect, scale = start
+        r = resize_rect(str(edge), rect, round(float(dx) * scale), round(float(dy) * scale),
+                        round(MIN_W * scale), round(MIN_H * scale))
+        import ctypes
+        from ctypes import wintypes
+
+        set_pos = ctypes.windll.user32.SetWindowPos
+        set_pos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                            ctypes.c_uint]
+        SWP_NOZORDER, SWP_NOACTIVATE, SWP_ASYNCWINDOWPOS = 0x4, 0x10, 0x4000  # async: see set_on_top
+        set_pos(hwnd, None, r.left, r.top, r.width, r.height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS)
 
     def window_close(self) -> None:
         self._win and self._win.destroy()

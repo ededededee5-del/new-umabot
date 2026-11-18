@@ -7,4 +7,4 @@ import os
 # OpenBLAS reads this when numpy loads, so it is set here, before anything imports numpy; an explicit setting wins.
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"

@@ -17,14 +17,22 @@ S_RATING = BANDS["S"]
 ROLL = 10  # careers in the rolling mean
 STATS = ("speed", "stamina", "power", "guts", "wit")
 
+NOT_CAREERS = ("shadow", "tour", "nav")  # watch runs and the dev navigation tools (`umabot tour`, `umabot nav`)
 _SQL = (
     "SELECT c.career_id, c.started, c.ended, c.note, "
-    "(SELECT m.data_json FROM memory m WHERE m.career_id = c.career_id ORDER BY m.rowid DESC LIMIT 1) "
-    "FROM careers c WHERE c.ended IS NOT NULL AND c.note != 'shadow' ORDER BY c.ended DESC, c.rowid DESC"
+    "(SELECT m.data_json FROM memory m WHERE m.career_id = c.career_id ORDER BY m.rowid DESC LIMIT 1), "
+    # the last thing the bot wrote for the career: a row left open is ended by a later run, maybe days afterwards
+    "MAX(COALESCE((SELECT MAX(t) FROM turns WHERE career_id = c.career_id), 0), "
+    "COALESCE((SELECT MAX(t) FROM memory WHERE career_id = c.career_id), 0), "
+    "COALESCE((SELECT MAX(t) FROM decisions WHERE career_id = c.career_id), 0)) "
+    f"FROM careers c WHERE c.ended IS NOT NULL AND c.note NOT IN ({', '.join(repr(n) for n in NOT_CAREERS)}) "
+    "ORDER BY c.ended DESC, c.rowid DESC"
 )
 
 
-def _row(career_id: str, started: float, ended: float, note: str, memory_json: str | None) -> dict:
+def _row(
+    career_id: str, started: float, ended: float, note: str, memory_json: str | None, last_t: float | None = None
+) -> dict:
     try:
         mem = json.loads(memory_json) if memory_json else {}
     except ValueError:
@@ -47,7 +55,7 @@ def _row(career_id: str, started: float, ended: float, note: str, memory_json: s
         "skills": len(mem.get("skills_bought") or []),
         "songs": mem.get("songs_learned"),
         "fans": last.get("fans") if last.get("fans") is not None else mem.get("fans"),
-        "minutes": round(max(0.0, ended - started) / 60.0, 1),
+        "minutes": round(max(0.0, min(ended, last_t or ended) - started) / 60.0, 1),
         "turns": mem.get("turn"),
         # a career that reached the Career Rank screen is complete; one that ended without it is unfinished
         "result": "complete" if final else "unfinished",
@@ -66,7 +74,8 @@ def history(db_path: Path | str) -> list[dict]:
     except sqlite3.Error:
         return []
     try:
-        return [_row(*r) for r in con.execute(_SQL)]
+        # a career that never read its trainee (a run that died at the start) has nothing to show
+        return [row for row in (_row(*r) for r in con.execute(_SQL)) if row["trainee"]]
     except sqlite3.Error:
         return []
     finally:

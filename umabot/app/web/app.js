@@ -1177,6 +1177,7 @@ function wire() {
   $("#btnMin").addEventListener("click", () => api.window_minimize && api.window_minimize());
   $("#btnMax").addEventListener("click", () => api.window_toggle_maximize && api.window_toggle_maximize());
   $("#btnClose").addEventListener("click", () => api.window_close && api.window_close());
+  wireResize();
   $("#sideSearch").addEventListener("input", (e) => { search = e.target.value.trim(); renderSide(); renderPage(); });
   $("#histTrainee").addEventListener("change", loadHistory);
   $("#noticeBtn").addEventListener("click", async () => (state.safety.live_session ? (await api.go_dry(), refresh()) : goLive()));
@@ -1185,6 +1186,33 @@ function wire() {
   $("#confirmLive").addEventListener("cancel", () => { pending && pending(false); pending = null; });
   window.addEventListener("focus", () => { if (state) applyWindow(); const v = $("#bgVideo"); if (v.classList.contains("on") && v.paused) v.play().catch(() => {}); });
   window.addEventListener("blur", () => { if (!state) return; applyWindow(); if (state.settings.pause_unfocused) $("#bgVideo").pause(); });
+}
+
+/* Dragging a page edge sizes the window (Python does the Win32 call). One call in flight at a time; the newest
+   position wins, so a fast drag never queues up stale sizes. */
+function wireResize() {
+  for (const h of document.querySelectorAll("#resizers [data-edge]")) {
+    h.addEventListener("pointerdown", async (e) => {
+      if (e.button !== 0 || !api.window_resize_begin) return;
+      e.preventDefault();
+      h.setPointerCapture(e.pointerId);
+      const edge = h.dataset.edge, x0 = e.screenX, y0 = e.screenY;
+      let want = null, busy = false, live = true, ready = false;  // no size is sent before Python has the start
+      const send = async () => {
+        if (!ready || busy || !want) return;
+        busy = true;
+        const [dx, dy] = want;
+        want = null;
+        try { await api.window_resize_to(edge, dx, dy); } finally { busy = false; if (want) send(); }
+      };
+      const move = (ev) => { if (live) { want = [ev.screenX - x0, ev.screenY - y0]; send(); } };
+      const end = () => { live = false; h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", end); h.removeEventListener("pointercancel", end); };
+      h.addEventListener("pointermove", move);
+      h.addEventListener("pointerup", end);
+      h.addEventListener("pointercancel", end);
+      if (await api.window_resize_begin()) { ready = true; send(); } else end();
+    });
+  }
 }
 
 function keys() { return (state && state.keys) || { pause: "F8", stop: "F9" }; }

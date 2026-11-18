@@ -82,7 +82,7 @@ def _find_window():
 class AppApi:
     def __init__(self, store: SettingsStore, profiles_dir: Path, bridge, settings_toml: Path = ROOT / "config" / "settings.toml",
                  changelog: Path = ROOT / "CHANGELOG.md", find_window: Callable = _find_window,
-                 screen_size: Callable = _screen_size, dialogs=None, version: str = "0.2.0",
+                 screen_size: Callable = _screen_size, dialogs=None, version: str = "0.2.1",
                  bot_config: Path | None = None, live_config: Path | None = None, dry_config: Path | None = None,
                  run_db: Path = ROOT / "runs" / "umabot.sqlite"):
         self._store = store
