@@ -143,3 +143,15 @@ def test_an_empty_rotation_refuses_to_start(tmp_path: Path) -> None:
     cfg.write_text("safety:\n  dry_run: true\n", encoding="utf-8")
     b = LoopBridge(lambda: [], cfg, tmp_path / "app_live.yaml", spawn=s)
     assert not b.start() and s.procs == []
+
+
+def test_start_uses_the_dry_config(tmp_path: Path) -> None:
+    spawn = Spawner(["x"])
+    cfg = tmp_path / "umabot.yaml"
+    cfg.write_text("safety:\n  dry_run: true\n", encoding="utf-8")
+    b = LoopBridge(lambda: "[Gilded Shrine to Glory] Kitasan Black", cfg, tmp_path / "app_live.yaml",
+                   spawn=spawn, dry=tmp_path / "app_dry.yaml")
+    assert b.start()
+    drain(b)
+    argv = spawn.procs[0].argv
+    assert argv[argv.index("--config") + 1].endswith("app_dry.yaml")

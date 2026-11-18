@@ -17,3 +17,4 @@ datasets/
 plugins/umabot_input/target/
 tools/sim/uma-skill-tools/node_modules/
 config/app_live.yaml
+config/app_dry.yaml

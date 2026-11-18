@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Callable
 
 from umabot.app import assets, history as _history, live as _live, roster as _roster
+from umabot.app import botcfg as _botcfg
 from umabot.app.pictures import PictureCache
 from umabot.app.profiles import get_profile
 from umabot.app.settings_store import SettingsStore
@@ -67,7 +68,7 @@ class AppApi:
     def __init__(self, store: SettingsStore, profiles_dir: Path, bridge, settings_toml: Path = ROOT / "config" / "settings.toml",
                  changelog: Path = ROOT / "CHANGELOG.md", find_window: Callable = _find_window,
                  screen_size: Callable = _screen_size, dialogs=None, version: str = "0.1.0",
-                 bot_config: Path | None = None, live_config: Path | None = None,
+                 bot_config: Path | None = None, live_config: Path | None = None, dry_config: Path | None = None,
                  run_db: Path = ROOT / "runs" / "umabot.sqlite"):
         self._store = store
         self._profiles_dir = Path(profiles_dir)
@@ -82,6 +83,7 @@ class AppApi:
         # (umabot/app/loop_bridge.py live_config); None = the first build's settings.toml flag
         self._bot_config = Path(bot_config) if bot_config is not None else None
         self._live_config = Path(live_config) if live_config is not None else None
+        self._dry_config = Path(dry_config) if dry_config is not None else None  # Start's config (Settings > Bot)
         self._run_db = Path(run_db)
         self._live: dict | None = None  # the last Dashboard snapshot (given back, stale, when the DB can't be read)
         self._now: Callable[[], float] = time.time
@@ -170,15 +172,42 @@ class AppApi:
         if not allow_live:
             self._bridge.go_dry()
         if self._live_config is not None and self._bot_config is not None:
-            from umabot.app.loop_bridge import live_config
-
             if allow_live:
-                live_config(self._bot_config, self._live_config)
+                _botcfg.write_bot_config(self._bot_config, self._live_config, self._store.load().bot, live=True)
             else:
                 self._live_config.unlink(missing_ok=True)
             return self._safety()
         set_dry_run(self._settings_toml, not allow_live)
         return self._safety()
+
+    # --- Settings > Bot: the app's own dry and live configs ------------------
+    def write_bot_configs(self) -> None:
+        """Rewrite app_dry.yaml (always) and app_live.yaml (only while live play is allowed) from the overrides."""
+        if self._bot_config is None:
+            return
+        overrides = self._store.load().bot
+        if self._dry_config is not None:
+            _botcfg.write_bot_config(self._bot_config, self._dry_config, overrides, live=False)
+        if self._live_config is not None and self._live_config.exists():
+            _botcfg.write_bot_config(self._bot_config, self._live_config, overrides, live=True)
+
+    def bot_settings(self) -> dict:
+        if self._bot_config is None:
+            return {}
+        base = _botcfg.current_values(self._bot_config)
+        mine = self._store.load().bot
+        return {
+            key: {"label": label, "type": kind.__name__, "on": on, "value": mine.get(key, base[key]), "default": base[key]}
+            for key, (label, kind, on) in _botcfg.BOT_KEYS.items()
+        }
+
+    def save_bot_settings(self, changes: dict) -> dict:
+        if not isinstance(changes, dict):
+            return {"ok": False, "applies": "now"}
+        merged = {**self._store.load().bot, **_botcfg.clean(changes)}
+        self._store.update({"bot": merged})
+        self.write_bot_configs()
+        return {"ok": True, "applies": "next career" if self._bridge.running else "now", "settings": self.bot_settings()}
 
     # --- history (read-only on the run DB) ---------------------------------
     def history(self) -> list[dict]:

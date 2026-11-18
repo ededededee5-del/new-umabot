@@ -167,6 +167,7 @@ def run_app() -> None:
     # permission in Safety, which writes config/app_live.yaml (config/umabot.yaml is never edited)
     profiles = ROOT / "config" / "profiles"
     bot_cfg, live_cfg = ROOT / "config" / "umabot.yaml", ROOT / "config" / "app_live.yaml"
+    dry_cfg = ROOT / "config" / "app_dry.yaml"  # Start's config: umabot.yaml + Settings > Bot, dry_run always true
 
     def trainee() -> list[str]:
         p = get_profile(profiles, store.load().active_profile)
@@ -174,8 +175,9 @@ def run_app() -> None:
             raise RuntimeError("no active profile: pick one in the app")
         return p.cards()  # the profile's rotation, else its own trainee
 
-    bridge = LoopBridge(trainee, bot_cfg, live_cfg)
-    api = DesktopApi(store, profiles, bridge, bot_config=bot_cfg, live_config=live_cfg)
+    bridge = LoopBridge(trainee, bot_cfg, live_cfg, dry=dry_cfg)
+    api = DesktopApi(store, profiles, bridge, bot_config=bot_cfg, live_config=live_cfg, dry_config=dry_cfg)
+    api.write_bot_configs()
     s = store.load()
     geo = sane_geometry(s.window, _virtual_screen()) or {"x": None, "y": None, "w": 1200, "h": 760}
     assets.default_icon_path()

@@ -21,12 +21,11 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Mapping, Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Protocol
 
-import yaml
 
 _ON_SCREEN = re.compile(r"\(on (?P<screen>[a-z_]+)\)\s*$")
 
@@ -79,18 +78,11 @@ class _Popen:
             self.p.kill()
 
 
-def live_config(src: Path, out: Path) -> Path:
+def live_config(src: Path, out: Path, overrides: Mapping[str, object] | None = None) -> Path:
     """The owner's config with live clicks allowed and the plugin input, written to `out` (src is not touched)."""
-    data: dict[str, Any] = yaml.safe_load(Path(src).read_text(encoding="utf-8")) or {}
-    data.setdefault("safety", {})["dry_run"] = False
-    data.setdefault("input", {})["backend"] = "plugin"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        "# Written by the Umabot app when live play is allowed (Safety); deleted when it is turned off.\n"
-        + yaml.safe_dump(data, sort_keys=False, allow_unicode=True),
-        encoding="utf-8",
-    )
-    return out
+    from umabot.app.botcfg import write_bot_config
+
+    return write_bot_config(src, out, overrides or {}, live=True)
 
 
 class LoopBridge:
@@ -100,10 +92,12 @@ class LoopBridge:
         config: Path,
         live: Path,
         spawn: Callable[[list[str]], Proc] = _Popen,
+        dry: Path | None = None,
     ) -> None:
         self.trainee = trainee  # one card, or a rotation the career loop plays in turn
         self.config = Path(config)
         self.live = Path(live)
+        self.dry = Path(dry) if dry is not None else None  # the app's dry config (Settings > Bot); None = `config`
         self.spawn = spawn
         self._events: queue.Queue[Event] = queue.Queue()
         self._proc: Proc | None = None
@@ -129,7 +123,7 @@ class LoopBridge:
             picks = [a for c in cards for a in ("--trainee", c)]
             return [*base, "loop", *picks, "--resume", "--config", str(self.live)]
         # the shadow run watches with the first card (it decides on whatever career is on screen)
-        return [*base, "run", "--trainee", cards[0], "--config", str(self.config)]
+        return [*base, "run", "--trainee", cards[0], "--config", str(self.dry or self.config)]
 
     def _launch(self, live: bool) -> None:
         proc = self.spawn(self._argv(live))

@@ -1,0 +1,67 @@
+from pathlib import Path
+
+import yaml
+
+from umabot.app.botcfg import BOT_KEYS, current_values, write_bot_config
+
+SRC = "safety:\n  dry_run: true\ninput:\n  frame_wait_s: 3.0\ncareer:\n  buy_skills: true\n"
+
+
+def src(tmp_path: Path) -> Path:
+    p = tmp_path / "umabot.yaml"
+    p.write_text(SRC, encoding="utf-8")
+    return p
+
+
+def read(p: Path) -> dict:
+    return yaml.safe_load(p.read_text(encoding="utf-8"))
+
+
+def test_dry_config_always_has_dry_run_true_even_if_overridden(tmp_path):
+    out = write_bot_config(src(tmp_path), tmp_path / "app_dry.yaml", {"safety.dry_run": False}, live=False)
+    data = read(out)
+    assert data["safety"]["dry_run"] is True
+    assert data["input"].get("backend") != "plugin"
+
+
+def test_unknown_keys_are_ignored(tmp_path):
+    out = write_bot_config(
+        src(tmp_path), tmp_path / "app_dry.yaml",
+        {"career.packet_facilities": True, "career.carats": 999, "x": 1, "nav.still_s": "fast"}, live=False,
+    )
+    data = read(out)
+    assert data["career"]["packet_facilities"] is True and "carats" not in data["career"]
+    assert "x" not in data and "still_s" not in data.get("nav", {})
+
+
+def test_an_override_the_config_rejects_is_dropped(tmp_path):
+    # nav.still_s must stay above nav.poll_s; 0.01 would make the bot refuse its own config
+    out = write_bot_config(src(tmp_path), tmp_path / "app_dry.yaml", {"nav.still_s": 0.01, "career.guest_legacy": True}, live=False)
+    data = read(out)
+    assert "still_s" not in data.get("nav", {}) and data["career"]["guest_legacy"] is True
+
+
+def test_live_config_sets_plugin_backend_and_dry_run_false(tmp_path):
+    out = write_bot_config(src(tmp_path), tmp_path / "app_live.yaml", {"nav.reuse_obs_s": 1.5}, live=True)
+    data = read(out)
+    assert data["safety"]["dry_run"] is False and data["input"]["backend"] == "plugin"
+    assert data["nav"]["reuse_obs_s"] == 1.5
+
+
+def test_source_config_is_never_written(tmp_path):
+    s = src(tmp_path)
+    before = s.read_bytes()
+    write_bot_config(s, tmp_path / "app_live.yaml", {"career.buy_skills": False}, live=True)
+    assert s.read_bytes() == before
+    try:
+        write_bot_config(s, s, {}, live=True)
+    except ValueError:
+        pass
+    assert s.read_bytes() == before
+
+
+def test_current_values_fall_back_to_the_bots_defaults(tmp_path):
+    values = current_values(src(tmp_path))
+    assert set(values) == set(BOT_KEYS)
+    assert values["career.buy_skills"] is True and values["career.skill_visit_points"] == 600
+    assert values["nav.still_s"] == 0.4 and values["career.packet_facilities"] is False

@@ -217,3 +217,21 @@ def test_the_live_permission_writes_and_deletes_the_app_live_config(tmp_path):  
     assert "dry_run: true" in bot.read_text(encoding="utf-8")  # the owner's config untouched
     a.set_dry_run_permission(False)
     assert not live.exists() and a._safety()["dry_run_setting"] is True
+
+
+def test_saving_while_running_says_next_career(tmp_path):
+    cfg = tmp_path / "umabot.yaml"
+    cfg.write_text("safety:\n  dry_run: true\n", encoding="utf-8")
+    dry, live = tmp_path / "app_dry.yaml", tmp_path / "app_live.yaml"
+    a = AppApi(SettingsStore(tmp_path / "app.json"), PROFILES, FakeBridge(), settings_toml=tmp_path / "s.toml",
+               changelog=tmp_path / "c.md", bot_config=cfg, live_config=live, dry_config=dry)
+    assert a.save_bot_settings({"career.guest_legacy": True})["applies"] == "now"
+    assert "guest_legacy: true" in dry.read_text(encoding="utf-8") and not live.exists()
+    a._bridge.running = True
+    live.write_text("x", encoding="utf-8")
+    got = a.save_bot_settings({"career.packet_facilities": True})
+    assert got["ok"] and got["applies"] == "next career"
+    assert "packet_facilities: true" in live.read_text(encoding="utf-8")
+    assert a.bot_settings()["career.guest_legacy"]["value"] is True
+    assert a.bot_settings()["nav.still_s"]["value"] == 0.4
+    assert cfg.read_text(encoding="utf-8") == "safety:\n  dry_run: true\n"
