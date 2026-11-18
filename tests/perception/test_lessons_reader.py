@@ -312,3 +312,12 @@ def test_points_left_read_below_the_number_bar_still_counts() -> None:
     _title, left = CONFIRMS["golden-b-ca5197fb0567.png"]
     read = read_lesson_confirm(fx(CONFIRM / "golden-b-ca5197fb0567.png"), _LowNumberScores(), LIB)
     assert read.points_left == left
+
+
+@pytest.mark.slow
+def test_dimmed_cards_after_the_last_concert_are_read() -> None:
+    # live 2026-11-17 Kitasan, after the Grand Concert: the cards are tinted ("This bonus won't take effect, as the
+    # concert is over") and card 2's Da cost '14' scored 0.88. The costs are checked against master.mdb's lesson with
+    # that title (match_known) and again on the Learn confirm, so a card cost may score down to CARD_COST_SCORE.
+    read = read_lessons(fx(LESSONS / "live-20261117-201851-dimmed.png"), Ocr(), LIB)
+    assert read.cards[1].cost == pts(14, 0, 0, 16, 14)

@@ -60,6 +60,10 @@ MIN_SCORE = 0.85  # OCR score for a title or an effect line
 # mismatch, so a misread can't buy anything; the number bar can be lower (live 2026-11-14: 'Vi' read '11' at 0.84,
 # the confirm was cancelled and the run paused).
 CONFIRM_NUMBER_SCORE = 0.6
+# A card's cost numbers must equal the costs of master.mdb's lesson with that title (match_known), and the Learn confirm
+# checks them again, so a misread can't buy anything either; after the last concert the cards are tinted and read lower
+# (live 2026-11-17: Da '14' at 0.88, the run paused).
+CARD_COST_SCORE = 0.8
 MIN_NAME_RATIO = 0.85  # difflib ratio of the title read to a known name (letters and digits only)
 NAME_MARGIN = 0.03  # the best known name must beat any other by this
 INK = 130  # grey level below which an effect box pixel is text (the brown letters are ~60, the box ~250)
@@ -168,7 +172,7 @@ def read_lessons(frame: Frame, ocr: Ocr, lib: TemplateLibrary, catalogue: Sequen
     for n, (ya, lines) in enumerate(zip(anchors, effects, strict=True), start=1):
         where = f"card {n}"
         title, title_score = next(reads)
-        cost = {t: number_from(*next(reads), 0, MAX_COST, f"{where} cost {t}").value for t in PERF}
+        cost = {t: number_from(*next(reads), 0, MAX_COST, f"{where} cost {t}", CARD_COST_SCORE).value for t in PERF}
         line_reads = [next(reads) for _ in lines]
         if title_score < MIN_SCORE:
             raise Unsure("lessons", f"{where}: title read {title!r} with score {title_score:.2f}")
