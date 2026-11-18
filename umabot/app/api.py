@@ -8,7 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Callable
 
-from umabot.app import assets, history as _history, live as _live
+from umabot.app import assets, history as _history, live as _live, roster as _roster
 from umabot.app.profiles import get_profile
 from umabot.app.settings_store import SettingsStore
 from umabot.app.settings_toml import read_dry_run, set_dry_run
@@ -84,6 +84,8 @@ class AppApi:
         self._run_db = Path(run_db)
         self._live: dict | None = None  # the last Dashboard snapshot (given back, stale, when the DB can't be read)
         self._now: Callable[[], float] = time.time
+        self._owned = ROOT / "data" / "owned_trainees.json"
+        self._plans = ROOT / "data" / "trainee_plans.json"
         self.on_icon_changed: Callable[[Path], None] | None = None
         self._beep: Callable[[], None] = _beep
 
@@ -195,6 +197,13 @@ class AppApi:
             if snap.get("last_career") and snap["last_career"].get("trainee"):
                 snap["last_career"] = {**snap["last_career"], "trainee": "Trainee hidden"}
         return snap
+
+    def roster(self) -> list[dict]:
+        rows = _roster.roster(self._run_db, self._owned, self._plans)
+        if self._store.load().hide_names:
+            for r in rows:
+                r.update(card="Trainee hidden", name="Trainee hidden", outfit="")
+        return rows
 
     def rating_trend(self, trainee: str | None = None) -> dict:
         hide = self._store.load().hide_names
