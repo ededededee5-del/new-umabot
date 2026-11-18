@@ -493,6 +493,16 @@ dialogs:
     button: to_home_button
     then: [popup, loading, home]
     verified: true
+  # The Grand Concert's 18-song reward (live 2026-11-17, Kitasan turn 72): "Song Acquired" / Girls' Legend U / "You got
+  # a new song!", one Close. Unregistered, it sent recovery home and then to a game restart.
+  - id: song_acquired
+    kind: info
+    screens: [popup, dialog, unknown]
+    title: ["Song Acquired"]
+    action: tap
+    button: close_button
+    then: [grand_live, concert, concert_live, popup, loading, career_turn]
+    verified: true
   # A new event story episode (dev-d 9f2222cbd045): Close, then the game loads Home. The episode row is never tapped.
   - id: story_unlocked
     kind: info

@@ -736,6 +736,8 @@ def test_the_grand_concert_start_opens_confirm_playback() -> None:
         ("career_complete_popup", "dev-d-c58b04a6cfce", FakeOcr(title="Career Complete")),
         ("career_complete_home", "live-20261116-052949", FakeOcr(title="Career Complete")),  # To Home, no Close
         ("story_unlocked", "dev-d-9f2222cbd045", FakeOcr("Story Unlocked", "It is possible to unlock an Event Story.")),
+        # live 2026-11-17 Kitasan turn 72: the 18-song reward, Girls' Legend U, over the Grand Concert
+        ("song_acquired", "live-20261117-195752", FakeOcr("Song Acquired", "You got a new song!")),
     ],
 )
 def test_the_dialogs_after_finish_and_the_finale_are_named(dialog_id: str, name: str, ocr: FakeOcr) -> None:

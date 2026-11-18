@@ -824,3 +824,11 @@ def test_haru_uraras_rose_stat_panel_is_settled() -> None:
     img = urara.copy()
     img[662:800, 250:860] = urara[640:778, 250:860]  # 22 px low: sliding
     assert not _panel_settled(img)
+
+
+@pytest.mark.slow
+def test_a_gold_boosted_four_in_the_second_slot_is_read(ocr: Ocr) -> None:
+    # live 2026-11-17 Kitasan turn 73: a gold "+14" behind a chevron, its '4' scored 0.900 (tools/add_gain_glyph.py)
+    r = read_facility(frame(load("live-20261117-200033-gold-4.png")), ocr, LIB)
+    assert (r.facility, r.level) == ("speed", 4)
+    assert r.gains == gains(speed=14, power=10, sp=8)
