@@ -19,7 +19,8 @@ BACK, then pause.
 
 Kinds and actions (plan Interfaces; checked at load, `RegistryError` names the entry):
 - carat: pause. stop (update, data download, session error): pause (design §7 call 3).
-- error (connection, network, date change, maintenance): restart, or pause.
+- error (connection, network, date change, maintenance): restart, pause, or tap its `button` (Connection Error's
+  Retry, at most `navigator.ERROR_RETRIES` times in one wait, then restart).
 - commit (rest, race entry, lesson, ...): `back` when the bot didn't open it in this run (call 7); its `button` is
   what a policy's explicit confirm taps, after `ensure_unticked` when `checkbox: untick`.
 - info (popups, Race Recommendations, the Inspiration GO!): back, tap `button`, or wait.
@@ -240,6 +241,8 @@ def _check(spec: DialogSpec, first: bool, templates: Collection[str]) -> None:
         raise fail("only item and info dialogs belong to an edge (during)")
     if spec.ocr_confirm and spec.action != "tap":
         raise fail("ocr_confirm is for a tapped button")
+    if spec.kind == "error" and spec.action not in ("restart", "pause", "tap"):
+        raise fail("an error dialog restarts the game, pauses, or taps its Retry (then restarts)")
     if spec.kind == "stop" and spec.action != "pause":
         raise fail("a stop dialog (update, data download, session) pauses")
     if Screen.CARAT_DIALOG in spec.then or Screen.TRANSITION in spec.then:

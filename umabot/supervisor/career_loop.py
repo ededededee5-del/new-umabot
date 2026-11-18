@@ -135,15 +135,15 @@ class CareerLoop:
                 new = False
                 continue
             if "restart budget" in why:
-                self.sleep(RESTART_BUDGET_WAIT_S)
+                self._wait(RESTART_BUDGET_WAIT_S, "the game's restart budget is spent")
                 new = False
             elif "no career started" in why:
-                self.sleep(LOW_TP_WAIT_S)
+                self._wait(LOW_TP_WAIT_S, "TP short and no Toughness 30 worked")
                 new = True
             elif "no career in progress" in why and not new:
                 new = True
             elif any(k in why for k in ("could not be brought to the front", "failsafe", "lost the plugin")):
-                self.sleep(FOCUS_WAIT_S)
+                self._wait(FOCUS_WAIT_S, "focus, failsafe or plugin")
                 new = False
             elif why and not any(k in why.lower() for k in NEVER_RESUME) and _NUMBERS.sub("#", why) not in resumed:
                 self.log(f"loop: resuming once after an unknown stop: {why}")
@@ -153,10 +153,23 @@ class CareerLoop:
                 return self._stop(finished, why or _tail(res.text))
         return self._stop(finished, f"{self.max_rounds} rounds")
 
+    def _wait(self, seconds: float, why: str) -> None:
+        """Sleep, saying so first (soak 2026-11-18: a silent 20-minute wait looked like a hang)."""
+        span = f"{seconds / 60:g} min" if seconds >= 60 else f"{seconds:g} s"
+        self.log(f"loop: {why}: waiting {span}")
+        self.sleep(seconds)
+
     def _stop(self, finished: int, why: str) -> LoopResult:
         self.notify(f"The career loop stopped: {why}")
         self.log(f"loop: stopped after {finished} careers: {why}")
         return LoopResult(finished, why)
+
+
+def exit_line(stdout: str, stderr: str) -> str:
+    """What a finished `umabot run` said last: its own "bot: exit ..." line, else the tail of its output (a crash's
+    traceback). Never the OCR library's start-up lines on stderr (soak 2026-11-18)."""
+    exits = [ln.strip() for ln in stdout.splitlines() if ln.startswith("bot: exit ")]
+    return exits[-1] if exits else _tail(stdout + "\n" + stderr)
 
 
 def _tail(text: str, n: int = 2) -> str:

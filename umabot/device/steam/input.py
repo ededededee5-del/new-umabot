@@ -68,6 +68,7 @@ class Sender(Protocol):
 
 
 class ClickWindow(Protocol):
+    def client_rect(self) -> object: ...  # raises GameUnavailable once the window is gone
     def focus(self, settle_s: float = 0.0) -> bool: ...
     def is_foreground(self) -> bool: ...
     def foreground_owner(self) -> str: ...
@@ -212,6 +213,8 @@ class SendInputMouse:
                 "so the bot paused instead of taking it back"
             )
         if not self.window.focus(settle_s=self.input_cfg.focus_settle_s):
+            # a crashed game can't be focused either (soak 2026-11-18): that is for recovery (a restart), not a stop
+            self.window.client_rect()
             raise StopRequested(
                 f"the game window could not be brought to the front ({self.window.foreground_owner()} is)"
             )

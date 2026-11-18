@@ -106,6 +106,7 @@ MAX_BLIND_BACKS = 2  # Escapes on unsure screens before a known screen shows aga
 NAV_FRAME_GAP_S = 30.0  # one saved frame per navigation failure kind per this many seconds
 CARAT_CONFIRM_S = 1.5  # a carat dialog must stay this long before it is Escaped (a fading-in reward isn't one)
 MAX_DIALOG_INPUTS = 3  # inputs to one dialog within one wait (it keeps coming back): then no_effect
+ERROR_RETRIES = 2  # an error dialog with a Retry (Connection Error): taps within one wait before restarting the game
 MAX_RECHECKS = 3  # times the screen may move between the observation and the input before giving up
 GREYED_INFIRMARY = ("infirmary_off", "infirmary_off_summer")  # templates of the greyed (inactive) Infirmary button
 LOADING_WAIT_S = 120.0  # seconds an edge keeps waiting while the game shows its loading screen (call 14: Wait <= 120)
@@ -566,7 +567,7 @@ class Navigator:
             raise self._pause(f"dialog {spec.id}: shown outside {spec.during} (not the bot's own)", obs)
         if spec.kind == "stop" or spec.action == "pause":
             raise self._pause(f"dialog {spec.id} ({spec.kind}): the owner has to look", obs)
-        if spec.kind == "error" or spec.action == "restart":
+        if spec.action == "restart" or (spec.kind == "error" and inputs.get(spec.id, 0) >= ERROR_RETRIES):
             raise self._fail("error_dialog", obs, f"dialog {spec.id}: the game needs a restart")
         if spec.kind != "commit" and spec.action == "wait":
             return None

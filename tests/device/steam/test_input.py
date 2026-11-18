@@ -2,7 +2,7 @@
 import pytest
 
 from umabot.core.config import InputConfig, SafetyConfig
-from umabot.device.port import OwnerActivity, StopRequested
+from umabot.device.port import GameUnavailable, OwnerActivity, StopRequested
 from umabot.device.steam.input import DryRunMouse, SendInputMouse
 
 SAFETY = SafetyConfig()
@@ -10,10 +10,16 @@ NO_DELAY = InputConfig(jitter_px=0, min_delay_s=0.0, max_delay_s=0.0, focus_sett
 
 
 class FakeWindow:
-    def __init__(self, can_focus: bool = True, covered: bool = False) -> None:
+    def __init__(self, can_focus: bool = True, covered: bool = False, gone: bool = False) -> None:
         self.focused = 0
         self.can_focus = can_focus
         self.covered = covered
+        self.gone = gone
+
+    def client_rect(self) -> object:
+        if self.gone:
+            raise GameUnavailable("the game window is gone (invalid window handle)")
+        return object()
 
     def focus(self, settle_s: float = 0.0) -> bool:
         self.focused += 1
@@ -93,6 +99,15 @@ def test_click_refused_when_game_cannot_be_focused() -> None:
     # Live 2026-11-13: after a relaunch the new game window couldn't be brought to the front; say what was there.
     with pytest.raises(StopRequested, match=r"front \('Claude' \(claude\.exe\) is\)"):
         mouse(sender, FakeWindow(can_focus=False)).click((960, 540), "x")
+    assert sender.clicks == []
+
+
+def test_a_game_that_crashed_is_game_unavailable_not_a_focus_stop() -> None:
+    # soak 2026-11-18 17:25: the game crashed (access violation in GameAssembly.dll); the next input couldn't focus its
+    # window and stopped the loop as "could not be brought to the front" (exit 5) instead of letting recovery restart it
+    sender = FakeSender()
+    with pytest.raises(GameUnavailable, match="gone"):
+        mouse(sender, FakeWindow(can_focus=False, gone=True)).click((960, 540), "x")
     assert sender.clicks == []
 
 

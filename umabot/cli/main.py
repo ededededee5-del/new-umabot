@@ -640,7 +640,7 @@ def loop_cmd(
     import subprocess
     import sys
 
-    from umabot.supervisor.career_loop import CareerLoop, RunResult
+    from umabot.supervisor.career_loop import CareerLoop, RunResult, exit_line
     from umabot.supervisor.notify import build_notifiers
 
     cfg = _load(config)
@@ -681,7 +681,7 @@ def loop_cmd(
         argv.append("--new-career" if new else "--resume")
         p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace")
         text = (p.stdout or "") + (p.stderr or "")
-        log("loop: run exited " + str(p.returncode) + ": " + " | ".join(text.strip().splitlines()[-2:])[:300])
+        log(f"loop: run exited {p.returncode}: {exit_line(p.stdout or '', p.stderr or '')}")
         return RunResult(p.returncode, text)
 
     def carat_popup() -> bool:
