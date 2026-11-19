@@ -27,3 +27,7 @@ config/app_dry.yaml
 .trash/
 # Junction to Claude's memory folder (owner's PC only)
 docs/notes/claude-memory
+
+# Obsidian Copilot plugin: its model cache and skills folder (owner's, 2026-11-19), not project files
+.copilot/
+copilot/
