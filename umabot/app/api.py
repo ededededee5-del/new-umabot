@@ -147,6 +147,17 @@ class AppApi:
             "changelog": changelog,
         }
 
+    def _cap_hours(self) -> float | None:
+        """safety.daily_cap_hours from the bot's config (what `umabot loop` stops new careers at), or None."""
+        if self._bot_config is None:
+            return None
+        from umabot.core.config import ConfigError, load_config
+
+        try:
+            return float(load_config(self._bot_config).safety.daily_cap_hours)
+        except (ConfigError, OSError):
+            return None
+
     def _keys(self) -> dict:
         if self._bot_config is not None:  # the new bot's own hotkeys (config/umabot.yaml safety.pause_key/stop_key)
             from umabot.core.config import ConfigError, load_config
@@ -260,6 +271,7 @@ class AppApi:
         """The Dashboard snapshot (umabot/app/live.py), read-only; the JS polls it at most once a second."""
         now = self._now()
         snap = _live.live_snapshot(self._run_db, last=self._live, now=now)
+        snap["cap_hours"] = self._cap_hours()
         self._live = snap
         if not self._bridge.running and not snap.get("stale"):
             # the app's Stop kills the bot, which leaves its career row open: no bot of the app's = not watching, and

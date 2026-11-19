@@ -10,11 +10,13 @@ from __future__ import annotations
 import json
 import sqlite3
 import time
+from datetime import datetime
 from functools import cache
 from pathlib import Path
 from statistics import median
 
 from umabot.app.history import STATS
+from umabot.telemetry.rundb import play_seconds
 
 TURNS = 78
 QUIET_S = 900.0  # an open career with no new row for this long is a run that died without closing it: idle
@@ -47,6 +49,8 @@ def empty_snapshot() -> dict:
         "rating_estimate": None,
         "stale": False,
         "updated": None,  # time of the newest row of the shown career (the app tells a stopped run from a slow one)
+        "play_hours_today": 0.0,  # bot play since local midnight, as the daily cap counts it (rundb.play_seconds)
+        "cap_hours": None,  # safety.daily_cap_hours, added by the app (api.live): the snapshot reads only the run DB
     }
 
 
@@ -167,6 +171,8 @@ def rating_estimate(stats: dict, skills: list, trainee: str | None) -> dict | No
 
 def _snapshot(con: sqlite3.Connection, now: float) -> dict:
     snap = empty_snapshot()
+    midnight = datetime.fromtimestamp(now).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    snap["play_hours_today"] = round(play_seconds(con, midnight) / 3600.0, 2)
     rows = con.execute(
         "SELECT career_id, note, started FROM careers WHERE ended IS NULL ORDER BY started DESC, rowid DESC LIMIT 20"
     ).fetchall()

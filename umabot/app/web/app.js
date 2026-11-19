@@ -514,6 +514,8 @@ function nowCard(snap) {
   if (snap.date_text) chips.append(chip(snap.date_text, "blue"));
   if (snap.goal_text) chips.append(chip(`Goal: ${snap.goal_text}${snap.goal_turns_left != null ? ` in ${snap.goal_turns_left} turn${snap.goal_turns_left === 1 ? "" : "s"}` : ""}`, "yellow"));
   if (snap.stale) chips.append(chip("reconnecting…"));
+  const capNow = capChip(snap);
+  if (capNow) chips.append(capNow);
   m.append(chips);
   const turn = snap.turn || 0;
   const bar = el("div", "bar"); bar.style.marginTop = "10px";
@@ -544,6 +546,13 @@ function statsCard(snap) {
   }
   return c;
 }
+function capChip(snap) {
+  // the daily play cap (safety.daily_cap_hours): `umabot loop` starts no new career past it
+  if (snap.cap_hours == null) return null;
+  const h = snap.play_hours_today || 0, cap = snap.cap_hours;
+  if (h >= cap) return chip(`Daily cap reached: ${h.toFixed(1)} h of ${cap} h, no new careers today`, "red");
+  return chip(`Today ${h.toFixed(1)} h of ${cap} h bot play`, h >= 0.8 * cap ? "yellow" : null);
+}
 function idleCard(snap) {
   const c = card();
   const lc = snap.last_career;
@@ -567,6 +576,8 @@ function idleCard(snap) {
   const info = el("div", "chips");
   info.append(chip(g.found ? "● Game found" : "Game not running", g.found ? "green" : "red"));
   if (p) info.append(chip(p.trainee_name));
+  const capIdle = capChip(snap);
+  if (capIdle) info.append(capIdle);
   if (state.running) info.append(chip("Starting…", "blue"));
   c.appendChild(info);
   const actions = el("div", "idle-actions");
@@ -1241,12 +1252,12 @@ function mockApi() {
   const states = [
     { career_id: "c1", mode: "playing", turn: 42, date_text: "Classic Year Late Jun", goal_text: "Japanese Derby", goal_turns_left: 2, energy: 64, mood: 5, stats, caps,
       skill_pts: 412, songs: 9, trainee: KITA, last_decision: { turn: 42, chosen: "train:speed", why: "+24 Spd +11 Pow · failure 0% · beat Wit by 31" },
-      activity, problems, last_career: last, minutes_left: 23, rating_estimate: { value: 13950, rank: "S" }, stale: false },
+      activity, problems, last_career: last, minutes_left: 23, rating_estimate: { value: 13950, rank: "S" }, stale: false, play_hours_today: 3.4, cap_hours: 10 },
     { career_id: "c2", mode: "watching", turn: 12, date_text: "Junior Year Early Jul", goal_text: "Make Debut", goal_turns_left: 1, energy: 92, mood: 3,
       stats: { speed: 160, stamina: 120, power: 110, guts: 100, wit: 140 }, caps, skill_pts: 80, songs: 1, trainee: MARU, last_decision: null, activity: [], problems: [],
-      last_career: last, minutes_left: null, rating_estimate: { value: 4200, rank: "C" }, stale: false },
+      last_career: last, minutes_left: null, rating_estimate: { value: 4200, rank: "C" }, stale: false, play_hours_today: 9.1, cap_hours: 10 },
     { career_id: null, mode: "idle", turn: null, date_text: "", goal_text: "", goal_turns_left: null, energy: null, mood: null, stats: {}, caps: {}, skill_pts: null,
-      songs: null, trainee: null, last_decision: null, activity: [], problems, last_career: last, minutes_left: null, rating_estimate: null, stale: false },
+      songs: null, trainee: null, last_decision: null, activity: [], problems, last_career: last, minutes_left: null, rating_estimate: null, stale: false, play_hours_today: 10.2, cap_hours: 10 },
   ];
   const bot = { "career.packet_facilities": ["Read the other facilities from the packets", "bool", true, false], "career.skip_empty_lessons": ["Skip a Lessons visit that can't buy anything", "bool", true, false],
     "career.skill_visit_points": ["Skill points that open the skill list", "int", 1000, 600], "nav.reuse_obs_s": ["Reuse a screen read for this long (s)", "float", 1.5, 0],

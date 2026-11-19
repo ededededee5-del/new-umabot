@@ -1,3 +1,4 @@
+import pytest
 from pathlib import Path
 
 from umabot.app.live import empty_snapshot, live_snapshot
@@ -239,3 +240,14 @@ def test_an_event_picked_blind_is_a_problem(tmp_path):
     snap = live_snapshot(path, now=clock.t)
     reasons = [p["reason"] for p in snap["problems"]]
     assert reasons == ["Event picked without reading it (choice 1): A Mysterious Letter (a choice was not understood)"]
+
+
+def test_the_snapshot_says_how_long_the_bot_played_today(tmp_path):
+    # shortcuts audit: the daily play cap (safety.daily_cap_hours) is enforced by `umabot loop` but shown nowhere
+    db, clock, path = db_at(tmp_path, step=1.0)
+    db.event("r1", "start", {"career": "c"})
+    clock.t += 3600.0
+    db.event("r1", "exit", {"code": "OK"})
+    db.close()
+    snap = live_snapshot(path, now=clock.t)
+    assert snap["play_hours_today"] == pytest.approx(1.0, abs=0.01)

@@ -283,3 +283,8 @@ def test_save_settings_accepts_the_new_look_fields_but_not_app_owned_ones(tmp_pa
     assert got["rainbow_border"] is True and got["custom_colors"] == {"bg": "#101010"} and got["font"] == "Georgia"
     assert got["bot"] == {} and got["window"] is None and got["icon"] is None and got["start_with_windows"] is False
     assert got["active_profile"] != "x"
+
+
+def test_the_dashboard_snapshot_carries_the_daily_cap(tmp_path):
+    a = _api_with_bot_config(tmp_path, "safety:\n  dry_run: true\n  daily_cap_hours: 8\n")
+    assert a.live()["cap_hours"] == 8.0

@@ -306,16 +306,8 @@ class RunDb:
         )
 
     def play_seconds_since(self, since_t: float) -> float:
-        """Seconds of bot runs since `since_t` (the daily play cap): each run that wrote a `start` event counts from
-        it (or from `since_t`) to its `exit` event, or to its last event when it died without one."""
-        rows = self._db.execute(
-            "SELECT MIN(CASE WHEN kind = 'start' THEN t END), MAX(CASE WHEN kind = 'exit' THEN t END), MAX(t) "
-            "FROM events GROUP BY run_id HAVING MIN(CASE WHEN kind = 'start' THEN t END) IS NOT NULL AND MAX(t) >= ?",
-            (since_t,),
-        ).fetchall()
-        return float(
-            sum(max(0.0, (end if end is not None else last) - max(start, since_t)) for start, end, last in rows)
-        )
+        """Seconds of bot runs since `since_t` (the daily play cap): `play_seconds`."""
+        return play_seconds(self._db, since_t)
 
     def race_days_after(self, career_id: str, turn: int) -> int:
         """Race days the bot logged for this career after turn `turn` (the last turn it had read). By turn, not time:
@@ -346,6 +338,17 @@ class RunDb:
 
 
 RACE_DAY = "race_day"  # event kind: the bot reached a race-day screen; data {"career", "after_turn"}
+
+
+def play_seconds(con: sqlite3.Connection, since_t: float) -> float:
+    """Seconds of bot runs since `since_t` (the daily play cap; also the app's Dashboard): each run that wrote a `start`
+    event counts from it (or from `since_t`) to its `exit` event, or to its last event when it died without one."""
+    rows = con.execute(
+        "SELECT MIN(CASE WHEN kind = 'start' THEN t END), MAX(CASE WHEN kind = 'exit' THEN t END), MAX(t) "
+        "FROM events GROUP BY run_id HAVING MIN(CASE WHEN kind = 'start' THEN t END) IS NOT NULL AND MAX(t) >= ?",
+        (since_t,),
+    ).fetchall()
+    return float(sum(max(0.0, (end if end is not None else last) - max(start, since_t)) for start, end, last in rows))
 
 
 def reconcile(last: TurnRecord | None, screen_turn: int, race_days: int = 0) -> ResumeKind:
