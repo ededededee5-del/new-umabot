@@ -14,7 +14,7 @@ trainees and applies the acceptance rule. Kept upgrades flip their switch on in 
 **Tech Stack:** Python 3.12, pydantic, pytest, ruff, mypy. The simulator is `umabot.sim` (`umabot sim`) and the
 skill sim is the Node `tools/sim/uma-skill-tools`. master.mdb is read from a read-only copy.
 
-**Spec:** `docs/superpowers/specs/2026-11-17-knowledge-base-upgrades-design.md` (approved by the owner 2026-11-17,
+**Spec:** [`docs/superpowers/specs/2026-11-17-knowledge-base-upgrades-design.md`](../specs/2026-11-17-knowledge-base-upgrades-design.md) (approved by the owner 2026-11-17,
 including the mid-plan live career). Knowledge files: A = `UMAMUSUME_BOT_KNOWLEDGE_BASE.md`, B =
 `UMAMUSUME_YOUTUBE_KNOWLEDGE_BASE.md`, both saved in `docs/reference/knowledge-base-2026-11-17/` by Task 2.
 

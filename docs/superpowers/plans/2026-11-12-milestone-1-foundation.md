@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12, numpy, opencv-python, mss, pywin32 + ctypes (SendInput), rapidocr (ONNX Runtime), rapidfuzz, pytest.
 
-**Spec:** `docs/superpowers/specs/2026-11-12-umabot-design.md`
+**Spec:** [`docs/superpowers/specs/2026-11-12-umabot-design.md`](../specs/2026-11-12-umabot-design.md)
 
 ## Global Constraints
 

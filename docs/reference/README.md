@@ -15,3 +15,17 @@ Read-only knowledge for building and tuning the bot's decisions (M4 onwards). No
 - **Licences.** The game-knowledge zip also held AGPL-3 source (mee1080/umasim, Kotlin) and GPL-3 data (UmaTools), plus a master.mdb export script. They are kept outside the project, in the read-only reference library at `C:\Users\edede\uma_ref\D\game-knowledge-2026-11-03\`. CLAUDE.md's rule stands: GPL and AGPL code is ideas only, never copied. Note 07's remark that AGPL is "fine for a private bot" is not this project's rule unless the owner changes it.
 - **Numbers.** These are community reverse-engineering and may be JP-tuned (umasim). Confirm against master.mdb or what the bot reads on screen before relying on them. The game's own data wins over any guide.
 - **Old bot.** The game-knowledge notes refer to the owner's old UmaBot (`uma-data`, `rules v7`, `RunPlan`). Those names don't exist in this build; read them as ideas.
+
+## Video notes (`docs/reference/videos/`)
+
+Per-video notes behind the [Grand Concert playbook](grand-concert-playbook.md):
+
+- [How To Make Good Umas in Grand Live (LWcPt4Oxblw)](videos/LWcPt4Oxblw.md)
+- [BEST Grand Live Guide! (EVERYTHING Explained) (mIB8xBRyK1Q)](videos/mIB8xBRyK1Q.md)
+- [Simple Fixes To Get Better Grand Live Runs (oKgEfnwMXIc)](videos/oKgEfnwMXIc.md)
+- [7 Essential Tips To Get Higher Rating In Grand Concert (Live) Scenario](videos/Rgrwkf8fjSQ.md)
+- [Run: Oguri Cap [Starlight Beat] (Mile), Grand Concert, UG4 21,449, mostly-SR deck](videos/run-kdsnygXu6dI.md)
+- [Run: Grass Wonder [Saintly Jade Cleric] (Long, Late Surger), Grand Concert, UG8 23,393](videos/run-mFAAdyQvFrI.md)
+- [Run: Mejiro McQueen (Long, Pace), Grand Concert, UG5 22,014](videos/run-pa784w7_9bE.md)
+- [Grand Concert career runs on YouTube: search log (2026-11-13)](videos/runs-search.md)
+- [Grand Concert Career Guide - How to Optimize and get Higher Ratings (tkPmZLgA6sc)](videos/tkPmZLgA6sc.md)

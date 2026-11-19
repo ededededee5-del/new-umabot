@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12, the existing simulator (`umabot/sim`), `umabot sim`, the run DB (`runs/umabot.sqlite`), autoresearch-agent for the weight search.
 
-**Spec:** `docs/superpowers/specs/2026-11-12-restart-design.md` (M6 row: "rating ≥ greedy + measurable gain on the simulator benchmark, confirmed by a few live careers"; Benchmark: "the career simulator is the benchmark, confirmed with a few live careers"), `docs/MASTER_PROMPT.md` (M6 row).
+**Spec:** [`docs/superpowers/specs/2026-11-12-restart-design.md`](../specs/2026-11-12-restart-design.md) (M6 row: "rating ≥ greedy + measurable gain on the simulator benchmark, confirmed by a few live careers"; Benchmark: "the career simulator is the benchmark, confirmed with a few live careers"), `docs/MASTER_PROMPT.md` (M6 row).
 
 ## Global Constraints
 

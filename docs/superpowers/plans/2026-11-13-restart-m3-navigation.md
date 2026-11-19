@@ -19,7 +19,7 @@ edge, injects faults on a simulated clock, and grades every run against the M3 e
 **Tech Stack:** Python 3.12, OpenCV, numpy, RapidOCR, rapidfuzz, pydantic v2, PyYAML, sqlite3, typer, pytest; Win32
 (SendInput, WM_CLOSE, taskkill), PowerShell toast; computer use for the live steps.
 
-**Spec:** `docs/superpowers/specs/2026-11-12-restart-design.md` (§2 targets, §5 row M3, §7 calls 2 and 3);
+**Spec:** [`docs/superpowers/specs/2026-11-12-restart-design.md`](../specs/2026-11-12-restart-design.md) (§2 targets, §5 row M3, §7 calls 2 and 3);
 `docs/MASTER_PROMPT.md` §5 (core loop), §7, §13, §14, §16; ADRs `0002-never-spend-carats`, `0005-capture-and-input`,
 `0006-perception`, `0008-navigation` (the brief calls it 0009), `0010-game-data` (the brief's "0011 data");
 `docs/blueprint_analysis.md` §2–3; `docs/research/blueprints/02-uat-samsulpanjul.md` §1.4, §4–5,

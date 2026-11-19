@@ -14,7 +14,7 @@ Claude collects the data by playing the owner's career through computer use (own
 
 **Tech Stack:** Python 3.12, OpenCV, numpy, RapidOCR, pydantic v2, typer, pytest; computer use for data sessions.
 
-**Spec:** `docs/superpowers/specs/2026-11-12-restart-design.md` (§2 perception targets and latency, §5 row M2),
+**Spec:** [`docs/superpowers/specs/2026-11-12-restart-design.md`](../specs/2026-11-12-restart-design.md) (§2 perception targets and latency, §5 row M2),
 `docs/adr/0006-perception.md`, `0007-ocr-and-runtime.md`, `0002-never-spend-carats.md`; master prompt §6, §14. Reader
 details carry over from the first build's `docs/superpowers/plans/2026-11-12-m2a-turn-loop.md` Tasks 3–4 (on `master`).
 M1 code on `restart`: `umabot/device`, `perception/match`, `perception/ocr`, `navigation`.

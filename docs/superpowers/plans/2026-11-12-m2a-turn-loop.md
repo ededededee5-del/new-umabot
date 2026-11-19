@@ -14,7 +14,7 @@ A pure brain (`umabot/brain/`) scores actions from those dataclasses with weight
 **Tech Stack:** Python 3.12, OpenCV, RapidOCR (existing `Ocr`), numpy, sqlite3, tomllib, difflib, pytest. No new
 dependencies.
 
-**Spec:** `docs/superpowers/specs/2026-11-12-m2-design.md` (M2a row of §7), parent `2026-11-12-umabot-design.md`
+**Spec:** [`docs/superpowers/specs/2026-11-12-m2-design.md`](../specs/2026-11-12-m2-design.md) (M2a row of §7), parent `2026-11-12-umabot-design.md`
 §5.4–5.6, §5.11. Sources: `docs/research/logic-survey/01-training.md` (§E1 AkiraVD, §E9 BlazeUma, §4 C1–C7, §5),
 `03-grand-concert-ura.md` (§1.2, §4.3), `02-events-races-skills.md` (§1.1, §1.3).
 

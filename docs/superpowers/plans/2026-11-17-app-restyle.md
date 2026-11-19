@@ -18,7 +18,7 @@ becomes a live Dashboard of the career being played, and Settings gains Real-dep
 **Tech Stack:** Python 3.12, pywebview (WebView2), plain HTML/CSS/JS (no framework, no build), SQLite read-only,
 pytest.
 
-**Spec:** `docs/superpowers/specs/2026-11-17-app-restyle-design.md` (owner-approved 2026-11-17).
+**Spec:** [`docs/superpowers/specs/2026-11-17-app-restyle-design.md`](../specs/2026-11-17-app-restyle-design.md) (owner-approved 2026-11-17).
 
 **References:**
 - The look: `docs/research/real-app-style.md`.

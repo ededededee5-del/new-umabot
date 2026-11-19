@@ -9,3 +9,5 @@
 - Dependencies: installed here with scripts disabled (`--ignore-scripts`); `node_modules/` is git-ignored.
 - Used by `umabot/sim/skill_gain.py`: `npx ts-node --transpile-only tools/gain.ts -c <course> -s <skill> --nsamples N
   --seed 1 <uma.json>`, about 4 s per call at 200 samples.
+
+Upstream docs: [README](README.md), [tools](tools/README.md). Used by the [simulator](../../../docs/simulator.md).

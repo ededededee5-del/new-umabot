@@ -18,7 +18,7 @@ graph, registry and `Actor`.
 **Tech Stack:** Python 3.12, pydantic v2, PyYAML, sqlite3, OpenCV, numpy, RapidOCR, rapidfuzz, typer, pytest; computer
 use for the [LIVE] steps.
 
-**Spec:** `docs/superpowers/specs/2026-11-13-m4-grand-concert-design.md` (approved 2026-11-13 as written, §11 answers
+**Spec:** [`docs/superpowers/specs/2026-11-13-m4-grand-concert-design.md`](../specs/2026-11-13-m4-grand-concert-design.md) (approved 2026-11-13 as written, §11 answers
 recorded). Read with: `docs/reference/grand-concert-playbook.md` (rule ids `GC-*`, conflicts `C-NN`, readings `R#`),
 `docs/reference/master-mdb-findings.md` (re-run with `tools/gc_master_findings.py`), `data/trainee_plans.json`,
 `docs/reference/game-knowledge/03_rating_and_rank.md` (GK03), `docs/milestones/r-m2-golden.md` (labelling convention,

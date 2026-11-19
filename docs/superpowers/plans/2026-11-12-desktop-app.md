@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12, pywebview 6 (WebView2), Pillow, pywin32 (already installed), vanilla JS/CSS (Inter + JetBrains Mono from Google Fonts).
 
-**Spec:** `docs/superpowers/specs/2026-11-12-app-design.md` (+ concept `.dc.html` files under the session scratchpad `umabot-app/project/`, copied into `docs/app-concept/` in Task 5 for reference).
+**Spec:** [`docs/superpowers/specs/2026-11-12-app-design.md`](../specs/2026-11-12-app-design.md) (+ concept `.dc.html` files under the session scratchpad `umabot-app/project/`, copied into `docs/app-concept/` in Task 5 for reference).
 
 ## Global Constraints
 

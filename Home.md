@@ -23,7 +23,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
   [M4 Grand Concert](docs/superpowers/specs/2026-11-13-m4-grand-concert-design.md),
   [knowledge-base upgrades](docs/superpowers/specs/2026-11-17-knowledge-base-upgrades-design.md),
   [M9 Champions Meeting offline](docs/superpowers/specs/2026-11-17-m9-cm-offline-design.md),
-  [desktop app](docs/superpowers/specs/2026-11-12-app-design.md),
+  [desktop app](docs/superpowers/specs/2026-11-12-app-design.md) ([concept](docs/app-concept/README.md)),
   [app restyle](docs/superpowers/specs/2026-11-17-app-restyle-design.md)
 - Decisions (ADRs): [0001 Steam only](docs/adr/0001-steam-only-device.md),
   [0002 never spend carats](docs/adr/0002-never-spend-carats.md), [0003 desktop app](docs/adr/0003-desktop-app-ui.md),
@@ -32,7 +32,17 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
   [0008 navigation](docs/adr/0008-navigation.md), [0009 race simulator](docs/adr/0009-race-simulator.md),
   [0010 game data](docs/adr/0010-game-data.md), [0011 tooling and config](docs/adr/0011-tooling-and-config.md),
   [0012 repo and reuse](docs/adr/0012-repo-and-reuse.md)
-- Plans are in `docs/superpowers/plans/` (one per milestone).
+- Plans (one per milestone, each links its spec): [desktop app](docs/superpowers/plans/2026-11-12-desktop-app.md),
+  [m2a turn loop](docs/superpowers/plans/2026-11-12-m2a-turn-loop.md),
+  [milestone 1 foundation](docs/superpowers/plans/2026-11-12-milestone-1-foundation.md),
+  [restart m0 m1](docs/superpowers/plans/2026-11-12-restart-m0-m1.md),
+  [restart m2 perception](docs/superpowers/plans/2026-11-12-restart-m2-perception.md),
+  [m4 grand concert m4.0 m4.1](docs/superpowers/plans/2026-11-13-m4-grand-concert-m4.0-m4.1.md),
+  [restart m3 navigation](docs/superpowers/plans/2026-11-13-restart-m3-navigation.md),
+  [restart m5 data events skills](docs/superpowers/plans/2026-11-15-restart-m5-data-events-skills.md),
+  [restart m6 calibration tuning rollouts](docs/superpowers/plans/2026-11-15-restart-m6-calibration-tuning-rollouts.md),
+  [app restyle](docs/superpowers/plans/2026-11-17-app-restyle.md),
+  [knowledge base upgrades](docs/superpowers/plans/2026-11-17-knowledge-base-upgrades.md)
 
 ## Milestones (`docs/milestones/`)
 
@@ -46,7 +56,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 | M8 | [URA, Unity Cup, Trackblazer](docs/milestones/r-m8-report.md) | [M8 questions](docs/milestones/m8-questions.md) |
 | M9 | [Champions Meeting offline](docs/milestones/r-m9-offline.md) | [M9 questions](docs/milestones/m9-questions.md) |
 | M10 | [shortcuts audit](docs/milestones/m10-shortcuts-audit.md) | |
-| Other | [desktop app verification](docs/milestones/app-verification.md), [knowledge-base report](docs/milestones/r-kb-report.md), [session briefs](docs/milestones/session-briefs.md) | [packets](docs/milestones/packets-questions.md) |
+| Other | [owner report 2026-11-13](docs/milestones/owner-report-2026-11-13.md), [desktop app verification](docs/milestones/app-verification.md), [knowledge-base report](docs/milestones/r-kb-report.md), [session briefs](docs/milestones/session-briefs.md) | [packets](docs/milestones/packets-questions.md) |
 
 ## Game reference (`docs/reference/`)
 
@@ -77,6 +87,8 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 
 - [Simulator](docs/simulator.md), [deck optimizer](docs/tools/deck_optimizer.md), [parent advisor](docs/tools/parent_advisor.md)
 - [Code health](docs/code-health.md)
+- [Input plugin `umabot_input`](plugins/umabot_input/README.md), [test fixtures](tests/fixtures/README.md),
+  [community roster summary](data/roster_community_README.md)
 
 ## Notes
 

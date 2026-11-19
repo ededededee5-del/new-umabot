@@ -132,3 +132,5 @@ gain scale) against logged live careers before trusting absolute numbers.
 - Race luck and the race scale are guesses; re-check a result at another `sim.race_scale` before trusting it.
 - Same seeds reproduce a career, but once two configs choose differently they draw different rolls: the paired
   difference is mostly, not only, the policy.
+
+Skill gains come from the vendored uma-skill-tools: [our notes on that copy](../tools/sim/uma-skill-tools/UMABOT.md).

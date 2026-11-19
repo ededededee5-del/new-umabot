@@ -5,8 +5,8 @@ Two files the owner supplied on 2026-11-17. They're copied here byte for byte (s
 
 | File | What it holds | How to read it |
 |---|---|---|
-| `UMAMUSUME_BOT_KNOWLEDGE_BASE.md` (A, ~930 KB) | Parts 0–10 are rules: Global state, the exact rating math, stats and race mechanics, training mechanics, inheritance, scenario playbooks (URA, Unity, Trackblazer, Grand Concert, Grand Masters), event policy, a turn decision algorithm, CM notes and a UG checklist. Part D (D1–D14) is data: turn calendar, rank thresholds, caps, base training values, race calendar, roster, support cards, skills, epithets, affinity, Trackblazer shop, Grand Concert lessons, course geometry, event choices | Read lines 1–480 in full. Search Part D by its `## D<n>` header. Don't load it whole |
-| `UMAMUSUME_YOUTUBE_KNOWLEDGE_BASE.md` (B, ~110 KB) | Parts A–N are rules from 46 creator guide transcripts: Grand Masters playbook, extra Grand Concert / Trackblazer / Unity rules, universal habits, parents and sparks, skills, Team Trials, CM notes, support cards, Independent Training. Part V is a list of 403 videos | Read Parts A–N |
+| [`UMAMUSUME_BOT_KNOWLEDGE_BASE.md`](UMAMUSUME_BOT_KNOWLEDGE_BASE.md) (A, ~930 KB) | Parts 0–10 are rules: Global state, the exact rating math, stats and race mechanics, training mechanics, inheritance, scenario playbooks (URA, Unity, Trackblazer, Grand Concert, Grand Masters), event policy, a turn decision algorithm, CM notes and a UG checklist. Part D (D1–D14) is data: turn calendar, rank thresholds, caps, base training values, race calendar, roster, support cards, skills, epithets, affinity, Trackblazer shop, Grand Concert lessons, course geometry, event choices | Read lines 1–480 in full. Search Part D by its `## D<n>` header. Don't load it whole |
+| [`UMAMUSUME_YOUTUBE_KNOWLEDGE_BASE.md`](UMAMUSUME_YOUTUBE_KNOWLEDGE_BASE.md) (B, ~110 KB) | Parts A–N are rules from 46 creator guide transcripts: Grand Masters playbook, extra Grand Concert / Trackblazer / Unity rules, universal habits, parents and sparks, skills, Team Trials, CM notes, support cards, Independent Training. Part V is a list of 403 videos | Read Parts A–N |
 
 ## Provenance
 

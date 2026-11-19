@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12, pydantic, rapidfuzz, sqlite3, Node 26 + ts-node (uma-skill-tools, GPL-3.0), pytest.
 
-**Spec:** `docs/superpowers/specs/2026-11-12-restart-design.md` (M5 row), `docs/adr/0009-race-simulator.md`, `docs/adr/0010-game-data.md`, `docs/MASTER_PROMPT.md` (M5 row).
+**Spec:** [`docs/superpowers/specs/2026-11-12-restart-design.md`](../specs/2026-11-12-restart-design.md) (M5 row), `docs/adr/0009-race-simulator.md`, `docs/adr/0010-game-data.md`, `docs/MASTER_PROMPT.md` (M5 row).
 
 ## Global Constraints
 

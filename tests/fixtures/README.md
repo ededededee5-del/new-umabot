@@ -161,3 +161,9 @@ Next), `dev-d-f2b74a481daf.png` (REWARDS with Next), `dev-d-05b5ce57f11c.png` (E
 (REWARDS pages with no Next yet: `7fa15e4ec27d` support cards, `ec8be9df4ee9` event points, `cdfd864c20ee` the last);
 `dialogs/rewards_collected/`, `dialogs/career_complete_popup/` (Close, Edit Team), `dialogs/story_unlocked/` (all also
 in `screens/popup/`); `screens/home/dev-d-cf304957c001.png` (Home after the career).
+
+## Other fixture folders
+
+- [Event pages](event_pages/README.md)
+- [Infirmary](infirmary/README.md)
+- [Stillness](stillness/README.md)
