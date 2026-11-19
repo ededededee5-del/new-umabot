@@ -1,0 +1,24 @@
+{
+  "useMarkdownLinks": true,
+  "newLinkFormat": "relative",
+  "alwaysUpdateLinks": true,
+  "newFileLocation": "folder",
+  "newFileFolderPath": "docs/notes",
+  "attachmentFolderPath": "docs/notes/attachments",
+  "showUnsupportedFiles": false,
+  "readableLineLength": true,
+  "strictLineBreaks": false,
+  "promptDelete": true,
+  "trashOption": "local",
+  "userIgnoreFilters": [
+    "runs/",
+    "captures/",
+    "cache/",
+    "datasets/",
+    "assets/",
+    "tests/fixtures/",
+    "plugins/umabot_input/target/",
+    "tools/sim/uma-skill-tools/node_modules/",
+    "uv.lock"
+  ]
+}

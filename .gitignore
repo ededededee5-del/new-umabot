@@ -18,3 +18,10 @@ plugins/umabot_input/target/
 tools/sim/uma-skill-tools/node_modules/
 config/app_live.yaml
 config/app_dry.yaml
+# Obsidian (the repo is a vault): keep settings, not per-machine state
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/graph.json
+.obsidian/cache/
+.obsidian/plugins/*/data.json
+.trash/
