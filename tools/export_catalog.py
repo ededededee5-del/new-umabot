@@ -35,6 +35,17 @@ def _sha(path: Path) -> str:
     return h.hexdigest()
 
 
+def latest(folders: list[Path]) -> Path | None:
+    """The catalog written last. By its catalog.json's write time, not the folder name: two data versions on one day
+    would order by hash (M5 review minor)."""
+
+    def written(p: Path) -> float:
+        cat = p / "catalog.json"
+        return cat.stat().st_mtime if cat.exists() else 0.0
+
+    return max(folders, key=lambda p: (written(p), p.name), default=None)
+
+
 def main(mdb: Path = DEFAULT_MDB, out: Path = OUT) -> Path:
     with tempfile.TemporaryDirectory() as tmp:
         copy = Path(tmp) / "master.mdb"
@@ -50,8 +61,8 @@ def main(mdb: Path = DEFAULT_MDB, out: Path = OUT) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "catalog.json").write_text(json.dumps(snap, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{folder.name}: " + ", ".join(f"{t} {len(v)}" for t, v in snap.items()))
-    if existing:
-        prev = existing[-1]
+    prev = latest(existing)
+    if prev is not None:
         old = json.loads((prev / "catalog.json").read_text(encoding="utf-8"))
         changes = diff(old, snap)
         lines = [f"# Changes since {prev.name}", ""]
