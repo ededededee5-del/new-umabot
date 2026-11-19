@@ -4,7 +4,7 @@ import { CourseData } from '../CourseData';
 import { Region } from '../Region';
 import { Rule30CARng } from '../Random';
 import { SkillRarity, PendingSkill, RaceSolver } from '../RaceSolver';
-import { NoopHpPolicy } from '../HpPolicy';
+import { HpPolicy, NoopHpPolicy, GameHpPolicy } from '../HpPolicy';
 import { ImmediatePolicy, RandomPolicy } from '../ActivationSamplePolicy';
 import { SkillData, ToolCLI, PacerProvider, parseAptitude } from './ToolCLI';
 
@@ -19,6 +19,10 @@ cli.options(program => {
 		)
 		.option('--seed <seed>', 'seed value for pseudorandom number generator', (value,_) => parseInt(value,10) >>> 0)
 		.option('--enable-wisdom-checks', 'base skill activation on random checks dependent on wisdom')
+		// umabot (2026-11-19, docs/milestones/r-hp-skills-2026-11-19.md): race both umas with the game's HP model
+		// (HpPolicy.ts GameHpPolicy, as RaceSolverBuilder does) instead of NoopHpPolicy, so recovery skills and a
+		// stamina shortfall count. Off: the upstream behaviour, unchanged.
+		.option('--hp', 'simulate HP (GameHpPolicy) instead of unlimited HP')
 		.addOption(new Option('-D, --distance-aptitude <letter>', 'compare with a different distance aptitude from the value in the horse definition')
 			.choices(['S', 'A', 'B', 'C', 'D', 'E', 'F', 'G'])
 			.argParser(a => parseAptitude(a, 'distance'))
@@ -46,6 +50,14 @@ cli.run((horse: HorseParameters, course: CourseData, defSkills: SkillData[], cli
 	const pacerRngSeed = rng.int32();
 	const pacerRng1 = new Rule30CARng(pacerRngSeed);
 	const pacerRng2 = new Rule30CARng(pacerRngSeed);
+	// umabot --hp: the HP policy's own rng (the slower-spurt pick), seeded from `seed` without drawing on `rng`, so the
+	// other streams (skill triggers, solvers, pacers) are the same with and without --hp. Both solvers get an
+	// identical copy each sample: the policy draws only when HP can't cover the spurt, so the two can draw differently.
+	const hpSeeds = new Rule30CARng((seed ^ 0x9e3779b9) >>> 0);
+	const groundIndex = {good: 1, yielding: 2, soft: 3, heavy: 4}[cliOptions.ground];  // RaceParameters GroundCondition
+	function hpPolicy(hpSeed: number): HpPolicy {
+		return cliOptions.hp ? new GameHpPolicy(course, groundIndex, new Rule30CARng(hpSeed)) : NoopHpPolicy;
+	}
 
 	// TODO bugged since this will be affected by strategy aptitude—will be fixed once we ditch this mess and use
 	// RaceSolverBuilder for gain.ts
@@ -106,6 +118,7 @@ cli.run((horse: HorseParameters, course: CourseData, defSkills: SkillData[], cli
 	const dt = cliOptions.timestep;
 	for (let i = 0; i < nsamples; ++i) {
 		const seedhi = solverRng1.hi, seedlo = solverRng1.lo, pacerseedhi = pacerRng1.hi, pacerseedlo = pacerRng1.lo;
+		const hpSeed = hpSeeds.int32();
 		const skillCheckRolls = [];
 		for (let i = 0; i < defSkills.length + cliSkills.length + debuffs.length; ++i) {
 			skillCheckRolls.push(solverRng1.random());
@@ -120,7 +133,7 @@ cli.run((horse: HorseParameters, course: CourseData, defSkills: SkillData[], cli
 		cliSkills
 			.filter((sd,sdi) => wisdomCheck(sd, sdi + defSkills.length))
 			.forEach((sd,sdi) => addSkill(skills1, sd, triggers[sdi + defSkills.length], i));
-		const s = new RaceSolver({horse: testHorse, course, hp: NoopHpPolicy, skills: skills1, pacer: getPacer(pacerRng1), rng: solverRng1});
+		const s = new RaceSolver({horse: testHorse, course, hp: hpPolicy(hpSeed), skills: skills1, pacer: getPacer(pacerRng1), rng: solverRng1});
 
 		while (s.pos < course.distance) {
 			s.step(dt);
@@ -131,7 +144,7 @@ cli.run((horse: HorseParameters, course: CourseData, defSkills: SkillData[], cli
 		debuffs
 			.filter((sd,sdi) => wisdomCheck(sd, sdi + defSkills.length + cliSkills.length))
 			.forEach((sd,sdi) => addSkill(skills2, sd, triggers[sdi + defSkills.length + cliSkills.length], i));
-		const s2 = new RaceSolver({horse, course, hp: NoopHpPolicy, skills: skills2, pacer: getPacer(pacerRng2), rng: solverRng2});
+		const s2 = new RaceSolver({horse, course, hp: hpPolicy(hpSeed), skills: skills2, pacer: getPacer(pacerRng2), rng: solverRng2});
 		while (s2.accumulatetime.t < s.accumulatetime.t) {
 			s2.step(dt);
 		}

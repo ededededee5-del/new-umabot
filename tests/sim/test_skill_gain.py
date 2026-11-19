@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -136,3 +138,96 @@ def test_node_runs_without_a_console_window_and_decodes_leniently(
     monkeypatch.setattr(subprocess, "run", run)
     assert SkillGainSim(cache=tmp_path / "g.sqlite").gain(10606, UMA, KNOWN) == 0.1
     assert seen["creationflags"] == subprocess.CREATE_NO_WINDOW and seen["errors"] == "replace"
+
+
+# --- HP model (docs/milestones/r-hp-skills-2026-11-19.md) ------------------------------------------------------------
+# gain.ts raced both umas with NoopHpPolicy: HP never ran out and a heal's recover() did nothing, so every recovery
+# skill simulated at exactly 0 whatever the stamina.
+
+KIKUKA = 10810  # Kyoto 3000 (Kikuka Sho), uma-skill-tools course id
+JAPAN_CUP = 10606  # Tokyo 2400
+CORNER_RECOVERY = 200352  # Corner Recovery ○: a white heal (1.5 % of max HP) on a mid-race corner
+STRAIGHT_SKILL = KNOWN  # a speed skill, no recovery
+
+
+class UmaFileRunner(FakeRunner):
+    """A fake that also keeps the uma file gain.ts would read (the last argument)."""
+
+    def __init__(self, out: str) -> None:
+        super().__init__(out)
+        self.umas: list[dict[str, object]] = []
+
+    def __call__(self, argv: list[str]) -> str:
+        self.umas.append(json.loads(Path(argv[-1]).read_text(encoding="utf-8")))
+        return super().__call__(argv)
+
+
+def test_without_the_hp_model_the_tool_runs_as_before(tmp_path: Path) -> None:
+    run = UmaFileRunner(MEAN.format(0.5))
+    SkillGainSim(cache=tmp_path / "g.sqlite", runner=run).gain(KIKUKA, UMA, KNOWN)
+    assert "--hp" not in run.calls[0]
+    assert run.umas[0]["stamina"] == 800
+
+
+def test_the_hp_model_passes_the_hp_flag_and_the_career_stamina_bonus(tmp_path: Path) -> None:
+    run = UmaFileRunner(MEAN.format(0.5))
+    SkillGainSim(cache=tmp_path / "g.sqlite", runner=run, hp=True, stamina_bonus=400).gain(KIKUKA, UMA, KNOWN)
+    assert "--hp" in run.calls[0]
+    assert run.umas[0]["stamina"] == 1200  # bucketed 800 + career races' hidden ~400 (05_race_mechanics.md)
+
+
+def test_gains_with_and_without_the_hp_model_are_cached_apart(tmp_path: Path) -> None:
+    cache = tmp_path / "g.sqlite"
+    assert SkillGainSim(cache=cache, runner=FakeRunner(MEAN.format(0.0))).gain(KIKUKA, UMA, CORNER_RECOVERY) == 0.0
+    hp = SkillGainSim(cache=cache, runner=FakeRunner(MEAN.format(1.5)), hp=True, stamina_bonus=400)
+    assert hp.gain(KIKUKA, UMA, CORNER_RECOVERY) == 1.5
+    other_bonus = SkillGainSim(cache=cache, runner=FakeRunner(MEAN.format(0.7)), hp=True, stamina_bonus=0)
+    assert other_bonus.gain(KIKUKA, UMA, CORNER_RECOVERY) == 0.7
+
+
+def _real(tmp_path: Path, hp: bool, stamina_bonus: int = 400) -> SkillGainSim:
+    """The real tool as the bot runs it with kb.hp_skills on (the career races' hidden ~400 stamina added)."""
+    return SkillGainSim(
+        cache=tmp_path / f"real-{hp}-{stamina_bonus}.sqlite",
+        nsamples=100,
+        hp=hp,
+        stamina_bonus=stamina_bonus,
+        timeout_s=60.0,
+    )
+
+
+needs_tool = pytest.mark.skipif(not (ROOT_DIR / "node_modules").exists(), reason="uma-skill-tools not installed")
+
+
+@pytest.mark.slow
+@needs_tool
+def test_a_recovery_skill_is_worth_more_at_stamina_500_than_1100_on_3000_m(tmp_path: Path) -> None:
+    sim_hp = _real(tmp_path, hp=True)
+    short = sim_hp.gain(KIKUKA, replace(UMA, stamina=500), CORNER_RECOVERY)
+    plenty = sim_hp.gain(KIKUKA, replace(UMA, stamina=1100), CORNER_RECOVERY)
+    assert short is not None and plenty is not None, sim_hp.last_error
+    assert short > plenty + 1.0  # measured 2026-11-19: 6.47 against 3.30 バ身 (100 samples, seed 1)
+
+
+@pytest.mark.slow
+@needs_tool
+def test_a_recovery_skill_stays_near_zero_when_stamina_is_plenty(tmp_path: Path) -> None:
+    g = _real(tmp_path, hp=True).gain(JAPAN_CUP, replace(UMA, stamina=1100), CORNER_RECOVERY)
+    assert g is not None and g < 0.1  # 2400 m at 1100 (+400): no HP shortfall to cover
+
+
+@pytest.mark.slow
+@needs_tool
+def test_without_the_hp_model_a_recovery_skill_is_worth_nothing(tmp_path: Path) -> None:
+    # the bug, kept as the switch-off behaviour: no HP model, no value, even 300 stamina short on 3000 m
+    assert _real(tmp_path, hp=False).gain(KIKUKA, replace(UMA, stamina=500), CORNER_RECOVERY) == 0.0
+
+
+@pytest.mark.slow
+@needs_tool
+def test_the_hp_model_leaves_a_speed_skill_unchanged_when_stamina_is_plenty(tmp_path: Path) -> None:
+    plenty = replace(UMA, stamina=1200)
+    with_hp = _real(tmp_path, hp=True, stamina_bonus=0).gain(JAPAN_CUP, plenty, STRAIGHT_SKILL)
+    without = _real(tmp_path, hp=False, stamina_bonus=0).gain(JAPAN_CUP, plenty, STRAIGHT_SKILL)
+    assert with_hp is not None and without is not None
+    assert with_hp == without and with_hp > 0

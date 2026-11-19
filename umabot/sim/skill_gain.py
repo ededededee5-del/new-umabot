@@ -5,6 +5,12 @@ without the skill and prints min/max/median/mean gain. It runs as a separate Nod
 samples, so answers are cached in SQLite by (course, stat bucket, skill, samples). Any failure (Node missing, a crash, a
 timeout, no `mean:` line, a skill the tool doesn't know) is no answer (None, the reason in `last_error`): the caller
 values the skill without it. A value is not a perception read, so this never pauses the bot.
+
+HP (r-hp-skills, 2026-11-19): upstream gain.ts races with unlimited HP (NoopHpPolicy), so a recovery skill is worth
+exactly 0 and a stamina shortfall costs nothing. `hp=True` passes our `--hp` (the tool's GameHpPolicy: the max-HP,
+HP-per-second and slower-spurt formulas of docs/reference/game-knowledge/05_race_mechanics.md) and adds
+`stamina_bonus` to the uma's Stamina: career races' hidden ~400 (05_race_mechanics.md, under the required-stamina
+chart). The switch is `kb.hp_skills` (umabot/policy/scenarios/kb.py).
 """
 
 from __future__ import annotations
@@ -90,12 +96,16 @@ class SkillGainSim:
         nsamples: int = 200,
         timeout_s: float = 20.0,
         runner: Callable[[list[str]], str] | None = None,
+        hp: bool = False,
+        stamina_bonus: int = 0,
     ) -> None:
         self.root = root
         self.cache = cache
         self.nsamples = nsamples
         self.timeout_s = timeout_s
         self.runner = runner or self._run
+        self.hp = hp
+        self.stamina_bonus = stamina_bonus if hp else 0
         self.last_error = ""
 
     @cached_property
@@ -115,7 +125,9 @@ class SkillGainSim:
             self.last_error = f"skill {skill_id} is not in the simulator's data"
             return None
         uma = bucket(uma)
-        key = (course_id, uma.key(), skill_id, self.nsamples)
+        # the HP model is part of the key; without it the key is the old one, so the old cache rows stay valid
+        model = f"|hp+{self.stamina_bonus}" if self.hp else ""
+        key = (course_id, uma.key() + model, skill_id, self.nsamples)
         try:
             con = self._db()
         except sqlite3.Error:  # a broken or locked cache file: simulate without it (final review, M5)
@@ -148,7 +160,9 @@ class SkillGainSim:
     def _simulate(self, course_id: int, uma: SimUma, skill_id: int) -> float | None:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             horse = Path(tmp) / "uma.json"
-            horse.write_text(json.dumps(uma.to_json()), encoding="utf-8")
+            horse.write_text(
+                json.dumps({**uma.to_json(), "stamina": uma.stamina + self.stamina_bonus}), encoding="utf-8"
+            )
             argv = [
                 "node",
                 str(self.root / "node_modules" / "ts-node" / "dist" / "bin.js"),
@@ -162,6 +176,7 @@ class SkillGainSim:
                 str(self.nsamples),
                 "--seed",
                 "1",
+                *(["--hp"] if self.hp else []),
                 str(horse),
             ]
             try:
