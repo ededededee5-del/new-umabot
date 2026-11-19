@@ -5,9 +5,12 @@ Ported from the owner's old UmaBot (uma_ref/own/umabot @ 68f5fb9, the owner's ow
 The walk, every step on a still screen the classifier named:
 
 - Home: the plain CAREER button only (career_idle; with a career in progress the same button resumes it, and a second
-  career is never started). TP must cover the career (TP_COST); below it the old bot opened Recover TP and drank one
-  Toughness 30 (never carats). Here that pauses: there is no recorded frame of the Toughness confirm or of its "Used 1
-  Toughness 30" result, and the Recover TP list itself shows a Carats row, which the carat guard rightly stops on.
+  career is never started). TP must cover the career (TP_COST); below it the bot opens Recover TP and drinks a
+  Toughness 30 (`use_tp_items`, config career.use_tp_items, on by default; never carats), at most MAX_TP_REFILLS
+  tries. The list's Carats row is a carat icon the carat guard watches: a carat anywhere else, or a list with no
+  Toughness row, means Escape and a pause. The registry's recover_tp_* entries handle the confirm and result popups.
+  If TP is still short after the tries, or items are off, it pauses; TP then comes back 1 per 10 min (the career
+  loop waits and tries again).
 - Scenario Select: the config's scenario; another page -> the carousel's right arrow, at most MAX_ARROWS pages.
 - Trainee Select: the game reopens on the last trainee. Another one than the plan's card is picked from the portrait
   grid (2026-11-16): the cell the owner's roster order (data/owned_trainees.json, the same Stars/Desc sort) puts it
