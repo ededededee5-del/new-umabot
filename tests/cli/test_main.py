@@ -3,6 +3,7 @@ import os
 import sqlite3
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import cv2
@@ -344,11 +345,22 @@ CLI_SCREENS = {"turn": Screen.CAREER_TURN, "training": Screen.TRAINING_PREVIEW}
 CLI_MOVES = {("turn", "open_training"): "training", ("training", "back_training"): "turn"}
 
 
+STOP_WHEN_LIMIT_S = 30.0
+
+
 @pytest.fixture
 def bot_session(monkeypatch: pytest.MonkeyPatch) -> dict[str, object]:
     """A scripted game on real time (the real graph and templates, lookup perception) and a fake lifecycle. The bot
-    stops itself (the stop key) `stop_after` seconds after the session opens."""
-    made: dict[str, object] = {"events": [], "lifecycle": FakeLifecycle(), "stop_after": 0.4, "lc_live": []}
+    stops itself (the stop key) `stop_after` seconds after the session opens, and once `stop_when()` holds when a test
+    sets one (a test that needs something to have happened first: under CPU load 0.4 s of wall time isn't always
+    enough, soak 2026-11-18), with STOP_WHEN_LIMIT_S as the safety limit."""
+    made: dict[str, object] = {
+        "events": [],
+        "lifecycle": FakeLifecycle(),
+        "stop_after": 0.4,
+        "lc_live": [],
+        "stop_when": lambda: True,
+    }
 
     def game_lifecycle(cfg: UmabotConfig, live: bool) -> FakeLifecycle:
         made["lc_live"].append(live)  # type: ignore[attr-defined]
@@ -360,11 +372,13 @@ def bot_session(monkeypatch: pytest.MonkeyPatch) -> dict[str, object]:
         made["device"], made["live"] = dev, live
         actor = Actor(dev, TemplateLibrary(TEMPLATES), NoOcr(), log=lambda s: None, settle_s=0.03, max_wait_s=1.0)
         until = time.monotonic() + float(made["stop_after"])  # type: ignore[arg-type]
+        limit = until + STOP_WHEN_LIMIT_S
+        stop_when: Callable[[], bool] = made["stop_when"]  # type: ignore[assignment]
         return Session(
             device=dev,
             actor=actor,
             close=lambda: made.__setitem__("closed", True),
-            stopped=lambda: time.monotonic() >= until,
+            stopped=lambda: time.monotonic() >= limit or (time.monotonic() >= until and stop_when()),
             lifecycle=made["lifecycle"],  # type: ignore[arg-type]
             reconnect=lambda: None,
         )
@@ -465,6 +479,7 @@ def test_run_trainee_without_live_is_shadow(
     monkeypatch.setattr(wiring, "build_bot", no_bot)
     monkeypatch.setattr(wiring, "real_perception", with_state)
     bot_session["stop_after"] = 1.0
+    bot_session["stop_when"] = lambda: any("shadow: do open_training" in s for s in run_logs(tmp_path))
     args = ["run", "--trainee", "Crane's Ambition", "--config", bot_cfg(tmp_path, dry_run=False)]
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 0, result.output
@@ -722,6 +737,7 @@ def test_resume_option_continues_the_career(bot_session: dict[str, object], tmp_
 
 def test_heartbeat_option_writes_there(bot_session: dict[str, object], tmp_path: Path) -> None:
     hb = tmp_path / "watch" / "heartbeat.json"
+    bot_session["stop_when"] = hb.exists
     args = ["tour", "--rounds", "0", "--heartbeat", str(hb), "--config", bot_cfg(tmp_path, dry_run=True)]
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 5, result.output
