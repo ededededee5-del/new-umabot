@@ -869,3 +869,9 @@ def test_run_goes_on_when_the_packet_port_is_taken(bot_session: dict[str, object
         held.stop()
     assert result.exit_code == 5, result.output
     assert any("not recording" in m for m in run_logs(tmp_path))
+
+
+def test_run_without_a_trainee_says_it_only_holds(bot_session: dict[str, object], tmp_path: Path) -> None:
+    # shortcuts audit: `umabot run` with no --trainee held on the turn screen forever with no word of why
+    result = CliRunner().invoke(app, ["run", "--config", bot_cfg(tmp_path, dry_run=True)])
+    assert "no --trainee" in result.output and "won't play" in result.output

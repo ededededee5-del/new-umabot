@@ -759,6 +759,11 @@ def run_cmd(
         except AlreadyRunning as e:
             _refuse(f"{e}: one live bot at a time")
     if trainee is None:
+        # shortcuts audit: this used to hold on the turn screen in silence, looking like a hang
+        typer.echo(
+            "no --trainee: the bot goes to the Career turn screen and holds there; it won't play. "
+            'Give --trainee "<card>" to play a career.'
+        )
         _bot_command(
             lambda log: HoldPolicy(), cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=lf, note="run"
         )
