@@ -223,3 +223,19 @@ def test_watching_activity_says_what_the_bot_would_do(tmp_path):
         "Would race Satsuki Sho",
         "Would train Speed",
     ]
+
+
+def test_an_event_picked_blind_is_a_problem(tmp_path):
+    # shortcuts audit "Should fix": an unread event takes choice 1 with no pause; it must at least show on Problems
+    db, clock, path = db_at(tmp_path)
+    cid = db.open_career("run")
+    db.seen(cid, 30, state(30), "career_turn")
+    db.decision(
+        cid, 30, "event_choice", "default", {"title": "A Mysterious Letter", "why": "a choice was not understood"},
+        [], ["M4-EVENT-DEFAULT"], "choice:1", config_hash="x", playbook_commit="y", shadow=False,
+    )
+    decide(db, cid, 30, "event_choice", "choice:2", inputs={"title": "Read fine"})  # a read pick: not a problem
+    db.close()
+    snap = live_snapshot(path, now=clock.t)
+    reasons = [p["reason"] for p in snap["problems"]]
+    assert reasons == ["Event picked without reading it (choice 1): A Mysterious Letter (a choice was not understood)"]

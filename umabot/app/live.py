@@ -267,6 +267,18 @@ def _snapshot(con: sqlite3.Connection, now: float) -> dict:
     ):
         data = _json(data_json)
         problems.append({"t": t, "reason": str(data.get("reason") or ""), "frame": data.get("frame")})
+    # events picked without being read (choice 1 by default, no pause): shown so they aren't silent (shortcuts audit)
+    for t, chosen, inputs_json in con.execute(
+        "SELECT t, chosen, inputs_json FROM decisions WHERE layer = 'default' AND screen = 'event_choice' "
+        "AND shadow = 0 AND t >= ? ORDER BY t DESC, rowid DESC LIMIT ?",
+        (since, PROBLEMS),
+    ):
+        inputs = _json(inputs_json)
+        title = str(inputs.get("title") or "an unread event")
+        why = f" ({inputs['why']})" if inputs.get("why") else ""
+        n = chosen.split(":", 1)[1] if chosen.startswith("choice:") else chosen  # "choice:1", "choice:last"
+        problems.append({"t": t, "reason": f"Event picked without reading it (choice {n}): {title}{why}", "frame": None})
+    problems = sorted(problems, key=lambda p: -p["t"])[:PROBLEMS]
     snap["problems"] = problems
     # the last finished career with a read result: newest first, a bounded look (not every career's memory)
     for _cid, ended, mem_json in con.execute(
