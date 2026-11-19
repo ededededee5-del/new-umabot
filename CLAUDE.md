@@ -50,6 +50,24 @@ The GSD skills are not used in this project. They overlap with superpowers.
 - Running a reference bot is allowed (owner, 2026-11-14) after its code has been checked for anything harmful (network calls, file writes outside its folder, credential or account access, obfuscated or downloaded code, install scripts). Record each review with `python -I .claude/hooks/guard_uma_ref.py --record <repo> --note "..."`; the guard hook blocks unreviewed repos and repos changed since their review. Install their dependencies in their own venv, never the project's `.venv`. Never point one at the live game or the owner's account without the owner's OK for that run: other bots can click anything, carats included.
 - Owner's reference material (2026-11-13): `docs/reference/README.md`. It covers per-trainee Grand Concert plans (`data/trainee_guide.xlsx` → `data/trainee_plans.json`), game formulas and the rating table (`docs/reference/game-knowledge/`), and Erzzy's Global reference document. M4 decisions use these.
 
+## Notes vault (Obsidian)
+
+The owner opens the whole repo as an Obsidian vault; [Home.md](Home.md) is its start page.
+
+- At the start of a session, read `docs/notes/inbox.md` (the owner's notes to Claude) and `docs/notes/decisions.md`
+  (the owner's rulings). Tick inbox items you deal with and reply under them; add every new owner ruling to the
+  decision log with its date and source.
+- New notes (runs, soaks, milestone notes) go in `docs/notes/`, started from `docs/templates/` (Run, Soak, Milestone),
+  with the template's properties filled in.
+- Use normal Markdown links with relative paths (`[text](../PROGRESS.md)`), not `[[wikilinks]]`, so links work on
+  GitHub too, even where the `obsidian:obsidian-markdown` skill suggests wikilinks. Link a new doc from Home.md when
+  it's one the owner will look for. For `.base` tables or `.canvas` diagrams, use the `obsidian:obsidian-bases` and
+  `obsidian:json-canvas` skills.
+- Community plugins (Tasks, Advanced Tables) are the owner's to install in Obsidian; their code in `.obsidian/plugins/`
+  stays out of git.
+- `docs/notes/claude-memory/` is a junction to Claude's memory folder on the owner's PC (not in git). The owner may
+  edit those notes; their edits win.
+
 ## Game facts
 
 - Exe: `C:\Program Files (x86)\Steam\steamapps\common\UmamusumePrettyDerby\UmamusumePrettyDerby.exe`, window title "Umamusume".

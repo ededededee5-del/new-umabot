@@ -1,0 +1,28 @@
+# Owner decisions
+
+The owner's rulings, newest at the bottom, each with its date and where it came from. Claude adds a line whenever the
+owner decides something (in chat or in the [inbox](inbox.md)). The hard rules in [CLAUDE.md](../../CLAUDE.md) still
+apply as written; this log says when and why each one was decided. If a ruling changes, add a new line that names the
+one it replaces; don't edit the old one.
+
+Back to [Home](../../Home.md).
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-11-12 | Build a new screen-reading bot instead of continuing the old UmaBot; the old one is only a blueprint to borrow code from | chat; [Umabot design](../superpowers/specs/2026-11-12-umabot-design.md) |
+| 2026-11-12 | Restart from the master prompt: Steam PC only (no MuMu/ADB), keep the pywebview desktop app as the UI | [Master prompt](../MASTER_PROMPT.md); [ADR 0001](../adr/0001-steam-only-device.md), [ADR 0003](../adr/0003-desktop-app-ui.md) |
+| 2026-11-12 | Never spend carats, free or paid. TP, alarm clocks and items may be spent | [ADR 0002](../adr/0002-never-spend-carats.md) |
+| 2026-11-12 | The owner picks the trainee, support deck and parents for now | chat |
+| 2026-11-12 | Design and ADRs approved ("Approve, start M0") | [Progress](../PROGRESS.md) |
+| 2026-11-13 | While the owner is away, Claude makes the calls and records them; still never carats, payments or publishing outward | chat |
+| 2026-11-13 | Other scenarios than Grand Concert matter less: their plugins (M8) may reuse other bots' code | chat |
+| 2026-11-13 | M4 targets Grand Concert, not URA. Quality bar: consistent S and S+ (S ≥ 14,500, S+ ≥ 15,900) | [M4 design](../superpowers/specs/2026-11-13-m4-grand-concert-design.md) |
+| 2026-11-13 | Bad starts: keep playing; restart only on a really bad start (playbook GC-RESTART-01..03) | [Grand Concert playbook](../reference/grand-concert-playbook.md) |
+| 2026-11-13 | All 115 trainees in the guide are fair game; only "N" in "Use? (Y)" excludes one | [Reference README](../reference/README.md) |
+| 2026-11-13 | Before live runs, minimise Discord (it pauses the bot when it comes to the front); never close it | chat |
+| 2026-11-14 | Code from any reference bot may be copied, any licence; keep a comment naming the source; don't publish without checking licences | [CLAUDE.md](../../CLAUDE.md) |
+| 2026-11-14 | Reference bots may be run after a review for anything harmful, in their own venv, never against the live game without the owner's OK for that run | [CLAUDE.md](../../CLAUDE.md) |
+| 2026-11-14 | Game mods and packet capture are allowed as a state source (Hachimi Edge + CarrotBlender, CarrotJuicer, UmaLauncher). The owner installs them; screen reading stays as the fallback | [CLAUDE.md](../../CLAUDE.md); [plan update](../research/umabot-speedups/10-plan-update.md) |
+| 2026-11-14 | Taps may go through the project's own Hachimi plugin `plugins/umabot_input`, passing the same Actor checks | [CLAUDE.md](../../CLAUDE.md) |
+| 2026-11-17 | Refine what exists first; new features wait in [features later](../features-later.md) | [Features later](../features-later.md) |
+| 2026-11-18 | The whole repo is the Obsidian vault; Claude's memory is linked in at `docs/notes/claude-memory/` | chat |

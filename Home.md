@@ -1,0 +1,83 @@
+# Umabot
+
+A screen-reading bot that plays Career mode in Umamusume: Pretty Derby (Steam, Global). This note is the vault's start
+page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
+
+## Where things stand
+
+- [Inbox for Claude](docs/notes/inbox.md) and [owner decisions](docs/notes/decisions.md)
+- [Claude's memory](docs/notes/claude-memory/MEMORY.md) (on this PC only; edit freely)
+- [Progress](docs/PROGRESS.md): milestone checklist, M0 onwards
+- [Changelog](CHANGELOG.md)
+- [Features later](docs/features-later.md): the owner's parked ideas
+- [Shortcuts audit after M10](docs/milestones/m10-shortcuts-audit.md): what still stops unattended careers
+- [Runbook: playing careers](docs/runbooks/careers.md)
+
+## Design
+
+- [Umabot design](docs/superpowers/specs/2026-11-12-umabot-design.md) (the original spec)
+- [Restart design](docs/superpowers/specs/2026-11-12-restart-design.md) (milestones come from its §5)
+- [Master prompt](docs/MASTER_PROMPT.md) and [blueprint analysis](docs/blueprint_analysis.md)
+- Later designs: [M2 playing a career](docs/superpowers/specs/2026-11-12-m2-design.md),
+  [M4 Grand Concert](docs/superpowers/specs/2026-11-13-m4-grand-concert-design.md),
+  [knowledge-base upgrades](docs/superpowers/specs/2026-11-17-knowledge-base-upgrades-design.md),
+  [M9 Champions Meeting offline](docs/superpowers/specs/2026-11-17-m9-cm-offline-design.md),
+  [desktop app](docs/superpowers/specs/2026-11-12-app-design.md),
+  [app restyle](docs/superpowers/specs/2026-11-17-app-restyle-design.md)
+- Decisions (ADRs): [0001 Steam only](docs/adr/0001-steam-only-device.md),
+  [0002 never spend carats](docs/adr/0002-never-spend-carats.md), [0003 desktop app](docs/adr/0003-desktop-app-ui.md),
+  [0004 licences](docs/adr/0004-licences.md), [0005 capture and input](docs/adr/0005-capture-and-input.md),
+  [0006 perception](docs/adr/0006-perception.md), [0007 OCR and runtime](docs/adr/0007-ocr-and-runtime.md),
+  [0008 navigation](docs/adr/0008-navigation.md), [0009 race simulator](docs/adr/0009-race-simulator.md),
+  [0010 game data](docs/adr/0010-game-data.md), [0011 tooling and config](docs/adr/0011-tooling-and-config.md),
+  [0012 repo and reuse](docs/adr/0012-repo-and-reuse.md)
+- Plans are in `docs/superpowers/plans/` (one per milestone).
+
+## Milestones (`docs/milestones/`)
+
+| Milestone | Report | Owner questions |
+|---|---|---|
+| M1 | [M1 verification](docs/milestones/m1-verification.md), [restart M1 report](docs/milestones/r-m1-report.md) | |
+| M2 | [data session A](docs/milestones/r-m2-data.md), [golden rounds](docs/milestones/r-m2-golden.md) | |
+| M4 | [playbook conflicts](docs/milestones/r-m4-conflicts.md), [M4.1 first full career](docs/milestones/r-m4.1-live.md) | |
+| M5 | [events, skills, catalogs](docs/milestones/r-m5-report.md) | |
+| M6 | [simulator calibration and tuning](docs/milestones/r-m6-report.md) | |
+| M8 | [URA, Unity Cup, Trackblazer](docs/milestones/r-m8-report.md) | [M8 questions](docs/milestones/m8-questions.md) |
+| M9 | [Champions Meeting offline](docs/milestones/r-m9-offline.md) | [M9 questions](docs/milestones/m9-questions.md) |
+| M10 | [shortcuts audit](docs/milestones/m10-shortcuts-audit.md) | |
+| Other | [desktop app verification](docs/milestones/app-verification.md), [knowledge-base report](docs/milestones/r-kb-report.md), [session briefs](docs/milestones/session-briefs.md) | [packets](docs/milestones/packets-questions.md) |
+
+## Game reference (`docs/reference/`)
+
+- [Reference README](docs/reference/README.md): what the owner sent and what each piece is for
+- [Grand Concert playbook](docs/reference/grand-concert-playbook.md)
+- [Game knowledge](docs/reference/game-knowledge/README.md): [training formulas](docs/reference/game-knowledge/01_training_formulas.md),
+  [scenarios](docs/reference/game-knowledge/02_scenarios.md), [rating and rank](docs/reference/game-knowledge/03_rating_and_rank.md),
+  [career strategy](docs/reference/game-knowledge/04_career_strategy.md), [race mechanics](docs/reference/game-knowledge/05_race_mechanics.md),
+  [inheritance and skills](docs/reference/game-knowledge/06_inheritance_and_skills.md), [master.mdb](docs/reference/game-knowledge/10_game_data_master_mdb.md)
+- [Knowledge bases 2026-11-17](docs/reference/knowledge-base-2026-11-17/README.md)
+- [master.mdb findings](docs/reference/master-mdb-findings.md)
+- Erzzy's Global reference document: `docs/reference/umamusume-global-reference-document.txt` (plain text, open it
+  from the file list)
+
+## Research (`docs/research/`)
+
+- [First research round](docs/research/2026-11-12-research.md), [community sites](docs/research/2026-11-16-community-sites.md)
+- [Speed-ups summary](docs/research/umabot-speedups/00-SUMMARY.md) ([folder README](docs/research/umabot-speedups/README.md))
+- Logic survey: [training](docs/research/logic-survey/01-training.md), [events, races, skills](docs/research/logic-survey/02-events-races-skills.md),
+  [Grand Concert and URA](docs/research/logic-survey/03-grand-concert-ura.md), [Unity and Trackblazer](docs/research/logic-survey/04-unity-trackblazer.md),
+  [simulators](docs/research/logic-survey/05-simulators.md)
+- Other bots (blueprints): [Umaplay](docs/research/blueprints/01-umaplay.md), [UAT](docs/research/blueprints/02-uat-samsulpanjul.md),
+  [AutoDerby](docs/research/blueprints/03-steve1316-autoderby.md), [MAA sim data](docs/research/blueprints/04-maa-sim-data.md)
+- [Trainee guides](docs/research/trainee-guides.md), [weak trainees](docs/research/weak-trainees.md),
+  [CM22 advice](docs/research/cm22-advice.md), [Real app style](docs/research/real-app-style.md)
+
+## Tools
+
+- [Simulator](docs/simulator.md), [deck optimizer](docs/tools/deck_optimizer.md), [parent advisor](docs/tools/parent_advisor.md)
+- [Code health](docs/code-health.md)
+
+## Notes
+
+New notes go in [docs/notes](docs/notes/README.md). Templates (run, soak, milestone) are in `docs/templates/`: in a new
+note, run **Templates: Insert template** from the command palette (Ctrl+P).
