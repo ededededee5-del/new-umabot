@@ -33,7 +33,7 @@ from umabot.supervisor.bot import GoPolicy, HoldPolicy, LiveFault, Policy, TourP
 from umabot.supervisor.heartbeat import Heartbeat, rss_mb
 from umabot.supervisor.instance import AlreadyRunning, single_instance
 from umabot.telemetry.log import RunContext, new_run
-from umabot.telemetry.rundb import RunDb
+from umabot.telemetry.rundb import RunDb, read_only_uri
 
 if TYPE_CHECKING:
     from umabot.device.packets import PacketCapture
@@ -1209,7 +1209,7 @@ def sim_calibrate(
 
     cfg = _load(config)
     db = _run_db(cfg)
-    con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+    con = sqlite3.connect(read_only_uri(db), uri=True)
     ids = []
     for prefix in career:
         row = con.execute("SELECT career_id FROM careers WHERE career_id LIKE ?", (prefix + "%",)).fetchone()

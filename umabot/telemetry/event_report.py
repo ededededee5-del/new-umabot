@@ -9,6 +9,8 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+from umabot.telemetry.rundb import read_only_uri
+
 TARGET = 0.02  # M5 exit criterion: unknown-event rate below 2 %
 
 
@@ -27,7 +29,7 @@ class EventStats:
 
 def event_stats(db: Path, career_id: str | None = None) -> list[EventStats]:
     """One EventStats per career with event decisions (or just `career_id`), newest career first."""
-    con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+    con = sqlite3.connect(read_only_uri(db), uri=True)
     try:
         rows = con.execute(
             "SELECT d.career_id, d.layer, d.inputs_json FROM decisions d LEFT JOIN careers c USING (career_id)"

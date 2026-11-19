@@ -340,6 +340,12 @@ class RunDb:
 RACE_DAY = "race_day"  # event kind: the bot reached a race-day screen; data {"career", "after_turn"}
 
 
+def read_only_uri(path: Path | str) -> str:
+    """A SQLite URI that opens `path` read-only (`sqlite3.connect(..., uri=True)`). `Path.as_uri()` escapes the path,
+    so a '#', '?' or '%' in a folder name can't cut the URI and drop its `?mode=ro` (M5 review minor)."""
+    return Path(path).resolve().as_uri() + "?mode=ro"
+
+
 def play_seconds(con: sqlite3.Connection, since_t: float) -> float:
     """Seconds of bot runs since `since_t` (the daily play cap; also the app's Dashboard): each run that wrote a `start`
     event counts from it (or from `since_t`) to its `exit` event, or to its last event when it died without one."""

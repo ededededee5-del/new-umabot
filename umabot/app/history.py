@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from umabot.telemetry.rundb import read_only_uri
 from pathlib import Path
 from statistics import mean
 
@@ -70,7 +71,7 @@ def history(db_path: Path | str) -> list[dict]:
     if not path.exists():
         return []
     try:
-        con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, timeout=2.0)
+        con = sqlite3.connect(read_only_uri(path), uri=True, timeout=2.0)
     except sqlite3.Error:
         return []
     try:

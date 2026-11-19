@@ -16,7 +16,7 @@ from pathlib import Path
 from statistics import median
 
 from umabot.app.history import STATS
-from umabot.telemetry.rundb import play_seconds
+from umabot.telemetry.rundb import play_seconds, read_only_uri
 
 TURNS = 78
 QUIET_S = 900.0  # an open career with no new row for this long is a run that died without closing it: idle
@@ -315,7 +315,7 @@ def live_snapshot(db_path: Path | str, last: dict | None = None, now: float | No
     if not path.exists():
         return empty_snapshot()
     try:
-        con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, timeout=1.0)
+        con = sqlite3.connect(read_only_uri(path), uri=True, timeout=1.0)
         try:
             snap = _snapshot(con, now)
         finally:

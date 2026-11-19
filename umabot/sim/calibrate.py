@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from umabot.core.state import STATS, TurnState
+from umabot.telemetry.rundb import read_only_uri
 
 KEYS = (*STATS, "skill_pts", "energy")
 CHECKPOINTS = (12, 24, 36, 48, 60, 72, 77)
@@ -52,7 +53,7 @@ def point(s: TurnState) -> Point:
 
 
 def live_curve(db: Path, career_id: str) -> dict[int, Point]:
-    con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+    con = sqlite3.connect(read_only_uri(db), uri=True)
     try:
         rows = con.execute(
             "SELECT turn, state_json FROM turns WHERE career_id = ? AND state_json IS NOT NULL ORDER BY t, rowid",

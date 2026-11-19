@@ -362,3 +362,21 @@ def test_play_time_counts_each_run_from_start_to_exit_within_the_day(tmp_path: P
     at(100.0, "old", "start")
     at(900.0, "old", "exit")  # ended before the day: not counted
     assert db.play_seconds_since(1000.0) == 600.0 + 900.0 + 500.0
+
+
+def test_a_read_only_uri_keeps_mode_ro_whatever_the_folder_is_called(tmp_path):
+    # M5 review minor: f"file:{path.as_posix()}?mode=ro" lets a '#' in the path cut the URI (and its ?mode=ro)
+    import sqlite3
+
+    from umabot.telemetry.rundb import read_only_uri
+
+    folder = tmp_path / "runs #2 %20x"  # Windows allows "#" and "%" in a folder name (not "?")
+    folder.mkdir()
+    db = folder / "umabot.sqlite"
+    with sqlite3.connect(db) as w:
+        w.execute("CREATE TABLE t (x)")
+    con = sqlite3.connect(read_only_uri(db), uri=True)
+    assert con.execute("SELECT name FROM sqlite_master").fetchone() == ("t",)
+    with pytest.raises(sqlite3.OperationalError, match="readonly"):
+        con.execute("INSERT INTO t VALUES (1)")
+    con.close()

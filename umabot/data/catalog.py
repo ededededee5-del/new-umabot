@@ -11,6 +11,8 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+from umabot.telemetry.rundb import read_only_uri
+
 CATEGORIES = {"trainees": 4, "cards": 75, "skills": 47, "races": 32, "events": 181}
 
 Snapshot = dict[str, dict[str, str]]
@@ -18,7 +20,7 @@ Snapshot = dict[str, dict[str, str]]
 
 def snapshot(mdb_copy: Path) -> Snapshot:
     """{table: {id: name}} for every table in CATEGORIES (empty when the category has no rows)."""
-    con = sqlite3.connect(f"file:{mdb_copy.as_posix()}?mode=ro", uri=True)
+    con = sqlite3.connect(read_only_uri(mdb_copy), uri=True)
     try:
         out: Snapshot = {}
         for table, category in CATEGORIES.items():
