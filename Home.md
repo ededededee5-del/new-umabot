@@ -50,12 +50,14 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 |---|---|---|
 | M1 | [M1 verification](docs/milestones/m1-verification.md), [restart M1 report](docs/milestones/r-m1-report.md) | |
 | M2 | [data session A](docs/milestones/r-m2-data.md), [golden rounds](docs/milestones/r-m2-golden.md) | |
+| M3 | [navigation and recovery](docs/milestones/r-m3-report.md) | |
 | M4 | [playbook conflicts](docs/milestones/r-m4-conflicts.md), [M4.1 first full career](docs/milestones/r-m4.1-live.md) | |
 | M5 | [events, skills, catalogs](docs/milestones/r-m5-report.md) | |
 | M6 | [simulator calibration and tuning](docs/milestones/r-m6-report.md) | |
+| M7 | [meta loop status](docs/milestones/r-m7-status.md) | |
 | M8 | [URA, Unity Cup, Trackblazer](docs/milestones/r-m8-report.md) | [M8 questions](docs/milestones/m8-questions.md) |
 | M9 | [Champions Meeting offline](docs/milestones/r-m9-offline.md) | [M9 questions](docs/milestones/m9-questions.md) |
-| M10 | [shortcuts audit](docs/milestones/m10-shortcuts-audit.md) | |
+| M10 | [M10 report](docs/milestones/r-m10-report.md), [shortcuts audit](docs/milestones/m10-shortcuts-audit.md), [app verification](docs/milestones/app-verification.md) | |
 | Other | [owner report 2026-11-13](docs/milestones/owner-report-2026-11-13.md), [desktop app verification](docs/milestones/app-verification.md), [knowledge-base report](docs/milestones/r-kb-report.md), [session briefs](docs/milestones/session-briefs.md) | [packets](docs/milestones/packets-questions.md) |
 
 ## Game reference (`docs/reference/`)

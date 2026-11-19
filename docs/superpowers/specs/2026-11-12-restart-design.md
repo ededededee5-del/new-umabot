@@ -89,7 +89,8 @@ fallback reader, then recovery.
 | M10 | App port and polish | every feature reachable from the desktop app (state, utility breakdown, history, rating trends, CM, overlay); notifications; runbooks |
 
 Each milestone ends with passing tests, a short demo log, and a report (shipped, metrics vs targets, gaps, next step).
-`docs/PROGRESS.md` tracks the checklist.
+`docs/PROGRESS.md` tracks the checklist. Reports written later: [M3](../../milestones/r-m3-report.md),
+[M7 status](../../milestones/r-m7-status.md), [M10](../../milestones/r-m10-report.md); progress: [PROGRESS](../../PROGRESS.md).
 
 ## 6. Needs from the owner along the way
 

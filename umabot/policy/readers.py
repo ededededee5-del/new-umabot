@@ -55,9 +55,9 @@ def not_built(name: str) -> Callable[..., NoReturn]:
 
 _NO_EVENT = not_built("event")
 _NO_SKIP_QUICK = not_built("skip_quick")
-# The Try Again button after a lost goal race. No real frame of it exists yet (2026-11-14), so no template: cut it from
-# the first frame into assets/templates/ under this name, and `try_again` starts reading the offer (the race flow's
-# `goal_retry_hook`). Until then the reader sees nothing and the registry's `goal_failed` entry pauses the bot.
+# The Try Again button after a lost goal race (template cut from the first live frame, 2026-11-16). `try_again` finds it
+# by this name and reads the offer's words; the race flow's `goal_retry` decides and confirms. Without the template in
+# the library the reader sees nothing (`_no_try_again`), and the registry's `goal_failed` entry then pauses the bot.
 TRY_AGAIN_TEMPLATE = "try_again_button"
 
 

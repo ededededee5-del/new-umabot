@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Report:** [M3 report](../../milestones/r-m3-report.md) (written after the fact; Task 12 was not done as planned).
+
 **Goal:** The bot moves between Career screens only by declared, verified actions, handles every known popup and
 dialog, climbs a recovery ladder (back → home → restart the game via Steam → backoff → pause + notify) when stuck,
 is watched by a separate watchdog process, persists each turn so a restart resumes mid-career, and survives fault

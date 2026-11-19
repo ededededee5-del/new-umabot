@@ -5,10 +5,9 @@ UmaBot's order (uma_ref/own/umabot @ 68f5fb9, uma_bot/game/decide/dialogs.py `_c
 1. Lessons, once (M4.2): LessonsFlow reads the real totals on the Lessons screen, learns what they allow and backs
    out here; it backs straight out when nothing is affordable (the Career complete screen's "Remaining Performance
    Points" row has no reader, so whether they buy something is decided there). Techniques give skill points: first.
-2. Skills, once (M4.3): the skill list's flow decides what to buy. SKILLS HOOK: until the SkillsFlow (built in
-   parallel) is mapped to Screen.SKILL_LIST in policy/career.py `default_flows`, that flow is BackFlow, which backs
-   straight out to Career complete (graph back_skills), so nothing is bought. `skills_due` is where a skill-points
-   check goes (the old bot: 60+ points); today Skills opens whenever its button shows.
+2. Skills, once (M4.3): SkillsFlow (mapped to Screen.SKILL_LIST in policy/career.py `default_flows`) decides what to
+   buy, then backs out to Career complete (graph back_skills). `skills_due` is where a skill-points check goes (the
+   old bot: 60+ points); today Skills opens whenever its button shows.
 3. Complete Career; its Finish confirm is confirmed.
 On the Career Rank screen the flow reads the rating and rank, writes the result to memory, ends the career row and
 presses Next. Then, as the owner walked it (datasets/dev-d, the Career Rank to Home; the old UmaBot stopped at
@@ -122,8 +121,8 @@ class EndFlow:
             fx.decisions.write(turn, obs.screen.value, layer="gate", chosen="lessons", rules=(END_RULE,), inputs={})
             return Do("career_complete_lessons")
         # --- SKILLS HOOK (M4.3) -------------------------------------------------------------------------------------
-        # Skill points left at Finish are lost too. The skill list's flow buys; until SkillsFlow is wired to
-        # Screen.SKILL_LIST it is BackFlow, which backs straight out here (nothing bought).
+        # Skill points left at Finish are lost too. The skill list's flow (SkillsFlow, mapped to Screen.SKILL_LIST in
+        # policy/career.py) buys, then backs out here.
         open_list = skills_at_end(obs, fx)  # SkillsFlow (M4.3): opens the list once; it backs out here when done
         if open_list is not None:
             return open_list

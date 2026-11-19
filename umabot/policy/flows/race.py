@@ -17,13 +17,17 @@ lands on the race day again), would loop: the flow pauses instead (old UmaBot's 
 
 No Escape and no guessing after the race: `view_results` and `tap_placing` pause on an unknown screen (plan ruling 3).
 
-A lost goal race ends the career unless it is retried. `goal_retry_hook` runs on the placing and result screens before
-any tap: when the Try Again button is seen (`readers.try_again`) it decides with `umabot.policy.planner.retry` (ported
-from the old UmaBot's `race_result`: only a lost goal race, only with an alarm clock, nothing that mentions carats) and
-pauses with the decision. The retry tap itself is not wired: no real frame of the offer exists yet (2026-11-14), so
-the reader's template does not exist either and the hook never fires; the registry's `goal_failed` entry pauses. Once a
-frame is captured: cut `try_again_button` (umabot/policy/readers.py TRY_AGAIN_TEMPLATE), add the Try Again edge to the
-graph, and return `Do(<that edge>)` here for the "retry" action (counting `scratch.goal_retries`).
+A lost goal race ends the career unless it is retried. The placing's tap opens the Try Again offer, which the registry
+names `goal_failed` (a commit dialog, found by its `try_again_button` template; live 2026-11-16, commit 97dfe86).
+`goal_retry` reads the offer (`readers.try_again`), decides with `umabot.policy.planner.retry` (ported from the old
+UmaBot's `race_result`: only a lost goal race, only with an alarm clock, at most MAX_RETRIES_PER_RACE, nothing that
+mentions carats) and returns `Confirm()`, which goes through Actor.confirm and its carat guard. It pauses when the
+decision is not "retry", when `career.use_alarm_clocks` is off, or when the offer can't be read. It never taps Cancel:
+that gives the goal, and the career, up.
+
+`goal_retry_hook` is the older path, for a Try Again button that shows on the placing or result screen itself instead
+of as a dialog. It decides the same way, but only pauses with the decision and never taps (that path has no verified
+frame). The Try Again dialog reaches `goal_retry` first.
 
 View Results is locked (a padlock at its left) for a graded race whose trophy the account doesn't have yet (live
 2026-11-14, turn 25, G3 Shinzan Kinen: the tap opened "Unlock Requirements" and the run paused). Then the race is
