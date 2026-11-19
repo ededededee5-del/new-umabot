@@ -1,57 +1,54 @@
 # Progress
 
-Milestones from [the restart design](superpowers/specs/2026-11-12-restart-design.md) §5. First build: tag `pre-restart`.
+State of each milestone in [the restart design](superpowers/specs/2026-11-12-restart-design.md) §5, as of 2026-11-19.
+First build: tag `pre-restart`. Branch: `restart`. Owner rulings are in [the decision log](notes/decisions.md).
 
-## M0: Research, ADRs, skeleton
+Legend: done, partly, not started. Each line says what exists and links to the report.
 
-- [x] Owner's answers recorded ([MASTER_PROMPT.md](MASTER_PROMPT.md)): Steam only, restart, never carats, desktop app UI
-- [x] Blueprints studied ([research/blueprints/](research/blueprints/)), compared in [blueprint_analysis.md](blueprint_analysis.md)
-- [x] ADRs 0001–0012 written ([adr/](adr/))
-- [x] Restart design written
-- [x] Design and ADRs approved by the owner (2026-11-12, "Approve, start M0")
-- [x] `restart` branch with the prompt's §5 layout, uv + ruff + mypy + pytest + pre-commit, `tools/check` green
-- [x] YAML config (`config/umabot.yaml`), JSON run logs, `umabot` CLI
-- [ ] CI: private GitHub repository (needs the owner's OK)
+## Checklist
 
-## M1: Device, capture, calibration
+- [x] **M0: research, ADRs, skeleton.** done. ADRs 0001-0012, restart design approved 2026-11-12, `restart` branch with
+  tooling and `tools/check`. Left: CI on a private GitHub repo (needs the owner's OK). See [M0 plan](superpowers/plans/2026-11-12-restart-m0-m1.md).
+- [x] **M1: device, capture, calibration.** done. WGC capture 27-29.5 fps, SendInput mouse, carat guard, Actor. The
+  AnchoredTouch spike was rejected. [M1 report](milestones/r-m1-report.md).
+- [ ] **M2: perception v1.** partly. Screen classifier, turn and training readers, golden rounds 1-5, data pipeline.
+  Screens 98.5 % against the 99.5 % target; round 6 never re-measured. [M2 golden rounds](milestones/r-m2-golden.md),
+  [M2 data](milestones/r-m2-data.md).
+- [ ] **M3: navigation and recovery.** partly. Screen graph, dialog registry, navigator, recovery ladder, watchdog, run DB,
+  replay harness with fault injection. No live verification report; about ten dialogs unverified. [M3 report](milestones/r-m3-report.md).
+- [x] **M4: Grand Concert career.** done. A full career runs by itself (events, goal races, Lessons, concerts, skills,
+  end screens). The 10-career benchmark bar was dropped on 2026-11-14; later careers: S, S, S+ in the soak.
+  [M4.1 first career](milestones/r-m4.1-live.md), [playbook conflicts](milestones/r-m4-conflicts.md).
+- [x] **M5: data, events, skills.** done. Unknown-event rate 0 of 21 on the live career; skill buys valued by the
+  simulator. [M5 report](milestones/r-m5-report.md).
+- [x] **M6: calibration, tuning, rollouts.** done, with caveats. Simulator calibrated, weights tuned, knowledge-base
+  upgrades tested. Tuning ran on a race calendar that was fixed later; re-tune is open. [M6 report](milestones/r-m6-report.md),
+  [knowledge-base report](milestones/r-kb-report.md).
+- [ ] **M7: meta loop.** partly. TP by waiting and Toughness 30 items, legacy auto-select, the deck as it is, borrowed
+  friend card, back-to-back careers with a daily cap. No dailies (Team Trials and the rest), no veteran management, no
+  48 h soak. [M7 status](milestones/r-m7-status.md).
+- [ ] **M8: other scenarios.** partly. URA Finale, Unity Cup and Trackblazer plugins built offline; every scenario
+  screen is unverified and pauses. [M8 report](milestones/r-m8-report.md), [questions](milestones/m8-questions.md).
+- [ ] **M9: Champions Meeting.** partly. CM22 plan, team picker from the run DB, flow of unverified steps that pause.
+  Nothing live. [M9 offline report](milestones/r-m9-offline.md), [questions](milestones/m9-questions.md).
+- [ ] **M10: unattended careers and the app.** partly. `umabot loop`, the app drives the bot (v0.2.1), supervised soak of
+  three careers (S, S, S+). App Go Live untested live; misread policy and CM live open. [M10 report](milestones/r-m10-report.md),
+  [shortcuts audit](milestones/m10-shortcuts-audit.md), [soak 2026-11-18](notes/soak-2026-11-18.md).
 
-- [x] Normalised geometry, viewport detection, `calibrate` (live: game 0,0 1920x1080)
-- [x] Device port + fake device; Steam window, WGC capture with PrintWindow fallback (live: 27–29.5 fps, p95 ≤ 63 ms)
-- [x] SendInput mouse with failsafe, focus, covered-point and owner-activity checks; F8/F9 hotkeys
-- [x] Templates, OCR, carat guard (taps and confirms), Actor (live tap landed)
-- [x] `bench-capture`, `tap`, `capture` commands; RAM 122 MB
-- [x] AnchoredTouch spike: rejected ([r-m1-report.md](milestones/r-m1-report.md))
-- [x] Final whole-branch review (fresh reviewer; 4 Important + 1 re-graded fixed, minors deferred)
+## Owner decisions that shaped the milestones
 
-## M2–M10
-- [ ] not started (M2 and M3 in progress on `restart`; see docs/milestones/r-m2-golden.md and the M3 plan)
+- 2026-11-13: M4 targets Our Grand Concert, not URA. "Good" means consistent S (rating 14,500 and up) and S+ (15,900 and up).
+- 2026-11-13: URA, Unity Cup, Make a New Track and Grand Masters (M8) are lower priority.
+- 2026-11-14: the M4 benchmark exit bar is dropped. The old UmaBot's Grand Concert code was ported instead
+  (career starter, post-Finish screens, alarm-clock retry, Recreation picker, fixed event answers, scoring weights).
+- 2026-11-14: code from any reference bot may be copied, with a source comment. Game mods and the project's own input
+  plugin are allowed. See [CLAUDE.md](../CLAUDE.md).
+- 2026-11-18: App Go Live test: not yet. Speed-up switches stay off.
 
-Owner decisions, 2026-11-13:
-- **M4 targets Our Grand Concert, not URA.** It's the owner's main scenario, and all perception data is Grand Concert.
-- **What "good" means:** consistent S (rating ≥ 14,500) and S+ (≥ 15,900) on Grand Concert careers. This is M4 and M6's success measure: median final rating over a benchmark set of careers.
-- **URA, Unity Cup, Make a New Track and Grand Masters (M8) reuse other bots' code from uma_ref.** The owner calls
-  them lower priority ("get us lower rank umas"). (Superseded 2026-11-14: the owner allows copying code of any
-  licence, with a source comment; see CLAUDE.md.)
-- **M4 design approved as written** (`docs/superpowers/specs/2026-11-13-m4-grand-concert-design.md`): hybrid
-  decision core; M4 exits at ≥ 8/10 careers S or better, median ≥ 14,500, ≥ 3/10 S+, and consistent S+ is M6's bar;
-  benchmark on Kitasan Black plus two setups the owner picks; the owner (or Claude in development) starts each career
-  and the bot pauses after a bad-start give-up; the career simulator moves to M6.
+## Next
 
-Owner decision, 2026-11-14: **the M4 milestone and its benchmark exit bar are dropped.** The owner's reason: the
-benchmark only stretches the time to completion, and porting the old UmaBot's Grand Concert code (which reached S+ on
-Maruzensky, per the owner) gets there anyway. Next: fill the remaining gaps by porting the old UmaBot v3.3.62
-(career starter `launch.py`, post-Finish screens, alarm-clock retry, Recreation picker, Grand Concert final, fixed event
-answers, scoring weights), with tests and source comments. The first full career (B+ 9,560) is logged in
-`milestones/r-m4.1-live.md`.
+- Careers 4 and 5 of the soak, when the owner says go ([soak note](notes/soak-2026-11-18.md)).
+- Register the guessed dialogs and label the saved misread frames ([audit](milestones/m10-shortcuts-audit.md)).
+- Owner questions: [inbox](notes/inbox.md).
 
-Old UmaBot port, career starter (2026-11-14): `umabot run --live --trainee CARD --new-career` walks Home -> Scenario
-Select -> Trainee Select -> Legacy Select -> Support Formation (Borrow Card) -> Final Confirmation -> the opening skip,
-then the career policy plays (umabot/policy/start.py, from uma_bot/game/launch.py). Pauses where no frame exists yet:
-TP below 30 (the Toughness 30 refill's confirm and result were never recorded), another scenario's page, a trainee
-other than the plan's. Not yet run against the live game.
-
-M4 progress, as of the drop ([plan](superpowers/plans/2026-11-13-m4-grand-concert-m4.0-m4.1.md)):
-- [x] M4.0: Grand Concert facts, rating model, career memory, scenario plugin, career policy and decision log, shadow
-  mode (`umabot shadow SESSION --trainee CARD`; `umabot run --trainee CARD` without `--live`). Shadow over golden-c
-  and golden-e: every Career turn beat decided, 0 refused.
-- [ ] M4.1: the first full career (Tasks 7–15).
+Home: [Home.md](../Home.md).
