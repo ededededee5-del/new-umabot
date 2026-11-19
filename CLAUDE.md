@@ -60,7 +60,11 @@ The owner opens the whole repo as an Obsidian vault; [Home.md](Home.md) is its s
 - New notes (runs, soaks, milestone notes) go in `docs/notes/`, started from `docs/templates/` (Run, Soak, Milestone),
   with the template's properties filled in.
 - Use normal Markdown links with relative paths (`[text](../PROGRESS.md)`), not `[[wikilinks]]`, so links work on
-  GitHub too. Link a new doc from Home.md when it's one the owner will look for.
+  GitHub too, even where the `obsidian:obsidian-markdown` skill suggests wikilinks. Link a new doc from Home.md when
+  it's one the owner will look for. For `.base` tables or `.canvas` diagrams, use the `obsidian:obsidian-bases` and
+  `obsidian:json-canvas` skills.
+- Community plugins (Tasks, Advanced Tables) are the owner's to install in Obsidian; their code in `.obsidian/plugins/`
+  stays out of git.
 - `docs/notes/claude-memory/` is a junction to Claude's memory folder on the owner's PC (not in git). The owner may
   edit those notes; their edits win.
 
