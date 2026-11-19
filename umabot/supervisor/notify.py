@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import time
 import urllib.request
@@ -54,8 +55,14 @@ def run_powershell(argv: list[str], env: dict[str, str]) -> int:
     return done.returncode
 
 
+_ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")  # a terminal colour or cursor code
+_NOT_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")  # XML 1.0 takes no control character but tab, LF and CR
+
+
 def _env_text(s: str) -> str:
-    return s.replace("\x00", "")[:TOAST_MAX_CHARS]
+    """Text a toast can show: no terminal codes and nothing XML refuses (soak 2026-11-18: an OCR library's colour code
+    in a body made the script's LoadXml fail, so that notification never showed), and no longer than the limit."""
+    return _NOT_XML.sub("", _ANSI.sub("", s))[:TOAST_MAX_CHARS]
 
 
 class WindowsToast:

@@ -57,6 +57,16 @@ def test_toast_drops_characters_an_environment_cannot_hold() -> None:
     assert calls[0]["UMABOT_TOAST_TITLE"] == "ab" and len(calls[0]["UMABOT_TOAST_BODY"]) <= 1000
 
 
+def test_toast_drops_terminal_colours_and_other_characters_xml_cannot_hold() -> None:
+    # soak 2026-11-18: a body with the OCR library's colour code (ESC "[32m[INFO] ...") made the toast's LoadXml
+    # fail (0xC00CE508): "windows toast failed: powershell exit 1", and the owner got no notification
+    calls: list[dict[str, str]] = []
+    body = "\x1b[32m[INFO] model\x1b[0m | bot: exit PAUSED\x07 (3)\tnext\nline"
+    WindowsToast(run=lambda argv, env: calls.append(env) or 0).notify("Paused\x1b", body, "pause")
+    assert calls[0]["UMABOT_TOAST_TITLE"] == "Paused"
+    assert calls[0]["UMABOT_TOAST_BODY"] == "[INFO] model | bot: exit PAUSED (3)\tnext\nline"
+
+
 def test_toast_failure_is_logged_not_raised() -> None:
     lines: list[str] = []
 
