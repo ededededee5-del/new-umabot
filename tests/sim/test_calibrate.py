@@ -131,7 +131,10 @@ def test_a_support_event_raises_the_stats_of_that_cards_own_events() -> None:
     hello = support_card("[From the Ground Up] Light Hello", 4)
     daiwa = support_card("[Nothing Hard Work Can't Solve!] Daiwa Scarlet", 2)
     assert riko.event_stats == card_event_stats(riko.name, riko.char_name)
-    assert riko.event_stats["stamina"] + riko.event_stats["guts"] > 0.9 * sum(riko.event_stats.values())
+    # mostly Stamina and Guts, and nowhere near a fifth on Power. 0.85, not 0.9: the uma.guide cross-check (2303961,
+    # two minutes after this test) gave her events their branch outcomes, and the share came out at 0.899
+    assert riko.event_stats["stamina"] + riko.event_stats["guts"] > 0.85 * sum(riko.event_stats.values())
+    assert riko.event_stats["power"] < 0.05 * sum(riko.event_stats.values())
     assert hello.event_stats["speed"] + hello.event_stats["guts"] > 0.9 * sum(hello.event_stats.values())
     assert set(daiwa.event_stats) == {"wit"}  # her card and shared events raise Wit only
 
