@@ -1057,3 +1057,24 @@ def test_an_edge_whose_screen_moved_on_is_decided_again_not_recovered(tmp_path: 
     assert r.dev.clicks == [] and r.dev.keys == []
     assert [s for s, _, _ in policy.seen] == [Screen.EVENT_CHOICE, Screen.EVENT_CHOICE]
     assert policy.seen[1][2].recovered is None
+
+
+# --- r-hp-skills 2026-11-19: the skill shop's simulator follows kb.hp_skills ------------------------------------------
+
+
+def test_the_skill_sim_follows_the_hp_skills_switch(tmp_path: Path) -> None:
+    from umabot.policy.scenarios.kb import HpSkillsConfig, KbConfig
+
+    (tmp_path / "node_modules").mkdir()
+    on = wiring.skill_sim(True, KbConfig(hp_skills=HpSkillsConfig(enabled=True)), root=tmp_path)
+    assert on is not None and on.hp and on.stamina_bonus == 400
+    off = wiring.skill_sim(True, KbConfig(), root=tmp_path)
+    assert off is not None and not off.hp and off.stamina_bonus == 0
+    assert wiring.skill_sim(False, KbConfig(), root=tmp_path) is None  # career.sim_skills off
+    assert wiring.skill_sim(True, KbConfig(), root=tmp_path / "missing") is None  # the tool isn't installed
+
+
+def test_hp_skills_is_off_by_default() -> None:
+    from umabot.policy.scenarios.kb import KbConfig
+
+    assert not KbConfig().hp_skills.enabled

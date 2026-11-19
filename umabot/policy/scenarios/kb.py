@@ -80,6 +80,19 @@ class FanMilestonesConfig(BaseModel):
     akikawa_until: int = 55  # the April check's turn (playbook fan_milestones)
 
 
+class HpSkillsConfig(BaseModel):
+    """r-hp-skills (2026-11-19): the skill shop's simulator races with the game's HP model (uma-skill-tools
+    GameHpPolicy, `gain.ts --hp`), so recovery skills are worth something when Stamina is short for the plan's course.
+    Off: unlimited HP, every heal at 0 (M5 open gap). umabot/sim/skill_gain.py."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    enabled: bool = False
+    # Stamina added to the trainee's for the simulated race: career races need about 400 less than the end-game
+    # chart (docs/reference/game-knowledge/05_race_mechanics.md, "In career races, subtract ~400 (hidden bonus)")
+    stamina_bonus: int = 400
+
+
 class KbConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -92,3 +105,4 @@ class KbConfig(BaseModel):
     energy_lessons: EnergyLessonsConfig = EnergyLessonsConfig()  # U4
     bond: BondConfig = BondConfig()  # U6
     fan_milestones: FanMilestonesConfig = FanMilestonesConfig()  # U5
+    hp_skills: HpSkillsConfig = HpSkillsConfig()  # r-hp-skills

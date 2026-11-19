@@ -36,6 +36,7 @@ from umabot.policy.readers import (
     scenario_turn_state,
 )
 from umabot.policy.scenarios import SCENARIOS_DIR, load_scenario
+from umabot.policy.scenarios.kb import KbConfig
 from umabot.policy.trainees.plan import TraineePlan
 from umabot.sim.skill_gain import ROOT_DIR as SIM_ROOT
 from umabot.sim.skill_gain import SkillGainSim
@@ -172,6 +173,15 @@ def _run_db(cfg: UmabotConfig) -> Path:
     return p if p.is_absolute() else ROOT / p
 
 
+def skill_sim(sim_skills: bool, kb: KbConfig, root: Path = SIM_ROOT) -> SkillGainSim | None:
+    """The skill shop's simulator: none when `career.sim_skills` is off or uma-skill-tools isn't installed; with the
+    game's HP model when the scenario's `kb.hp_skills` says so (r-hp-skills 2026-11-19)."""
+    if not sim_skills or not (root / "node_modules").exists():
+        return None
+    hp = kb.hp_skills
+    return SkillGainSim(root=root, hp=hp.enabled, stamina_bonus=hp.stamina_bonus)
+
+
 def career_policy(
     cfg: UmabotConfig,
     db: RunDb,
@@ -214,5 +224,5 @@ def career_policy(
         playbook_commit=playbook_commit(),
         approved_commits=approved_commits,
         log=log,
-        skill_sim=SkillGainSim() if cfg.career.sim_skills and (SIM_ROOT / "node_modules").exists() else None,
+        skill_sim=skill_sim(cfg.career.sim_skills, scenario.kb()),
     )
