@@ -26,3 +26,8 @@ Back to [Home](../../Home.md).
 | 2026-11-14 | Taps may go through the project's own Hachimi plugin `plugins/umabot_input`, passing the same Actor checks | [CLAUDE.md](../../CLAUDE.md) |
 | 2026-11-17 | Refine what exists first; new features wait in [features later](../features-later.md) | [Features later](../features-later.md) |
 | 2026-11-18 | The whole repo is the Obsidian vault; Claude's memory is linked in at `docs/notes/claude-memory/` | chat |
+| 2026-11-18 | App Go Live test: not yet (live runs go through `umabot loop` for now) | chat (date approximate) |
+| 2026-11-18 | Speed-up switches stay off for now ("leave them for now") | chat (date approximate) |
+| 2026-11-18 | Supervised soak approved ("Yes, run the soak"); stopped after career 3 for the owner's break; careers 4-5 only when the owner says so | chat; [soak note](soak-2026-11-18.md) |
+| 2026-11-18 | The Wit-spam video was for review only: not to be built into the bot | chat |
+| 2026-11-18 | The old UmaBot's Rank / Ace / Parent career goals go to features later | chat; [features later](../features-later.md) |
