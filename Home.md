@@ -51,7 +51,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 | M1 | [M1 verification](docs/milestones/m1-verification.md), [restart M1 report](docs/milestones/r-m1-report.md) | |
 | M2 | [data session A](docs/milestones/r-m2-data.md), [golden rounds](docs/milestones/r-m2-golden.md) | |
 | M4 | [playbook conflicts](docs/milestones/r-m4-conflicts.md), [M4.1 first full career](docs/milestones/r-m4.1-live.md) | |
-| M5 | [events, skills, catalogs](docs/milestones/r-m5-report.md) | |
+| M5 | [events, skills, catalogs](docs/milestones/r-m5-report.md), [HP model for recovery skills](docs/milestones/r-hp-skills-2026-11-19.md) | |
 | M6 | [simulator calibration and tuning](docs/milestones/r-m6-report.md) | |
 | M8 | [URA, Unity Cup, Trackblazer](docs/milestones/r-m8-report.md) | [M8 questions](docs/milestones/m8-questions.md) |
 | M9 | [Champions Meeting offline](docs/milestones/r-m9-offline.md) | [M9 questions](docs/milestones/m9-questions.md) |

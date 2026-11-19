@@ -25,6 +25,7 @@ rate < 2 %; skill buys valued by the simulator. **Both met on the live career e6
 
 - Recovery and stamina skills simulate at 0 (uma-skill-tools runs with no HP model, `NoopHpPolicy`): they are valued by
   rating alone, so speed skills win ties. Weigh it in M6 tuning (`GAIN_RATING`, now 60 per バ身).
+  2026-11-19: the HP model is in, behind a switch that is off for now ([r-hp-skills](r-hp-skills-2026-11-19.md)).
 - Ground and season skills (Firm Conditions, Spring/Fall Runner) simulate at 0 on the default ground and season.
 - Upgrade gains are counted in full (the simulated uma owns no skills): M6.
 - Career start: the inheritance scene with "Skip Off" timed out (15 s) and the "N Turns to Reach Goal / Start!" splash
