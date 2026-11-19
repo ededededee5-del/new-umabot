@@ -27,7 +27,7 @@ from umabot.core.config import ROOT
 from umabot.core.state import TurnState
 from umabot.data.skills import Catalogue, SkillInfo, apt_mult, matches_aptitudes
 from umabot.policy.trainees.plan import TraineePlan
-from umabot.sim.skill_gain import GainSim, SimUma
+from umabot.sim.skill_gain import STRATEGY, GainSim, SimUma
 
 BUY_PRIOR = 50.0  # rating points added to a skill on the trainee plan's skills_buy list
 SKILL_RULE = "GC-SKILL-01"
@@ -174,6 +174,9 @@ def skill_gains(
     course = sim_course(plan)
     if state is None or course is None:
         return {}, {}
+    if plan.style not in STRATEGY:  # the simulator runs Front / Pace / Late / End only (M5 review minor: a KeyError)
+        why = f"no simulator strategy for the plan's style {plan.style!r}"
+        return {}, {offer.name: why for offer in offers}
     st = state.stats
     uma = SimUma(
         speed=st["speed"],

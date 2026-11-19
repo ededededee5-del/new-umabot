@@ -211,6 +211,14 @@ def test_skill_gains_without_a_state_asks_nothing() -> None:
     assert sim.asked == []
 
 
+def test_skill_gains_with_a_style_the_simulator_cant_run_asks_nothing_and_says_why() -> None:
+    # M5 review minor: SimUma.to_json raised KeyError for a plan style outside Front/Pace/Late/End, mid-shop
+    sim = ClockSim([0.0])
+    gains, errors = skill_gains([Offer("Moxie", 180)], plan(style="Runaway"), turn_state(turn=73), CAT, sim)
+    assert gains == {} and sim.asked == []
+    assert errors == {"Moxie": "no simulator strategy for the plan's style 'Runaway'"}
+
+
 # --- knowledge-base plan Task 5 (U8): the aptitude filter rule --------------------------------------------------------
 
 from umabot.data.skills import SkillInfo, matches_aptitudes  # noqa: E402
