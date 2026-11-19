@@ -25,3 +25,5 @@ config/app_dry.yaml
 .obsidian/cache/
 .obsidian/plugins/*/data.json
 .trash/
+# Junction to Claude's memory folder (owner's PC only)
+docs/notes/claude-memory
