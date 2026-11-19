@@ -840,3 +840,11 @@ def test_a_gold_boosted_six_is_read(ocr: Ocr) -> None:
     r = read_facility(frame(load("live-20261117-223537-gold-6.png")), ocr, LIB)
     assert (r.facility, r.level) == ("wit", 5)
     assert r.gains == gains(speed=6, wit=24, sp=10)
+
+
+@pytest.mark.slow
+def test_a_gold_boosted_five_is_read(ocr: Ocr) -> None:
+    # soak 2026-11-18 turn 65 (Maruzensky): a gold "+5" behind a chevron scored 0.893 on the orange 5s, 6 at 0.75
+    r = read_facility(frame(load("live-20261118-193045-gold-5.png")), ocr, LIB)
+    assert (r.facility, r.level) == ("wit", 5)
+    assert r.gains == gains(speed=5, wit=23, sp=10)
