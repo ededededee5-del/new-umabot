@@ -31,3 +31,4 @@ Back to [Home](../../Home.md).
 | 2026-11-18 | Supervised soak approved ("Yes, run the soak"); stopped after career 3 for the owner's break; careers 4-5 only when the owner says so | chat; [soak note](soak-2026-11-18.md) |
 | 2026-11-18 | The Wit-spam video was for review only: not to be built into the bot | chat |
 | 2026-11-18 | The old UmaBot's Rank / Ace / Parent career goals go to features later | chat; [features later](../features-later.md) |
+| 2026-11-19 | Do all the work that doesn't need the game now; once the owner is in bed, Claude may start the work that needs the game open (incl. the app's Go Live test as careers 4-5) | chat |
