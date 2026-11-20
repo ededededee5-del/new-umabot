@@ -720,3 +720,39 @@ def test_a_scenario_without_concerts_reads_no_concert_box() -> None:  # M8: URA,
     assert s.turn == 8 and s.concert_in is None and s.performance is None
     assert o.batches == [["goal", "goal_criteria"]]
     assert s.stats == {"speed": 233, "stamina": 74, "power": 126, "guts": 132, "wit": 173}
+
+
+UG8 = ROOT / "tests" / "fixtures" / "screens" / "career_turn" / "live-20261120-071216-ug8.png"
+
+
+def test_a_grey_grade_badge_at_a_stat_boxs_left_edge_is_left_out() -> None:
+    # live 2026-11-20 07:12: Speed 1280 (gold) beside a "UG8" grade badge; the badge's grey 8 reaches 2 px into the
+    # box, the glyphs refused ("a 2x11 blob touches the box edge"), OCR read 0.88 and the career stopped
+    from umabot.perception.ocr.glyphs import read_solid_number, shipped_font
+    from umabot.perception.readers.turn import TURN_BOXES, without_grey_left_edge
+
+    img = cv2.imread(str(UG8))
+    box = TURN_BOXES["speed"]
+    assert read_solid_number(without_grey_left_edge(img, box), shipped_font("turn_stat"), box, "speed").text == "1280"
+
+
+def test_coloured_ink_at_the_left_edge_is_never_blanked() -> None:
+    # a digit's sliver at the box's edge is coloured: the cleanup leaves it, so the glyph reader decides as before
+    from umabot.perception.ocr.glyphs import read_solid_number, shipped_font
+    from umabot.perception.readers.turn import TURN_BOXES, without_grey_left_edge
+
+    img = cv2.imread(str(UG8))
+    x, y, w, h = TURN_BOXES["speed"]
+    font = shipped_font("turn_stat")
+    for dx in range(6, 30):  # the box's left edge walks across the digits of "1280"
+        box = (x + dx, y, w - dx, h)
+        cleaned = without_grey_left_edge(img, box)
+        assert np.array_equal(cleaned, img)  # only the badge's grey is ever blanked, and it's left of these boxes
+
+        def outcome(src: np.ndarray, b: tuple[int, int, int, int] = box) -> str:
+            try:
+                return read_solid_number(src, font, b, "speed").text
+            except Unsure as e:
+                return f"unsure: {e}"
+
+        assert outcome(cleaned) == outcome(img)

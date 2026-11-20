@@ -124,6 +124,41 @@ _MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct",
 _DATE = re.compile(r"(junior|classic|senior)\s*year\s*(.*)", re.IGNORECASE)
 
 
+GREY_EDGE_COLS = 3  # px at a stat box's left edge where a grade badge's digit can reach in (UG8, live 2026-11-20)
+BADGE_SAT = (30, 80)  # HSV saturation of a grade badge's digit at the edge: 45-50 measured; a digit's dark outline is
+# 1-4 and its colour (brown, or gold past 1200) 107-213 (every turn fixture, the box walked 0-29 px across the digits)
+BADGE_MIN_H = 9  # px: the badge's 8 at the edge is 11-12 tall; the outlines' slivers at the edge are 2-7
+BADGE_HUE = (90, 150)  # OpenCV hue (0-180): the badge's 8 is blue-grey (~117); digits are brown or gold (~13)
+INK = 90  # the turn_stat font's ink (255 minus the darkest channel above this)
+
+
+def without_grey_left_edge(img: np.ndarray, box: Box) -> np.ndarray:
+    """`img` with a grade badge's digit in `box`'s leftmost GREY_EDGE_COLS columns made white. A "UG8" grade
+    badge's grey 8 reaches 2 px into the Speed box (live 2026-11-20), and the glyph reader refuses any blob at the
+    box's edge (it may be a digit cut in half). Only a blob entirely inside those columns, at least BADGE_MIN_H tall
+    and with the badge's blue-grey hue and saturation goes; a digit (brown or gold, dark outline) stays and is still
+    refused."""
+    x, y, w, h = box
+    region = img[y : y + h, x : x + w]
+    ink = ((255 - region.min(axis=2).astype(np.int16)) > INK).astype(np.uint8)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(ink, connectivity=8)
+    hsv = cv2.cvtColor(region, cv2.COLOR_BGR2HSV)
+    blank = np.zeros(ink.shape, dtype=bool)
+    for i in range(1, n):
+        bx, _, bw, _, _ = (int(v) for v in stats[i])
+        part = labels == i
+        bh = int(stats[i][3])
+        s, hue = float(hsv[..., 1][part].mean()), float(hsv[..., 0][part].mean())
+        badge = BADGE_SAT[0] <= s <= BADGE_SAT[1] and BADGE_HUE[0] <= hue <= BADGE_HUE[1]
+        if bx == 0 and bw <= GREY_EDGE_COLS and bh >= BADGE_MIN_H and badge:
+            blank |= part
+    if not blank.any():
+        return img
+    out = img.copy()
+    out[y : y + h, x : x + w][blank] = 255
+    return out
+
+
 def _like(text: str, fixed: str) -> bool:
     return difflib.SequenceMatcher(None, (text or "").strip().lower(), fixed.lower()).ratio() >= TEXT_MATCH
 
@@ -436,7 +471,8 @@ def _read_career_turn(
     glyphs: dict[str, str] = {}
     for key in numbers:
         with contextlib.suppress(Unsure):  # refused: OCR reads it
-            glyphs[key] = read_solid_number(img, shipped_font(NUMBER_FONTS[key]), TURN_BOXES[key], key).text
+            src = without_grey_left_edge(img, TURN_BOXES[key]) if key in STATS else img
+            glyphs[key] = read_solid_number(src, shipped_font(NUMBER_FONTS[key]), TURN_BOXES[key], key).text
     # The goal and what the glyphs refused (the date among them), in one OCR batch; then everything parsed in order.
     ocr_keys = [
         *(k for k in TEXT_BOXES if k in OCR_ALWAYS or (k == "date" and date_text is None)),
