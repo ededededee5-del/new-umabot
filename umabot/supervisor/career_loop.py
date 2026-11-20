@@ -26,6 +26,7 @@ import re
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -244,3 +245,11 @@ def choose_start(
     if card is None and not open_career:
         return rotation.next(last), True
     return card, False
+
+
+def keep_output(folder: Path, text: str, n: int) -> Path:
+    """Write one `umabot run`'s whole output (stdout and stderr) to <folder>/run-NN.out. The device's own lines (plugin
+    taps, mouse fallbacks, focus) go to stdout only, and the loop's log keeps just the exit line (live 2026-11-20)."""
+    path = Path(folder) / f"run-{n:02d}.out"
+    path.write_text(text, encoding="utf-8", errors="replace")
+    return path

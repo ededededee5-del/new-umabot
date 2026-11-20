@@ -640,7 +640,7 @@ def loop_cmd(
     import subprocess
     import sys
 
-    from umabot.supervisor.career_loop import CareerLoop, RunResult, exit_line
+    from umabot.supervisor.career_loop import CareerLoop, RunResult, exit_line, keep_output
     from umabot.supervisor.notify import build_notifiers
 
     cfg = _load(config)
@@ -673,6 +673,8 @@ def loop_cmd(
             played[0] = card
         return card, new
 
+    runs_done = [0]  # bot runs this loop started (their outputs are kept as run-NN.out)
+
     def one(new: bool) -> RunResult:
         was_new = new
         card, new = card_for(new)
@@ -687,7 +689,9 @@ def loop_cmd(
         argv.append("--new-career" if new else "--resume")
         p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace")
         text = (p.stdout or "") + (p.stderr or "")
-        log(f"loop: run exited {p.returncode}: {exit_line(p.stdout or '', p.stderr or '')}")
+        runs_done[0] += 1
+        kept = keep_output(run.dir, text, runs_done[0])
+        log(f"loop: run exited {p.returncode}: {exit_line(p.stdout or '', p.stderr or '')} (output: {kept.name})")
         return RunResult(p.returncode, text)
 
     def carat_popup() -> bool:

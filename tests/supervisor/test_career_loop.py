@@ -261,3 +261,12 @@ def test_a_stop_on_another_exit_code_names_the_bots_exit_line() -> None:
     r = Rig([noisy])
     out = r.loop().run()
     assert out.stopped == "umabot run exited 4: bot: exit OWNER (4)"
+
+
+def test_each_runs_full_output_is_kept_beside_the_loops_log(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    # live 2026-11-20: an OWNER stop came from the mouse fallback, but the plugin's tap lines went to stdout only and
+    # the loop kept just the exit line
+    from umabot.supervisor.career_loop import keep_output
+
+    p = keep_output(tmp_path, "tap pick_lesson_3 at 1,2 -> nothing under point\nbot: exit OWNER (4)\n", n=3)
+    assert p == tmp_path / "run-03.out" and "nothing under point" in p.read_text(encoding="utf-8")
