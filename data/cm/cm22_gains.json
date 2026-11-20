@@ -1,0 +1,45 @@
+{
+ "slots": [
+  {
+   "Victoria por plancha ☆": 5.33,
+   "Budding Blossom": 3.59,
+   "Louder! Tracen Cheer!": 3.11,
+   "Neck and Neck": 3.91,
+   "Head-On": 2.2,
+   "Forward, March!": 1.99,
+   "Got the Spirit!": 1.99,
+   "Lightning Surge": 3.94,
+   "Leap Forward": 2.26,
+   "Step on the Gas!": 2.05,
+   "Acceleration": 1.23,
+   "Mile Maven": 0.81,
+   "Productive Plan": 0.35,
+   "Professor of Curvature": 0.9,
+   "Corner Adept ○": 0.37,
+   "See Ya Later!": 0.86,
+   "Playtime's Over!": 0.38,
+   "I Wanna Win with You": 0.76,
+   "Corner Acceleration ○": 0.72
+  },
+  {
+   "Keen Eye": 1.08,
+   "Watchful Eye": 0.26,
+   "Battle Formation": 0.78,
+   "Opening Gambit": 0.18,
+   "Hesitant Front Runners": 0.0,
+   "Hesitant End Closers": 0.0,
+   "Hesitant Pace Chasers": 0.0,
+   "Hesitant Late Surgers": 0.3
+  },
+  {
+   "Keen Eye": 0.99,
+   "Watchful Eye": 0.27,
+   "Battle Formation": 0.52,
+   "Opening Gambit": 0.1,
+   "Hesitant Front Runners": 0.0,
+   "Hesitant End Closers": 0.0,
+   "Hesitant Pace Chasers": 0.3,
+   "Hesitant Late Surgers": 0.0
+  }
+ ]
+}
