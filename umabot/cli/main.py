@@ -650,7 +650,7 @@ def loop_cmd(
     log = _run_log(run, "loop.jsonl", echo_prefix="")
     notifier = build_notifiers(cfg.notify, run.dir, log=log)
 
-    from umabot.supervisor.career_loop import Rotation, in_progress_trainee, last_trainee, resume_card
+    from umabot.supervisor.career_loop import Rotation, choose_start, in_progress_trainee, last_trainee
     from umabot.telemetry.rundb import RunDb
 
     def from_db(read: Callable[[RunDb], str | None]) -> str | None:
@@ -663,15 +663,21 @@ def loop_cmd(
     rotation = Rotation(trainee)
     played: list[str | None] = [from_db(last_trainee)]  # the last trainee played, this loop or before it
 
-    def card_for(new: bool) -> str | None:
-        """A resume plays the career in progress's trainee; a new career the next in the rotation."""
-        card = rotation.next(played[0]) if new else resume_card(rotation, from_db(in_progress_trainee))
+    def card_for(new: bool) -> tuple[str | None, bool]:
+        """(card, new?): a resume plays the career in progress's trainee, a new career the next in the rotation, and a
+        resume with no career open in the run DB starts a new one (career_loop.choose_start)."""
+        in_progress = None if new else from_db(in_progress_trainee)
+        open_career = False if new else from_db(lambda db: db.current_career()) is not None
+        card, new = choose_start(rotation, played[0], new=new, in_progress=in_progress, open_career=open_career)
         if card is not None:
             played[0] = card
-        return card
+        return card, new
 
     def one(new: bool) -> RunResult:
-        card = card_for(new)
+        was_new = new
+        card, new = card_for(new)
+        if new and not was_new:
+            log("loop: no career open in the run DB: starting a new one (Home pauses if the game has one in progress)")
         if card is None:
             text = "loop: a career is in progress but the run DB doesn't say whose; several cards rotate: not guessing"
             log(text)

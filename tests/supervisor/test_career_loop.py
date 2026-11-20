@@ -9,7 +9,9 @@ from umabot.supervisor.career_loop import (
     POPUP_POLL_S,
     RESTART_BUDGET_WAIT_S,
     CareerLoop,
+    Rotation,
     RunResult,
+    choose_start,
     exit_line,
 )
 
@@ -233,3 +235,21 @@ def test_the_exit_line_names_the_bots_own_exit_not_the_ocr_start_up_lines() -> N
     assert exit_line("", "Traceback (most recent call last):\nValueError: boom\n") == (
         "Traceback (most recent call last): | ValueError: boom"
     )
+
+
+MARU, KITA = "[Hot☆Summer Night] Maruzensky", "[Gilded Shrine to Glory] Kitasan Black"
+
+
+def test_a_resume_with_no_career_open_in_the_run_db_starts_the_next_new_career() -> None:
+    # live 2026-11-20 (the app's Go Live, rotation of two): the app always starts the loop with --resume; nothing was
+    # in progress (the last career had ended, only the app's own watch row was open) and the loop refused to guess
+    assert choose_start(Rotation([MARU, KITA]), MARU, new=False, in_progress=None, open_career=False) == (KITA, True)
+
+
+def test_a_resume_with_a_career_open_but_its_trainee_unknown_still_refuses() -> None:
+    assert choose_start(Rotation([MARU, KITA]), MARU, new=False, in_progress=None, open_career=True) == (None, False)
+
+
+def test_a_resume_plays_the_open_careers_trainee_and_a_new_career_the_next_card() -> None:
+    assert choose_start(Rotation([MARU, KITA]), KITA, new=False, in_progress=MARU, open_career=True) == (MARU, False)
+    assert choose_start(Rotation([MARU, KITA]), MARU, new=True, in_progress=None, open_career=False) == (KITA, True)

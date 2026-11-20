@@ -4,6 +4,9 @@ scenario = "Our Grand Concert"
 distance = "Mile"
 style = "Front Runner"
 surface = "Turf"
+# New careers take these in turn (umabot loop; the app's Go Live). Added 2026-11-20 for the overnight soak,
+# the same pair as the 11-18 soak.
+rotation = ["[Hot☆Summer Night] Maruzensky", "[Gilded Shrine to Glory] Kitasan Black"]
 
 [trainee]
 card_id = 100402

@@ -228,3 +228,19 @@ def resume_card(rotation: Rotation, in_progress: str | None) -> str | None:
     if in_progress is not None:
         return in_progress
     return rotation.trainees[0] if len(rotation.trainees) == 1 else None
+
+
+def choose_start(
+    rotation: Rotation, last: str | None, *, new: bool, in_progress: str | None, open_career: bool
+) -> tuple[str | None, bool]:
+    """(card, new career?) for the loop's next run. A new career takes the rotation's next card. A resume plays the
+    open career's trainee; with none known it may guess only when the rotation has one card (`resume_card`). A resume
+    with no career open in the run DB has nothing to resume: it starts the next new career (live 2026-11-20: the app's
+    Go Live always passes --resume, and with a rotation of two the loop refused to start at all). A career the owner
+    started by hand isn't in the run DB: the new-career start then finds it on Home and pauses (policy/start.py)."""
+    if new:
+        return rotation.next(last), True
+    card = resume_card(rotation, in_progress)
+    if card is None and not open_career:
+        return rotation.next(last), True
+    return card, False
