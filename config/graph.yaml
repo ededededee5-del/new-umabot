@@ -390,13 +390,13 @@ edges:
     from: result
     tap: {template: next_button}
     to: [result, event_dialogue, event_choice, career_turn, race_day, concert, sparks, rewards, loading, home]
-    timeout_s: 15
+    timeout_s: 25  # live 2026-11-20: after a race or concert the next screen can take ~13 s of transition frames
     change: true
   - id: result_next_chibi
     from: result
     tap: {template: next_chibi}
     to: [result, event_dialogue, event_choice, career_turn, race_day, concert]
-    timeout_s: 15
+    timeout_s: 25  # live 2026-11-20: after a race or concert the next screen can take ~13 s of transition frames
     change: true
 
   # --- events -------------------------------------------------------------------------------------------------------
