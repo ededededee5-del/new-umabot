@@ -159,16 +159,6 @@ dialogs:
     action: restart
     verified: false
 
-  # "Warning: This will put you at 3 consecutive races." over the turn screen, after Races is tapped with two races
-  # just run (live 2026-11-20 turn 47, before Kikuka Sho). Cancel: the bot doesn't run a third race in a row (the old
-  # UmaBot breaks 3-race streaks too); the turn then trains. Recovery Escaped it before it had an entry.
-  - id: consecutive_races
-    kind: info
-    screens: [dialog]
-    title: ["Warning"]
-    action: back
-    verified: true
-
   # --- commit: cancelled (Escape) unless a policy opened it this run (call 7) ----------------------------------------
   - id: rest_confirm
     kind: commit
