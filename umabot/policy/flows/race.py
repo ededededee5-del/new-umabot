@@ -271,6 +271,18 @@ class RaceFlow:
         return Do("back_races")
 
 
+class DeclineFlow:
+    """A warning the bot's own tap opened and that it declines: Cancel (Escape). The 3-races-in-a-row warning (live
+    2026-11-20): the turn's fan check is already marked done, so the turn goes on with training."""
+
+    def step(self, obs: Observation, fx: FlowContext) -> Step:
+        assert obs.dialog is not None
+        fx.decisions.write(
+            fx.ctx.turn, obs.screen.value, layer="gate", chosen="decline", inputs={"dialog": obs.dialog.id}
+        )
+        return Cancel()
+
+
 # --- the lost-goal-race retry ----------------------------------------------------------------------------------------
 
 

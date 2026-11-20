@@ -59,8 +59,9 @@ edges:
   - id: open_races
     from: career_turn
     tap: {template: races_button}
-    to: [race_list]
+    to: [race_list, dialog]
     timeout_s: 15
+    opens: consecutive_races  # the 3-races-in-a-row warning comes back to the policy, which declines it (live 2026-11-20)
     guard: unlocked  # a padlock on the button: refused as locked, never tapped (live 2026-11-13)
     arg: lock_races
   - id: open_lessons

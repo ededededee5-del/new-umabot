@@ -96,6 +96,12 @@ EXTRA_EDGES = """
     timeout_s: 15
     guard: unlocked
     arg: lock_races
+  - id: open_races_warned
+    from: career_turn
+    tap: {at: [760, 960]}
+    to: [skill_list, dialog]
+    timeout_s: 15
+    opens: consecutive_races
   - id: choose_2
     from: event_choice
     tap: {template: choice_row, index: 2}
@@ -480,6 +486,23 @@ def test_frozen_game_is_caught_across_the_edges_resend(tmp_path: Path) -> None: 
         r.nav.run("open_training")
     assert e.value.kind == "frozen" and r.dev.labels == ["open_training", "open_training"]
     assert r.clock.now() <= CFG.frozen_after_s + 2.0
+
+
+def test_an_edge_that_opens_the_consecutive_races_warning_hands_it_to_the_policy(tmp_path: Path) -> None:
+    # live 2026-11-20 05:59: answered by the navigator (Escape), the warning left Races "with no effect": it was sent
+    # twice more and recovery restarted the game. Opened by the edge, it comes back for the policy to decline.
+    warn = image("dialogs/consecutive_races/live-20261120-023025.png")
+    r = rig(
+        tmp_path,
+        "turn",
+        {("turn", "open_races_warned"): "warn"},
+        screens={"warn": Screen.DIALOG},
+        dialogs={"warn": "consecutive_races"},
+        extra={"warn": warn},
+    )
+    obs = r.nav.run("open_races_warned")
+    assert obs.dialog is not None and obs.dialog.id == "consecutive_races"
+    assert r.dev.labels == ["open_races_warned"] and r.dev.keys == []
 
 
 def test_change_edge_arrives_on_a_new_frame(tmp_path: Path) -> None:
