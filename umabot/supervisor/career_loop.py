@@ -127,7 +127,7 @@ class CareerLoop:
                     self.sleep(NEW_CAREER_WAIT_S)
                 continue
             if res.code != 3:
-                return self._stop(finished, f"umabot run exited {res.code}: {_tail(res.text)}")
+                return self._stop(finished, f"umabot run exited {res.code}: {exit_line(res.text, '')}")
             if over and why == "carat":
                 self.notify("Close the Rewards Collected popup (it lists carats): the loop goes on once it's gone")
                 while self.carat_popup():

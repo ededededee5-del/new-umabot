@@ -253,3 +253,11 @@ def test_a_resume_with_a_career_open_but_its_trainee_unknown_still_refuses() -> 
 def test_a_resume_plays_the_open_careers_trainee_and_a_new_career_the_next_card() -> None:
     assert choose_start(Rotation([MARU, KITA]), KITA, new=False, in_progress=MARU, open_career=True) == (MARU, False)
     assert choose_start(Rotation([MARU, KITA]), MARU, new=True, in_progress=None, open_career=False) == (KITA, True)
+
+
+def test_a_stop_on_another_exit_code_names_the_bots_exit_line() -> None:
+    # live 2026-11-20: "stopped after 0 careers: umabot run exited 4: [INFO] ... [RapidOCR] ..." hid "exit OWNER (4)"
+    noisy = RunResult(4, "bot: turn 14 seen\nbot: exit OWNER (4)\n[INFO] 2026-11-20 [RapidOCR] main.py:63: Using model")
+    r = Rig([noisy])
+    out = r.loop().run()
+    assert out.stopped == "umabot run exited 4: bot: exit OWNER (4)"
