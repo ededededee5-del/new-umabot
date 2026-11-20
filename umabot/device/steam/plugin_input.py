@@ -48,9 +48,36 @@ class PluginRefused(Exception):
     """The plugin answered, but with ok=false (outside the screen, no main thread, ...)."""
 
 
-def default_info_path() -> Path:
-    base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
-    return Path(base) / "umabot" / "input_plugin.json"
+def local_appdata() -> Path:
+    return Path(os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local"))
+
+
+def _pid_alive(pid: int) -> bool:
+    from umabot.supervisor.watchdog import pid_alive
+
+    return pid_alive(pid)
+
+
+def find_info_path(base: Path | None = None, alive: Callable[[int], bool] = _pid_alive) -> Path:
+    """The info file of the game that is running now.
+
+    A packaged app (the Claude desktop app is one) gives the processes it starts their own copy of %LOCALAPPDATA%
+    (`Packages\\<app>\\LocalCache\\Local`), read before the real folder. So a game started from inside the app writes
+    its info file there, and a game started through Steam writes the real one, which a bot inside the app can't see
+    while the app's copy exists (11-20 soak: every tap went to the mouse on an 11-18 copy). This picks the file whose
+    game process is alive; when none is, a stale app copy is renamed to `.stale` so the real file shows through.
+    """
+    base = base or local_appdata()
+    main = base / "umabot" / "input_plugin.json"
+    copies = sorted(base.glob("Packages/*/LocalCache/Local/umabot/input_plugin.json"))
+    for path in [main, *copies]:
+        with contextlib.suppress(PluginUnavailable):
+            if alive(read_info(path)["pid"]):
+                return path
+    for path in copies:
+        with contextlib.suppress(OSError):
+            path.replace(path.with_name(path.name + ".stale"))
+    return main
 
 
 def read_info(path: Path) -> dict[str, Any]:
@@ -89,7 +116,7 @@ class PluginLink:
         timeout_s: float = 5.0,
         connect: Callable[[int, float], Connection] = tcp_connect,
     ) -> None:
-        self.info_path = info_path or default_info_path()
+        self._info_path = info_path  # None: find the running game's file at each use (find_info_path)
         self.timeout_s = timeout_s
         self._connect = connect
         self._conn: Connection | None = None
@@ -100,6 +127,10 @@ class PluginLink:
         self.pid: int | None = None  # the game process the link was opened to
         self.vmouse = False  # from the last ping: the plugin can click through a virtual mouse (vtap)
         self._last_use = 0.0  # monotonic time of the last request on this link
+
+    @property
+    def info_path(self) -> Path:
+        return self._info_path or find_info_path()
 
     @property
     def connected(self) -> bool:

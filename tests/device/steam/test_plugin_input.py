@@ -17,6 +17,7 @@ from umabot.device.steam.plugin_input import (
     PluginLink,
     PluginTapper,
     PluginUnavailable,
+    find_info_path,
     make_tapper,
     read_info,
 )
@@ -211,6 +212,46 @@ def test_missing_or_bad_info_file_is_unavailable(tmp_path: Path) -> None:
     bad.write_text(json.dumps({"port": 99999, "token": "x", "pid": 1}), encoding="utf-8")
     with pytest.raises(PluginUnavailable, match="not valid"):
         read_info(bad)
+
+
+def _info(path: Path, pid: int) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"port": 17230, "token": TOKEN, "pid": pid}), encoding="utf-8")
+    return path
+
+
+def _shadow(base: Path) -> Path:
+    return base / "Packages" / "Claude_x" / "LocalCache" / "Local" / "umabot" / "input_plugin.json"
+
+
+def test_the_info_file_of_the_running_game_is_used(tmp_path: Path) -> None:
+    main = _info(tmp_path / "umabot" / "input_plugin.json", pid=7)
+    shadow = _info(_shadow(tmp_path), pid=8)
+    assert find_info_path(tmp_path, alive=lambda pid: pid == 7) == main
+    assert shadow.exists()
+
+
+def test_a_packaged_apps_copy_is_used_when_it_belongs_to_the_running_game(tmp_path: Path) -> None:
+    # A game started from inside a packaged app (the Claude desktop app) writes its info file into that app's own
+    # copy of %LOCALAPPDATA%; a bot outside the app only finds it there.
+    _info(tmp_path / "umabot" / "input_plugin.json", pid=7)
+    shadow = _info(_shadow(tmp_path), pid=8)
+    assert find_info_path(tmp_path, alive=lambda pid: pid == 8) == shadow
+
+
+def test_a_stale_packaged_copy_is_moved_aside_so_the_real_file_shows(tmp_path: Path) -> None:
+    # Inside a packaged app the app's copy hides the real file: a game started through Steam wrote the real one, so
+    # the bot only sees it once the stale copy (11-20 soak: pid of an earlier game) is out of the way.
+    main = _info(tmp_path / "umabot" / "input_plugin.json", pid=7)
+    shadow = _info(_shadow(tmp_path), pid=8)
+    assert find_info_path(tmp_path, alive=lambda pid: False) == main
+    assert not shadow.exists()
+    assert shadow.with_name("input_plugin.json.stale").exists()
+    assert main.exists()
+
+
+def test_no_info_file_anywhere_gives_the_main_path(tmp_path: Path) -> None:
+    assert find_info_path(tmp_path, alive=lambda pid: True) == tmp_path / "umabot" / "input_plugin.json"
 
 
 def test_stale_info_file_from_another_process_is_rejected(plugin: FakePlugin, tmp_path: Path) -> None:
