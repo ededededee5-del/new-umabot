@@ -21,7 +21,7 @@ from umabot.policy.flows.end import EndFlow
 from umabot.policy.flows.event import EventFlow
 from umabot.policy.flows.lessons import LessonsFlow
 from umabot.policy.flows.nav import NavFlow, OpeningFlow
-from umabot.policy.flows.race import RaceFlow
+from umabot.policy.flows.race import DeclineFlow, RaceFlow
 from umabot.policy.flows.recreation import RecreationFlow
 from umabot.policy.flows.skills import SkillsFlow
 from umabot.policy.flows.train_scan import TrainScanFlow
@@ -87,6 +87,7 @@ def default_dialog_flows() -> dict[str, Flow]:
         "race_entry": RaceFlow(),
         "goal_failed": RaceFlow(),  # the Try Again offer after a lost goal race (live 2026-11-16)
         "race_playback": RaceFlow(),
+        "consecutive_races": DeclineFlow(),  # the 3-races-in-a-row warning open_races opens (live 2026-11-20)
         "concert_start": ConcertFlow(),
         "concert_playback": ConcertFlow(),  # the Grand Concert's Confirm Playback, opened by its Start
         "complete_career_confirm": EndFlow(),

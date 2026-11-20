@@ -24,7 +24,7 @@ from umabot.policy.memory import CareerMemory, MemoryStore
 from umabot.policy.planner.retry import RetryOffer, parse_offer
 from umabot.policy.readers import CareerReaders
 from umabot.policy.scenarios import load_scenario
-from umabot.supervisor.bot import BotContext, Cancel, Confirm, Do, Go, Hold
+from umabot.supervisor.bot import BotContext, Cancel, Confirm, Do, Hold
 from umabot.telemetry.rundb import RunDb
 
 DERBY = Goal(kind="race", race="Japanese Derby", place=5, fans=None)
@@ -149,15 +149,13 @@ def test_fan_check_once_per_turn(tmp_path: Path, db: RunDb) -> None:
     career = db.open_career()
     p = policy(tmp_path, db)
     s = fans_state(5000, left=4)
-    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, s)) == Go(Screen.RACE_LIST)
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, s)) == Do("open_races")
     last = db.decisions(career)[-1]
     assert (last.chosen, last.layer, last.rules) == ("fan_check", "gate", ["GC-RACE-02"])
     assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, s)) == Do(
         "open_training"
     )  # back from the list: scan as usual
-    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 9, fans_state(5000, left=3))) == Go(
-        Screen.RACE_LIST
-    )  # a new turn
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 9, fans_state(5000, left=3))) == Do("open_races")  # a new turn
 
 
 def test_no_fan_check_far_from_the_deadline_or_once_met(tmp_path: Path, db: RunDb) -> None:
@@ -634,3 +632,15 @@ def test_a_placing_without_a_retry_is_not_noted(tmp_path: Path, db: RunDb) -> No
     p = policy(tmp_path, db)
     assert p.next(obs(Screen.RACE_PLACING), ctx(career, 8)) == Do("tap_placing")
     assert not list((tmp_path / "run").rglob("*retried_goal_race*.png"))
+
+
+def test_the_three_consecutive_races_warning_is_declined_and_the_turn_trains(tmp_path: Path, db: RunDb) -> None:
+    # live 2026-11-20: Races after two races in a row opens "Warning: This will put you at 3 consecutive races."
+    career = db.open_career()
+    p = policy(tmp_path, db)
+    s = fans_state(5000, left=4)
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, s)) == Do("open_races")
+    assert p.next(obs(Screen.DIALOG, dialog("consecutive_races")), ctx(career, 8, s, opened="consecutive_races")) == (
+        Cancel()
+    )
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, s)) == Do("open_training")

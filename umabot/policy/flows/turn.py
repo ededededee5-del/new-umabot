@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from umabot.core.state import TurnState
 from umabot.navigation.navigator import Observation
-from umabot.perception.classify.screens import Screen
 from umabot.perception.readers.base import Unsure
 from umabot.perception.readers.goal import goal_label
 from umabot.policy.flows.base import FlowContext, pause
@@ -19,7 +18,7 @@ from umabot.policy.flows.skills import open_from_turn, skills_due
 from umabot.policy.planner.races import FAN_RULE, goal_planner
 from umabot.policy.scenarios.base import ScenarioState
 from umabot.policy.types import Candidate, TurnDecision
-from umabot.supervisor.bot import Cancel, Confirm, Do, Go, Step
+from umabot.supervisor.bot import Cancel, Confirm, Do, Step
 
 GATE_EDGES = ("rest", "recreation", "rest_recreation", "infirmary")  # a gate's action kind is its graph edge's id
 # Recreation opened a dialog nobody knows (plan ruling 6): Rest instead. Its partner picker is a screen of its own now
@@ -85,7 +84,9 @@ class TurnFlow:
                 fx.decisions.write(
                     state.turn, obs.screen.value, layer="gate", chosen="fan_check", rules=(FAN_RULE,), inputs=check
                 )
-                return Go(Screen.RACE_LIST)
+                # Do, not Go: the warning about a third race in a row comes back to the policy (open_races opens it)
+                # instead of being Escaped by a walk that then sends Races again (live 2026-11-20 05:59)
+                return Do("open_races")
         if decision is None:
             decision = fx.scenario.gates(state, st, fx.store.memory)
             if decision is None:
