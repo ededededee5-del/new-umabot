@@ -24,7 +24,8 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
   [knowledge-base upgrades](docs/superpowers/specs/2026-11-17-knowledge-base-upgrades-design.md),
   [M9 Champions Meeting offline](docs/superpowers/specs/2026-11-17-m9-cm-offline-design.md),
   [desktop app](docs/superpowers/specs/2026-11-12-app-design.md) ([concept](docs/app-concept/README.md)),
-  [app restyle](docs/superpowers/specs/2026-11-17-app-restyle-design.md)
+  [app restyle](docs/superpowers/specs/2026-11-17-app-restyle-design.md),
+  [M7 dailies (draft)](docs/superpowers/specs/2026-11-20-m7-dailies-design.md)
 - Decisions (ADRs): [0001 Steam only](docs/adr/0001-steam-only-device.md),
   [0002 never spend carats](docs/adr/0002-never-spend-carats.md), [0003 desktop app](docs/adr/0003-desktop-app-ui.md),
   [0004 licences](docs/adr/0004-licences.md), [0005 capture and input](docs/adr/0005-capture-and-input.md),

@@ -71,3 +71,5 @@ package holds only `cm/`. The career-start pieces live in `umabot/policy/start.p
 1. Do you want dailies at all before the app's Go Live is tested? ([Features later](../features-later.md) is where
    they would be parked.)
 2. Is "TP natural plus items" with the career loop enough to count as M7's TP part?
+
+Next: [M7 dailies design draft](../superpowers/specs/2026-11-20-m7-dailies-design.md) (2026-11-20, waiting for the owner).
