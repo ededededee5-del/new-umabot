@@ -46,8 +46,6 @@ from umabot.perception.dataset import FrameRecord
 HIDDEN_STEPS: dict[str, str] = {
     # golden-c: train (turn 3) -> the next turn screen, only caught half drawn (5ae8f0307396) -> Lessons
     "f06ac0921625": "career_turn",
-    # golden-c: event's last page -> the race-day screen, only caught half drawn (b0de2db4041f) -> race list
-    "d63ff4e418f0": "race_day",
     # golden-b: event after training -> the next turn screen (never caught; 72ad1ecbe433 is the training screen
     # sliding in) -> Training
     "817a78b341ce": "career_turn",
