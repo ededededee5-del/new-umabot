@@ -483,6 +483,17 @@ dialogs:
     button: close_button
     then: [result, rewards]
     verified: true
+  # After a story event's last Event Point reward (live 2026-11-20 143840, after Kitasan Black's S+): "ALL REWARDS
+  # EARNED!", "You've earned all the Event Point rewards! ...", one Close. OCR read neither its title nor its prompt
+  # (confetti), so its lettering names it. Unregistered, recovery pressed back to get past it.
+  - id: all_rewards_earned
+    kind: info
+    screens: [popup, unknown]
+    template: all_rewards_earned
+    action: tap
+    button: close_button
+    then: [result, rewards, popup]
+    verified: true
   # After the last REWARDS page (dev-d c58b04a6cfce): Tazuna's advice, Close and Edit Team. Close only (the owner's old
   # UmaBot: CAREER_COMPLETE_CLOSE, reader.py 68f5fb9); Edit Team is never tapped.
   - id: career_complete_popup
@@ -545,6 +556,18 @@ dialogs:
     action: tap
     button: outing_bonus
     then: [home]
+    verified: true
+  # The daily Login Bonus pages, after a game restart past the daily reset (live 2026-11-20 142717, mid-career; golden-e
+  # by day): "LOGIN BONUS", the day's reward (carats, support points...), its fast-forward button bottom right (the
+  # concert's skip icon). Unregistered, the bot waited it out as an unknown screen and timed out once. The fast-forward
+  # goes through Actor.tap, so a page whose reward shows the real carat icon is refused and pauses.
+  - id: login_bonus
+    kind: info
+    screens: [unknown]
+    template: login_bonus
+    action: tap
+    button: scene_skip
+    then: [home, unknown, popup, loading]
     verified: true
 
   # A race goal short of its entry fans, one turn before the race (live 2026-11-16 turn 46, Arima Kinen): "Insufficient

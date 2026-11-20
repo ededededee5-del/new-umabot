@@ -702,3 +702,14 @@ search = [960, 600, 260, 200]
 box = [452, 334, 202, 26]  # 81a90231 093113-596 (an event's 300 carats; tests/fixtures/dialogs/rewards_collected). The
 threshold = 0.85  # band sits at y 321 (one reward row) or 27 (dev-d, a long list): searched down the whole column
 search = [400, 0, 310, 1080]
+
+[login_bonus]  # "LOGIN BONUS" lettering of the daily Login Bonus page (after a game restart past the daily reset), from
+box = [395, 88, 320, 50]  # runs/20261120-142416-929b5803 142717-213 (tests/fixtures/dialogs/login_bonus); the golden-e
+threshold = 0.75  # day-lit pages in screens/unknown 0.86 (the sky shows at the letters' edges); fixtures elsewhere <= 0.25
+search = [335, 40, 440, 150]
+
+[all_rewards_earned]  # "ALL REWARDS EARNED!" lettering of the popup after a story event's last Event Point reward, from
+box = [305, 312, 480, 50]  # runs/20261120-142416-929b5803 143840-214 (tests/fixtures/dialogs/all_rewards_earned); the
+threshold = 0.75  # own 1.0, elsewhere <= 0.41 (room for confetti); the popup's height follows its text, so searched
+# down the column like rewards_collected_title
+search = [250, 0, 590, 1080]

@@ -48,6 +48,8 @@ EXPECTED = {
     "to_home_button": set(),  # Career Complete's second form (tests/fixtures/dialogs/career_complete_home only)
     "goal_splash": set(),  # the "Turns to Reach Goal" splash: only in tests/fixtures/dialogs
     "outing_bonus": {"unknown"},  # the Uma Outing login page (golden-e d41f8c625850 in screens/unknown)
+    "login_bonus": {"unknown"},  # daily Login Bonus pages (golden-e; live ones in fixtures/dialogs)
+    "all_rewards_earned": set(),  # its popup (tests/fixtures/dialogs/all_rewards_earned only)
     "event_banner": {"event_choice", "event_dialogue"},  # support-card events only
     "gain_plus": {"training_preview"},
     # The same red '!' marks a facility with a hint and a turn-screen button when something is new (race_day fixture,

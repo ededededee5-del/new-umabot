@@ -162,6 +162,10 @@ Next), `dev-d-f2b74a481daf.png` (REWARDS with Next), `dev-d-05b5ce57f11c.png` (E
 `dialogs/rewards_collected/`, `dialogs/career_complete_popup/` (Close, Edit Team), `dialogs/story_unlocked/` (all also
 in `screens/popup/`); `screens/home/dev-d-cf304957c001.png` (Home after the career).
 
+2026-11-20, live full-screen (run 20261120-142416-929b5803, career 6's afternoon resume): `dialogs/login_bonus/`
+(the daily Login Bonus page after a game restart past the daily reset, and its next page) and
+`dialogs/all_rewards_earned/` (the "ALL REWARDS EARNED!" popup after a story event's last Event Point reward, Close).
+
 ## Other fixture folders
 
 - [Event pages](event_pages/README.md)

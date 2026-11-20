@@ -802,6 +802,35 @@ def test_the_splash_pages_are_named_by_their_lettering_and_tapped_there(dialog_i
     assert LIB.find(f.image, spec.button) is not None
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        "login_bonus/live-20261120-142717.png",  # live 2026-11-20, after a restart past the reset (night)
+        "login_bonus/live-20261120-142722.png",  # its next page (tomorrow's reward)
+        "../screens/unknown/golden-e-b7197c41be78.png",  # the same page by day (golden-e)
+        "../screens/unknown/golden-e-73804fa855b7.png",
+    ],
+)
+def test_the_login_bonus_page_is_named_and_fast_forwarded(path: str) -> None:
+    f = fx(path)
+    ocr = FakeOcr()
+    spec = REG.identify(f, ScreenGuess(Screen.UNKNOWN, 0.0), ocr, LIB)
+    assert spec is not None and spec.id == "login_bonus" and ocr.boxes == []
+    assert (spec.kind, spec.action, spec.button) == ("info", "tap", "scene_skip")
+    skip = LIB.find(f.image, "scene_skip")
+    assert skip is not None and skip.center[0] > 850 and skip.center[1] > 980  # the bottom-right fast-forward
+    assert not carat_visible(f, LIB)  # the carat it hands out is not the carat icon: the tap's guard lets it through
+
+
+def test_all_rewards_earned_is_an_info_popup_closed_with_close() -> None:  # live 2026-11-20 after Kitasan's S+
+    f = fx("all_rewards_earned/live-20261120-143840.png")
+    ocr = FakeOcr()  # OCR read its title as "" and the line above Close as "ad": the lettering names it
+    spec = REG.identify(f, ScreenGuess(Screen.POPUP, 0.0), ocr, LIB)
+    assert spec is not None and spec.id == "all_rewards_earned" and ocr.boxes == []
+    assert (spec.kind, spec.action, spec.button) == ("info", "tap", "close_button")
+    assert LIB.find(f.image, "close_button") is not None
+
+
 def test_the_mid_career_goal_splash_is_named_too() -> None:  # dev-m4a 2b05dd3198fb: "1 Turn to Reach Goal"
     from umabot.perception.dataset import Dataset
 
