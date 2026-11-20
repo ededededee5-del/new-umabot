@@ -743,8 +743,10 @@ class Navigator:
             return False
         if o.dialog is not None:
             return o.dialog.id == edge.opens
-        if edge.change or o.screen == edge.src:  # back on the source: only a changed frame shows the input worked
+        if o.screen == edge.src:  # still (or back) on the source: only a changed frame shows the input worked
             return self._changed(edge, o, pre, pre_region)
+        # Another screen from the edge's list is proof the input worked, `change` or not (live 2026-11-20: an event's
+        # text box over the turn screen ended; next to nothing moved, the edge timed out and the game was restarted)
         return True
 
     def _changed(self, edge: Edge, o: Observation, pre: np.ndarray, pre_region: np.ndarray | None) -> bool:

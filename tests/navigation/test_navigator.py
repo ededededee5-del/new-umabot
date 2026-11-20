@@ -489,6 +489,23 @@ def test_change_edge_arrives_on_a_new_frame(tmp_path: Path) -> None:
     assert r.dev.clicks == [(ref_to_norm(555, 880), "advance_event")]
 
 
+def test_a_change_edge_arrives_on_another_listed_screen_even_when_little_moved(tmp_path: Path) -> None:
+    # live 2026-11-20 (Go Live, turn 1): the event was a text box over the turn screen; the tap ended it and the
+    # turn screen showed, but almost nothing moved (and nothing in the change region), so the edge timed out as
+    # "no response" and recovery restarted the game. Another screen from the edge's list is proof enough.
+    under = image("screens/event_dialogue/dev-a-6155f19652a8.png").copy()
+    under[0:4, 0:4] = 255 - under[0:4, 0:4]  # the same picture, but a different state the classifier calls the turn
+    r = rig(
+        tmp_path,
+        "event",
+        {("event", "advance_event"): "under"},
+        screens={"under": Screen.CAREER_TURN},
+        extra={"under": under},
+    )
+    obs = r.nav.run("advance_event")
+    assert obs.screen is Screen.CAREER_TURN and r.dev.labels == ["advance_event"]
+
+
 def test_advance_tap_only_on_a_still_event_dialogue(tmp_path: Path) -> None:
     # Live, golden-f: an advance tap on the text box landed on a choice row when the choice panel slid in under it.
     r = rig(tmp_path, "event", {("event", "advance_event"): "event2"}, start_lead_in_s=1.0)
