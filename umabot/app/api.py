@@ -128,6 +128,7 @@ class AppApi:
         if profile and s.hide_names:
             profile["trainee_name"] = "Trainee hidden"
             profile["name"] = "Profile"
+            profile["rotation"] = ["Trainee hidden"] * len(profile.get("rotation") or ())  # card names too
         try:
             changelog = parse_changelog(self._changelog.read_text(encoding="utf-8"))
         except OSError:
