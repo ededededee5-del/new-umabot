@@ -40,10 +40,30 @@ def test_real_graph_loads() -> None:
 
 
 def test_needs_policy_and_commit_edges() -> None:
-    career = {Screen.EVENT_CHOICE, Screen.CONCERT, Screen.CAREER_COMPLETE, Screen.RACE_DAY, Screen.OPENING, Screen.SPARKS}
+    career = {
+        Screen.EVENT_CHOICE,
+        Screen.CONCERT,
+        Screen.CAREER_COMPLETE,
+        Screen.RACE_DAY,
+        Screen.OPENING,
+        Screen.SPARKS,
+    }
     # M7 dailies: no way back to the career turn; the dailies policy walks them (plan 2026-11-21-m7-dailies)
-    dailies = {Screen.RACE_MENU, Screen.TT_TOP, Screen.TT_OPPONENTS, Screen.TT_MATCHUP, Screen.TT_RACES, Screen.TT_CUTIN}
-    dailies |= {Screen.TT_FINISHED, Screen.TT_HIGH_SCORE, Screen.TT_RESULT, Screen.TT_WINNINGS, Screen.TT_CLASS_PROMOTION}
+    dailies = {
+        Screen.RACE_MENU,
+        Screen.TT_TOP,
+        Screen.TT_OPPONENTS,
+        Screen.TT_MATCHUP,
+        Screen.TT_RACES,
+        Screen.TT_CUTIN,
+    }
+    dailies |= {
+        Screen.TT_FINISHED,
+        Screen.TT_HIGH_SCORE,
+        Screen.TT_RESULT,
+        Screen.TT_WINNINGS,
+        Screen.TT_CLASS_PROMOTION,
+    }
     assert GRAPH.needs_policy == frozenset(career | dailies)
     # The graph's own commits; the rest (rest, race entry, lessons, skills, concerts) commit in the registry's confirm.
     choices = {f"choose_{n}" for n in range(2, 6)} | {"choose_last"}

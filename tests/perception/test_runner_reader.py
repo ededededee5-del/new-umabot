@@ -4,12 +4,12 @@ from pathlib import Path
 
 import cv2
 import pytest
+from umabot.perception.readers.runner import read_runner_name
 
 from umabot.core.geometry import Rect, Viewport
 from umabot.device.port import Frame
 from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
-from umabot.perception.readers.runner import read_runner_name
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "screens"
 VP = Viewport(client=Rect(left=0, top=0, width=1920, height=1080), game=Rect(left=0, top=0, width=1920, height=1080))
