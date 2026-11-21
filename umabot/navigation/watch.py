@@ -59,7 +59,10 @@ def is_black(img: np.ndarray, max_mean: float = 8.0, th: np.ndarray | None = Non
 # this list to screens whose buttons stay put while the scene moves: a tap anywhere starts the game from the title; on
 # the race view the only tap is its fixed skip button (Photo and the menu beside it are never tapped). The Grand
 # Concert live (grand_live) plays for about two minutes and is never tapped at all: the policy holds until it ends.
-ANIMATED: frozenset[Screen] = frozenset({Screen.TITLE, Screen.RACE_VIEW, Screen.GRAND_LIVE})
+# The result screen: confetti and the trainee's idle on the career-end rank screen moved for over 70 s (soak
+# 2026-11-21: 14.5 grey levels between frames, twice STEADY_DIFF), so Next was never tapped and recovery restarted
+# the game. Its only edges tap a template button (next_button, next_chibi) that stays put, and neither commits.
+ANIMATED: frozenset[Screen] = frozenset({Screen.TITLE, Screen.RACE_VIEW, Screen.GRAND_LIVE, Screen.RESULT})
 
 
 # Ambient motion: a character idling on a screen whose interface is still (live 2026-11-13: Kitasan's training preview

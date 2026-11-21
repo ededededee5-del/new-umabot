@@ -77,3 +77,15 @@ overrides:
     turn_min: 49
     choice: 2
     rule: M4-EVENT-ACUPUNCTURIST
+
+  # The trainee "eat a lot" events (soak 2026-11-21, Maruzensky and Kitasan Black): the bottom choice (energy +30)
+  # can end in "Become Slow Metabolism" (no Speed from training until cured), a line the panel reader doesn't parse.
+  # The top one (energy +10, SP +5) carries no condition.
+  - title: "Nostalgia Fever"
+    choices: 2
+    choice: 1
+    rule: M5-EVENT-SLOW-METABOLISM
+  - title: "Eat up the Festival!"
+    choices: 2
+    choice: 1
+    rule: M5-EVENT-SLOW-METABOLISM

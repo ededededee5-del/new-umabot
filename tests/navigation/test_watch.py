@@ -195,3 +195,14 @@ def test_motion_over_steady_diff_never_settles() -> None:
     for i in range(30):
         assert not s.update(frame(grey(v), i * 0.1), Screen.TRAINING_PREVIEW)
         v = 110 if v == 100 else 100  # diff 10: a real change every frame
+
+
+def test_the_career_end_rank_screen_counts_as_still_while_confetti_falls() -> None:
+    # Soak 2026-11-21 (run 5a72c43d): confetti and the trainee's idle kept the rank screen moving for over 70 s, so
+    # `result` never settled, Next was never tapped and recovery restarted the game. Its only edges tap a template
+    # button (next_button, next_chibi) that stays put, so a `result` held for still_s is enough.
+    thumbs = np.load(Path(__file__).parents[1] / "fixtures" / "stillness" / "career-end-rank-confetti-thumbs.npy")
+    s = Stillness(still_diff=1.5, still_s=0.4)
+    times = (0.0, 0.2, 0.3, 0.45)  # still_s is 0.4: settled on the last frame, not before
+    got = [s.update(frame(grey(0), t), Screen.RESULT, th=thumbs[i % 2]) for i, t in enumerate(times)]
+    assert got == [False, False, False, True]
