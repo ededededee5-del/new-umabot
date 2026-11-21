@@ -33,3 +33,4 @@ Back to [Home](../../Home.md).
 | 2026-11-18 | The old UmaBot's Rank / Ace / Parent career goals go to features later | chat; [features later](../features-later.md) |
 | 2026-11-19 | Do all the work that doesn't need the game now; once the owner is in bed, Claude may start the work that needs the game open (incl. the app's Go Live test as careers 4-5) | chat |
 | 2026-11-20 | Rule 3 removed from CLAUDE.md (replaces the 2026-11-14 game-mods line above): no longer "the owner installs game-side files; Claude never installs, updates or copies them", and the mod and packet state-source permission went with it. Rule 2 (the project's own input plugin) stays | chat |
+| 2026-11-20 | Five-career unattended soak tonight, started once the owner is in bed (`umabot loop --careers 5`, the app's live config, rotation Maruzensky + Kitasan) | chat |
