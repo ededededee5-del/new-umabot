@@ -66,15 +66,15 @@ shop; Daily Races top, row list, entry confirm, race, result, "no tickets" and t
 without items, "Receive all" result; missions page and "Receive all". The fixtures go to `tests/fixtures/dialogs/` and
 `tests/fixtures/screens/`.
 
-## Rulings needed from the owner
+## Owner's rulings (2026-11-21, [decision log](../../notes/decisions.md))
 
-1. Which of the three goals, and in what order? The draft says Team Trials, then daily races, then receive-all.
-2. Team Trials banner: 1, 2 or 3? Umaplay's sample config uses 2.
-3. Daily races: which row (monies, or another reward)?
-4. Is receiving gifts that contain carats fine? It only receives; a reward popup that shows carats is closed like
-   "Rewards Collected" at the end of a career.
-5. Should dailies run before the app's Go Live has a clean overnight soak? Or wait, as the
-   [M7 status note](../../milestones/r-m7-status.md) asks?
+1. All three goals, in the draft's order: Team Trials, then daily races, then receive-all (gifts and missions).
+2. Team Trials banner: **2**.
+3. Daily races: the **monies** row.
+4. Receiving gifts that contain carats is fine. It only receives; a reward popup that shows carats is closed like
+   "Rewards Collected" at the end of a career. Nothing is spent.
+5. Dailies may go ahead: the app's live play had a clean overnight soak on 2026-11-21 (5 of 5 careers, no help:
+   [soak note](../../notes/soak-2026-11-21.md)).
 
 ## Plan sketch (after approval)
 
