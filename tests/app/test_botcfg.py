@@ -73,3 +73,19 @@ def test_idle_resume_after_an_owner_stop_reaches_the_live_config(tmp_path):  # o
     assert data["safety"]["owner_idle_resume_min"] == 10.0 and data["safety"]["dry_run"] is False
     assert current_values(out)["safety.owner_idle_resume_min"] == 10.0
     assert current_values(src(tmp_path))["safety.owner_idle_resume_min"] == 0.0  # off unless the owner turns it on
+
+
+def test_every_bot_page_key_is_one_the_settings_store_keeps():
+    # 2026-11-20: safety.owner_idle_resume_min was in BOT_KEYS but not BOT_OVERRIDE_KEYS, so the store dropped it
+    # and the Bot page's auto-resume setting never reached the live config
+    from umabot.app.settings_store import BOT_OVERRIDE_KEYS
+
+    assert set(BOT_OVERRIDE_KEYS) == set(BOT_KEYS)
+
+
+def test_settings_store_keeps_the_auto_resume_override(tmp_path):
+    from umabot.app.settings_store import SettingsStore
+
+    store = SettingsStore(tmp_path / "app_settings.json")
+    store.update({"bot": {"safety.owner_idle_resume_min": 10.0}})
+    assert store.load().bot == {"safety.owner_idle_resume_min": 10.0}
