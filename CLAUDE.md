@@ -10,6 +10,24 @@ A screen-reading bot that plays Career mode in Umamusume: Pretty Derby (Steam, G
 - master.mdb is opened read-only, from a copy.
 - Code from any reference bot may be copied, whatever its licence (MIT, GPL, AGPL, unlicensed): the owner's decision, 2026-11-14, for this private personal project. Keep a comment naming the source repo and file on everything copied, and don't publish or share the bot without checking those licences first.
 
+## Speed and rank standards (owner, 2026-11-21)
+
+Every change that aims at speed or rank follows these. The work list is
+`docs/superpowers/specs/2026-11-21-speed-and-rank-roadmap.md`.
+
+- **Measure first.** Minutes per career and seconds per step (by phase and by screen kind) before and after, from the
+  run logs. A speed claim without the before/after table isn't a result.
+- **A speed change never changes a read or a decision.** Prove it on the replay set and the fixtures: the same screen,
+  the same read and the same pick on every frame. A difference is a bug, not a trade-off.
+- **Safety wins.** If a speed-up and a safety check conflict (carat guard, stop-when-unsure, the input gate), safety
+  stays and the conflict is written down in the change's note.
+- **Rank changes go through the simulator first:** paired seeds, 300+ careers, a holdout, and the pass rule written
+  before the run. Score on P(rating >= SS 17,500), mean rating as the tie-break. Calibrate the simulator against live
+  careers before trusting a retune. The owner confirms live.
+- **Never edit, skip or loosen a test or an expected decision** to make a change pass. Fix the code.
+- **Report per change:** minutes per career before/after, the simulated rating (mean, P>=SS, P>=SS+), tests passed,
+  and what the owner should check live next.
+
 ## Which skill or command to use when
 
 | Stage | Use |

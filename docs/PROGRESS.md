@@ -53,6 +53,8 @@ Legend: done, partly, not started. Each line says what exists and links to the r
   login bonus passed live after the daily reset ([soak](notes/soak-2026-11-21.md)). Its two fixes (the rank screen's
   confetti, the "eat a lot" events) are merged (39a63cc), not yet run live.
 - Still to see live: auto-resume after an owner stop, and the "All Rewards Earned!" popup.
+- After the dailies: the [speed and rank roadmap](superpowers/specs/2026-11-21-speed-and-rank-roadmap.md) (timing table
+  first, then the built speed switches, SP spending, `failure_cutoff` 10 in the simulator).
 - M7 dailies: the design needs the owner's rulings ([draft](superpowers/specs/2026-11-20-m7-dailies-design.md)).
 - Champions Meeting (M9) live when a league opens ([M9 questions](milestones/m9-questions.md)).
 - Owner questions: [inbox](notes/inbox.md). Latest soak: [2026-11-21](notes/soak-2026-11-21.md).
