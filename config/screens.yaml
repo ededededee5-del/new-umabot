@@ -24,6 +24,8 @@ rules:
   # The confirm that a row opens shows over it with an OK (AkiraVD/uma-autoplay core/execute.py, MIT): a dialog.
   - {screen: recreation_picker, need: [cancel_button, recreation_trainee_tag], forbid: [ok_button], overlaps: [dialog]}
   - {screen: dialog, need: [cancel_button]}
+  # Team Trials' "Not enough RP. Do you want to restore RP?" has No / Restore (no Cancel): a dialog by its prompt
+  - {screen: dialog, need: [rp_restore_text]}
   # The setup pages carry the Home tab bar and a Next; each has its own Back (setup_back) and one label of its own.
   - {screen: scenario_select, need: [scenario_record, setup_back]}
   - {screen: trainee_select, need: [career_info_button, setup_back]}
@@ -51,6 +53,21 @@ rules:
   - {screen: on_stage, need: [on_stage_button]}
   - {screen: grand_live, need: [live_photo], forbid: [concert_ff]}
   - {screen: concert, need: [hdr_concert]}
+  # M7 dailies (live 2026-11-21, datasets/dailies-20261121). After popup and dialog: these screens show dimmed under
+  # Story Unlocked, Daily Sale and the RP prompt, and brightness-normalised templates still find their anchors there.
+  # Before result: their Next buttons are the career's (the generic result rule took Race Finished, Winnings and the
+  # team result).
+  - {screen: race_menu, need: [race_tab_tag]}
+  - {screen: tt_top, need: [hdr_team_trials, tt_edit_team]}
+  - {screen: tt_opponents, need: [hdr_team_trials, tt_select_opponent]}
+  - {screen: tt_races, need: [tt_quick_mode]}
+  - {screen: tt_cutin, need: [tt_cutin_skip], forbid: [race_photo]}
+  - {screen: tt_finished, need: [tt_finished_title]}
+  - {screen: tt_high_score, need: [tt_high_score]}
+  - {screen: tt_winnings, need: [tt_winnings_title]}
+  - {screen: tt_class_promotion, need: [tt_class_promotion]}
+  - {screen: tt_result, need: [hdr_tt_top, next_chibi]}
+  - {screen: tt_matchup, need: [hdr_tt_top, tt_matchup_next]}  # after tt_result: its Next is the same word
   - {screen: paddock, need: [view_results]}  # locked (padlock) or not: the race flow reads lock_view_results
   - {screen: race_lineup, need: [lineup_race]}  # the runner list before a watched race
   - {screen: race_view, need: [race_photo]}  # the portrait race: Photo stays while skip hides (the gate opening)

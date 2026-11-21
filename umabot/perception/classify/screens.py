@@ -60,6 +60,18 @@ class Screen(StrEnum):
     LEGACY_SELECT = "legacy_select"
     SUPPORT_FORMATION = "support_formation"
     BORROW_CARD = "borrow_card"
+    # M7 dailies (live 2026-11-21, datasets/dailies-20261121; plan docs/superpowers/plans/2026-11-21-m7-dailies.md)
+    RACE_MENU = "race_menu"  # Home's Race tab: Team Trials, Race Events, Daily Program, Exhibition
+    TT_TOP = "tt_top"  # Team Trials: Team Race / Edit Team (Edit Team is never tapped)
+    TT_OPPONENTS = "tt_opponents"  # Select Opponent: three banners, a refresh button
+    TT_MATCHUP = "tt_matchup"  # the two teams race by race: Back / Next
+    TT_RACES = "tt_races"  # the team race list: See All Race Results, Quick Mode
+    TT_CUTIN = "tt_cutin"  # a race's trainee cut-in: a skip button bottom right (TAP on some)
+    TT_FINISHED = "tt_finished"  # RACE FINISHED: the five results, Next
+    TT_HIGH_SCORE = "tt_high_score"  # NEW HIGH SCORE!: TAP
+    TT_RESULT = "tt_result"  # the team result: Next (with a chibi), and Race Again once the rewards are shown
+    TT_WINNINGS = "tt_winnings"  # WINNINGS: the run's rewards, Next
+    TT_CLASS_PROMOTION = "tt_class_promotion"  # CLASS PROMOTION Lvl n > m (weekly): Next
     OPENING = "opening"  # the new career's opening scene: a story line over the stage, a skip button bottom right
     TITLE = "title"
     LOADING = "loading"

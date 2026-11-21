@@ -713,3 +713,99 @@ box = [305, 312, 480, 50]  # runs/20261120-142416-929b5803 143840-214 (tests/fix
 threshold = 0.75  # own 1.0, elsewhere <= 0.41 (room for confetti); the popup's height follows its text, so searched
 # down the column like rewards_collected_title
 search = [250, 0, 590, 1080]
+
+# --- M7 dailies (plan docs/superpowers/plans/2026-11-21-m7-dailies.md) ---
+[race_tab_tag]  # from datasets/dailies-20261121 0f57f89cf474 (live 2026-11-21, Global 1.35.5)
+box = [168, 140, 100, 32]
+threshold = 0.85  # Race tab: own 1.0; elsewhere <= 0.78 (a transition into it)
+search = [150, 100, 300, 120]
+
+[hdr_tt_top]  # from datasets/dailies-20261121 c4b53e03a5f8 (live 2026-11-21, Global 1.35.5)
+box = [162, 12, 90, 22]
+threshold = 0.85  # the Team Trials label at the very top (matchup, race list, result): own >= 0.86; other screens <= 0.53
+search = [150, 0, 300, 60]
+
+[hdr_team_trials]  # from datasets/dailies-20261121 35dd53e8bc80 (live 2026-11-21, Global 1.35.5)
+box = [160, 138, 100, 22]
+threshold = 0.85  # the Team Trials label under the resource bar (top screen, opponents): own 1.0; elsewhere <= 0.53
+search = [150, 110, 300, 70]
+
+[tt_edit_team]  # from datasets/dailies-20261121 35dd53e8bc80 (live 2026-11-21, Global 1.35.5)
+box = [590, 790, 120, 30]
+threshold = 0.85  # Edit Team on the Team Trials top: own 1.0; elsewhere <= 0.55
+search = [450, 700, 400, 200]
+
+[tt_select_opponent]  # from datasets/dailies-20261121 4610d4a613ab (live 2026-11-21, Global 1.35.5)
+box = [478, 165, 150, 24]
+threshold = 0.85  # Select Opponent (banner picker): own 1.0; elsewhere <= 0.53
+search = [400, 140, 400, 60]
+
+[tt_matchup_next]  # from datasets/dailies-20261121 c4b53e03a5f8 (live 2026-11-21, Global 1.35.5)
+box = [528, 902, 58, 26]
+threshold = 0.85  # the generic green Next (matchup, Race Finished, career results): only beside hdr_tt_top
+search = [430, 860, 250, 120]
+
+[tt_quick_mode]  # from datasets/dailies-20261121 022e25efafae (live 2026-11-21, Global 1.35.5)
+box = [486, 884, 140, 26]
+threshold = 0.85  # Quick Mode pill under the team race list: own 1.0; elsewhere <= 0.63
+search = [400, 840, 300, 100]
+
+[tt_cutin_skip]  # from datasets/dailies-20261121 7f19a3a6bc8e (live 2026-11-21, Global 1.35.5)
+box = [878, 968, 56, 40]
+threshold = 0.85  # skip on a race's trainee cut-in (no Photo beside it): own >= 0.99; elsewhere <= 0.56
+search = [840, 930, 120, 110]
+
+[tt_finished_title]  # from datasets/dailies-20261121 25c19be1bfbf (live 2026-11-21, Global 1.35.5)
+box = [380, 30, 240, 44]
+threshold = 0.85  # RACE FINISHED: own 1.0; elsewhere <= 0.77
+search = [300, 0, 500, 120]
+
+[tt_high_score]  # from datasets/dailies-20261121 d7532965cebb (live 2026-11-21, Global 1.35.5)
+box = [380, 348, 240, 40]
+threshold = 0.85  # NEW HIGH SCORE!: own >= 0.97; elsewhere <= 0.24
+search = [300, 300, 500, 120]
+
+[race_again]  # from datasets/dailies-20261121 76415df4265f (live 2026-11-21, Global 1.35.5)
+box = [330, 990, 140, 30]
+threshold = 0.85  # Race Again (Team Trials result and daily-race rewards): 0.98-1.0; elsewhere <= 0.3
+search = [250, 940, 350, 120]
+
+[tt_winnings_title]  # from datasets/dailies-20261121 f49bcb67a94b (live 2026-11-21, Global 1.35.5)
+box = [420, 84, 260, 44]
+threshold = 0.85  # WINNINGS: own >= 0.93; elsewhere <= 0.28
+search = [340, 40, 420, 120]
+
+[tt_class_promotion]  # from datasets/dailies-20261121 2d571d5d5db6 (live 2026-11-21, Global 1.35.5)
+box = [460, 250, 280, 56]
+threshold = 0.85  # CLASS PROMOTION (weekly): own >= 0.97; elsewhere <= 0.46
+search = [380, 200, 440, 160]
+
+[tt_class_up_text]  # from datasets/dailies-20261121 450aea05541d (live 2026-11-21, Global 1.35.5)
+box = [400, 648, 330, 36]
+threshold = 0.85  # Congratulations on making it to Class n!: own 1.0; elsewhere <= 0.27
+search = [300, 600, 520, 120]
+
+[items_selected_title]  # from datasets/dailies-20261121 09a48c5e6518 (live 2026-11-21, Global 1.35.5)
+box = [472, 262, 166, 28]
+threshold = 0.85  # Items Selected (Team Trials and daily races): own >= 0.97; elsewhere <= 0.53
+search = [400, 200, 320, 120]
+
+[item_slot_empty]  # from datasets/dailies-20261121 09a48c5e6518 (live 2026-11-21, Global 1.35.5)
+box = [452, 598, 86, 86]
+threshold = 0.85  # an empty slot of Items Selected (two when no item is picked): >= 0.97; only read on that dialog
+search = [400, 560, 300, 160]
+
+[rp_restore_text]  # from datasets/dailies-20261121 9c4a8a25de50 (live 2026-11-21, Global 1.35.5)
+box = [350, 505, 400, 28]
+threshold = 0.85  # Not enough RP. Do you want to restore RP?: 1.0 (0.80 with a press sparkle); elsewhere <= 0.51
+search = [250, 450, 600, 120]
+
+[no_button]  # from datasets/dailies-20261121 9c4a8a25de50 (live 2026-11-21, Global 1.35.5)
+box = [392, 686, 52, 30]
+threshold = 0.85  # No on the RP restore confirm: 1.0 (0.70 with a press sparkle); searched on the button row only
+search = [300, 660, 260, 70]
+
+[items_race_button]  # "Race!" on Items Selected's confirm (RP Cost: 1 / Consumes 1), from datasets/dailies-20261121 09a48c5e6518
+box = [638, 736, 90, 30]
+threshold = 0.85  # settled frames 0.92-1.0 (Team Trials and daily races); fading in 0.80, pressed 0.85; elsewhere <= 0.72
+search = [560, 700, 260, 120]

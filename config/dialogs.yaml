@@ -288,6 +288,45 @@ dialogs:
   # nothing (the race was entered already), but its OK changes how the race plays, so only the run that opened it
   # confirms it: Portrait selected (the landscape race view is not catalogued), "Do not show again" left unticked
   # (owner rule: the dialog keeps showing, so the setting is checked every time). Escape = Cancel: back to the paddock.
+  # --- M7 dailies (live 2026-11-21, datasets/dailies-20261121; plan docs/superpowers/plans/2026-11-21-m7-dailies.md) ---
+  # Items Selected: Team Trials' "Race! RP Cost: 1" and the daily race's "Race! Consumes 1". It spends RP or a ticket:
+  # a commit, confirmed only by the dailies flow that opened it, with both item slots empty (no item is ever picked).
+  - id: items_selected
+    kind: commit
+    screens: [dialog]
+    template: items_selected_title
+    action: back
+    button: items_race_button
+    then: [tt_races, paddock, loading]
+    verified: true
+  # Team Trials after a run: a sale in the post-race shop (Cancel / Shop). Never the shop: Cancel.
+  - id: daily_sale
+    kind: info
+    screens: [dialog]
+    title: ["Daily Sale"]
+    action: tap
+    button: cancel_button
+    then: [tt_result]
+    verified: true
+  # Race Again with no RP left: "Not enough RP. Do you want to restore RP?" (No / Restore). No: the day's runs are spent.
+  - id: rp_restore
+    kind: info
+    screens: [dialog, unknown]
+    template: rp_restore_text
+    action: tap
+    button: no_button
+    then: [tt_result]
+    verified: true
+  # The first Team Trials visit after a promotion: "Congratulations on making it to Class n! More team slots unlocked!"
+  # (Close / Help).
+  - id: tt_class_up
+    kind: info
+    screens: [popup]
+    template: tt_class_up_text
+    action: tap
+    button: close_button
+    then: [tt_top]
+    verified: true
   - id: race_playback
     kind: commit
     screens: [dialog]
@@ -532,7 +571,7 @@ dialogs:
     title: ["Story Unlocked"]
     action: tap
     button: close_button
-    then: [loading, home]
+    then: [loading, home, tt_result]  # M7 dailies: also after a Team Trials run (live 2026-11-21)
     verified: true
 
   # Full-screen splash pages with no buttons, named by their lettering and closed by a tap on it (the whole page

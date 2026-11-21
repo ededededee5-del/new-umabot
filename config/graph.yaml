@@ -10,7 +10,7 @@
 # start a race, a concert or a turn 30 s, waits 120 s. Template taps hit the template's centre (templates.toml).
 # Commit edges spend a turn or a choice: path-finding never uses them, only a policy's explicit request (call 7).
 
-needs_policy: [event_choice, concert, career_complete, race_day, opening, sparks]  # left only by a commit (or by Lessons, whose Back returns to
+needs_policy: [event_choice, concert, career_complete, race_day, opening, sparks, race_menu, tt_top, tt_opponents, tt_matchup, tt_races, tt_cutin, tt_finished, tt_high_score, tt_result, tt_winnings, tt_class_promotion]  # left only by a commit (or by Lessons, whose Back returns to
 # the concert; Career complete, by Complete Career, Skills or Lessons; a race day, by its race: the race list's Back and
 # Skills' Back return to it, though back_races also lists career_turn, for the list opened from the turn screen; the
 # Sparks screen after the career, by keeping them). The
@@ -708,3 +708,106 @@ edges:
     to: [rewards, result, loading, home]
     timeout_s: 15
     change: true
+
+  # --- M7 dailies: Team Trials (live 2026-11-21, datasets/dailies-20261121; plan 2026-11-21-m7-dailies) --------------
+  # The dailies screens can't reach the career turn: they are in needs_policy, and the dailies policy walks them.
+  # Fixed points are measured on the dataset (the Race menu's cards, the banners, the tab bar); buttons whose place
+  # moves are templates. Edit Team, the RP "+", Race History and the banner refresh are never tapped.
+  - id: open_race_tab
+    from: home
+    tap: {at: [693, 1030]}
+    to: [race_menu, loading]
+    timeout_s: 15
+  - id: race_home
+    from: race_menu
+    tap: {at: [553, 1030]}
+    to: [home, loading]
+    timeout_s: 15
+  - id: open_team_trials  # the first visit after a promotion shows CLASS PROMOTION, then the Class n popup
+    from: race_menu
+    tap: {at: [428, 720]}
+    to: [tt_top, tt_class_promotion, popup, loading]
+    timeout_s: 15
+  - id: tt_class_promotion_next
+    from: tt_class_promotion
+    tap: {at: [553, 903]}
+    to: [popup, tt_top, tt_class_promotion]
+    timeout_s: 15
+  - id: tt_back
+    from: tt_top
+    back: {}
+    to: [race_menu, loading]
+    timeout_s: 15
+  - id: team_race
+    from: tt_top
+    tap: {at: [553, 690]}
+    to: [tt_opponents, loading]
+    timeout_s: 15
+  - id: pick_banner_1
+    from: tt_opponents
+    tap: {at: [554, 300]}
+    to: [tt_matchup, loading]
+    timeout_s: 15
+  - id: pick_banner_2  # the owner's banner (decision log 2026-11-21)
+    from: tt_opponents
+    tap: {at: [554, 526]}
+    to: [tt_matchup, loading]
+    timeout_s: 15
+  - id: pick_banner_3
+    from: tt_opponents
+    tap: {at: [554, 754]}
+    to: [tt_matchup, loading]
+    timeout_s: 15
+  - id: opponents_back
+    from: tt_opponents
+    back: {}
+    to: [tt_top, loading]
+    timeout_s: 15
+  - id: matchup_next  # opens Items Selected, which spends 1 RP: the flow confirms it (both item slots empty)
+    from: tt_matchup
+    tap: {template: tt_matchup_next}
+    to: [dialog]
+    timeout_s: 15
+    opens: items_selected
+  - id: matchup_back
+    from: tt_matchup
+    back: {}
+    to: [tt_opponents, loading]
+    timeout_s: 15
+  - id: see_all_results
+    from: tt_races
+    tap: {at: [558, 1012]}
+    to: [tt_cutin, tt_finished, tt_races, loading]
+    timeout_s: 30
+  - id: tt_skip  # one tap can land before the cut-in takes it (live 2026-11-21): the same screen is a fine end
+    from: tt_cutin
+    tap: {template: tt_cutin_skip}
+    to: [tt_cutin, tt_finished, tt_races, loading]
+    timeout_s: 30
+  - id: tt_finished_next
+    from: tt_finished
+    tap: {template: tt_matchup_next}
+    to: [tt_high_score, tt_result, tt_finished, loading]
+    timeout_s: 25
+  - id: tt_high_score_tap
+    from: tt_high_score
+    tap: {at: [553, 700]}
+    to: [tt_result, tt_high_score]
+    timeout_s: 15
+  # The team result: Next (with a chibi) goes to WINNINGS, then back here with Race Again beside Next; that Next leaves
+  # for the top screen. Race Again only opens the banners again: the RP is spent by Items Selected.
+  - id: tt_result_next
+    from: tt_result
+    tap: {template: next_chibi}
+    to: [tt_winnings, tt_top, tt_result, dialog, popup, loading]
+    timeout_s: 25
+  - id: race_again_tt
+    from: tt_result
+    tap: {template: race_again}
+    to: [tt_opponents, dialog, loading]
+    timeout_s: 15
+  - id: tt_winnings_next
+    from: tt_winnings
+    tap: {at: [550, 978]}
+    to: [tt_result, dialog, popup, tt_winnings]
+    timeout_s: 15
