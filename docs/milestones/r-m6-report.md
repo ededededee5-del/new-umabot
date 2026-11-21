@@ -108,3 +108,17 @@ wit"); `umabot run --live` now holds an OS lock (a36ecb2).
   failures). Whether the others are now too harsh needs their live goal results (the rotation's first Mihono Bourbon,
   Meisho Doto, Vodka, El Condor Pasa, Haru Urara and Sakura Bakushin O careers): if they clear Kikuka / Derby-class
   goals live far more often than ~35-60 %, refit the race scale per trainee group, not Power.
+
+## 7. Re-tune on the fixed calendar (2026-11-20)
+
+The M6 tuning rounds ran on the broken race calendar (section 6). Searched again with `tools/tune_weights.py` (the
+scratchpad `tune.py` as a committed tool): Kitasan Black (Gilded Shrine) and Maruzensky (Hot☆Summer Night), the
+owner's rotation, live deck, 200 seeds each (20001+), each of 14 keys x0.7 / x1.3, kept at > 2 s.e. pooled paired gain
+with no career lost. Stamina keys left out (their M6 cuts lost Kikuka Sho live). Log: `runs/tune-20261120/`.
+
+**Nothing passed: the shipped weights hold on the fixed calendar.** Base mean 16,112 (holdout 16,057, seeds 30001+).
+The closest tries were train_energy_weight x1.3 (+64 +- 61), stat_weight.power x0.7 (+64 +- 73, one career fewer
+finished) and stat_weight.wit x1.3 (+47 +- 73); the clearest losses were stat_weight.wit x0.7 (-264 +- 76),
+stat_weight.speed x1.3 (-239 +- 74) and goal_ready.power_weight x1.3 (-145 +- 57). Three keys changed no career at
+all for these two trainees: goal_ready.speed_weight, old_bot.overflow_weight and old_bot.untargeted_weight (their
+Speed floors are met and every stat has a target), so tuning them needs other trainees.

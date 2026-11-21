@@ -22,8 +22,8 @@ Legend: done, partly, not started. Each line says what exists and links to the r
 - [x] **M5: data, events, skills.** done. Unknown-event rate 0 of 21 on the live career; skill buys valued by the
   simulator. [M5 report](milestones/r-m5-report.md).
 - [x] **M6: calibration, tuning, rollouts.** done, with caveats. Simulator calibrated, weights tuned, knowledge-base
-  upgrades tested. Tuning ran on a race calendar that was fixed later; re-tune is open. [M6 report](milestones/r-m6-report.md),
-  [knowledge-base report](milestones/r-kb-report.md).
+  upgrades tested. Re-tuned on the fixed race calendar 2026-11-20: no change beat the shipped weights.
+  [M6 report](milestones/r-m6-report.md), [knowledge-base report](milestones/r-kb-report.md).
 - [ ] **M7: meta loop.** partly. TP by waiting and Toughness 30 items, legacy auto-select, the deck as it is, borrowed
   friend card, back-to-back careers with a daily cap. No dailies (Team Trials and the rest), no veteran management, no
   48 h soak. [M7 status](milestones/r-m7-status.md).
@@ -32,8 +32,10 @@ Legend: done, partly, not started. Each line says what exists and links to the r
 - [ ] **M9: Champions Meeting.** partly. CM22 plan, team picker from the run DB, flow of unverified steps that pause.
   Nothing live. [M9 offline report](milestones/r-m9-offline.md), [questions](milestones/m9-questions.md).
 - [ ] **M10: unattended careers and the app.** partly. `umabot loop`, the app drives the bot (v0.2.1), supervised soak of
-  three careers (S, S, S+). App Go Live untested live; misread policy and CM live open. [M10 report](milestones/r-m10-report.md),
-  [shortcuts audit](milestones/m10-shortcuts-audit.md), [soak 2026-11-18](notes/soak-2026-11-18.md).
+  three careers (S, S, S+); the app's Go Live ran overnight 2026-11-20 (S+, S; a third career finished S+ on a
+  later resume). Misread policy and CM live open. [M10 report](milestones/r-m10-report.md),
+  [shortcuts audit](milestones/m10-shortcuts-audit.md), [soak 2026-11-18](notes/soak-2026-11-18.md),
+  [soak 2026-11-20](notes/soak-2026-11-20.md).
 
 ## Owner decisions that shaped the milestones
 
@@ -47,8 +49,9 @@ Legend: done, partly, not started. Each line says what exists and links to the r
 
 ## Next
 
-- Careers 4 and 5 of the soak, when the owner says go ([soak note](notes/soak-2026-11-18.md)).
-- Register the guessed dialogs and label the saved misread frames ([audit](milestones/m10-shortcuts-audit.md)).
-- Owner questions: [inbox](notes/inbox.md).
+- A longer soak through the app's Go Live, when the owner says go: checks the login bonus and All Rewards Earned
+  popups (registered 2026-11-20, not yet seen live) and idle resume after an owner stop, if turned on.
+- Champions Meeting (M9) live when a league opens ([M9 questions](milestones/m9-questions.md)).
+- Owner questions: [inbox](notes/inbox.md). Latest soak: [2026-11-20](notes/soak-2026-11-20.md).
 
 Home: [Home.md](../Home.md).
