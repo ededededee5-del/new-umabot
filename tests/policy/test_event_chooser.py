@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
+
 from tests.policy.states import turn_state
 from umabot.core.state import STATS, Effect, EventChoice, EventRead, Mood
 from umabot.policy.events.chooser import EventChooser, EventOverride, EventWeights
@@ -233,3 +237,17 @@ def test_branch_effects_count_by_their_chance() -> None:
 
     e = ev(choice(1, energy(-15)), choice(2, half(-5), half(-20)))
     assert chooser().choose(e, STATE).index == 2  # -12.5 beats -15
+
+
+@pytest.mark.parametrize("title", ["Nostalgia Fever", "Eat up the Festival!"])
+def test_the_eat_events_take_the_top_choice(title: str) -> None:
+    # Soak 2026-11-21 (careers e8ae084cbae1 turns 26 and 70, 713d2b630d58 turn 55): the bottom choice ends with "Become
+    # Slow Metabolism" (no Speed from training until cured), a line the panel reader doesn't parse, so the event fell
+    # to the default. The top choice (energy +10, SP +5) carries no condition.
+    import yaml
+
+    folder = Path(__file__).resolve().parents[2] / "umabot" / "policy" / "scenarios" / "grand_concert"
+    raw = yaml.safe_load((folder / "events.yaml").read_text(encoding="utf-8"))
+    overrides = [EventOverride.model_validate(o) for o in raw["overrides"]]
+    pick = chooser(*overrides).choose(bare(title, 2), STATE)
+    assert (pick.index, pick.layer, pick.rules) == (1, "override", ("M5-EVENT-SLOW-METABOLISM",))
