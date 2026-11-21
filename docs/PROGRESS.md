@@ -49,9 +49,12 @@ Legend: done, partly, not started. Each line says what exists and links to the r
 
 ## Next
 
-- A longer soak through the app's Go Live, when the owner says go: checks the login bonus and All Rewards Earned
-  popups (registered 2026-11-20, not yet seen live) and idle resume after an owner stop, if turned on.
+- 2026-11-21: five careers unattended, 5 of 5 finished with no help (S to S+ 17,092), all taps through the plugin, the
+  login bonus passed live after the daily reset ([soak](notes/soak-2026-11-21.md)). Its two fixes (the rank screen's
+  confetti, the "eat a lot" events) are on branch `soak-1121-fixes` for review.
+- Still to see live: auto-resume after an owner stop, and the "All Rewards Earned!" popup.
+- M7 dailies: the design needs the owner's rulings ([draft](superpowers/specs/2026-11-20-m7-dailies-design.md)).
 - Champions Meeting (M9) live when a league opens ([M9 questions](milestones/m9-questions.md)).
-- Owner questions: [inbox](notes/inbox.md). Latest soak: [2026-11-20](notes/soak-2026-11-20.md).
+- Owner questions: [inbox](notes/inbox.md). Latest soak: [2026-11-21](notes/soak-2026-11-21.md).
 
 Home: [Home.md](../Home.md).
