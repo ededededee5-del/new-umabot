@@ -65,3 +65,11 @@ def test_current_values_fall_back_to_the_bots_defaults(tmp_path):
     assert set(values) == set(BOT_KEYS)
     assert values["career.buy_skills"] is True and values["career.skill_visit_points"] == 600
     assert values["nav.still_s"] == 0.4 and values["career.packet_facilities"] is False
+
+
+def test_idle_resume_after_an_owner_stop_reaches_the_live_config(tmp_path):  # owner 2026-11-20
+    out = write_bot_config(src(tmp_path), tmp_path / "app_live.yaml", {"safety.owner_idle_resume_min": 10}, live=True)
+    data = read(out)
+    assert data["safety"]["owner_idle_resume_min"] == 10.0 and data["safety"]["dry_run"] is False
+    assert current_values(out)["safety.owner_idle_resume_min"] == 10.0
+    assert current_values(src(tmp_path))["safety.owner_idle_resume_min"] == 0.0  # off unless the owner turns it on

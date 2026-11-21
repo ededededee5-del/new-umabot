@@ -30,6 +30,7 @@ Add `--resume` when a career is already in progress, `--careers N` to stop after
 | TP short and no Toughness 30 worked | waits 60 min, tries again |
 | nothing to resume | starts a new career |
 | focus / failsafe / plugin lost | waits 30 s, resumes |
+| you moved the mouse or took focus (exit 4) | stops, unless `safety.owner_idle_resume_min` is set (app: Settings > Bot): then notifies you and resumes once the PC has had no input for that many minutes. The stop key always stops |
 | the carat "Rewards Collected" popup after a career | notifies you; waits until you close it, then resumes |
 | anything else | stops and notifies (a frame is in `runs/<run>/anomalies/`) |
 

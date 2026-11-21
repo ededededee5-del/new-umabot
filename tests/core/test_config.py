@@ -22,6 +22,16 @@ def test_yaml_values(tmp_path: Path) -> None:
     assert load_config(p).safety.daily_cap_hours == 6.0
 
 
+def test_owner_idle_resume_is_off_by_default_and_never_negative(tmp_path: Path) -> None:
+    assert load_config(tmp_path / "none.yaml").safety.owner_idle_resume_min == 0.0  # an owner stop stops the loop
+    p = tmp_path / "c.yaml"
+    p.write_text("safety:\n  owner_idle_resume_min: 10\n", encoding="utf-8")
+    assert load_config(p).safety.owner_idle_resume_min == 10.0
+    p.write_text("safety:\n  owner_idle_resume_min: -1\n", encoding="utf-8")
+    with pytest.raises(ConfigError):
+        load_config(p)
+
+
 def test_unknown_key_rejected(tmp_path: Path) -> None:
     p = tmp_path / "c.yaml"
     p.write_text("safety:\n  drey_run: false\n", encoding="utf-8")

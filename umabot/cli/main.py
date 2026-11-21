@@ -718,11 +718,20 @@ def loop_cmd(
         finally:
             db.close()
 
+    def idle_seconds() -> float:
+        """Seconds since the last keyboard or mouse input on this PC (GetLastInputInfo; the tick count wraps)."""
+        from umabot.device.steam.input import SendInputSender
+
+        s = SendInputSender()
+        return ((s.now_ms() - s.last_input_ms()) & 0xFFFFFFFF) / 1000.0
+
     out = CareerLoop(
         one,
         carat_popup=carat_popup,
         played_hours=played_hours,
         cap_hours=cfg.safety.daily_cap_hours,
+        owner_idle_s=cfg.safety.owner_idle_resume_min * 60.0,
+        idle_seconds=idle_seconds,
         notify=lambda text: notifier.notify("Umabot", text, "warning"),
         log=log,
         careers=careers,

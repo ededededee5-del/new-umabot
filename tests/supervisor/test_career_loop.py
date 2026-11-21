@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from umabot.supervisor.career_loop import (
+    IDLE_POLL_S,
     LOW_TP_WAIT_S,
     POPUP_POLL_S,
     RESTART_BUDGET_WAIT_S,
@@ -270,3 +271,47 @@ def test_each_runs_full_output_is_kept_beside_the_loops_log(tmp_path) -> None:  
 
     p = keep_output(tmp_path, "tap pick_lesson_3 at 1,2 -> nothing under point\nbot: exit OWNER (4)\n", n=3)
     assert p == tmp_path / "run-03.out" and "nothing under point" in p.read_text(encoding="utf-8")
+
+
+# --- an owner stop (exit 4: the owner moved the mouse or took focus), resumed once the PC is idle (owner 2026-11-20) --
+
+OWNER_STOP = RunResult(4, "bot: the owner moved the mouse (12 px since the bot's last click)\nbot: exit OWNER (4)")
+
+
+def idle_loop(r: Rig, idle: Sequence[float], after_s: float, careers: int = 1) -> CareerLoop:
+    left = list(idle)
+    return CareerLoop(
+        r.run,
+        sleep=r.slept.append,
+        notify=r.notes.append,
+        log=r.logs.append,
+        careers=careers,
+        owner_idle_s=after_s,
+        idle_seconds=lambda: left.pop(0) if len(left) > 1 else left[0],
+    )
+
+
+def test_an_owner_stop_stops_the_loop_when_idle_resume_is_off() -> None:  # the default: a person looks
+    r = Rig([OWNER_STOP])
+    out = r.loop().run()
+    assert r.calls == [True] and out.stopped is not None and "exited 4" in out.stopped
+
+
+def test_an_owner_stop_waits_for_the_pc_to_be_idle_then_resumes() -> None:
+    r = Rig([OWNER_STOP, OK])
+    out = idle_loop(r, idle=[5.0, 300.0, 600.0], after_s=600.0).run()
+    assert r.calls == [True, False] and out.finished == 1 and out.stopped is None
+    assert r.slept == [IDLE_POLL_S, IDLE_POLL_S]  # polled while idle stayed under 10 min (5 s, then 300 s)
+    assert any("idle" in n for n in r.notes)  # the owner is told the loop waits for them
+
+
+def test_each_idle_poll_waits_no_longer_than_the_time_still_missing() -> None:
+    r = Rig([OWNER_STOP, OK])
+    idle_loop(r, idle=[590.0, 600.0], after_s=600.0).run()
+    assert r.slept[0] <= 10.0 + 1e-9
+
+
+def test_the_stop_key_is_never_resumed_even_with_idle_resume_on() -> None:  # exit 5: the owner meant it
+    r = Rig([RunResult(5, "bot: stopped (stop key)\nbot: exit STOPPED (5)")])
+    out = idle_loop(r, idle=[9999.0], after_s=600.0).run()
+    assert r.calls == [True] and out.stopped is not None

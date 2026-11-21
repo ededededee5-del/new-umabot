@@ -33,6 +33,10 @@ class SafetyConfig(_Section):
     failsafe_corner_px: int = Field(5, ge=0)  # mouse in a screen corner (px) stops the bot
     owner_move_px: int = Field(8, ge=1)  # cursor moved this far (px) since the bot's last click = the owner is using it
     daily_cap_hours: float = Field(10.0, gt=0)  # bot play per day (h): `umabot loop` starts no new career past it
+    # after an owner stop (mouse moved, focus taken), `umabot loop` resumes once the PC has had no keyboard or mouse
+    # input for this many minutes; 0 = the loop stops and waits for a person (owner, 2026-11-20). The stop key always
+    # stops.
+    owner_idle_resume_min: float = Field(0.0, ge=0)
 
     @model_validator(mode="after")
     def _distinct_keys(self) -> SafetyConfig:

@@ -14,6 +14,9 @@ progress) and reads what it printed:
   guessed past;
 - any other stop (a screen the career policy had no step for, say after a game restart): resume once; the same stop
   again before a career finishes stops (audit 2026-11-18 §3).
+An owner stop (exit 4: the owner moved the mouse or took focus) stops the loop, unless safety.owner_idle_resume_min
+is set: then the loop waits until the PC has had no keyboard or mouse input for that long and resumes (owner,
+2026-11-20). The stop key (exit 5) always stops.
 No new career starts once the day's play time reaches the cap (`played_hours` against `cap_hours`, config
 safety.daily_cap_hours); a career in progress is still finished (audit 2026-11-18 §5).
 The loop never edits a config: live play needs `safety.dry_run: false` in the config it is given, as `umabot run` does.
@@ -37,6 +40,8 @@ LOW_TP_WAIT_S = 3600.0
 FOCUS_WAIT_S = 30.0
 POPUP_POLL_S = 30.0
 GAME_WAIT_S = 60.0
+IDLE_POLL_S = 60.0  # how often an owner stop checks whether the PC has gone idle
+OWNER_EXIT = 4  # ExitCode.OWNER (umabot/supervisor/codes.py)
 NEW_CAREER_WAIT_S = 30.0  # a breath between careers (the game's end screens settle)
 
 # stops a resume must not paper over: misreads (the owner decides whether to retry those), carats, and safety stops
@@ -86,7 +91,11 @@ class CareerLoop:
         max_rounds: int = 10_000,
         played_hours: Callable[[], float] = lambda: 0.0,  # the bot's play time today, in hours
         cap_hours: float | None = None,  # no new career once played_hours() reaches this
+        owner_idle_s: float = 0.0,  # after an owner stop, resume once the PC is idle this long; 0 = stop instead
+        idle_seconds: Callable[[], float] = lambda: 0.0,  # seconds since the last keyboard or mouse input
     ) -> None:
+        self.owner_idle_s = owner_idle_s
+        self.idle_seconds = idle_seconds
         self.played_hours = played_hours
         self.cap_hours = cap_hours
         self.run_one = run
@@ -127,6 +136,10 @@ class CareerLoop:
                 if finished < self.careers:
                     self.sleep(NEW_CAREER_WAIT_S)
                 continue
+            if res.code == OWNER_EXIT and self.owner_idle_s > 0:
+                self._wait_idle()
+                new = False
+                continue
             if res.code != 3:
                 return self._stop(finished, f"umabot run exited {res.code}: {exit_line(res.text, '')}")
             if over and why == "carat":
@@ -153,6 +166,16 @@ class CareerLoop:
             else:
                 return self._stop(finished, why or _tail(res.text))
         return self._stop(finished, f"{self.max_rounds} rounds")
+
+    def _wait_idle(self) -> None:
+        """After an owner stop: poll until the PC has had no input for owner_idle_s (a person using it keeps it from
+        going idle), never sleeping past the moment it would be."""
+        span = f"{self.owner_idle_s / 60:g} min"
+        self.notify(f"You used the PC, so the bot stopped. It resumes once the PC has been idle for {span}.")
+        self.log(f"loop: owner stop: waiting until the PC has been idle {span}")
+        while (idle := self.idle_seconds()) < self.owner_idle_s:
+            self.sleep(min(IDLE_POLL_S, self.owner_idle_s - idle))
+        self.log(f"loop: the PC has been idle {idle / 60:.0f} min: resuming")
 
     def _wait(self, seconds: float, why: str) -> None:
         """Sleep, saying so first (soak 2026-11-18: a silent 20-minute wait looked like a hang)."""

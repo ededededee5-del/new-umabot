@@ -29,6 +29,7 @@ BOT_KEYS: dict[str, tuple[str, type, object]] = {
     "packets.read_state": ("Log the turn state from the packets", bool, True),
     "career.buy_skills": ("Buy skills", bool, True),
     "career.use_alarm_clocks": ("Use alarm clocks on a failed goal race", bool, True),
+    "safety.owner_idle_resume_min": ("After you use the PC, resume once it's idle this long (min)", float, 10.0),
 }
 HEADER = (
     "# Written by the Umabot app from config/umabot.yaml plus Settings > Bot ({mode}). Edits here are overwritten;\n"
