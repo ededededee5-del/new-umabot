@@ -38,8 +38,25 @@ S 14,566 to S+ 17,092, no failed goal race. Targets: **≤ 60 min a career** fir
 | S8 | **Loop detection by pattern** (A⇄B cycles with no state change): back out once, then the stuck alert; works with `turn is None` | Check the recovery ladder first | Tests for the old 11-08 home⇄training and home⇄race-list loops |
 | S9 | **Between-career path**: time launch, TP, deck, legacy, result screens and trim them | The 11-21 rank-screen wait was the biggest; check the rest in S0 | Timing table |
 
-Not carried over: Tesseract work, `loop_delay`/`settle_poll`, click-release pause (old engine), `mss` → DXGI (capture is
-WGC here; measure before touching), MuMu second instance.
+| S10 | **Faster settle polling**: `poll_s` 0.05 (now 0.1) with the steady rule, a cap per screen kind | Config + S0 | Replay: no mid-animation read |
+| S11 | **Pick and train in one go**: when the turn's pick is already known from the read facility, tap Train without re-selecting the others; stop the facility scan early once no unread facility can win (S3) | Planner/flow | Simulator and replay: 0 picks changed |
+| S12 | **Skill shop time**: record purchases from the points drop, cap repeated Learn taps, stop scrolling at the list's end; visit only when it matters (hint trimming, before a hard goal race, the finale) | Check the shop's share in S0 first | Skill tests; SP left (R0) |
+| S13 | **Read while waiting**: OCR regions that have gone still in a worker thread while the rest settles; nothing acts before the whole frame passes stillness; input stays on the one gate | New | Replay: same reads |
+| S14 | **Template digits for numbers** (stats, energy, failure %, SP, turn) with OCR as the fallback under 0.6 confidence | Readers | 0 mismatches against OCR on the fixtures |
+| S15 | **Parallel OCR** for independent regions of one frame (2-3 engines), inside the worker cap while the game runs | Check OCR's share in S0 first | Timing table; same reads |
+| S16 | **Hachimi speed options**: test whether Hachimi Edge has UI animation-speed or frame-rate settings; write the ones that help into the runbook and warn at start if they're missing | New, game-side | Timing table |
+| S17 | **Optional races as a time tie-break** (switch, off by default): within a tiny score margin prefer the option with fewer screens; never changes a pick the scores separate | Planner | Paired simulator run: rank unchanged |
+| S18 | **Machine and Windows checklist** for the owner (plugged in, best-performance power plan, Game Mode, no heavy apps during runs; the bot raises its own priority and warns about the game's) | Docs + a start-up check | — |
+
+Not carried over, with why:
+- In-process Tesseract, psm 7, whitelists, `tessdata_fast`: this bot uses RapidOCR in-process already.
+- `loop_delay`, the click-release pause, the light tap read: old engine; taps go through the plugin here (no mouse).
+- Fast `match_name`: check the skill list's name matching in S0 before porting anything.
+- `mss` → DXGI: capture is WGC here; measure in S0 before touching it.
+- Hover to preview a facility: the plugin taps; a hover preview needs a live test first and only matters without packets.
+- Perceptual-hash screen lookup and per-frame detect memo: the classifier is already template rules on a cached
+  thumbnail; revisit only if S0 shows classify time.
+- MuMu second instance: after the RAM upgrade, owner decision first.
 
 ## Rank (R): spend what's left, plan the Grand Concert
 
