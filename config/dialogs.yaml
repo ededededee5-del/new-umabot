@@ -232,16 +232,15 @@ dialogs:
   # The Grand Concert finale's own confirm (turn 72): the same "Ready to start the concert?" with a "Skip the Grand
   # Concert cutscene" box, which only it has: named by that box (the checkbox template), so the other concerts still
   # match concert_start. The box is always ticked before Start (owner 2026-11-22: "select the box so we always skip
-  # it"). Its Start opens Confirm Playback as before. Only the owner's cropped screenshot so far, so it is unverified:
-  # met, it pauses with the frame saved (Navigator.confirm never clicks an unverified dialog, call 8). Once that frame
-  # is a fixture: verified true, action back.
+  # it"). Its Start opens Confirm Playback as before. Verified on its live frame (laptop 2026-11-22, Kitasan turn 72:
+  # the box unticked; the first meeting paused, never clicked, to record it).
   - id: grand_concert_confirm
     kind: commit
     screens: [dialog]
     template: checkbox
     text: ["Ready to start the concert?"]
-    action: pause
-    verified: false
+    action: back
+    verified: true
     button: start_button
     checkbox: tick
     then: [loading, concert_live, concert, result, on_stage, grand_live]

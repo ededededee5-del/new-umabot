@@ -1070,6 +1070,15 @@ def test_the_grand_concert_finale_has_its_own_confirm_that_ticks_the_skip_box() 
     by its checkbox (only it has one); it ticks "Skip the Grand Concert cutscene". The other concerts are unchanged."""
     spec = REG.get("grand_concert_confirm")
     assert spec.kind == "commit" and spec.checkbox == "tick" and spec.template == "checkbox"
-    assert not spec.verified and spec.action == "pause"  # until a real frame of it is a fixture (call 8)
+    assert spec.verified and spec.action == "back"  # verified on its live frame (laptop 2026-11-22, turn 72)
     assert spec.button == REG.get("concert_start").button and spec.opens == "concert_playback"
     assert REG.get("concert_start").checkbox is None
+
+
+def test_the_finale_confirms_box_reads_unticked_on_its_live_frame() -> None:
+    """Live 2026-11-22 (laptop, turn 72): "Skip the Grand Concert cutscene" was unticked; the confirm ticks it."""
+    from umabot.navigation.dialogs import checkbox_ticked
+
+    f = fx("grand_concert_confirm/laptop-20261122-053107.png")
+    assert checkbox_ticked(f, LIB) is False
+    assert checkbox_ticked(fx("concert_start/dev-a-4904f274ba18.png"), LIB) is None  # the other concerts: no box
