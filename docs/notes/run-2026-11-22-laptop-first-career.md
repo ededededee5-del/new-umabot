@@ -96,3 +96,25 @@ about 2 h each (S 14,566 and S+ 16,149 for Kitasan). Back to [Home](../../Home.m
 - App switch "Seconds between looks at the screen" (`nav.poll_s`) 0.1 -> **0.05** (S10; passes the replay gate with
   no faults, an unknown screen and popup, and a slow game).
 - Everything else as above; the next timing table is compared with this one.
+
+## Second career: animations 1.5, polling 0.05 (career 71d326f11115)
+
+Kitasan Black again, the same speed-ups plus Hachimi `ui_animation_scale` 1.5 and `nav.poll_s` 0.05. **S+ 16,138**
+(stat score 9,963, residual 6,175, **SP left 4**); fell behind at turn 24: Speed 380 < 400. Two pauses, each fixed and
+resumed: Lessons at turn 11 (Da '23' read at 0.88: the totals now use the cross-checked bar, 986edc6) and the Grand
+Concert finale's confirm (unverified: paused once to record it, then verified, dee26b6). On resume the finale ticked
+"Skip the Grand Concert cutscene": ON STAGE! to the result in 3 s (the live used to be held about 2 minutes).
+
+Run DB: 50.1 min wall, of which about 13 min sat paused for those fixes. Bot time (`umabot timing`, three run
+folders): **36.9 min, 1,029 steps**.
+
+| | Career 1 | Career 2 |
+|---|---|---|
+| Bot time | 41.4 min (incl. a 3.2 min game restart) | 36.9 min |
+| Seconds per step | 2.65 | 2.15 (-19%) |
+| Waiting per step | 1.64 s | 1.08 s (-34%) |
+| Waiting total | 25.6 min (62%) | 18.6 min (50%) |
+| Classify total | 4.5 min | 6.4 min (twice the looks) |
+
+Biggest screens now: event text pages 6.6 min (139 pages), the skill list 5.0 min (304 steps), the turn screen 3.7,
+Lessons 3.4. Next cuts: event text hurrying (S5), and cheaper classify per look now that there are twice as many.

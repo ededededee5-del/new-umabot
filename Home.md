@@ -87,6 +87,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
   [simulators](docs/research/logic-survey/05-simulators.md)
 - Other bots (blueprints): [Umaplay](docs/research/blueprints/01-umaplay.md), [UAT](docs/research/blueprints/02-uat-samsulpanjul.md),
   [AutoDerby](docs/research/blueprints/03-steve1316-autoderby.md), [MAA sim data](docs/research/blueprints/04-maa-sim-data.md)
+- [Guide pile per owned trainee](docs/reference/trainee-guides/README.md) (29 notes, 2026-11-22) and [Grand Concert guides](docs/reference/grand-concert-guides.md)
 - [Trainee guides](docs/research/trainee-guides.md), [weak trainees](docs/research/weak-trainees.md),
   [CM22 advice](docs/research/cm22-advice.md), [Real app style](docs/research/real-app-style.md)
 
