@@ -63,6 +63,8 @@ RETRY_OUTCOME_RULE = "M4-GOAL-RETRY-OUTCOME"
 RESULT_BUTTONS = ("result_next", "result_next_chibi")
 LOCK_VIEW_RESULTS = "lock_view_results"  # the padlock on a locked View Results (graph: view_results' guard)
 RACE_SKIP = "race_skip"
+LINEUP_RACE_LAND = "lineup_race_land"  # the landscape runner list's Race! (no Race Playback dialog: the laptop)
+RACE_SKIP_LAND = "race_skip_land"  # the landscape race view's skip
 NO_RACES = "no_races_text"  # the empty list's line
 SKIP_WAIT_S = 0.5
 
@@ -98,10 +100,14 @@ class RaceFlow:
                     return Do("watch_race")  # never the locked View Results: it only opens Unlock Requirements
                 return Do("view_results")
             case Screen.RACE_LINEUP:
+                if fx.readers.has(obs.frame, LINEUP_RACE_LAND):
+                    return Do("start_race_land")
                 return Do("start_race")
             case Screen.RACE_VIEW:
                 if fx.readers.has(obs.frame, RACE_SKIP):
                     return Do("race_skip")
+                if fx.readers.has(obs.frame, RACE_SKIP_LAND):
+                    return Do("race_skip_land")
                 return Hold(SKIP_WAIT_S)  # hidden while the gate opens, dimmed while a skip plays
             case Screen.RACE_PLACING:
                 goal_retry_hook(obs, fx)

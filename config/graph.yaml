@@ -357,7 +357,7 @@ edges:
   - id: watch_race
     from: paddock
     tap: {template: paddock_race}
-    to: [dialog]
+    to: [dialog, race_lineup]  # the laptop shows no Race Playback dialog: the landscape runner list (live 2026-11-22)
     timeout_s: 15
     opens: race_playback
   - id: start_race  # the runner list's Race!
@@ -376,6 +376,21 @@ edges:
     timeout_s: 30
     change: true
     on_unknown: pause  # after the race, like view_results: a lost goal race's screen has no frame yet
+  # The same two in landscape (Race Playback on Landscape and no dialog: the laptop, live 2026-11-22, Hopeful Stakes).
+  # After the race the game is portrait again: the result, then TROPHY WON! for a first win.
+  - id: start_race_land
+    from: race_lineup
+    tap: {template: lineup_race_land}
+    to: [race_view]
+    timeout_s: 30
+    on_unknown: pause
+  - id: race_skip_land
+    from: race_view
+    tap: {template: race_skip_land}
+    to: [race_view, race_placing, result]
+    timeout_s: 30
+    change: true
+    on_unknown: pause
   - id: tap_placing
     from: race_placing
     tap: {template: tap_prompt}

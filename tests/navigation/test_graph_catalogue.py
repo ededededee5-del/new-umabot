@@ -350,6 +350,8 @@ def test_no_escape_after_a_race_screen_the_bot_has_not_seen() -> None:
         "tap_placing",
         "start_race",
         "race_skip",
+        "start_race_land",  # the same two in landscape (live 2026-11-22, the laptop)
+        "race_skip_land",
     }
 
 
@@ -358,7 +360,8 @@ def test_a_locked_view_results_is_refused_and_the_race_is_watched() -> None:
     view = GRAPH.edge("view_results")
     assert (view.guard, view.arg) == ("unlocked", "lock_view_results")
     watch = GRAPH.edge("watch_race")
-    assert (watch.src, watch.dst, watch.opens) == (Screen.PADDOCK, (Screen.DIALOG,), "race_playback")
+    # the laptop shows no Race Playback dialog: the landscape runner list comes straight after (live 2026-11-22)
+    assert (watch.src, watch.dst, watch.opens) == (Screen.PADDOCK, (Screen.DIALOG, Screen.RACE_LINEUP), "race_playback")
     assert watch.action == Tap(template="paddock_race") and not watch.commit and not watch.confirm
     playback = REG.get("race_playback")
     assert set(playback.then) == {Screen.LOADING, Screen.RACE_LINEUP}
@@ -467,3 +470,21 @@ def test_a_trainee_cell_tap_is_seen_on_the_name_plate() -> None:
             assert diff(thumb(img[a]), thumb(img[b])) < 1.5  # why the whole frame can't tell
             assert diff(region_thumb(img[a], box), region_thumb(img[b], box)) > bar
         assert diff(region_thumb(img["4-a"], box), region_thumb(img["4-b"], box)) < bar  # the same trainee: none
+
+
+def test_the_landscape_runner_list_and_race_view() -> None:
+    """Live 2026-11-22 (the laptop, Tosen Jordan, Hopeful Stakes with View Results locked): no Race Playback dialog, the
+    runner list and the race in landscape; recovery restarts reopened the same screen until the restart budget ran
+    out. After the race the game is portrait again (the result, TROPHY WON!)."""
+    start = GRAPH.edge("start_race_land")
+    assert (start.src, start.dst, start.action, start.on_unknown) == (
+        Screen.RACE_LINEUP,
+        (Screen.RACE_VIEW,),
+        Tap(template="lineup_race_land"),
+        "pause",
+    )
+    skip = GRAPH.edge("race_skip_land")
+    assert skip.src is Screen.RACE_VIEW and skip.action == Tap(template="race_skip_land") and skip.change
+    assert set(skip.dst) == {Screen.RACE_VIEW, Screen.RACE_PLACING, Screen.RESULT} and skip.on_unknown == "pause"
+    path = GRAPH.path(Screen.RACE_LINEUP, Screen.CAREER_TURN)  # a route through the graph keeps the portrait taps
+    assert path is not None and [e.id for e in path][:2] == ["start_race", "race_skip"]

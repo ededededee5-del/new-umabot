@@ -182,6 +182,9 @@ EXPECTED = {
     "lineup_race": {"race_lineup"},
     "race_photo": {"race_view"},
     "race_skip": {"race_view"},
+    "lineup_race_land": {"race_lineup"},  # the landscape runner list and race (the laptop, live 2026-11-22)
+    "race_skip_land": {"race_view"},
+    "race_menu_land": {"race_view"},
     "trophy_won": set(),
     "playback_portrait": set(),
     # Recreation's partner picker: the trainee's row tag, a friend row's "Event Progress", a spent row's pink pill
@@ -388,6 +391,8 @@ OUTSIDE_ITS_USE = {
     # race_placing rule also needs TAP, and the classifier calls the popup a popup first.
     "placing_tabs": {"dev-m4a-0d846d81adfd.png"},
     "hint_badge": {"dev-d-a46490c89878.png", "dev-d-eddeaf7e0af5.png"},
+    # the title screen's menu button is the landscape race's (0.96); the race_view rule forbids title_criware
+    "race_menu_land": {"dev-a-7b20a2f6ec16.png", "dev-a-b87ddb7f7fb5.png"},
     # the "Connecting" badge is an overlay over any screen: these screen fixtures really show it (R17; the full list is
     # CONNECTING_FRAMES in tests/navigation/test_graph_catalogue.py)
     "connecting": {
