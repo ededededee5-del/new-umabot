@@ -194,6 +194,14 @@ class PacketsConfig(_Section):
     read_state: bool = False  # true = also log each turn state read from the packets (decides nothing yet)
 
 
+class TelemetryConfig(_Section):
+    """What a run records about itself."""
+
+    # speed roadmap S0: per-step phase times (capture, classify, read, decide, guard, input, wait) in the run folder's
+    # timing.jsonl; `umabot timing` reports them. It reads and decides nothing (proved on the replay set)
+    timing: bool = False
+
+
 class UmabotConfig(_Section):
     safety: SafetyConfig = SafetyConfig()
     input: InputConfig = InputConfig()
@@ -206,6 +214,7 @@ class UmabotConfig(_Section):
     recovery: RecoveryConfig = RecoveryConfig()
     career: CareerConfig = CareerConfig()
     packets: PacketsConfig = PacketsConfig()
+    telemetry: TelemetryConfig = TelemetryConfig()
 
 
 def load_config(path: Path = DEFAULT_PATH) -> UmabotConfig:

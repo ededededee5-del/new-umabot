@@ -53,6 +53,7 @@ from umabot.supervisor.codes import ExitCode
 from umabot.supervisor.notify import Level
 from umabot.supervisor.recovery import Recovery
 from umabot.telemetry.rundb import RunDb
+from umabot.telemetry.timing import TimedPolicy, instrument
 
 PerceptionKind = Literal["oracle", "real"]
 
@@ -428,9 +429,11 @@ def play(
     cfg: UmabotConfig,
     tmp: Path,
     max_sim_s: float = MAX_SIM_S,
+    timing: bool = False,
 ) -> ReplayResult:
     """One replay of `script` with `faults` through the whole bot on the simulated clock; the result is graded by
-    `gate`. The bot's log is written to `<tmp>/bot.log`."""
+    `gate`. The bot's log is written to `<tmp>/bot.log`. `timing`: time every step as a live run does
+    (`<tmp>/timing.jsonl`, real seconds; it must change nothing else)."""
     wall0 = time.perf_counter()
     tmp = Path(tmp)
     tmp.mkdir(parents=True, exist_ok=True)
@@ -474,9 +477,14 @@ def play(
         clock=clock.now,
         sleep=clock.sleep,
     )
+    device: object = game
+    sleep: Callable[[float], None] = clock.sleep
+    timer = None
+    if timing:
+        timer, device, actor, perc, sleep = instrument(tmp, game, actor, perc, clock.sleep)
     nav = Navigator(
-        game, actor, script.lib, perc, script.graph, script.registry, cfg.nav, tmp, clock=clock.now,
-        sleep=clock.sleep, log=log,
+        device, actor, script.lib, perc, script.graph, script.registry, cfg.nav, tmp, clock=clock.now,  # type: ignore[arg-type]
+        sleep=sleep, log=log,
     )  # fmt: skip
     db = _DbFile(tmp)
     db_ = db.open(clock)
@@ -511,12 +519,12 @@ def play(
         db_,
         _NoBeats(),
         notes,
-        FollowScript(game, script.graph),
+        FollowScript(game, script.graph) if timer is None else TimedPolicy(FollowScript(game, script.graph), timer),
         game,
         "replay",
         tmp,
         clock=clock.now,
-        sleep=clock.sleep,
+        sleep=sleep,
         log=log,
         stopped=lambda: clock.now() > max_sim_s,
         note=f"replay {script.session} seed {seed}",

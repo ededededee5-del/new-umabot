@@ -1162,6 +1162,46 @@ def _sim_deck(deck: str, lb: int, card: str) -> list[tuple[int | str, int]]:
     return out
 
 
+@app.command()
+def timing(
+    run: Annotated[
+        list[str], typer.Option(help="Run folder(s); a glob is expanded, e.g. 'runs/20261121-*' (repeat for more)")
+    ],
+    db: Annotated[Path | None, typer.Option(help="Run DB (default: the config's); read-only")] = None,
+    out: Annotated[Path | None, typer.Option(help="Also write the Markdown report here")] = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Speed roadmap S0: minutes per career and seconds per step, by screen kind and by phase (timing.jsonl; older
+    runs fall back to the gaps between input lines in log.jsonl). Sends nothing to the game."""
+    import glob
+
+    from umabot.telemetry.timing_report import career_times, edge_screens, load_steps, render, summarize
+
+    folders: list[Path] = []
+    for pattern in run:
+        hits = sorted(glob.glob(pattern)) if any(c in pattern for c in "*?[") else [pattern]
+        folders += [Path(h) for h in hits if Path(h).is_dir()]
+    if not folders:
+        typer.echo(f"no run folders match {', '.join(run)}")
+        raise typer.Exit(1)
+    steps, sources = [], set()
+    for f in folders:
+        s, source = load_steps(f)
+        steps += s
+        if source != "none":
+            sources.add(source)
+    summary = summarize(steps, edge_screens(wiring.GRAPH_YAML))
+    careers = []
+    db_path = db if db is not None else _run_db(_load(config))
+    if steps and db_path.exists():
+        since = min(st.ts for st in steps).timestamp() - 60.0  # the run folder exists before its first input
+        careers = career_times(db_path, since, max(st.ts for st in steps).timestamp())
+    text = render(summary, careers, [f.name for f in folders], " + ".join(sorted(sources)) or "nothing")
+    typer.echo(text)
+    if out is not None:
+        out.write_text(text, encoding="utf-8")
+
+
 @app.command("event-report")
 def event_report(
     career: Annotated[str | None, typer.Option(help="One career id (default: every career, newest first)")] = None,

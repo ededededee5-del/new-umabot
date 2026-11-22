@@ -1046,10 +1046,12 @@ function botGroups() {
     { header: "Speed-ups (off by default)", rows: keysIn(["career.packet_facilities", "career.skip_empty_lessons", "career.skill_visit_points", "nav.reuse_obs_s", "nav.still_s"]).map(rowFor) },
     { header: "Career", rows: keysIn(["career.guest_legacy", "career.buy_skills", "career.use_alarm_clocks"]).map(rowFor) },
     { header: "Packets", rows: keysIn(["packets.enabled", "packets.read_state"]).map(rowFor) },
+    { header: "Measuring", rows: keysIn(["telemetry.timing"]).map(rowFor) },
   ];
 }
 const BOT_ICONS = { "career.packet_facilities": "bolt", "career.skip_empty_lessons": "lesson", "career.skill_visit_points": "skill", "nav.reuse_obs_s": "refresh",
-  "nav.still_s": "clock", "career.guest_legacy": "users", "packets.enabled": "database", "packets.read_state": "list", "career.buy_skills": "coins", "career.use_alarm_clocks": "bell" };
+  "nav.still_s": "clock", "career.guest_legacy": "users", "packets.enabled": "database", "packets.read_state": "list", "career.buy_skills": "coins", "career.use_alarm_clocks": "bell",
+  "telemetry.timing": "clock" };
 
 function renderSettings(page) {
   const body = clear($("#settingsBody"));
@@ -1263,7 +1265,8 @@ function mockApi() {
     "career.skill_visit_points": ["Skill points that open the skill list", "int", 1000, 600], "nav.reuse_obs_s": ["Reuse a screen read for this long (s)", "float", 1.5, 0],
     "nav.still_s": ["Seconds before a screen counts as still", "float", 0.3, 0.4], "career.guest_legacy": ["Borrow a followed trainer's legacy", "bool", true, false],
     "packets.enabled": ["Record the game's packets", "bool", true, false], "packets.read_state": ["Log the turn state from the packets", "bool", true, false],
-    "career.buy_skills": ["Buy skills", "bool", true, true], "career.use_alarm_clocks": ["Use alarm clocks on a failed goal race", "bool", true, true] };
+    "career.buy_skills": ["Buy skills", "bool", true, true], "career.use_alarm_clocks": ["Use alarm clocks on a failed goal race", "bool", true, true],
+    "telemetry.timing": ["Time every step (for the speed report)", "bool", true, false] };
   const botSettings = () => Object.fromEntries(Object.entries(bot).map(([k, [label, type, on, def]]) => [k, { label, type, on, default: def, value: k in s.bot ? s.bot[k] : def }]));
   const roster = [
     { card: KITA, card_id: 106801, chara_id: 1068, name: "Kitasan Black", outfit: "[Gilded Shrine to Glory]", distance: "Long", style: "Front", surface: "Turf", best_rank: "S+", best_rating: 16596, careers: 24 },

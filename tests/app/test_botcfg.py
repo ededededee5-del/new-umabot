@@ -89,3 +89,12 @@ def test_settings_store_keeps_the_auto_resume_override(tmp_path):
     store = SettingsStore(tmp_path / "app_settings.json")
     store.update({"bot": {"safety.owner_idle_resume_min": 10.0}})
     assert store.load().bot == {"safety.owner_idle_resume_min": 10.0}
+
+
+def test_step_timing_can_be_turned_on_for_the_live_config(tmp_path):
+    """Speed roadmap S0: the timing report needs `telemetry.timing` on the live config; it is off by default."""
+    from umabot.core.config import load_config
+
+    assert current_values(src(tmp_path))["telemetry.timing"] is False
+    out = write_bot_config(src(tmp_path), tmp_path / "app_live.yaml", {"telemetry.timing": True}, live=True)
+    assert load_config(out).telemetry.timing is True

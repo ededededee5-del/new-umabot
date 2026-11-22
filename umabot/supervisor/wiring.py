@@ -9,6 +9,7 @@ warning clock, the live fault); recovery beats the heartbeat itself while it wai
 from __future__ import annotations
 
 import dataclasses
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -46,6 +47,7 @@ from umabot.supervisor.notify import build_notifiers
 from umabot.supervisor.recovery import Recovery
 from umabot.telemetry.log import RunContext
 from umabot.telemetry.rundb import RunDb
+from umabot.telemetry.timing import TimedPolicy, instrument
 
 if TYPE_CHECKING:
     from umabot.cli.main import Session
@@ -124,7 +126,11 @@ def build_bot(
     db = RunDb(db_path if db_path is not None else _run_db(cfg))
     hb: Beats = heartbeat if heartbeat is not None else Heartbeat(run.dir / "heartbeat.json", paused=session.paused)
     notifier = build_notifiers(cfg.notify, run.dir, log=log)
-    nav = Navigator(session.device, session.actor, lib, perception, graph, registry, cfg.nav, run.dir, log=log)
+    device, actor, timer = session.device, session.actor, None
+    sleep: Callable[[float], None] = time.sleep
+    if cfg.telemetry.timing:  # S0: time every step (timing.jsonl); the same reads and the same decisions
+        timer, device, actor, perception, sleep = instrument(run.dir, session.device, session.actor, perception, sleep)
+    nav = Navigator(device, actor, lib, perception, graph, registry, cfg.nav, run.dir, sleep=sleep, log=log)
     recovery = Recovery(
         nav,
         session.lifecycle,
@@ -143,6 +149,8 @@ def build_bot(
         policy = policy_for(db)
     if policy is None:
         raise ValueError("build_bot needs a policy or a policy_for")
+    if timer is not None:
+        policy = TimedPolicy(policy, timer)
     if fault is not None and resume:
         log(f"bot: --fault {fault.kind} is not injected on --resume (it must not repeat after a watchdog restart)")
         fault = None
@@ -162,6 +170,7 @@ def build_bot(
         stopped=session.stopped,
         paused=session.paused,
         note=note,
+        sleep=sleep,
     )
     nav.on_tick = bot.on_tick
     recovery.beat = bot.recovery_beat  # the stop key works through a backoff too

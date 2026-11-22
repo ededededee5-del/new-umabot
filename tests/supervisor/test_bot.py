@@ -1078,3 +1078,21 @@ def test_hp_skills_is_off_by_default() -> None:
     from umabot.policy.scenarios.kb import KbConfig
 
     assert not KbConfig().hp_skills.enabled
+
+
+def test_build_bot_times_every_step_when_telemetry_timing_is_on(tmp_path: Path) -> None:
+    from umabot.core.config import TelemetryConfig
+    from umabot.telemetry.timing import TimedDevice, TimedPolicy
+
+    dev = ScriptDevice(states(), "turn", MOVES)  # type: ignore[arg-type]
+    actor = Actor(dev, LIB, NoOcr())
+    session = Session(device=dev, actor=actor, close=lambda: None, lifecycle=FakeLifecycle(), reconnect=lambda: None)
+    cfg = UmabotConfig(notify=NotifyConfig(windows=False), telemetry=TelemetryConfig(timing=True))
+    bot = build_bot(cfg, session, HoldPolicy(), RunContext("run-x", tmp_path), False, None, db_path=tmp_path / "db")
+    try:
+        assert isinstance(bot.nav.device, TimedDevice) and bot.nav.device._inner is dev
+        assert bot.nav.actor.device is bot.nav.device and actor.device is dev  # the session's actor is untouched
+        assert isinstance(bot.policy, TimedPolicy)
+        assert bot.nav.clock is actor.clock
+    finally:
+        bot.db.close()

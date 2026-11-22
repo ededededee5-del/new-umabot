@@ -47,5 +47,9 @@ Only one live bot runs at a time (`%LOCALAPPDATA%\umabot\bot.lock`); a second on
 ## Reports
 
 - `umabot event-report`: each career's unknown-event rate.
+- `umabot timing --run "runs/20261121-*" --out docs/notes/timing-<date>.md`: minutes per career, seconds per turn by
+  year, and seconds per step by screen kind; runs with `telemetry.timing: true` (off by default; the app: Settings > Bot > Measuring) also
+  split each step into capture, classify, read, decide, guard, input and wait. Older runs fall back to the gaps between
+  input lines in `log.jsonl`. Speed roadmap S0: every speed change shows this table before and after.
 - `umabot sim-calibrate --career ID --trainee CARD --deck live`: live careers against the simulator.
 - `docs/milestones/r-m6-report.md`: ratings by career.
