@@ -179,6 +179,24 @@ def read_scenario(frame: Frame, ocr: Ocr) -> str | None:
     return scenario_from_text(" ".join(t for t, s in reads if s >= MIN_SCORE))
 
 
+# Support Formation's deck title: the white name in the green bar over the six cards, left of the pencil (golden-d
+# 19cfa3adc5bc "Deck 2", 6f3b6e95c01b and the laptop's 2026-11-22 frame "Deck 3"). A renamed deck shows its name here.
+DECK_TITLE: Box = (288, 188, 370, 34)
+
+
+def read_deck_name(frame: Frame, ocr: Ocr) -> str:
+    """The selected deck's name on Support Formation ("Deck 3", or the owner's own name for it). Unsure, never a
+    guess."""
+    return _line(ocr, to_reference(frame.image), DECK_TITLE, "deck")
+
+
+def same_deck(read: str, want: str) -> bool:
+    """A deck name read against the plan's: case, spaces and dashes don't count, every other letter and digit does
+    (so "Long" is not "Long-K", "Deck 3" is not "Deck 2")."""
+    a, b = letters(read).replace(" ", ""), letters(want).replace(" ", "")
+    return bool(a) and a == b
+
+
 def read_trainee(frame: Frame, ocr: Ocr) -> str:
     """The selected trainee on Trainee Select, "[Gilded Shrine to Glory] Kitasan Black"."""
     img = to_reference(frame.image)

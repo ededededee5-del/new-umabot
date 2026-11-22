@@ -429,7 +429,7 @@ def _career_policy_for(
         career = _career(db)
         if not new_career:
             return career
-        from umabot.policy.start import StartPolicy, real_start_readers
+        from umabot.policy.start import StartPolicy, real_start_readers, trainee_deck
 
         readers = real_start_readers(session.actor.lib, ocr)
         return StartPolicy(
@@ -442,6 +442,7 @@ def _career_policy_for(
             use_tp_items=cfg.career.use_tp_items,
             guest_legacy=cfg.career.guest_legacy,
             log=log,
+            deck=trainee_deck(trainee.card) if cfg.career.select_deck else None,
         )
 
     def _career(db: RunDb) -> Policy:

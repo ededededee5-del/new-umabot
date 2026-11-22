@@ -636,6 +636,16 @@ edges:
     tap: {template: setup_back}
     to: [legacy_select]
     timeout_s: 15
+  # The deck title's right arrow pages to the next saved deck (the laptop's 2026-11-22 frame: arrows at x 278 / 830,
+  # y 483, either side of the six cards; dots under them count the decks). The policy pages to the deck the run plan
+  # names (data/trainee_decks.json) before it borrows; the title (change_region) is what changes.
+  - id: deck_next
+    from: support_formation
+    tap: {at: [830, 483]}
+    to: [support_formation]
+    timeout_s: 15
+    change: true
+    change_region: [288, 188, 370, 34]
   - id: open_borrow  # the Friends slot (sixth card): the Borrow Card list, empty slot or not
     from: support_formation
     tap: {at: [730, 575]}

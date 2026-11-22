@@ -108,3 +108,12 @@ def test_faster_polling_can_be_turned_on_for_the_live_config(tmp_path):
     out = write_bot_config(src(tmp_path), tmp_path / "app_live.yaml", {"nav.poll_s": 0.05, "nav.still_s": 0.3}, live=True)
     cfg = load_config(out)
     assert cfg.nav.poll_s == 0.05 and cfg.nav.still_s == 0.3
+
+
+def test_deck_switching_can_be_turned_on_for_the_live_config(tmp_path):
+    """Owner 2026-11-22: each trainee's own deck by name (data/trainee_decks.json); off until the decks exist."""
+    from umabot.core.config import load_config
+
+    assert current_values(src(tmp_path))["career.select_deck"] is False
+    out = write_bot_config(src(tmp_path), tmp_path / "app_live.yaml", {"career.select_deck": True}, live=True)
+    assert load_config(out).career.select_deck is True

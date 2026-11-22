@@ -120,6 +120,7 @@ class StartReaders:
     start_lit: Callable[[Frame], bool]
     borrow_rows: Callable[[Frame], list[cs.BorrowRow]]
     final: Callable[[Frame], cs.FinalRead]
+    deck_name: Callable[[Frame], str] = lambda f: ""  # Support Formation's selected deck (read only for a named deck)
 
 
 def real_start_readers(lib: TemplateLibrary, ocr: Ocr) -> StartReaders:
@@ -134,7 +135,22 @@ def real_start_readers(lib: TemplateLibrary, ocr: Ocr) -> StartReaders:
         start_lit=cs.start_lit,
         borrow_rows=lambda f: cs.read_borrow_rows(f, ocr, lib),
         final=lambda f: cs.read_final(f, ocr),
+        deck_name=lambda f: cs.read_deck_name(f, ocr),
     )
+
+
+TRAINEE_DECKS = Path(__file__).resolve().parents[2] / "data" / "trainee_decks.json"
+
+
+def trainee_deck(card: str, path: Path = TRAINEE_DECKS) -> str | None:
+    """The deck (by its name in the game) the run plan gives this trainee card, or None
+    (docs/reference/trainee-runs.md)."""
+    try:
+        decks = json.loads(path.read_text(encoding="utf-8"))["decks"]
+    except (OSError, ValueError, KeyError):
+        return None
+    deck = decks.get(card)
+    return str(deck) if deck else None
 
 
 def same_card(read: str, want: str) -> bool:
@@ -160,8 +176,14 @@ class StartPolicy:
         log: Callable[[str], None] = print,
         roster: Sequence[str] | None = None,
         guest_legacy: bool = False,
+        deck: str | None = None,
     ) -> None:
         self.career = career
+        # Support Formation: page to the deck of this name first (data/trainee_decks.json; config career.select_deck);
+        # None keeps the selected deck, as before
+        self.deck = deck
+        self.deck_ok = False
+        self.decks_seen: list[str] = []
         self.guest_legacy = guest_legacy  # Auto-Select with "Include guests" every start (config career.guest_legacy)
         self.roster = list(roster) if roster is not None else owned_roster()  # Trainee Select's order
         self.grid_drags = 0
@@ -340,6 +362,21 @@ class StartPolicy:
 
     def _formation(self, obs: Observation) -> Step:
         f = obs.frame
+        if self.deck is not None and not self.deck_ok:
+            name = self.readers.deck_name(f)
+            if cs.same_deck(name, self.deck):
+                self.deck_ok = True
+                self.log(f"start: Support Formation: deck {name!r} selected")
+            else:
+                if any(cs.same_deck(name, seen) for seen in self.decks_seen):
+                    self._pause(
+                        obs,
+                        f"deck {self.deck!r} is not among the decks ({', '.join(self.decks_seen)}): set it up and give "
+                        "it that name in the game",
+                    )
+                self.decks_seen.append(name)
+                self.log(f"start: deck {name!r} selected, {self.deck!r} wanted: the next deck")
+                return Do("deck_next")
         if not self.borrowed:
             if self.plan.borrow is None:
                 if self.readers.friend_empty(f):

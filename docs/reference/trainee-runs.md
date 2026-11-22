@@ -72,9 +72,11 @@ plan's stamina targets are fixed (most failures are the Kikuka Sho). P >= SS is 
 ## What happens next
 
 1. **The owner sets up the six decks** above in the game and renames them (the pencil on the deck's title).
-2. **The bot picks the deck by name at career start** (not built yet): on Support Formation it reads the deck title
-   and taps the arrows until it reaches the deck the trainee's plan names, then borrows Light Hello and starts as
-   now. Each trainee plan gets a `deck` field (the names above).
+2. **The bot picks the deck by name at career start** (built 2026-11-22, off until the decks exist): on Support
+   Formation it reads the deck title and taps the right arrow until it reaches the deck `data/trainee_decks.json`
+   gives the trainee, then borrows Light Hello and starts as before. A name it doesn't find in one round of decks
+   pauses with the names it saw. Turn it on in the app: Settings > Bot > Career > "Use each trainee's own deck"
+   (`career.select_deck`).
 3. **Plan fixes from the guides** (stamina targets, Wit vs Power, unique-skill names, skills to buy) go through the
    simulator first (paired A/B, pass rule written before the run), then into `data/trainee_plans.json`.
 4. **The rotation** then takes the Ready trainees first, Watch next; Hold waits for its plan fix.

@@ -6,6 +6,7 @@ tests/navigation/test_dialogs.py."""
 from __future__ import annotations
 
 import dataclasses
+import json
 from collections.abc import Callable
 from pathlib import Path
 
@@ -446,3 +447,60 @@ def test_any_other_start_cost_still_pauses(tmp_path: Path, tp: int, after: int) 
     p, _ = starter(tmp_path, final=lambda f: dataclasses.replace(FINAL, tp=tp, tp_after=after))
     paused(p, obs(Screen.DIALOG, "career_start_confirm"), "not a 30 TP start")
     assert not p.pressed
+
+
+# --- deck switching by name (owner 2026-11-22: a deck per trainee group) --------------------------------------------
+
+
+def test_the_named_deck_already_selected_goes_straight_to_the_borrow(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, deck_name=lambda f: "Long-K")
+    p.deck = "Long-K"
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("open_borrow")
+
+
+def test_another_deck_is_paged_past_until_the_named_one(tmp_path: Path) -> None:
+    names = iter(["Deck 3", "Speed", "Long-K"])
+    p, _ = starter(tmp_path, deck_name=lambda f: next(names))
+    p.deck = "Long-K"
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("deck_next")
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("deck_next")
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("open_borrow")
+
+
+def test_a_deck_name_not_among_the_decks_pauses_after_one_round(tmp_path: Path) -> None:
+    names = iter(["Deck 1", "Deck 2", "Deck 3", "Deck 1"])
+    p, _ = starter(tmp_path, deck_name=lambda f: next(names))
+    p.deck = "Medium-T"
+    for _ in range(3):
+        assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("deck_next")
+    paused(p, obs(Screen.SUPPORT_FORMATION), "Medium-T.*not among")
+
+
+def test_without_a_named_deck_the_selected_one_is_kept_and_not_read(tmp_path: Path) -> None:
+    def boom(f: object) -> str:
+        raise AssertionError("the deck name is read only when the plan names a deck")
+
+    p, _ = starter(tmp_path, deck_name=boom)
+    assert p.deck is None
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("open_borrow")
+
+
+def test_deck_paging_is_a_plain_tap_on_support_formation() -> None:
+    e = GRAPH.edge("deck_next")
+    assert e.src is Screen.SUPPORT_FORMATION and Screen.SUPPORT_FORMATION in e.dst and not e.commit
+
+
+def test_every_owned_trainee_has_a_deck_from_the_run_plan() -> None:
+    ROOT = Path(__file__).resolve().parents[2]
+    from umabot.policy.start import trainee_deck
+    from umabot.policy.trainees.plan import load_plans
+
+    owned = json.loads((ROOT / "data" / "owned_trainees.json").read_text(encoding="utf-8"))["trainees"]
+    names = [t if isinstance(t, str) else t.get("name") or t.get("card") for t in owned]
+    decks = {trainee_deck(n) for n in names}
+    assert decks <= {"Speed", "Speed-V", "Medium", "Medium-T", "Long", "Long-K"}
+    assert trainee_deck("[Gilded Shrine to Glory] Kitasan Black") == "Long-K"
+    assert trainee_deck("[Wild Top Gear] Vodka") == "Speed-V"
+    assert trainee_deck("[Tach-nology] Agnes Tachyon") == "Medium-T"
+    assert trainee_deck("not a card") is None
+    assert {p.card for p in load_plans()} >= set(names)

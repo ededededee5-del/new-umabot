@@ -184,6 +184,9 @@ class CareerConfig(_Section):
     skill_visit_points: int = Field(600, ge=100, le=9999)  # skill points that open the list after the last Inspiration
     # the other four facilities from the packets when they agree with the one on screen (needs packets.read_state)
     packet_facilities: bool = False
+    # each trainee's own deck (data/trainee_decks.json, docs/reference/trainee-runs.md): the career starter pages to it
+    # by name on Support Formation. Off until the owner has set the decks up and named them (owner 2026-11-22)
+    select_deck: bool = False
 
 
 class PacketsConfig(_Section):

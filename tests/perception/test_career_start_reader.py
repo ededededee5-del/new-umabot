@@ -191,3 +191,26 @@ def test_borrow_rows_stop_at_the_four_the_graph_can_tap() -> None:
     frame = Frame(np.zeros((1080, 1920, 3), np.uint8), 0.0, VP)
     rows = read_borrow_rows(frame, Ocr5(), Lib())  # type: ignore[arg-type]
     assert [r.index for r in rows] == [1, 2, 3, 4]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    ("rel", "name"),
+    [
+        ("screens/support_formation/golden-d-19cfa3adc5bc.png", "Deck 2"),
+        ("screens/support_formation/golden-d-6f3b6e95c01b.png", "Deck 3"),
+        ("screens/support_formation/laptop-20261122-045113.png", "Deck 3"),
+    ],
+)
+def test_reads_the_selected_decks_name(ocr: Ocr, rel: str, name: str) -> None:
+    """Deck switching (owner 2026-11-22): the green title bar over the six cards names the deck."""
+    from umabot.perception.readers.career_start import read_deck_name
+
+    assert read_deck_name(fx(rel), ocr) == name
+
+
+def test_deck_names_match_loosely() -> None:
+    from umabot.perception.readers.career_start import same_deck
+
+    assert same_deck("Deck 3", "deck 3") and same_deck(" Long-K ", "Long-K") and same_deck("Speed V", "Speed-V")
+    assert not same_deck("Long", "Long-K") and not same_deck("Speed", "Speed-V") and not same_deck("Deck 3", "Deck 2")

@@ -26,6 +26,7 @@ BOT_KEYS: dict[str, tuple[str, type, object]] = {
     "nav.still_s": ("Seconds before a screen counts as still", float, 0.3),
     "nav.poll_s": ("Seconds between looks at the screen", float, 0.05),
     "career.guest_legacy": ("Borrow a followed trainer's legacy", bool, True),
+    "career.select_deck": ("Use each trainee's own deck (named decks in the game)", bool, True),
     "packets.enabled": ("Record the game's packets", bool, True),
     "packets.read_state": ("Log the turn state from the packets", bool, True),
     "career.buy_skills": ("Buy skills", bool, True),
