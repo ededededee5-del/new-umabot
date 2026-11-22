@@ -732,6 +732,7 @@ def loop_cmd(
         cap_hours=cfg.safety.daily_cap_hours,
         owner_idle_s=cfg.safety.owner_idle_resume_min * 60.0,
         idle_seconds=idle_seconds,
+        summary=lambda: _last_summary(_run_db(cfg)),
         notify=lambda text: notifier.notify("Umabot", text, "warning"),
         log=log,
         careers=careers,
@@ -739,6 +740,14 @@ def loop_cmd(
     ).run()
     typer.echo(f"loop: {out.finished} careers finished" + (f"; stopped: {out.stopped}" if out.stopped else ""))
     raise typer.Exit(0 if out.stopped is None else 3)
+
+
+def _last_summary(db: Path) -> str | None:
+    """The newest finished career's summary line (roadmap R0), for the loop's log."""
+    from umabot.telemetry.career_report import career_summary, finished_careers, summary_line
+
+    ids = finished_careers(db)
+    return summary_line(career_summary(db, ids[0])) if ids else None
 
 
 @app.command("run")
@@ -1200,6 +1209,26 @@ def timing(
     typer.echo(text)
     if out is not None:
         out.write_text(text, encoding="utf-8")
+
+
+@app.command("career-report")
+def career_report(
+    career: Annotated[str | None, typer.Option(help="One career id (default: the last finished ones)")] = None,
+    last: Annotated[int, typer.Option(help="How many finished careers, newest first")] = 1,
+    db: Annotated[Path | None, typer.Option(help="Run DB (default: the config's); read-only")] = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Roadmap R0: each career's rating split, SP left at Finish, turns by action, and the first Grand Concert
+    checkpoint a stat fell short of. Reads the run DB only."""
+    from umabot.telemetry.career_report import career_summary, finished_careers, render
+
+    path = db if db is not None else _run_db(_load(config))
+    ids = [career] if career is not None else finished_careers(path)[:last]
+    if not ids:
+        typer.echo("no finished careers")
+        return
+    for cid in ids:
+        typer.echo(render(career_summary(path, cid)))
 
 
 @app.command("event-report")

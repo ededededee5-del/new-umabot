@@ -93,7 +93,9 @@ class CareerLoop:
         cap_hours: float | None = None,  # no new career once played_hours() reaches this
         owner_idle_s: float = 0.0,  # after an owner stop, resume once the PC is idle this long; 0 = stop instead
         idle_seconds: Callable[[], float] = lambda: 0.0,  # seconds since the last keyboard or mouse input
+        summary: Callable[[], str | None] = lambda: None,  # the last finished career's summary line (R0)
     ) -> None:
+        self.summary = summary
         self.owner_idle_s = owner_idle_s
         self.idle_seconds = idle_seconds
         self.played_hours = played_hours
@@ -131,6 +133,7 @@ class CareerLoop:
             why = m.group("why").strip() if m else ""
             if over:
                 resumed.clear()
+                self._log_summary()
             if res.code == 0:
                 new = True
                 if finished < self.careers:
@@ -166,6 +169,16 @@ class CareerLoop:
             else:
                 return self._stop(finished, why or _tail(res.text))
         return self._stop(finished, f"{self.max_rounds} rounds")
+
+    def _log_summary(self) -> None:
+        """The finished career's summary line (roadmap R0). Only a report: a failure is logged, never fatal."""
+        try:
+            line = self.summary()
+        except Exception as e:
+            self.log(f"loop: career summary failed: {e!r}")
+            return
+        if line:
+            self.log(f"loop: {line}")
 
     def _wait_idle(self) -> None:
         """After an owner stop: poll until the PC has had no input for owner_idle_s (a person using it keeps it from

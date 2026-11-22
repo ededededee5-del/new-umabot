@@ -47,6 +47,9 @@ Only one live bot runs at a time (`%LOCALAPPDATA%\umabot\bot.lock`); a second on
 ## Reports
 
 - `umabot event-report`: each career's unknown-event rate.
+- `umabot career-report [--last N | --career ID]`: rating split (stat score, residual), SP left at Finish, turns by
+  action, and the first Grand Concert checkpoint a stat fell short of (playbook 3.3). `umabot loop` logs the one-line
+  version after every finished career.
 - `umabot timing --run "runs/20261121-*" --out docs/notes/timing-<date>.md`: minutes per career, seconds per turn by
   year, and seconds per step by screen kind; runs with `telemetry.timing: true` (off by default; the app: Settings > Bot > Measuring) also
   split each step into capture, classify, read, decide, guard, input and wait. Older runs fall back to the gaps between

@@ -315,3 +315,21 @@ def test_the_stop_key_is_never_resumed_even_with_idle_resume_on() -> None:  # ex
     r = Rig([RunResult(5, "bot: stopped (stop key)\nbot: exit STOPPED (5)")])
     out = idle_loop(r, idle=[9999.0], after_s=600.0).run()
     assert r.calls == [True] and out.stopped is not None
+
+
+def test_each_finished_career_logs_its_summary_line() -> None:
+    r = Rig([OK, OK])
+    lines = iter(["career a: S 15,135", None])
+    loop = CareerLoop(r.run, sleep=r.slept.append, log=r.logs.append, careers=2, summary=lambda: next(lines))
+    loop.run()
+    assert "loop: career a: S 15,135" in r.logs
+    assert sum(1 for x in r.logs if x.startswith("loop: career ")) == 1  # None: nothing to log
+
+
+def test_a_summary_that_fails_never_stops_the_loop() -> None:
+    def broken() -> str:
+        raise OSError("db locked")
+
+    r = Rig([OK])
+    out = CareerLoop(r.run, sleep=r.slept.append, log=r.logs.append, careers=1, summary=broken).run()
+    assert out.finished == 1 and any("summary failed" in x for x in r.logs)

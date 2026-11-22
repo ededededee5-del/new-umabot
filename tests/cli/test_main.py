@@ -916,3 +916,20 @@ def test_timing_reports_a_run_folder_and_writes_the_table(tmp_path: Path) -> Non
 def test_timing_without_runs_says_so(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["timing", "--run", str(tmp_path / "nope-*")])
     assert result.exit_code == 1 and "no run folders" in result.output
+
+
+def test_career_report_prints_the_last_finished_career(tmp_path: Path) -> None:
+    from tests.telemetry.test_career_report import _career
+
+    db, cid = _career(tmp_path)
+    result = CliRunner().invoke(app, ["career-report", "--db", str(db)])
+    assert result.exit_code == 0, result.output
+    assert f"career {cid}: S+ 16,149" in result.output and "| end of Junior (24) |" in result.output
+
+
+def test_career_report_without_careers_says_so(tmp_path: Path) -> None:
+    from umabot.telemetry.rundb import RunDb
+
+    RunDb(tmp_path / "db.sqlite").close()
+    result = CliRunner().invoke(app, ["career-report", "--db", str(tmp_path / "db.sqlite")])
+    assert result.exit_code == 0 and "no finished careers" in result.output

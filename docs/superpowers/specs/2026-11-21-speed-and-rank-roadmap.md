@@ -62,7 +62,7 @@ Not carried over, with why:
 
 | # | Item | How it fits here | Proof |
 |---|---|---|---|
-| R0 | **Career summary line** with the rating split: stat score, unique level, skill score, **SP left**, and the training share per stat; "fell behind at turn N in stat X" against the stat checkpoints | Partly: "career over: rank, rating, stat score, residual" exists | Shown on every career end |
+| R0 | **Career summary line** with the rating split: stat score, unique level, skill score, **SP left**, and the training share per stat; "fell behind at turn N in stat X" against the stat checkpoints | **Built 2026-11-21**: `umabot career-report` and a loop line after each career (rating split, SP left as planned at the last skill visit, turn shares, first checkpoint short against playbook 3.3). Not split: unique level vs skill score (no reader for the unique level) | Shown on every career end |
 | R1 | **Spend SP for rating**: value each purchase as rating per SP (`grade × aptitude`), ○→◎ counts the difference, negative skills removed first; the finale visit spends what's left. Target < 30 SP left | Check SP left at Finish on the 11-21 careers first | Simulator with real skill buying; live SP left |
 | R2 | **`failure_cutoff` 10** (Grand Concert has 7): +2 pts completion in the old simulator | One number | Paired simulator A/B here, pass rule first |
 | R3 | **Grand Concert lesson planner**: SP songs, then friendship songs (40-50% by Senior summer), token floor 16-21, hint lessons last; rest almost never | Lessons exist; check how greedy they are here | Simulator A/B; friendship % by turn in R0 |
