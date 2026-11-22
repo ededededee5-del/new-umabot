@@ -101,3 +101,6 @@ kb:                   # knowledge-base upgrades (docs/superpowers/specs/2026-11-
                       # switch stays at the old behaviour until its paired simulator test passes (docs/milestones/r-kb-report.md)
   skill_filter: multiplier_any  # U8 (KB-A 2.4): strict | multiplier | multiplier_any | multiplier_surface. KEPT 2026-11-17:
                                 # holdout +608 +- 6 pooled, completion +0 (docs/milestones/r-kb-report.md §U8)
+  finish_leftovers: true        # R1: leftover SP at Career complete buys the plan's skills_skip skills that add rating.
+                                # ON 2026-11-22 (owner: follow the fix prompt, C.2 "spend every SP"); sim +59 +- 5,
+                                # holdout +52 +- 6 (docs/notes/sim-2026-11-21-r1-finish-leftovers.md)

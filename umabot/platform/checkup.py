@@ -56,9 +56,9 @@ def findings(s: MachineStatus) -> list[str]:
     if s.game_priority in ("idle", "below normal"):
         out.append(f"the game runs at {s.game_priority} priority: set it back to normal")
     if s.hachimi is not None:  # S16: Hachimi Edge's speed options; each one is tried live alone (runbook)
-        if s.hachimi.get("vsync_count") not in (None, -1, 0) and "target_fps" in s.hachimi:
+        if s.hachimi.get("vsync_count") not in (None, -1, 0) and s.hachimi.get("target_fps") is not None:
             out.append("Hachimi: vsync_count is set, so target_fps has no effect (Hachimi docs)")
-        if "target_fps" not in s.hachimi:
+        if s.hachimi.get("target_fps") is None:  # missing or null: Hachimi leaves the frame rate alone
             out.append("Hachimi: target_fps not set (the game's own 30): 60 may settle frames sooner (runbook, S16)")
         if float(s.hachimi.get("ui_animation_scale", 1.0)) <= 1.0:
             out.append("Hachimi: ui_animation_scale is 1.0: a higher value speeds UI animations (runbook, S16)")
@@ -155,3 +155,30 @@ def probe(window_title: str = "Umamusume") -> MachineStatus:
         game_priority=priority,
         hachimi=read_hachimi(exe) if exe is not None else None,
     )
+
+
+def _own_class(new: int | None = None) -> int:
+    """This process's priority class, after setting it to `new` when given (0 when Windows refuses)."""
+    from ctypes import wintypes
+
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    k32.GetPriorityClass.argtypes = [wintypes.HANDLE]
+    k32.GetPriorityClass.restype = wintypes.DWORD
+    k32.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    k32.SetPriorityClass.restype = wintypes.BOOL
+    me = k32.GetCurrentProcess()
+    if new is not None and not k32.SetPriorityClass(me, new):
+        return 0
+    return int(k32.GetPriorityClass(me))
+
+
+def raise_own_priority() -> str | None:
+    """Set this (the bot's) process to above normal priority (the fix prompt's Windows tuning: the bot sets its own,
+    it only reports the game's). Returns the new class name, or None when it couldn't; it never raises."""
+    if sys.platform != "win32":
+        return None
+    try:
+        return PRIORITY.get(_own_class(0x8000))  # ABOVE_NORMAL_PRIORITY_CLASS
+    except Exception:  # noqa: BLE001 - a priority is never worth stopping the bot for
+        return None

@@ -159,7 +159,7 @@ class GameWindow:
     def find(cls, cfg: GameConfig, api: Win32 | None = None) -> GameWindow | None:
         api = api or Win32Api()
         for hwnd in api.enum_windows():
-            if not api.is_visible(hwnd) or api.window_text(hwnd) != cfg.window_title:
+            if not api.is_visible(hwnd) or api.window_text(hwnd).casefold() != cfg.window_title.casefold():
                 continue
             if api.process_exe(hwnd).lower() == cfg.exe_name.lower():
                 return cls(hwnd, api)

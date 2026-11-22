@@ -59,7 +59,7 @@ class SteamLifecycle:
         hidden: int | None = None
         for hwnd in self.api.enum_windows():
             try:
-                if self.api.window_text(hwnd) != self.cfg.window_title:
+                if self.api.window_text(hwnd).casefold() != self.cfg.window_title.casefold():
                     continue
                 if self.api.process_exe(hwnd).lower() != self.cfg.exe_name.lower():
                     continue

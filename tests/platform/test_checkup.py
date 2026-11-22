@@ -55,3 +55,27 @@ def test_hachimi_config_reader(tmp_path) -> None:  # type: ignore[no-untyped-def
     (tmp_path / "hachimi" / "config.json").write_text('{"target_fps": 60, "other": 1}', encoding="utf-8")
     assert read_hachimi(tmp_path / "UmamusumePrettyDerby.exe") == {"target_fps": 60, "other": 1}
     assert read_hachimi(tmp_path / "nowhere" / "x.exe") is None
+
+
+def test_a_null_target_fps_counts_as_unset() -> None:
+    """Hachimi writes "target_fps": null when it doesn't override the frame rate (live config, 2026-11-22)."""
+    s = MachineStatus(False, False, "High performance", True, "normal",
+                      hachimi={"target_fps": None, "vsync_count": -1, "ui_animation_scale": 1.5})  # fmt: skip
+    assert any("target_fps not set" in f for f in findings(s))
+
+
+def test_the_bot_raises_only_its_own_priority_to_above_normal() -> None:
+    """The fix prompt's Windows tuning: the bot sets its own process to above normal (never the game's)."""
+    import sys
+
+    from umabot.platform.checkup import _own_class, raise_own_priority
+
+    if sys.platform != "win32":
+        assert raise_own_priority() is None
+        return
+    before = _own_class()
+    try:
+        assert raise_own_priority() == "above normal"
+        assert _own_class() == 0x8000
+    finally:
+        _own_class(before)

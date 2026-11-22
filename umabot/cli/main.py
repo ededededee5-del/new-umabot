@@ -330,10 +330,13 @@ def _bot_command(
     """Run one bot command and exit with its `ExitCode` (call 6: the watchdog restarts none of OK, PAUSED, OWNER,
     STOPPED). Refusals happen before this (exit 1, nothing opened). Everything is logged to `<run>/log.jsonl`.
     `new_career`: the career starter (umabot/policy/start.py) walks Home to Start Career! first."""
+    from umabot.platform.checkup import raise_own_priority
+
     run = new_run(_runs_dir(cfg))
     log = _run_log(run)
     live_ok = live and not cfg.safety.dry_run
     log(f"umabot {note}: run {run.run_id} ({'LIVE' if live_ok else 'dry run'}{', resuming' if resume else ''})")
+    log(f"umabot {note}: bot priority {raise_own_priority() or 'unchanged'}")  # the fix prompt's Windows tuning
     hb = Heartbeat(heartbeat if heartbeat is not None else run.dir / "heartbeat.json", log=log)
     hb.start(cfg.watchdog.beat_s)
     packets = _start_packets(cfg, run, log)

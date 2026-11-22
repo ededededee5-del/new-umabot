@@ -222,3 +222,10 @@ def test_taskkill_refuses_system_pids(monkeypatch: pytest.MonkeyPatch, pid: int)
     with pytest.raises(ValueError):
         taskkill_pid(pid)
     assert calls == []
+
+
+def test_running_finds_the_full_screen_window_titled_in_lower_case() -> None:
+    """Full screen with Hachimi's target_fps the window is "umamusume" (live 2026-11-22, laptop)."""
+    api = FakeWin32()
+    api.windows = {h: ("umamusume", exe, *rest) for h, (_, exe, *rest) in api.windows.items()}
+    assert make(api, [])[0].running() is True
