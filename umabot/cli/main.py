@@ -339,7 +339,7 @@ def _bot_command(
     log(f"umabot {note}: bot priority {raise_own_priority() or 'unchanged'}")  # the fix prompt's Windows tuning
     hb = Heartbeat(heartbeat if heartbeat is not None else run.dir / "heartbeat.json", log=log)
     hb.start(cfg.watchdog.beat_s)
-    packets = _start_packets(cfg, run, log)
+    packets = _start_packets(cfg, run, log, resume=resume)
     try:
         launched = _ensure_game(cfg, live_ok, hb, log)
         session = _session(cfg, live)
@@ -380,7 +380,9 @@ def _packet_turn() -> Any:
     return None if reader is None else reader.latest
 
 
-def _start_packets(cfg: UmabotConfig, run: RunContext, log: Callable[[str], None]) -> PacketCapture | None:
+def _start_packets(
+    cfg: UmabotConfig, run: RunContext, log: Callable[[str], None], resume: bool = False
+) -> PacketCapture | None:
     """With `packets.enabled`, record the plugin's packets to `<run>/packets.jsonl` beside the bot. Never fatal: a
     taken port only means no recording. With `packets.read_state` each turn state read is logged too; no decision
     uses the packets yet (the screen readers stay the source)."""
@@ -393,6 +395,12 @@ def _start_packets(cfg: UmabotConfig, run: RunContext, log: Callable[[str], None
     if cfg.packets.read_state:
         reader = PacketTurnReader(log=lambda s: log(f"packets: {s}"))
         _PACKET_TURNS[0] = reader  # the career policy reads `latest` (career.packet_facilities)
+        if resume:  # in the middle of a turn the game sends nothing until its next server call (live 2026-11-22)
+            from umabot.device.packets.turn import seed_from_previous
+
+            seeded = seed_from_previous(reader, run.dir.parent, run.dir)
+            if seeded is not None and reader.latest is not None:
+                log(f"packets: seeded from {seeded.parent.name}: turn {reader.latest.turn}")
 
         def on_record(rec: dict[str, Any]) -> None:
             pt = reader.feed(rec)
@@ -663,7 +671,7 @@ def loop_cmd(
     )
     from umabot.telemetry.rundb import RunDb
 
-    def from_db(read: Callable[[RunDb], str | None]) -> str | None:
+    def from_db[T](read: Callable[[RunDb], T]) -> T:
         db = RunDb(_run_db(cfg))
         try:
             return read(db)

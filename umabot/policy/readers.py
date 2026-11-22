@@ -38,7 +38,7 @@ from umabot.perception.readers.lessons import read_lesson_confirm, read_lessons
 from umabot.perception.readers.race_list import read_banner_name, read_race_list
 from umabot.perception.readers.recreation import RecreationPickerRead, read_recreation_picker
 from umabot.perception.readers.skills import read_skill_confirm, read_skill_list
-from umabot.perception.readers.training import read_facility
+from umabot.perception.readers.training import read_facility, read_selected
 from umabot.perception.readers.turn import GC_CONCERT_TURNS, read_turn
 from umabot.policy.planner.retry import RetryOffer, parse_offer
 
@@ -72,6 +72,9 @@ class CareerReaders:
     has: Callable[[Frame, str], bool]  # is this template on the frame?
     # the newest turn state from the game's packets (device/packets), or None: no packets, or a bad message
     packet_turn: Callable[[], PacketTurn | None] = lambda: None
+    # the selected training's (facility, level) from its banner alone (raises Unsure): Train's check when that
+    # facility's gains came from the packets (TrainScanFlow)
+    selected: Callable[[Frame], tuple[str, int]] = field(default_factory=lambda: not_built("selected"))
     # --- M4.1 Task 11 ---
     race_list: Callable[[Frame], RaceListRead] = field(default_factory=lambda: not_built("race_list"))
     goal: Callable[[str], Goal] = parse_goal  # the turn screen's goal line (raises Unsure("goal"))
@@ -245,9 +248,13 @@ def real_readers(lib: TemplateLibrary, ocr: Ocr) -> CareerReaders:
         words = " ".join(ocr.read_text(frame.image, b) for b in (question, prompt_box(frame.image, lib)) if b)
         return parse_offer(words, try_again=True)
 
+    def selected(frame: Frame) -> tuple[str, int]:
+        return read_selected(frame, ocr)
+
     return CareerReaders(
         turn_state=turn_state,
         facility=facility,
+        selected=selected,
         has=has,
         race_list=race_list,
         event=event,

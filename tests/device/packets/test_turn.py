@@ -181,3 +181,36 @@ def test_cli_turns(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["packets", "turns", str(path)])
     assert result.exit_code == 0 and "turn 7 energy" in result.output and "1 turn states" in result.output
     assert CliRunner().invoke(app, ["packets", "turns", str(tmp_path / "nope.jsonl")]).exit_code == 1
+
+
+def test_a_resume_seeds_the_reader_from_the_last_run_that_recorded_packets(tmp_path: Path) -> None:
+    """Live 2026-11-22 (Maruzensky turn 77): a resumed run in the middle of a turn records no packet until the game's
+    next server call, so the scan had no packet for the turn on screen. The newest earlier run's recording seeds the
+    reader; the scan still uses it only for the turn on screen, and only once the screen agrees with it."""
+    import os
+
+    from umabot.device.packets.turn import seed_from_previous
+
+    old, newer, empty, current = (
+        tmp_path / n for n in ("20261122-1200-a", "20261122-1300-b", "20261122-1400-c", "now")
+    )
+    for d in (old, newer, empty, current):
+        d.mkdir()
+    (old / "packets.jsonl").write_text(json.dumps(rec(career_body(turn=40), i=1)) + "\n", encoding="utf-8")
+    (newer / "packets.jsonl").write_text(
+        "".join(json.dumps(rec(career_body(turn=t), i=t)) + "\n" for t in (76, 77)), encoding="utf-8"
+    )
+    (empty / "packets.jsonl").write_text("", encoding="utf-8")  # the paused run's own: nothing recorded
+    for i, d in enumerate((old, newer, empty)):
+        os.utime(d / "packets.jsonl", (1000 + i, 1000 + i))
+    reader = PacketTurnReader()
+    assert seed_from_previous(reader, tmp_path, current) == newer / "packets.jsonl"
+    assert reader.latest is not None and reader.latest.turn == 77
+
+
+def test_no_earlier_recording_leaves_the_reader_empty(tmp_path: Path) -> None:
+    from umabot.device.packets.turn import seed_from_previous
+
+    (tmp_path / "now").mkdir()
+    reader = PacketTurnReader()
+    assert seed_from_previous(reader, tmp_path, tmp_path / "now") is None and reader.latest is None
