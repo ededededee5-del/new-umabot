@@ -1,0 +1,33 @@
+[Emperor's Path] Symboli Rudolf: pool of 14 cards, 33 candidate decks, 200 careers per finalist
+ successive halving:
+  33 decks on 25 careers: best 15388, 17 go on
+  17 decks on 50 careers: best 15428, 9 go on
+  9 decks on 100 careers: best 15183, 5 go on
+ swap round 1: 45 one-card swaps
+  45 decks on 10 careers: best 15609, 23 go on
+  23 decks on 20 careers: best 15496, 12 go on
+  12 decks on 40 careers: best 15324, 6 go on
+  6 decks on 80 careers: best 15324, 3 go on
+  3 decks on 160 careers: best 15145, 2 go on
+  best swap +71 +- 100: [Run(my)way] Gold City LB0@30 -> [Cute + Cute = ?] Mayano Top Gun LB1@30
+ verifying 6 decks on 200 fresh seeds
+[Emperor's Path] Symboli Rudolf: 200 careers per deck on fresh seeds 100001..100200 (4690 careers played in all)
+      #1 rating 15085 +- 109  completed 99%  goal failures 1%  vs live +1131 +- 170
+          [Digital's Recharge Station] Agnes Digital LB1@25; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Run(my)way] Gold City LB0@30; [Double Carrot Punch!] Biko Pegasus LB1@35; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1064 sta 692 pow 816 gut 517 wit 923
+      #2 rating 15082 +- 106  completed 99%  goal failures 1%  vs live +1128 +- 177
+          [Digital's Recharge Station] Agnes Digital LB1@25; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Peachy Silhouette] Narita Top Road LB2@40; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1059 sta 677 pow 851 gut 518 wit 896
+      #3 rating 14940 +- 144  completed 97%  goal failures 3%  vs live +986 +- 194
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Peachy Silhouette] Narita Top Road LB2@40; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1061 sta 634 pow 704 gut 509 wit 1048
+      #4 rating 14931 +- 76  completed 100%  goal failures 0%  vs live +977 +- 152
+          [Digital's Recharge Station] Agnes Digital LB1@25; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Fire at My Heels] Kitasan Black LB0@30; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1028 sta 671 pow 853 gut 537 wit 922
+      #5 rating 14910 +- 150  completed 97%  goal failures 3%  vs live +956 +- 203
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Fire at My Heels] Kitasan Black LB0@30; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1037 sta 635 pow 718 gut 539 wit 1060
+ #6 LIVE rating 13954 +- 135  completed 96%  goal failures 4%
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Cute + Cute = ?] Mayano Top Gun LB1@30; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Planned Perfection] Riko Kashimoto LB1@35; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 975 sta 771 pow 674 gut 558 wit 925
+wrote C:\Users\viuny\AppData\Local\Temp\claude\5f32def62d0faa1c\f7f12658-407a-4bf9-aa94-0c7aeb64b527\scratchpad\decks\medium.json

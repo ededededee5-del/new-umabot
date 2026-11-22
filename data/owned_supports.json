@@ -1,437 +1,482 @@
 {
- "source": "the owner's Support Card List (SSR and SR), read in-game 2026-11-16; lb from the level cap (SSR 30/35/40/45/50, SR 25/30/35/40/45)",
- "cards": [
-  {
-   "card": "[Foolproof Plan] Seiun Sky",
-   "rarity": "SSR",
-   "level": 1,
-   "cap": 30,
-   "lb": 0,
-   "card_id": 30008,
-   "type": "stamina"
-  },
-  {
-   "card": "[Who Wants the First Bite?] Hishi Akebono",
-   "rarity": "SSR",
-   "level": 1,
-   "cap": 30,
-   "lb": 0,
-   "card_id": 30040,
-   "type": "guts"
-  },
-  {
-   "card": "[Fondente Smile] Hishi Akebono",
-   "rarity": "SSR",
-   "level": 1,
-   "cap": 30,
-   "lb": 0,
-   "card_id": 30133,
-   "type": "wit"
-  },
-  {
-   "card": "[Watch My Star Fly!] Ines Fujin",
-   "rarity": "SSR",
-   "level": 1,
-   "cap": 35,
-   "lb": 1,
-   "card_id": 30011,
-   "type": "guts"
-  },
-  {
-   "card": "[Full-Blown Tantrum] Winning Ticket",
-   "rarity": "SSR",
-   "level": 1,
-   "cap": 30,
-   "lb": 0,
-   "card_id": 30046,
-   "type": "stamina"
-  },
-  {
-   "card": "[Cutie Pie with Shining Eyes] Curren Chan",
-   "rarity": "SSR",
-   "level": 1,
-   "cap": 30,
-   "lb": 0,
-   "card_id": 30068,
-   "type": "wit"
-  },
-  {
-   "card": "[Run(my)way] Gold City",
-   "rarity": "SSR",
-   "level": 30,
-   "cap": 30,
-   "lb": 0,
-   "card_id": 30014,
-   "type": "speed"
-  },
-  {
-   "card": "[43, 8, 1] Nakayama Festa",
-   "rarity": "SSR",
-   "level": 1,
-   "cap": 30,
-   "lb": 0,
-   "card_id": 30043,
-   "type": "stamina"
-  },
-  {
-   "card": "[Even the Littlest Bud] Nishino Flower",
-   "rarity": "SSR",
-   "level": 30,
-   "cap": 30,
-   "lb": 0,
-   "card_id": 30018,
-   "type": "speed"
-  },
-  {
-   "card": "[Double Carrot Punch!] Biko Pegasus",
-   "rarity": "SSR",
-   "level": 35,
-   "cap": 35,
-   "lb": 1,
-   "card_id": 30020,
-   "type": "speed"
-  },
-  {
-   "card": "[Special Dreamers!!] Satono Diamond",
-   "rarity": "SSR",
-   "level": 40,
-   "cap": 40,
-   "lb": 2,
-   "card_id": 30088,
-   "type": "wit"
-  },
-  {
-   "card": "[Fire at My Heels] Kitasan Black",
-   "rarity": "SSR",
-   "level": 30,
-   "cap": 30,
-   "lb": 0,
-   "card_id": 30028,
-   "type": "speed"
-  },
-  {
-   "card": "[Little by Little] Mejiro Bright",
-   "rarity": "SSR",
-   "level": 1,
-   "cap": 40,
-   "lb": 2,
-   "card_id": 30087,
-   "type": "stamina"
-  },
-  {
-   "card": "[Peachy Silhouette] Narita Top Road",
-   "rarity": "SSR",
-   "level": 40,
-   "cap": 40,
-   "lb": 2,
-   "card_id": 30086,
-   "type": "speed"
-  },
-  {
-   "card": "[Welcome to Umayuru] Tanino Gimlet",
-   "rarity": "SSR",
-   "level": 50,
-   "cap": 50,
-   "lb": 4,
-   "card_id": 30145,
-   "type": "power"
-  },
-  {
-   "card": "[This Might Sting!] Sasami Anshinzawa",
-   "rarity": "SSR",
-   "level": 1,
-   "cap": 30,
-   "lb": 0,
-   "card_id": 30080,
-   "type": "friend"
-  },
-  {
-   "card": "[Planned Perfection] Riko Kashimoto",
-   "rarity": "SSR",
-   "level": 31,
-   "cap": 35,
-   "lb": 1,
-   "card_id": 30036,
-   "type": "friend"
-  },
-  {
-   "card": "[At the End of the Day] Special Week",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 35,
-   "lb": 2,
-   "card_id": 20043,
-   "type": "power"
-  },
-  {
-   "card": "[An Annoying Supervisor] Vodka",
-   "rarity": "SR",
-   "level": 40,
-   "cap": 40,
-   "lb": 3,
-   "card_id": 20039,
-   "type": "speed"
-  },
-  {
-   "card": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet",
-   "rarity": "SR",
-   "level": 27,
-   "cap": 35,
-   "lb": 2,
-   "card_id": 20002,
-   "type": "wit"
-  },
-  {
-   "card": "[Reach the Top!] Hishi Amazon",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 30,
-   "lb": 1,
-   "card_id": 20003,
-   "type": "power"
-  },
-  {
-   "card": "[Nothing Escapes the Vice Prez] Air Groove",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20004,
-   "type": "guts"
-  },
-  {
-   "card": "[Digital's Recharge Station] Agnes Digital",
-   "rarity": "SR",
-   "level": 25,
-   "cap": 30,
-   "lb": 1,
-   "card_id": 20005,
-   "type": "power"
-  },
-  {
-   "card": "[Bobbing with the Waves] Seiun Sky",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20050,
-   "type": "wit"
-  },
-  {
-   "card": "[Now Dat's What I Call Grilled Squid!] Tamamo Cross",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20022,
-   "type": "guts"
-  },
-  {
-   "card": "[Grma, Ramen ♪] Fine Motion",
-   "rarity": "SR",
-   "level": 35,
-   "cap": 35,
-   "lb": 2,
-   "card_id": 20037,
-   "type": "power"
-  },
-  {
-   "card": "[Trial Initiation] Biwa Hayahide",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 30,
-   "lb": 1,
-   "card_id": 20006,
-   "type": "power"
-  },
-  {
-   "card": "[Cute + Cute = ?] Mayano Top Gun",
-   "rarity": "SR",
-   "level": 30,
-   "cap": 30,
-   "lb": 1,
-   "card_id": 20007,
-   "type": "stamina"
-  },
-  {
-   "card": "[On and Off the Court] Mejiro Ryan",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20010,
-   "type": "power"
-  },
-  {
-   "card": "[Hot Hearts and Cool Drinks] Mejiro Ryan",
-   "rarity": "SR",
-   "level": 40,
-   "cap": 40,
-   "lb": 3,
-   "card_id": 20040,
-   "type": "stamina"
-  },
-  {
-   "card": "[City Girl 101] Yukino Bijin",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 35,
-   "lb": 2,
-   "card_id": 20011,
-   "type": "guts"
-  },
-  {
-   "card": "[You Earned It!] Ines Fujin",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20030,
-   "type": "wit"
-  },
-  {
-   "card": "[Experimental Studies on Subject A] Agnes Tachyon",
-   "rarity": "SR",
-   "level": 35,
-   "cap": 35,
-   "lb": 2,
-   "card_id": 20012,
-   "type": "wit"
-  },
-  {
-   "card": "[Aim for the Brightest] Admire Vega",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 35,
-   "lb": 2,
-   "card_id": 20041,
-   "type": "guts"
-  },
-  {
-   "card": "[Laughing through the Mud] Inari One",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 30,
-   "lb": 1,
-   "card_id": 20032,
-   "type": "power"
-  },
-  {
-   "card": "[The Perfect Morning Greeting!] Sakura Bakushin O",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20042,
-   "type": "power"
-  },
-  {
-   "card": "[The World's My Oyster] Seeking the Pearl",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20029,
-   "type": "guts"
-  },
-  {
-   "card": "[///WARNING GATE///] Shinko Windy",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 30,
-   "lb": 1,
-   "card_id": 20031,
-   "type": "speed"
-  },
-  {
-   "card": "[Turf as Nails] Tosen Jordan",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20035,
-   "type": "stamina"
-  },
-  {
-   "card": "[Poolside High Tides] Narita Taishin",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 30,
-   "lb": 1,
-   "card_id": 20014,
-   "type": "speed"
-  },
-  {
-   "card": "[Fate's Forecast] Matikanefukukitaru",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 30,
-   "lb": 1,
-   "card_id": 20016,
-   "type": "wit"
-  },
-  {
-   "card": "[Fighting for Fortune] Meisho Doto",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 35,
-   "lb": 2,
-   "card_id": 20017,
-   "type": "guts"
-  },
-  {
-   "card": "[It's Just Water] Nice Nature",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20019,
-   "type": "guts"
-  },
-  {
-   "card": "[Never Skip Warm-Ups] Ikuno Dictus",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 30,
-   "lb": 1,
-   "card_id": 20025,
-   "type": "wit"
-  },
-  {
-   "card": "[Let's Get This Party Lit] Daitaku Helios",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20024,
-   "type": "power"
-  },
-  {
-   "card": "[The Brightest Star Shines On] Sirius Symboli",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20038,
-   "type": "guts"
-  },
-  {
-   "card": "[My Heart Will Go On] Mejiro Ardan",
-   "rarity": "SR",
-   "level": 1,
-   "cap": 30,
-   "lb": 1,
-   "card_id": 20034,
-   "type": "wit"
-  },
-  {
-   "card": "[Trainers' Teamwork] Aoi Kiryuin",
-   "rarity": "SR",
-   "level": 4,
-   "cap": 25,
-   "lb": 0,
-   "card_id": 20021,
-   "type": "friend"
-  }
- ]
+  "source": "the game's own support card list (support_card_list in the login response, recorded by CarrotBlender and redacted), 2026-11-22; level from exp via master.mdb support_card_level (read-only copy), capped by the limit break (SSR 30/35/40/45/50, SR 25/30/35/40/45). Was: the owner's Support Card List (SSR and SR), read in-game 2026-11-16; lb from the level cap (SSR 30/35/40/45/50, SR 25/30/35/40/45)",
+  "cards": [
+    {
+      "card": "[Foolproof Plan] Seiun Sky",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30008,
+      "type": "stamina"
+    },
+    {
+      "card": "[Watch My Star Fly!] Ines Fujin",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 35,
+      "lb": 1,
+      "card_id": 30011,
+      "type": "guts"
+    },
+    {
+      "card": "[Run(my)way] Gold City",
+      "rarity": "SSR",
+      "level": 30,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30014,
+      "type": "speed"
+    },
+    {
+      "card": "[Even the Littlest Bud] Nishino Flower",
+      "rarity": "SSR",
+      "level": 30,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30018,
+      "type": "speed"
+    },
+    {
+      "card": "[Urara's Day Off!] Haru Urara",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30019,
+      "type": "guts"
+    },
+    {
+      "card": "[Double Carrot Punch!] Biko Pegasus",
+      "rarity": "SSR",
+      "level": 35,
+      "cap": 35,
+      "lb": 1,
+      "card_id": 30020,
+      "type": "speed"
+    },
+    {
+      "card": "[Turbo Booooost!] Twin Turbo",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30026,
+      "type": "speed"
+    },
+    {
+      "card": "[Fire at My Heels] Kitasan Black",
+      "rarity": "SSR",
+      "level": 30,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30028,
+      "type": "speed"
+    },
+    {
+      "card": "[Planned Perfection] Riko Kashimoto",
+      "rarity": "SSR",
+      "level": 35,
+      "cap": 35,
+      "lb": 1,
+      "card_id": 30036,
+      "type": "friend"
+    },
+    {
+      "card": "[Who Wants the First Bite?] Hishi Akebono",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30040,
+      "type": "guts"
+    },
+    {
+      "card": "[43, 8, 1] Nakayama Festa",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30043,
+      "type": "stamina"
+    },
+    {
+      "card": "[Full-Blown Tantrum] Winning Ticket",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30046,
+      "type": "stamina"
+    },
+    {
+      "card": "[Cutie Pie with Shining Eyes] Curren Chan",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30068,
+      "type": "wit"
+    },
+    {
+      "card": "[This Might Sting!] Sasami Anshinzawa",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30080,
+      "type": "friend"
+    },
+    {
+      "card": "[Peachy Silhouette] Narita Top Road",
+      "rarity": "SSR",
+      "level": 40,
+      "cap": 40,
+      "lb": 2,
+      "card_id": 30086,
+      "type": "speed"
+    },
+    {
+      "card": "[Little by Little] Mejiro Bright",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 40,
+      "lb": 2,
+      "card_id": 30087,
+      "type": "stamina"
+    },
+    {
+      "card": "[Special Dreamers!] Satono Diamond",
+      "rarity": "SSR",
+      "level": 40,
+      "cap": 40,
+      "lb": 2,
+      "card_id": 30088,
+      "type": "wit"
+    },
+    {
+      "card": "[Marvelous☆Chocolate Show] Marvelous Sunday",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 30,
+      "lb": 0,
+      "card_id": 30131,
+      "type": "speed"
+    },
+    {
+      "card": "[Fondente Smile] Hishi Akebono",
+      "rarity": "SSR",
+      "level": 1,
+      "cap": 45,
+      "lb": 3,
+      "card_id": 30133,
+      "type": "wit"
+    },
+    {
+      "card": "[Welcome to Umayuru] Tanino Gimlet",
+      "rarity": "SSR",
+      "level": 50,
+      "cap": 50,
+      "lb": 4,
+      "card_id": 30145,
+      "type": "power"
+    },
+    {
+      "card": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet",
+      "rarity": "SR",
+      "level": 35,
+      "cap": 35,
+      "lb": 2,
+      "card_id": 20002,
+      "type": "wit"
+    },
+    {
+      "card": "[Reach the Top!] Hishi Amazon",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20003,
+      "type": "power"
+    },
+    {
+      "card": "[Nothing Escapes the Vice Prez] Air Groove",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20004,
+      "type": "guts"
+    },
+    {
+      "card": "[Digital's Recharge Station] Agnes Digital",
+      "rarity": "SR",
+      "level": 25,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20005,
+      "type": "power"
+    },
+    {
+      "card": "[Trial Initiation] Biwa Hayahide",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20006,
+      "type": "power"
+    },
+    {
+      "card": "[Cute + Cute = ?] Mayano Top Gun",
+      "rarity": "SR",
+      "level": 30,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20007,
+      "type": "stamina"
+    },
+    {
+      "card": "[On and Off the Court] Mejiro Ryan",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 25,
+      "lb": 0,
+      "card_id": 20010,
+      "type": "power"
+    },
+    {
+      "card": "[City Girl 101] Yukino Bijin",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 40,
+      "lb": 3,
+      "card_id": 20011,
+      "type": "guts"
+    },
+    {
+      "card": "[Experimental Studies on Subject A] Agnes Tachyon",
+      "rarity": "SR",
+      "level": 35,
+      "cap": 35,
+      "lb": 2,
+      "card_id": 20012,
+      "type": "wit"
+    },
+    {
+      "card": "[Poolside High Tides] Narita Taishin",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20014,
+      "type": "speed"
+    },
+    {
+      "card": "[Fate's Forecast] Matikanefukukitaru",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20016,
+      "type": "wit"
+    },
+    {
+      "card": "[Fighting for Fortune] Meisho Doto",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 40,
+      "lb": 3,
+      "card_id": 20017,
+      "type": "guts"
+    },
+    {
+      "card": "[It's Just Water] Nice Nature",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20019,
+      "type": "guts"
+    },
+    {
+      "card": "[Trainers' Teamwork] Aoi Kiryuin",
+      "rarity": "SR",
+      "level": 4,
+      "cap": 25,
+      "lb": 0,
+      "card_id": 20021,
+      "type": "friend"
+    },
+    {
+      "card": "[Now Dat's What I Call Grilled Squid!] Tamamo Cross",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 25,
+      "lb": 0,
+      "card_id": 20022,
+      "type": "guts"
+    },
+    {
+      "card": "[Let's Get This Party Lit!] Daitaku Helios",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 25,
+      "lb": 0,
+      "card_id": 20024,
+      "type": "power"
+    },
+    {
+      "card": "[Never Skip Warm-Ups] Ikuno Dictus",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20025,
+      "type": "wit"
+    },
+    {
+      "card": "[The World's My Oyster] Seeking the Pearl",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 25,
+      "lb": 0,
+      "card_id": 20029,
+      "type": "guts"
+    },
+    {
+      "card": "[You Earned It!] Ines Fujin",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20030,
+      "type": "wit"
+    },
+    {
+      "card": "[///WARNING GATE///] Shinko Windy",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 35,
+      "lb": 2,
+      "card_id": 20031,
+      "type": "speed"
+    },
+    {
+      "card": "[Laughing through the Mud] Inari One",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20032,
+      "type": "power"
+    },
+    {
+      "card": "[My Heart Will Go On] Mejiro Ardan",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20034,
+      "type": "wit"
+    },
+    {
+      "card": "[Turf as Nails] Tosen Jordan",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 25,
+      "lb": 0,
+      "card_id": 20035,
+      "type": "stamina"
+    },
+    {
+      "card": "[Grma, Ramen ♪] Fine Motion",
+      "rarity": "SR",
+      "level": 35,
+      "cap": 35,
+      "lb": 2,
+      "card_id": 20037,
+      "type": "power"
+    },
+    {
+      "card": "[The Brightest Star Shines On] Sirius Symboli",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 25,
+      "lb": 0,
+      "card_id": 20038,
+      "type": "guts"
+    },
+    {
+      "card": "[An Annoying Supervisor] Vodka",
+      "rarity": "SR",
+      "level": 40,
+      "cap": 40,
+      "lb": 3,
+      "card_id": 20039,
+      "type": "speed"
+    },
+    {
+      "card": "[Hot Hearts and Cool Drinks] Mejiro Ryan",
+      "rarity": "SR",
+      "level": 40,
+      "cap": 40,
+      "lb": 3,
+      "card_id": 20040,
+      "type": "stamina"
+    },
+    {
+      "card": "[Aim for the Brightest] Admire Vega",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 35,
+      "lb": 2,
+      "card_id": 20041,
+      "type": "guts"
+    },
+    {
+      "card": "[The Perfect Morning Greeting!] Sakura Bakushin O",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 25,
+      "lb": 0,
+      "card_id": 20042,
+      "type": "power"
+    },
+    {
+      "card": "[At the End of the Day] Special Week",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 35,
+      "lb": 2,
+      "card_id": 20043,
+      "type": "power"
+    },
+    {
+      "card": "[Step! Smile! Wink!] Tokai Teio",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 25,
+      "lb": 0,
+      "card_id": 20047,
+      "type": "stamina"
+    },
+    {
+      "card": "[Bobbing with the Waves] Seiun Sky",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20050,
+      "type": "wit"
+    },
+    {
+      "card": "[The 3rd Miracle] K.S.Miracle",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 30,
+      "lb": 1,
+      "card_id": 20051,
+      "type": "guts"
+    }
+  ]
 }
