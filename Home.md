@@ -15,6 +15,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 - [Soak 2026-11-21](docs/notes/soak-2026-11-21.md): five careers unattended, 5 of 5 finished with no help
 - [First laptop career, all speed-ups on](docs/notes/run-2026-11-22-laptop-first-career.md): 41 min, S 14,821, the timing table
 - [Speed and rank, built on the laptop](docs/notes/2026-11-22-speed-rank-offline-build.md): S0, R0, R1, S8, S18, S16; what to check live, in order
+- [Simulator calibrated (R7) and the Speed shortfall](docs/notes/sim-2026-11-22-r7-calibration-r8-speed-screen.md): the simulator fits live within 94; more Speed doesn't help, decks do
 - [Soak 2026-11-20](docs/notes/soak-2026-11-20.md): the first overnight run from the app's Go Live, and two branches to review
 - [Runbook: playing careers](docs/runbooks/careers.md)
 
