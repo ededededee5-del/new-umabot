@@ -132,6 +132,16 @@ CASES: dict[str, tuple[dict[str, int], tuple[Card, Card, Card]]] = {
             ("Ring Ring Diary", "song", (0, 21, 0, 21, 0), True, ("Stamina",)),
         ),
     ),
+    # Live 2026-11-22 (laptop, Kitasan turn 11): every total plain, but Da '23' read at 0.88, under the number bar three
+    # looks running; the run paused. The totals are checked by every card's Learnable! and by the Learn confirm.
+    "laptop-20261122-045343.png": (
+        pts(23, 30, 10, 21, 10),
+        (
+            ("Getaway! Fallin' Love", "song", (21, 0, 0, 21, 0), True, ("Guts",)),
+            ("Full Speed Ahead! Umadol Power☆", "song", (32, 0, 0, 12, 0), False, ("Speed",)),
+            ("Go This Way", "song", (0, 0, 21, 0, 21), False, ("Power",)),
+        ),
+    ),
 }
 # Frames the reader must refuse: cards fading in, cards dimmed under an incoming dialog, a confirm fading out
 REFUSED = ["dev-a-adf16619b1a8.png", "golden-c-9b9c5feb83ad.png", "golden-c-49ad37f2e61d.png"]
