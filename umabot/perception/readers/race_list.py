@@ -58,6 +58,10 @@ GREEN_PIXELS = 150  # bracket pixels for a selected row (180-319 dev; 0 elsewher
 RED_PIXELS = 1000  # ribbon pixels for the Goal ribbon (2200+ dev; 0 elsewhere)
 MIN_SCORE = 0.85  # OCR score for the course and badge lines
 MIN_NUMBER_SCORE = 0.9  # ... and for the fan counts
+# The fans bar is see-through: a busy outfit behind it (Tosen Jordan's checks, live 2026-11-22) can drown its digits.
+# A failed read is tried once more on the brown text alone (hue <= 30, saturation >= 60, value <= 190, measured on the
+# text: hue 13, saturation 209, value 121), everything else painted white.
+FANS_TEXT_HUE, FANS_TEXT_SAT, FANS_TEXT_VAL = 30, 60, 190
 
 _FANS = re.compile(r"^([\d,]+)\s*fans?$", re.IGNORECASE)
 _REWARD = re.compile(r"^\+\s*([\d,]+)\s*fans?$", re.IGNORECASE)
@@ -129,6 +133,29 @@ def _number(text: str, pattern: re.Pattern[str], field: str, lo: int, hi: int) -
     if not lo <= value <= hi:
         raise Unsure(field, f"{value} outside {lo}..{hi}")
     return value
+
+
+def _text_only(crop: np.ndarray) -> np.ndarray:
+    """The fans bar's brown text in dark grey on white: what shows through the bar is dropped."""
+    hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+    text = (hsv[..., 0] <= FANS_TEXT_HUE) & (hsv[..., 1] >= FANS_TEXT_SAT) & (hsv[..., 2] <= FANS_TEXT_VAL)
+    out = np.full_like(crop, 255)
+    out[text] = 40
+    return out
+
+
+def _fans(ref: np.ndarray, ocr: Ocr, text: str, score: float) -> int:
+    """The trainee's fans from the plain read, or else from one read of the text alone; Unsure if neither passes."""
+    try:
+        if score < MIN_NUMBER_SCORE:
+            raise Unsure("fans", f"read {text!r} with score {score:.2f}")
+        return _number(text, _FANS, "fans", 0, FANS_MAX)
+    except Unsure as plain:
+        ((again, again_score),) = ocr.read_lines_scored([_text_only(_crop(ref, FANS_BOX))])
+        if again_score < MIN_NUMBER_SCORE:
+            first = str(plain).removeprefix("fans: ")
+            raise Unsure("fans", f"{first}; the text alone {again!r} ({again_score:.2f})") from None
+        return _number(again, _FANS, "fans", 0, FANS_MAX)
 
 
 def _family(ref: np.ndarray, dy: int) -> tuple[str, tuple[Grade, ...]]:
@@ -204,9 +231,7 @@ def read_race_list(frame: Frame, ocr: Ocr, lib: TemplateLibrary, *, read_name: b
         boxes += [_shift(COURSE_BOX, dy), _shift(REWARD_BOX, dy), _shift(BADGE_BOX, dy)]
     reads = ocr.read_texts_scored(img, boxes)
     (fans_text, fans_score), rest = reads[0], reads[1:]
-    if fans_score < MIN_NUMBER_SCORE:
-        raise Unsure("fans", f"read {fans_text!r} with score {fans_score:.2f}")
-    fans = _number(fans_text, _FANS, "fans", 0, FANS_MAX)
+    fans = _fans(ref, ocr, fans_text, fans_score)
     rows: list[RaceRow] = []
     for i, s in enumerate(live):
         (course_text, course_score), (reward_text, reward_score), (badge_text, badge_score) = rest[3 * i : 3 * i + 3]

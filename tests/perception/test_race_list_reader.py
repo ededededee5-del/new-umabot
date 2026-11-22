@@ -121,6 +121,8 @@ LABELLED = {
     "readers/race_list/golden-f-c576e909788d.png": (169285, "G1", "G1:turf:2400:30000*", 1, 1),
     "readers/race_list/golden-f-7e19e770a6d9.png": (294656, "EX", "EX:turf:2200:10000*", 1, 0),
     KYOTO: (33639, "G2", "G2:turf:2200:5400*|G1:turf:1600:10500", 0, 0),
+    # live 2026-11-22: Tosen Jordan's checkered outfit behind the fans bar; the plain read lost the "1" ('Fans', 0.87)
+    "readers/race_list/laptop-20261122-094133-tosen-jordan.png": (1, "Debut", "Debut:turf:2000:700*", 1, 0),
 }
 
 
