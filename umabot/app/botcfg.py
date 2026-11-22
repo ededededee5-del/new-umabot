@@ -24,6 +24,7 @@ BOT_KEYS: dict[str, tuple[str, type, object]] = {
     "career.skill_visit_points": ("Skill points that open the skill list", int, 1000),
     "nav.reuse_obs_s": ("Reuse a screen read for this long (s)", float, 1.5),
     "nav.still_s": ("Seconds before a screen counts as still", float, 0.3),
+    "nav.poll_s": ("Seconds between looks at the screen", float, 0.05),
     "career.guest_legacy": ("Borrow a followed trainer's legacy", bool, True),
     "packets.enabled": ("Record the game's packets", bool, True),
     "packets.read_state": ("Log the turn state from the packets", bool, True),

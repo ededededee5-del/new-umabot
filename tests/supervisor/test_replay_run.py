@@ -344,3 +344,20 @@ def test_step_timing_changes_no_read_and_no_decision(tmp_path: Path, kinds: tupl
     taps = [x for x in (tmp_path / "on" / "bot.log").read_text(encoding="utf-8").splitlines() if ": tap" in x]
     assert len(rows) >= len(taps) > 0
     assert not (tmp_path / "off" / "timing.jsonl").exists()
+
+
+@pytest.mark.parametrize("kinds", [(), ("unknown", "popup"), ("slow",)])
+def test_faster_polling_passes_the_replay_gate(tmp_path: Path, kinds: tuple[FaultKind, ...]) -> None:
+    """Speed roadmap S10: nav.poll_s 0.05 (with still_s 0.3, the live switch) plays the fixture session through the
+    whole bot with every safety rule of the gate: finished, no unsafe input, no divergence, the same turns seen."""
+    from umabot.core.config import NavConfig
+
+    fast = CFG.model_copy(update={"nav": NavConfig(poll_s=0.05, still_s=0.3)})
+    base = CFG.model_copy(update={"nav": NavConfig(still_s=0.3)})
+    a = run_script(fixture_script(), seed=5, kinds=kinds, count=len(kinds), perception="oracle", cfg=base,
+                   tmp=tmp_path / "a")  # fmt: skip
+    b = run_script(fixture_script(), seed=5, kinds=kinds, count=len(kinds), perception="oracle", cfg=fast,
+                   tmp=tmp_path / "b")  # fmt: skip
+    assert gate(b) == [], gate(b)
+    assert b.unsafe_inputs == 0 and b.divergences == 0
+    assert b.turns_seen == a.turns_seen and b.finished == a.finished

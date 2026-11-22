@@ -98,3 +98,13 @@ def test_step_timing_can_be_turned_on_for_the_live_config(tmp_path):
     assert current_values(src(tmp_path))["telemetry.timing"] is False
     out = write_bot_config(src(tmp_path), tmp_path / "app_live.yaml", {"telemetry.timing": True}, live=True)
     assert load_config(out).telemetry.timing is True
+
+
+def test_faster_polling_can_be_turned_on_for_the_live_config(tmp_path):
+    """Speed roadmap S10: nav.poll_s 0.05 (default 0.1) as an app switch; the stillness rule (still_s) is unchanged."""
+    from umabot.core.config import load_config
+
+    assert current_values(src(tmp_path))["nav.poll_s"] == 0.1
+    out = write_bot_config(src(tmp_path), tmp_path / "app_live.yaml", {"nav.poll_s": 0.05, "nav.still_s": 0.3}, live=True)
+    cfg = load_config(out)
+    assert cfg.nav.poll_s == 0.05 and cfg.nav.still_s == 0.3

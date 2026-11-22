@@ -24,7 +24,7 @@ COLOR_KEYS = ("bg", "surface", "surface2", "border", "text", "muted", "accent", 
 BOT_OVERRIDE_KEYS = (
     "career.packet_facilities", "career.skip_empty_lessons", "career.skill_visit_points",
     "nav.reuse_obs_s", "nav.still_s", "career.guest_legacy", "packets.enabled", "packets.read_state",
-    "career.buy_skills", "career.use_alarm_clocks", "safety.owner_idle_resume_min", "telemetry.timing",
+    "career.buy_skills", "career.use_alarm_clocks", "safety.owner_idle_resume_min", "telemetry.timing", "nav.poll_s",
 )
 DENSITIES = ("comfortable", "compact")
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
