@@ -1063,3 +1063,13 @@ def test_rewards_collected_with_another_button_is_a_carat_dialog() -> None:
     f = Frame(image=image, t=1.0, viewport=VP)
     spec = REG.identify(f, ScreenGuess(Screen.POPUP, 1.0), FakeOcr(), LIB)
     assert spec is not None and spec.id == "carat"
+
+
+def test_the_grand_concert_finale_has_its_own_confirm_that_ticks_the_skip_box() -> None:
+    """Owner 2026-11-22: "select the box so we always skip it". The finale's confirm is told from the other concerts'
+    by its checkbox (only it has one); it ticks "Skip the Grand Concert cutscene". The other concerts are unchanged."""
+    spec = REG.get("grand_concert_confirm")
+    assert spec.kind == "commit" and spec.checkbox == "tick" and spec.template == "checkbox"
+    assert not spec.verified and spec.action == "pause"  # until a real frame of it is a fixture (call 8)
+    assert spec.button == REG.get("concert_start").button and spec.opens == "concert_playback"
+    assert REG.get("concert_start").checkbox is None

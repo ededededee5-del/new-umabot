@@ -500,7 +500,7 @@ edges:
     tap: {template: grand_concert_button}
     to: [dialog]
     timeout_s: 15
-    opens: concert_start
+    opens: grand_concert_confirm  # the finale's own confirm: ticks the cutscene skip (unverified: pauses for a frame)
   - id: concert_ff  # skip to the end: the SUCCESS result
     from: concert_live
     tap: {template: concert_ff}

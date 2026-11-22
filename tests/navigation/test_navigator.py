@@ -1858,3 +1858,38 @@ def test_a_stale_or_unused_observation_waits_for_stillness_as_before(tmp_path: P
     t0 = r.clock.now()
     r.nav.run("advance_event", seen)
     assert r.dev.input_times["advance_event"] - t0 >= CFG.still_s
+
+
+def test_a_dialog_whose_box_is_always_ticked_gets_it_ticked_before_its_confirm(tmp_path: Path) -> None:
+    """`checkbox: tick` (owner 2026-11-22: the Grand Concert's "Skip the Grand Concert cutscene" is always ticked): an
+    unticked box is tapped to ticked, read again, then the button. Shown on the Rest dialog's box."""
+    r = rig(
+        tmp_path,
+        "turn",
+        {
+            ("turn", "rest"): "rest_off",
+            ("rest_off", "rest_confirm:checkbox"): "rest",
+            ("rest", "rest_confirm:ok_button"): "turn2",
+        },
+    )
+    reg = r.nav.registry
+    spec = reg.get("rest_confirm").model_copy(update={"checkbox": "tick"})
+    reg.specs = [spec if s.id == spec.id else s for s in reg.specs]
+    reg._by_id[spec.id] = spec
+    obs = r.nav.confirm(r.nav.run("rest"))
+    assert r.dev.labels == ["rest", "rest_confirm:checkbox", "rest_confirm:ok_button"]
+    assert obs.screen is Screen.CAREER_TURN
+
+
+def test_confirm_never_clicks_an_unverified_dialog(tmp_path: Path) -> None:
+    """Call 8 at the click: a commit dialog with no real frame yet (verified: false) is paused on, frame saved,
+    nothing tapped, even when this run opened it (the Grand Concert finale's confirm, owner 2026-11-22)."""
+    r = rig(tmp_path, "turn", {("turn", "rest"): "rest"})
+    reg = r.nav.registry
+    spec = reg.get("rest_confirm").model_copy(update={"verified": False, "action": "pause"})
+    reg.specs = [spec if s.id == spec.id else s for s in reg.specs]
+    reg._by_id[spec.id] = spec
+    obs = r.nav.run("rest")
+    with pytest.raises(PauseRequested, match="unverified"):
+        r.nav.confirm(obs)
+    assert r.dev.labels == ["rest"]

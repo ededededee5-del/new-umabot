@@ -89,6 +89,7 @@ def default_dialog_flows() -> dict[str, Flow]:
         "race_playback": RaceFlow(),
         "consecutive_races": DeclineFlow(),  # the 3-races-in-a-row warning open_races opens (live 2026-11-20)
         "concert_start": ConcertFlow(),
+        "grand_concert_confirm": ConcertFlow(),  # the finale's confirm (cutscene skip ticked)
         "concert_playback": ConcertFlow(),  # the Grand Concert's Confirm Playback, opened by its Start
         "complete_career_confirm": EndFlow(),
         "sparks_keep": EndFlow(),

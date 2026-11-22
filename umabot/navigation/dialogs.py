@@ -144,7 +144,9 @@ class DialogSpec(BaseModel):
     template: str | None = None
     action: DialogAction
     button: str | None = None  # template tapped by `tap` and by a commit's confirm
-    checkbox: Literal["untick"] | None = None
+    # untick: "Do not show again" left unticked (ticked only on a policy's Confirm(tick=True)); tick: always ticked before
+    # the confirm (the Grand Concert's "Skip the Grand Concert cutscene", owner 2026-11-22)
+    checkbox: Literal["untick", "tick"] | None = None
     option: str | None = None  # a commit dialog's radio option (template) that must be selected before its confirm
     then: tuple[Screen, ...] = ()  # screens the action may lead to; empty = whatever was under the dialog
     # A commit dialog whose confirm opens another commit dialog over it (the Grand Concert's Start opens Confirm
