@@ -62,8 +62,8 @@ MIN_SCORE = 0.85  # OCR score for a title or an effect line
 CONFIRM_NUMBER_SCORE = 0.6
 # A card's cost numbers must equal the costs of master.mdb's lesson with that title (match_known), and the Learn confirm
 # checks them again, so a misread can't buy anything either; after the last concert the cards are tinted and read lower
-# (live 2026-11-17: Da '14' at 0.88, the run paused).
-CARD_COST_SCORE = 0.8
+# (live 2026-11-17: Da '14' at 0.88, the run paused; 2026-11-22, laptop: Vo '25' on its pink tile at 0.74, read right).
+CARD_COST_SCORE = 0.7
 # The five point totals are checked the same way: every card's Learnable! tag must agree with them (affordable exactly
 # when every cost is within the totals, else Unsure) and the Learn confirm's Points Left Over must equal them minus the
 # cost, so a misread total can't buy anything (live 2026-11-22, laptop: Da '23' at 0.88, read right, paused 3 looks).
