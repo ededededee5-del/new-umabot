@@ -32,6 +32,7 @@ OVERRIDE_MATCH = 90  # rapidfuzz ratio (0..100) of an override's title or label 
 DEFAULT_RULE = "EVENT-DEFAULT"  # design call 1: the top choice when the effects can't be read
 DATABASE_RULE = "EVENT-DATABASE"  # a choice's effects came from the events database
 MAX_ENERGY = 100
+LAST_TURN = 78  # the career's last turn
 MAX_MOOD, MIN_MOOD = int(Mood.GREAT), int(Mood.AWFUL)
 
 
@@ -51,6 +52,11 @@ class EventWeights(_Frozen):
     low_energy_mult: float = 1.0
     tokens: TokensConfig = TokensConfig()  # KB U1: performance lines valued like training's tokens (off: worth 0)
     last_concert: int = 0  # the scenario's last concert turn (token prices are 0 after it)
+    # R6 (roadmap): mood as a multiplier on the training still to come. 0 = the flat mood_value per step (before).
+    # Otherwise a step is worth mood_step_gain x mood_turn_rating for each of the next mood_horizon turns left.
+    mood_horizon: int = 0
+    mood_turn_rating: float = 0.0  # rating points a training turn adds, about
+    mood_step_gain: float = 0.1  # the gain one mood step adds to a training (Normal -> Good: +10%)
 
 
 class EventOverride(_Frozen):
@@ -182,6 +188,9 @@ class EventChooser:
         if e.kind == "mood":
             m = int(state.mood)
             steps = min(e.amount, MAX_MOOD - m) if e.amount >= 0 else max(e.amount, MIN_MOOD - m)
+            if w.mood_horizon > 0:
+                left = max(0, min(w.mood_horizon, LAST_TURN - state.turn))
+                return w.mood_step_gain * w.mood_turn_rating * left * steps
             return w.mood_value * steps
         if e.kind == "hint":
             return w.hint_value * e.amount

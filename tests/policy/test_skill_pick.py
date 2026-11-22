@@ -271,3 +271,26 @@ def test_kb_section_defaults_leave_behaviour_unchanged() -> None:
 
 def test_grand_concert_ships_the_kept_skill_filter() -> None:
     assert GCConfig.load().kb.skill_filter == "multiplier_any"  # r-kb-report §U8: holdout +608 +- 6
+
+
+def test_finish_leftovers_buy_skipped_skills_only_with_what_is_left() -> None:
+    """Roadmap R1 (off by default): at the last visit, points the plan can't use go on skills_skip skills that still add
+    rating. The main pick is unchanged: the leftovers only spend what it leaves."""
+    p = plan(skills_buy=(), skills_skip=("Moxie",))
+    offers = [Offer("Leader's Pride", 162), Offer("Moxie", 180)]
+    base = plan_skills(offers, set(), 400, p, CAT)
+    assert list(base) == ["Leader's Pride"]
+    got = plan_skills(offers, set(), 400, p, CAT, finish_leftovers=True)
+    assert set(got) == {"Leader's Pride", "Moxie"} and got["Leader's Pride"] == base["Leader's Pride"]
+    # not enough left for the skipped one: nothing more
+    assert plan_skills(offers, set(), 300, p, CAT, finish_leftovers=True) == base
+
+
+def test_finish_leftovers_never_buy_a_negative_or_second_version() -> None:
+    p = plan(skills_buy=(), skills_skip=("Moxie", "Restless"))
+    offers = [Offer("Moxie", 180), Offer("Restless", 306)]
+    got = plan_skills(offers, set(), 1000, p, CAT, finish_leftovers=True)
+    assert list(got) == ["Restless"]  # one per group, the better one
+    neg = next(s for s in CAT.skills if s.negative and s.base_cost)
+    p2 = plan(skills_buy=(), skills_skip=(neg.name,))
+    assert neg.name not in plan_skills([Offer(neg.name, 50)], set(), 1000, p2, CAT, finish_leftovers=True)

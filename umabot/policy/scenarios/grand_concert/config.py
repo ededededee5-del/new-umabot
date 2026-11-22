@@ -148,6 +148,9 @@ class EventsConfig(_Frozen):
     bond_value: float = Field(ge=0)
     low_energy_below: int = Field(ge=0, le=100)
     low_energy_mult: float = Field(ge=0)
+    mood_horizon: int = Field(0, ge=0, le=78)  # R6; 0 = the flat mood_value
+    mood_turn_rating: float = Field(200.0, ge=0)
+    mood_step_gain: float = Field(0.1, ge=0, le=1)
 
 
 class GCConfig(_Frozen):

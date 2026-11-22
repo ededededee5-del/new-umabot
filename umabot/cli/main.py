@@ -673,6 +673,10 @@ def loop_cmd(
             played[0] = card
         return card, new
 
+    from umabot.platform import checkup as ck
+
+    for finding in ck.findings(ck.probe(cfg.game.window_title)):  # S18: read-only; the owner changes it
+        log(f"loop: checkup: {finding}")
     runs_done = [0]  # bot runs this loop started (their outputs are kept as run-NN.out)
 
     def one(new: bool) -> RunResult:
@@ -1209,6 +1213,17 @@ def timing(
     typer.echo(text)
     if out is not None:
         out.write_text(text, encoding="utf-8")
+
+
+@app.command()
+def checkup(config: ConfigOpt = DEFAULT_CONFIG) -> None:
+    """Roadmap S18: what on this PC slows the game down (battery, power plan, Game Mode, the game's priority). Reads
+    only: it changes no setting."""
+    from umabot.platform import checkup as ck
+
+    found = ck.findings(ck.probe(_load(config).game.window_title))
+    for line in [f"checkup: {f}" for f in found] or ["checkup: nothing to change"]:
+        typer.echo(line)
 
 
 @app.command("career-report")

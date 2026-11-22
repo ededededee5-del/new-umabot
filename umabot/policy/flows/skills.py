@@ -138,7 +138,9 @@ class SkillsFlow:
         errors: dict[str, str] = {}
         if self.sim is not None and fx.cfg.sim_skills:
             gains, errors = skill_gains(offers, fx.plan, fx.store.memory.last_state, cat, self.sim, points=budget)
-        v.want = plan_skills(offers, owned, budget, fx.plan, cat, gains, fx.scenario.kb().skill_filter)
+        kb = fx.scenario.kb()
+        finish = kb.finish_leftovers and v.where == "end"  # R1: the last visit only
+        v.want = plan_skills(offers, owned, budget, fx.plan, cat, gains, kb.skill_filter, finish_leftovers=finish)
         fx.decisions.write(
             fx.ctx.turn,
             obs.screen.value,

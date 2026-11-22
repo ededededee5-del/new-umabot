@@ -1096,3 +1096,49 @@ def test_build_bot_times_every_step_when_telemetry_timing_is_on(tmp_path: Path) 
         assert bot.nav.clock is actor.clock
     finally:
         bot.db.close()
+
+
+# --- roadmap S8: a loop between screens with nothing changing is caught (the 11-08 home <-> training and race list) --
+
+
+class Looping:
+    """A policy stuck between two screens: on the turn screen it opens `there`, there it goes back, forever."""
+
+    def __init__(self, there: str, back: str) -> None:
+        self.there, self.back = there, back
+        self.asked = 0
+
+    def next(self, obs: Observation, ctx: BotContext) -> Step:
+        self.asked += 1
+        if self.asked > 60:
+            return Done()  # the test's own stop, far past the loop rule
+        return Do(self.there) if obs.screen is Screen.CAREER_TURN else Do(self.back)
+
+
+@pytest.mark.parametrize(("there", "back"), [("open_training", "back_training"), ("open_races", "back_races")])
+def test_a_two_screen_loop_is_backed_out_of_once_then_pauses(tmp_path: Path, there: str, back: str) -> None:
+    r = rig(tmp_path, "turn")
+    pol = Looping(there, back)
+    b = r.bot(pol)
+    assert b.run(resume=False) == ExitCode.PAUSED
+    assert b.pause_reason is not None and "loop" in b.pause_reason
+    loops = [x for x in r.logs if x.startswith("bot: loop")]
+    assert len(loops) == 2, loops  # once recovered, the second time paused
+    assert pol.asked < 30  # caught within a few cycles, not at the test's own stop
+
+
+def test_one_screen_repeats_are_not_a_loop(tmp_path: Path) -> None:
+    """Paging event text or scrolling a list repeats one edge on one screen: never a loop."""
+    r = rig(tmp_path, "turn")
+    steps: list[Step] = [Do("open_training"), Do("back_training")] + [Hold(0.5)] * 10 + [Do("open_skills")]
+    b = r.bot(Scripted([*steps, Do("back_skills")]))
+    assert b.run(resume=False) == ExitCode.OK
+    assert not any(x.startswith("bot: loop") for x in r.logs)
+
+
+def test_a_turn_that_moves_on_resets_the_loop_count(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn")
+    cycle: list[Step] = [Do("open_training"), Do("back_training")]
+    b = r.bot(Scripted([*cycle, *cycle, Do("open_training"), Do("train"), *cycle, *cycle]))
+    assert b.run(resume=False) == ExitCode.OK
+    assert not any(x.startswith("bot: loop") for x in r.logs)

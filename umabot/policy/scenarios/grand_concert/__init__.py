@@ -170,6 +170,9 @@ class GrandConcert:
             bond_value=e.bond_value,
             low_energy_below=e.low_energy_below,
             low_energy_mult=e.low_energy_mult,
+            mood_horizon=e.mood_horizon,
+            mood_turn_rating=e.mood_turn_rating,
+            mood_step_gain=e.mood_step_gain,
             tokens=self.cfg.kb.tokens,
             last_concert=max(self.concert_turns(), default=0),
         )

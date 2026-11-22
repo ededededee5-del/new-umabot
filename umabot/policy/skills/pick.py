@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 from itertools import combinations
 from pathlib import Path
@@ -116,11 +116,16 @@ def plan_skills(
     cat: Catalogue,
     gains: Mapping[str, float] | None = None,
     apt_rule: str = "strict",
+    finish_leftovers: bool = False,
 ) -> dict[str, float]:
     """{name: value} of the best set of offered skills for `budget` points. Deterministic for the same inputs.
-    `apt_rule`: which aptitude conditions may be bought (data/skills.py matches_aptitudes; KbConfig.skill_filter)."""
+    `apt_rule`: which aptitude conditions may be bought (data/skills.py matches_aptitudes; KbConfig.skill_filter).
+    `finish_leftovers` (roadmap R1, the last visit only; KbConfig.finish_leftovers): the points that best set leaves go
+    on the plan's `skills_skip` skills that still add rating (never a × skill, never a second version of a group the
+    set already has). The best set itself is the same either way."""
     have = owned_versions(owned, cat)
     groups: dict[int, list[Item]] = {}
+    skipped: dict[int, list[Item]] = {}
     for i, offer in enumerate(offers):
         info = cat.buyable(offer.name)
         if info is None or offer.name in have or offer.cost <= 0:
@@ -128,7 +133,17 @@ def plan_skills(
         v = skill_value(info, plan, have, cat, (gains or {}).get(offer.name), apt_rule)
         if v is not None:
             groups.setdefault(info.group, []).append((v, i, offer))
+        elif finish_leftovers and offer.name in plan.skills_skip and not info.negative:
+            unskipped = replace(plan, skills_skip=())
+            v = skill_value(info, unskipped, have, cat, (gains or {}).get(offer.name), apt_rule)
+            if v is not None:
+                skipped.setdefault(info.group, []).append((v, i, offer))
     chosen = knapsack(list(groups.values()), budget)
+    if finish_leftovers and skipped:
+        taken = {g for g, items in groups.items() for it in items if it in chosen}
+        left = budget - sum(it[2].cost for it in chosen)
+        extra = knapsack([items for g, items in skipped.items() if g not in taken], left)
+        chosen = sorted([*chosen, *extra], key=lambda it: it[1])
     return {o.name: v for v, _, o in chosen}
 
 

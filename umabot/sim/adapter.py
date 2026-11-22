@@ -239,11 +239,20 @@ class PolicyPlayer:
             if card.kind == "energy" and energy is not None:
                 energy = min(100, car.energy)
 
-    def visit_skills(self, car: C.Career, memory: CareerMemory) -> CareerMemory:
+    def visit_skills(self, car: C.Career, memory: CareerMemory, final: bool = False) -> CareerMemory:
         self.stats.skill_visits += 1
         offers = [Offer(n, c) for n, c in car.skill_offers()]
         budget = car.skill_pts - SKILL_RESERVE
-        want = plan_skills(offers, car.owned, budget, car.plan, catalogue(), apt_rule=self.scenario.kb().skill_filter)
+        kb = self.scenario.kb()
+        want = plan_skills(
+            offers,
+            car.owned,
+            budget,
+            car.plan,
+            catalogue(),
+            apt_rule=kb.skill_filter,
+            finish_leftovers=final and kb.finish_leftovers,
+        )
         cost = {o.name: o.cost for o in offers}
         for name in want:
             car.learn(name, cost[name])
@@ -289,7 +298,7 @@ class PolicyPlayer:
         # EndFlow: Lessons once at Career complete, then the skill list once (skills_at_end)
         self.spend_lessons(car, None)
         if self.buy_skills:
-            memory = self.visit_skills(car, memory)
+            memory = self.visit_skills(car, memory, final=True)
         res = car.result()
         res["policy"] = {
             "decisions": dict(self.stats.decisions),

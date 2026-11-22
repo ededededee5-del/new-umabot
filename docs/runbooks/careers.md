@@ -10,6 +10,17 @@
 - Live play needs a config with `safety.dry_run: false` and `input.backend: plugin`. Never edit `config/umabot.yaml`
   for it: the desktop app writes `config/app_live.yaml` when Safety allows live play, or make a copy by hand.
 
+- The PC (roadmap S18; `umabot checkup` reads these, and the loop logs them at its start): plugged in, Battery saver
+  off, a High or Ultimate performance power plan, Game Mode on, the game at normal priority, nothing heavy running
+  (downloads, encodes, other games). The bot changes none of these itself.
+
+- Hachimi Edge speed options (roadmap S16), in `<game folder>/hachimi/config.json` (game closed; the
+  [Hachimi config docs](https://hachimi.leadrdrk.com/docs/hachimi/config.html)): `target_fps` (unset = the game's own
+  30) and `ui_animation_scale` (default 1.0, a UI animation speed multiplier). `umabot checkup` shows what is set. Try
+  them like the bot's switches: one at a time, one supervised career each, the timing table before and after. Not
+  tried live yet: watch for screens the bot reads mid-animation, taps that land early, and races or concerts that play
+  differently. A fork's notes say very high animation scales skip animations instead of speeding them: stay modest.
+
 ## Run
 
 - Desktop app: pick the profile, Start (a shadow run: decisions logged, no input), Go Live (the career loop).

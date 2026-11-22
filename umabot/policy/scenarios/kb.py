@@ -100,6 +100,9 @@ class KbConfig(BaseModel):
     # only (before). "multiplier": B or better for style and distance, scored at the aptitude multiplier.
     # "multiplier_any": any grade for style and distance. "multiplier_surface": that, with the surface relaxed too.
     skill_filter: SkillFilter = "strict"
+    # R1 (speed and rank roadmap): at the last skill visit (Career complete), the points the best set leaves go on the
+    # trainee plan's skills_skip skills that still add rating (never a x skill). Off: the owner's guide skips them
+    finish_leftovers: bool = False
     tokens: TokensConfig = TokensConfig()  # U1
     songs: SongsConfig = SongsConfig()  # U2
     energy_lessons: EnergyLessonsConfig = EnergyLessonsConfig()  # U4

@@ -251,3 +251,27 @@ def test_the_eat_events_take_the_top_choice(title: str) -> None:
     overrides = [EventOverride.model_validate(o) for o in raw["overrides"]]
     pick = chooser(*overrides).choose(bare(title, 2), STATE)
     assert (pick.index, pick.layer, pick.rules) == (1, "override", ("M5-EVENT-SLOW-METABOLISM",))
+
+
+def mood(n: int) -> Effect:
+    return Effect(kind="mood", key="mood", amount=n)
+
+
+def test_mood_as_a_multiplier_is_worth_the_gain_on_the_training_still_to_come() -> None:
+    """Roadmap R6 (off by default: mood_horizon 0 keeps the flat mood_value): a mood step is worth mood_step_gain of a
+    training turn's rating for each of the next mood_horizon turns, fewer when the career ends sooner."""
+    w = WEIGHTS.model_copy(update={"mood_horizon": 6, "mood_turn_rating": 200.0, "mood_step_gain": 0.1})
+    c = EventChooser(RATING, w, ())
+    e = ev(choice(1, mood(1)), choice(2, stat("speed", 1)))
+    early = c.choose(e, turn_state(turn=8, mood=Mood.NORMAL))
+    assert early.values[0] == pytest.approx(0.1 * 200 * 6)
+    late = c.choose(e, turn_state(turn=76, mood=Mood.NORMAL))
+    assert late.values[0] == pytest.approx(0.1 * 200 * 2)  # turns 77 and 78 are left
+    assert c.choose(e, turn_state(turn=78, mood=Mood.NORMAL)).values[0] == 0.0
+    # a step that can't happen (already Great) is worth nothing either way
+    assert c.choose(e, turn_state(turn=8, mood=Mood.GREAT)).values[0] == 0.0
+
+
+def test_the_flat_mood_value_is_the_default() -> None:
+    e = ev(choice(1, mood(1)), choice(2, stat("speed", 1)))
+    assert chooser().choose(e, turn_state(turn=8, mood=Mood.NORMAL)).values[0] == 40.0

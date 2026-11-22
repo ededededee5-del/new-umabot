@@ -933,3 +933,17 @@ def test_career_report_without_careers_says_so(tmp_path: Path) -> None:
     RunDb(tmp_path / "db.sqlite").close()
     result = CliRunner().invoke(app, ["career-report", "--db", str(tmp_path / "db.sqlite")])
     assert result.exit_code == 0 and "no finished careers" in result.output
+
+
+def test_checkup_prints_findings_and_never_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    from umabot.platform import checkup
+
+    monkeypatch.setattr(checkup, "probe", lambda window_title="": checkup.MachineStatus(True, False, "Power saver",
+                                                                                       True, "normal"))  # fmt: skip
+    result = CliRunner().invoke(app, ["checkup"])
+    assert result.exit_code == 0 and "on battery" in result.output and "Power saver" in result.output
+    monkeypatch.setattr(
+        checkup, "probe", lambda window_title="": checkup.MachineStatus(False, False, "High", True, None)
+    )
+    result = CliRunner().invoke(app, ["checkup"])
+    assert result.exit_code == 0 and "nothing to change" in result.output
