@@ -173,3 +173,21 @@ def test_unreadable_tp_is_unsure() -> None:
 
     with pytest.raises(Unsure, match="tp"):
         read_tp(fx(SCENARIO), Blank())  # type: ignore[arg-type]
+
+
+def test_borrow_rows_stop_at_the_four_the_graph_can_tap() -> None:
+    """Live 2026-11-22 (laptop): five "Last Login" labels sat above the filter bar after a scroll, and the starter asked
+    for borrow_row_5, an edge the graph doesn't have (config/graph.yaml: rows 1-4). Rows past 4 are never offered."""
+    from types import SimpleNamespace
+
+    class Lib:
+        def find_all(self, img: object, name: str) -> list[SimpleNamespace]:
+            return [SimpleNamespace(box=(300, top, 80, 20)) for top in (180, 310, 440, 570, 700, 830)]
+
+    class Ocr5:
+        def read_texts_scored(self, img: object, boxes: list[object]) -> list[tuple[str, float]]:
+            return [("[From the Ground Up]", 0.99), ("Light Hello", 0.99), ("Lvl 50", 0.99)]
+
+    frame = Frame(np.zeros((1080, 1920, 3), np.uint8), 0.0, VP)
+    rows = read_borrow_rows(frame, Ocr5(), Lib())  # type: ignore[arg-type]
+    assert [r.index for r in rows] == [1, 2, 3, 4]

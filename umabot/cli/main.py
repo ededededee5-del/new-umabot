@@ -653,7 +653,13 @@ def loop_cmd(
     log = _run_log(run, "loop.jsonl", echo_prefix="")
     notifier = build_notifiers(cfg.notify, run.dir, log=log)
 
-    from umabot.supervisor.career_loop import Rotation, choose_start, in_progress_trainee, last_trainee
+    from umabot.supervisor.career_loop import (
+        Rotation,
+        career_in_progress,
+        choose_start,
+        in_progress_trainee,
+        last_trainee,
+    )
     from umabot.telemetry.rundb import RunDb
 
     def from_db(read: Callable[[RunDb], str | None]) -> str | None:
@@ -670,7 +676,7 @@ def loop_cmd(
         """(card, new?): a resume plays the career in progress's trainee, a new career the next in the rotation, and a
         resume with no career open in the run DB starts a new one (career_loop.choose_start)."""
         in_progress = None if new else from_db(in_progress_trainee)
-        open_career = False if new else from_db(lambda db: db.current_career()) is not None
+        open_career = False if new else bool(from_db(career_in_progress))
         card, new = choose_start(rotation, played[0], new=new, in_progress=in_progress, open_career=open_career)
         if card is not None:
             played[0] = card

@@ -45,3 +45,4 @@ Back to [Home](../../Home.md).
 | 2026-11-22 | This laptop is the temporary main PC (game on D:, Hachimi Edge 0.33.1, the input plugin built here) | chat ("could we use this computer as the temporary main PC") |
 | 2026-11-22 | All speed-ups on together, no one-at-a-time and no separate baseline career (replaces 2026-11-21 "One at a time") | chat ("i want to keep them all on") |
 | 2026-11-22 | Follow the old UmaBot fix prompt and the GC3 diff (re-sent): R1 on (spend every SP at Finish, prompt C.2), the bot raises its own priority (prompt's Windows tuning). Their numbers still go through this bot's simulator first: `failure_cutoff` 10 stays rejected here (-3 +- 18) | chat ("i also want to take the advice from the two documents that i sent") |
+| 2026-11-22 | A 15 TP career start (a half-cost promotion) is confirmed as well as 30; any other price still pauses | chat ("Yes, accept 15 TP"), after Go Live paused on "Spend 15 TP" (TP 100 -> 85) |

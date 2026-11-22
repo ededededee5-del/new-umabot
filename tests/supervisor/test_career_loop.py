@@ -333,3 +333,27 @@ def test_a_summary_that_fails_never_stops_the_loop() -> None:
     r = Rig([OK])
     out = CareerLoop(r.run, sleep=r.slept.append, log=r.logs.append, careers=1, summary=broken).run()
     assert out.finished == 1 and any("summary failed" in x for x in r.logs)
+
+
+def test_a_start_that_paused_before_turn_1_is_not_a_career_in_progress(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """Live 2026-11-22: a start paused at Final Confirmation left an open row with no trainee and no turn; the loop then
+    refused to resume ("doesn't say whose") instead of starting the next career."""
+    import json
+
+    from tests.policy.states import turn_state
+    from umabot.supervisor.career_loop import career_in_progress
+    from umabot.telemetry.rundb import RunDb
+
+    db = RunDb(tmp_path / "db.sqlite")
+    try:
+        assert career_in_progress(db) is False
+        cid = db.open_career("run")
+        assert career_in_progress(db) is False  # opened, never reached turn 1
+        db.save_memory(cid, None, json.dumps({"trainee": "x"}))
+        assert career_in_progress(db) is True  # it knows whose
+        cid2 = db.open_career("run")
+        db.close_other_careers(cid2)
+        db.seen(cid2, 1, turn_state(turn=1), "career_turn")
+        assert career_in_progress(db) is True  # a turn was read
+    finally:
+        db.close()

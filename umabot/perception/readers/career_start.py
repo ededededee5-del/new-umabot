@@ -38,6 +38,9 @@ Box = tuple[int, int, int, int]  # reference px x, y, w, h
 
 MIN_SCORE = 0.9  # RapidOCR's score below which a read is refused
 TP_COST = 30  # a career costs 30 TP ("Spend 30 TP to begin training?"; 60 with Event Boost, which stays unticked)
+# The starts the bot confirms: 30, or 15 under a half-cost promotion (owner 2026-11-22; live 1.35.5, "Spend 15 TP",
+# TP 100 -> 85). Anything else (Event Boost doubling it, an unknown price) pauses. Never carats: this dialog spends TP.
+TP_COSTS = (TP_COST, 15)
 TP_MAX = 999  # items can take TP over 100; more than this is a misread
 
 TP_BOX: Box = (472, 24, 84, 30)  # "100/100" on the top bar of Home and every setup page
@@ -66,6 +69,7 @@ ROW_LEVEL = (322, 0, 45, 18)
 ROW_TAG = (300, -112, 60, 16)
 TAG_RED = 0.3
 MAX_ROW_Y = 850  # a row's label lower than this sits under the list's filter bar (graph: borrow rows 1-4 only)
+MAX_ROWS = 4  # the graph's borrow_row_1..4: a fifth row above the bar (live 2026-11-22, laptop) is never offered
 
 # Words each scenario's Scenario Select blurb uses (old UmaBot SCENARIO_WORDS; only Grand Concert's was seen here).
 SCENARIO_WORDS: dict[str, tuple[str, ...]] = {
@@ -258,7 +262,7 @@ def read_borrow_rows(frame: Frame, ocr: Ocr, lib: TemplateLibrary) -> list[Borro
     rows: list[BorrowRow] = []
     for i, m in enumerate(labels, start=1):
         top = m.box[1]
-        if top > MAX_ROW_Y:
+        if top > MAX_ROW_Y or i > MAX_ROWS:
             break
         boxes: Sequence[Box] = [(x, top + dy, w, h) for x, dy, w, h in (ROW_TITLE, ROW_NAME, ROW_LEVEL)]
         (title, ts), (name, ns), (lv, _) = ocr.read_texts_scored(img, list(boxes))

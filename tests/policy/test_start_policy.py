@@ -431,3 +431,18 @@ def test_the_careers_own_end_screens_are_handed_over_after_a_restart(tmp_path: P
     for screen in (Screen.ON_STAGE, Screen.GRAND_LIVE, Screen.SPARKS, Screen.REWARDS, Screen.RECREATION_PICKER):
         p, career = starter(tmp_path, resumed=True)
         assert p.next(obs(screen), CTX) == Hold(0.5) and career.seen == [screen], screen
+
+
+def test_a_half_cost_promotion_start_of_15_tp_is_confirmed(tmp_path: Path) -> None:
+    """Owner 2026-11-22: a 15 TP start (a half-cost promotion, live: "Spend 15 TP", TP 100 -> 85) is accepted too."""
+    half = dataclasses.replace(FINAL, tp_after=85, question="Spend 15 TP to begin training?")
+    p, _ = starter(tmp_path, final=lambda f: half)
+    assert p.next(obs(Screen.DIALOG, "career_start_confirm"), CTX) == Confirm()
+    assert p.pressed
+
+
+@pytest.mark.parametrize("tp,after", [(100, 55), (14, 0), (100, 100)])
+def test_any_other_start_cost_still_pauses(tmp_path: Path, tp: int, after: int) -> None:
+    p, _ = starter(tmp_path, final=lambda f: dataclasses.replace(FINAL, tp=tp, tp_after=after))
+    paused(p, obs(Screen.DIALOG, "career_start_confirm"), "not a 30 TP start")
+    assert not p.pressed

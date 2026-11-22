@@ -1142,3 +1142,12 @@ def test_a_turn_that_moves_on_resets_the_loop_count(tmp_path: Path) -> None:
     b = r.bot(Scripted([*cycle, *cycle, Do("open_training"), Do("train"), *cycle, *cycle]))
     assert b.run(resume=False) == ExitCode.OK
     assert not any(x.startswith("bot: loop") for x in r.logs)
+
+
+def test_the_loop_watch_never_fails_on_an_edge_the_graph_lacks(tmp_path: Path) -> None:
+    """Live 2026-11-22: Do("borrow_row_5") crashed the bot inside the loop watch (KeyError) before the step's own
+    handling. The watch treats an unknown edge as no commit; what the step does with it is the step's business."""
+    r = rig(tmp_path, "turn")
+    b = r.bot(HoldPolicy())
+    o = r.nav.observe()
+    assert b._loop_caught(Do("no_such_edge"), o) is False

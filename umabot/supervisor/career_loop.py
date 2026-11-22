@@ -242,6 +242,16 @@ def in_progress_trainee(db: RunDb) -> str | None:
     return str(trainee) if trainee else None
 
 
+def career_in_progress(db: RunDb) -> bool:
+    """An open career that got under way: its trainee is saved or a turn was read. A row a start opened and paused
+    before turn 1 (live 2026-11-22: Final Confirmation's price wasn't one the bot accepts) has neither, and isn't one:
+    the game has no career for it, so the loop starts the next new career instead of refusing to guess."""
+    cid = db.current_career()
+    if cid is None:
+        return False
+    return db.load_memory(cid) is not None or db.last(cid) is not None
+
+
 def last_trainee(db: RunDb) -> str | None:
     """The trainee of the most recently started career in the run DB with a memory (finished or not), or None: where
     a rotation picks up after a loop restart (cloud review 2026-11-17)."""

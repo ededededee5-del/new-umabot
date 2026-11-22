@@ -452,7 +452,7 @@ class Bot:
             self._progress()
         if isinstance(step, Hold) or getattr(self.policy, "repeats_by_design", False):
             return False
-        if isinstance(step, Confirm) or (isinstance(step, Do) and self._commits(self.nav.graph.edge(step.edge_id))):
+        if isinstance(step, Confirm) or (isinstance(step, Do) and self._commits_edge(step.edge_id)):
             self._progress()
             return False
         cycle = self._loops.add((_where(obs), _describe(step)))
@@ -532,6 +532,13 @@ class Bot:
         self._pause_now(f"no way from {obs.screen.value} to {target.value}: {obs.screen.value} {why}", obs)
 
     # --- edges, confirm, cancel --------------------------------------------------------------------------------------
+
+    def _commits_edge(self, edge_id: str) -> bool:
+        """`_commits` by id; an edge the graph doesn't have is no commit here (the step's own handling reports it)."""
+        try:
+            return self._commits(self.nav.graph.edge(edge_id))
+        except KeyError:
+            return False
 
     def _commits(self, edge: Edge) -> bool:
         if edge.commit:

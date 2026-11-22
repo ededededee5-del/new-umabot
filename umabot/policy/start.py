@@ -412,8 +412,13 @@ class StartPolicy:
             self._pause(obs, f"Final Confirmation: Normal Career is not selected ({r.tab or 'unread'})")
         if r.scenario != self.scenario:
             self._pause(obs, f"Final Confirmation names {r.scenario or 'an unknown scenario'}, not {self.scenario}")
-        if r.tp < cs.TP_COST or r.tp - r.tp_after != cs.TP_COST:
-            self._pause(obs, f"Final Confirmation: TP {r.tp} -> {r.tp_after}, not a {cs.TP_COST} TP start")
+        cost = r.tp - r.tp_after
+        if cost not in cs.TP_COSTS or r.tp < cost:  # 30, or 15 under a half-cost promotion (owner 2026-11-22)
+            self._pause(
+                obs,
+                f"Final Confirmation: TP {r.tp} -> {r.tp_after}, not a {cs.TP_COST} TP start"
+                " (nor a 15 TP half-cost one)",
+            )
         self.pressed = True
         self.unsure = 0
         self.log(f"start: Final Confirmation: {r.scenario}, Normal Career, TP {r.tp} -> {r.tp_after}: Start Career!")
