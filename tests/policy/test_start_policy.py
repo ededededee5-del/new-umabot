@@ -515,3 +515,15 @@ def test_the_brute_force_never_taps_the_trainee_already_selected(tmp_path: Path)
     steps = [p.next(obs(Screen.TRAINEE_SELECT), CTX) for _ in range(9)]
     assert Do("trainee_cell_4") not in steps
     assert steps[0] == Do("trainee_cell_1")
+
+
+def test_back_on_scenario_select_the_grid_search_starts_over(tmp_path: Path) -> None:
+    """Live 2026-11-22: after a recovery took the game back to Scenario Select, the starter went on with its old count
+    of drags down and tapped cells of a grid the game had reopened elsewhere. The search starts over from there."""
+    p, _ = starter(tmp_path, trainee=lambda f: "[C] c", grid_ends=lambda f: (True, False))
+    p.roster = ["[A] a"] * 12 + ["[Gilded Shrine to Glory] Kitasan Black"]  # row 3, col 3: one drag, then cell 8
+    first = [p.next(obs(Screen.TRAINEE_SELECT), CTX) for _ in range(3)]
+    assert first == [Do("trainee_grid_down"), Do("trainee_cell_8"), Do("trainee_cell_1")]
+    assert p.next(obs(Screen.SCENARIO_SELECT), CTX) == Do("scenario_next")
+    again = [p.next(obs(Screen.TRAINEE_SELECT), CTX) for _ in range(3)]
+    assert again == first

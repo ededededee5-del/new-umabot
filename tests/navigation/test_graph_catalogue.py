@@ -449,3 +449,21 @@ def test_an_event_may_end_on_the_race_list_lessons_or_the_recreation_picker() ->
     for e in edges:
         dst = set(GRAPH.edge(e).dst)
         assert {"race_list", "lessons", "recreation_picker"} <= {s.value for s in dst}, e
+
+
+def test_a_trainee_cell_tap_is_seen_on_the_name_plate() -> None:
+    """Live 2026-11-22 (laptop, night run): picking another trainee moved the whole frame by 1.36-1.43, under still_diff
+    1.5, so taps that worked were called no_effect (Tosen Jordan, Meisho Doto: recovery, a restart, the loop stopped).
+    The name plate moves 49-58 for another trainee; the same trainee, re-tapped, moves it 3 at most (its shimmer)."""
+    from umabot.navigation.watch import diff, region_thumb, thumb
+
+    folder = FIXTURES / "screens" / "trainee_select"
+    img = {n: cv2.imread(str(folder / f"laptop-20261122-selected-{n}.png")) for n in ("2", "3", "4-a", "4-b")}
+    for cell in range(1, 11):
+        edge = GRAPH.edge(f"trainee_cell_{cell}")
+        assert edge.change and edge.change_region is not None and edge.change_diff is not None
+        box, bar = edge.change_region, edge.change_diff
+        for a, b in (("2", "3"), ("3", "4-a"), ("2", "4-b")):  # another trainee: a change
+            assert diff(thumb(img[a]), thumb(img[b])) < 1.5  # why the whole frame can't tell
+            assert diff(region_thumb(img[a], box), region_thumb(img[b], box)) > bar
+        assert diff(region_thumb(img["4-a"], box), region_thumb(img["4-b"], box)) < bar  # the same trainee: none

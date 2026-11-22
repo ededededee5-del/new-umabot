@@ -300,6 +300,11 @@ class StartPolicy:
     def _scenario(self, obs: Observation) -> Step:
         got = self.readers.scenario(obs.frame)
         if got == self.scenario:
+            # Trainee Select opens its grid anew (on the last trainee played): the search starts over (live 2026-11-22:
+            # after a recovery the old drag count tapped cells of a grid shown elsewhere)
+            self.grid_drags, self.grid_ups = 0, 0
+            self.grid_tried = set()
+            self.grid_guessed = self.grid_topped = False
             self.log(f"start: scenario {got}: Next")
             return Do("scenario_next")
         if self.arrows >= MAX_ARROWS:

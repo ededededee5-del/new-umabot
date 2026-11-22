@@ -593,16 +593,18 @@ edges:
     timeout_s: 15
   # The portrait grid (golden-d 2ca73a7ec2bd): five columns, two rows shown above the filter bar. A tap only selects
   # (the big portrait and name change); StartPolicy reads the name after each one. 2026-11-16.
-  - {id: trainee_cell_1, from: trainee_select, tap: {at: [324, 600]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_2, from: trainee_select, tap: {at: [437, 600]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_3, from: trainee_select, tap: {at: [551, 600]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_4, from: trainee_select, tap: {at: [665, 600]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_5, from: trainee_select, tap: {at: [779, 600]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_6, from: trainee_select, tap: {at: [324, 733]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_7, from: trainee_select, tap: {at: [437, 733]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_8, from: trainee_select, tap: {at: [551, 733]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_9, from: trainee_select, tap: {at: [665, 733]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_10, from: trainee_select, tap: {at: [779, 733]}, to: [trainee_select], timeout_s: 10, change: true}
+  # The name plate shows the change (live 2026-11-22: another trainee moved the whole frame 1.36-1.43, under
+  # still_diff; the plate 49-58, its shimmer 3 at most).
+  - {id: trainee_cell_1, from: trainee_select, tap: {at: [324, 600]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_2, from: trainee_select, tap: {at: [437, 600]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_3, from: trainee_select, tap: {at: [551, 600]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_4, from: trainee_select, tap: {at: [665, 600]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_5, from: trainee_select, tap: {at: [779, 600]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_6, from: trainee_select, tap: {at: [324, 733]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_7, from: trainee_select, tap: {at: [437, 733]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_8, from: trainee_select, tap: {at: [551, 733]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_9, from: trainee_select, tap: {at: [665, 733]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_10, from: trainee_select, tap: {at: [779, 733]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
   - id: trainee_grid_down  # one row (133 px) down; the policy re-reads the name after every tap, so a drag that
     from: trainee_select  # moves more or less than a row only costs taps
     drag: {from: [551, 770], to: [551, 637]}
