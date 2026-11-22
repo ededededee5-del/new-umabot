@@ -170,6 +170,9 @@ class SendInputMouse:
         self.gate: Callable[[], bool] | None = None  # False = drop the click (e.g. the app switched to dry run)
         self._last_cursor: tuple[int, int] | None = None
         self._sent_ms: int | None = None  # GetTickCount right after the bot's last input
+        # GetTickCount when the bot started: before its first click (the input plugin taps without the mouse) the cursor
+        # check compares Windows' last input with this instead (live 2026-11-22)
+        self._started_ms = self.sender.now_ms()
 
     def reset_owner_reference(self) -> None:
         """Forget where the bot left the cursor (call after the owner resumes the bot)."""
@@ -191,10 +194,10 @@ class SendInputMouse:
     def _moved_by_software(self) -> bool:
         """No keyboard or mouse input since the bot's own last one (Windows' last-input time): the cursor was moved by
         a program (live 2026-11-14, twice: a game restart left it at (0, 1079) with no one at the PC). A person moving
-        the mouse is input, so the failsafe corner and the owner check still stop the bot then."""
-        if self._sent_ms is None:
-            return False
-        return self.sender.last_input_ms() <= self._sent_ms + SOFTWARE_SLACK_MS
+        the mouse is input, so the failsafe corner and the owner check still stop the bot then. Before the bot's first
+        click the reference is its start (live 2026-11-22: a crash left the cursor there in a run of plugin taps)."""
+        since = self._sent_ms if self._sent_ms is not None else self._started_ms
+        return self.sender.last_input_ms() <= since + SOFTWARE_SLACK_MS
 
     def _check_before_input(self) -> tuple[int, int]:
         """Every check a click and a key share; returns where the cursor is."""

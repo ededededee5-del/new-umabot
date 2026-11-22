@@ -310,6 +310,29 @@ def test_a_cursor_moved_by_software_is_not_a_stop_or_the_owner() -> None:
     assert sender.clicks == [(555, 840), (552, 699)]
 
 
+def test_a_cursor_moved_by_software_before_the_bots_first_click_is_not_a_stop() -> None:
+    """Live 2026-11-22 (laptop, night run): every tap went through the input plugin, so the mouse had sent nothing when
+    the game crashed and left the cursor at (0, 1079); the plugin's mouse fallback then read the corner as the owner's
+    stop. No input since the bot started: a program moved it."""
+    sender = FakeSender(cursor=(900, 500))
+    sender.last_input = sender.now - 60_000  # the last keyboard/mouse input: a minute before the bot started
+    m = mouse(sender)
+    sender.now += 30_000
+    sender.cursor = (0, 1079)  # the crashed game's doing
+    m.click((552, 699), "skip_scene")
+    assert sender.clicks == [(552, 699)]
+
+
+def test_a_person_pushing_into_the_corner_before_the_bots_first_click_still_stops() -> None:
+    sender = FakeSender(cursor=(900, 500))
+    sender.last_input = sender.now - 60_000
+    m = mouse(sender)
+    sender.now += 30_000
+    sender.cursor, sender.last_input = (0, 1079), sender.now - 1_000  # a person's input after the bot started
+    with pytest.raises(StopRequested, match="failsafe"):
+        m.click((552, 699), "skip_scene")
+
+
 def test_a_person_pushing_into_the_corner_still_stops() -> None:
     sender = FakeSender()
     m = mouse(sender)
