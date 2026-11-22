@@ -408,3 +408,57 @@ def test_akikawa_bonds_name_the_facilities_the_director_is_on(tr, deck):
         assert got == want
         car.step("train:speed", choose_event=lambda c, ev: 0)
     assert seen > 0  # she does show up
+
+
+# ------------------------------------------------------------------ choice events (sim.choice_events, off by default)
+
+
+def test_choice_events_off_leaves_the_career_as_it_was(tr, deck):
+    """The switch off draws no extra random numbers: the same seed plays the same career as before it existed."""
+    a = Career(tr, CareerConfig(deck=list(deck)), seed=11)
+    b = Career(tr, CareerConfig(deck=list(deck), choice_events=False), seed=11)
+    for car in (a, b):
+        while not car.done:
+            car.begin_turn()
+            car.step("train:speed", choose_event=lambda c, ev: 0)
+    assert a.result() == b.result()
+
+
+def test_choice_events_play_the_cards_own_events_through_the_chooser(tr, deck):
+    car = Career(tr, CareerConfig(deck=list(deck), choice_events=True), seed=4)
+    seen = []
+
+    def choose(c, ev):
+        seen.append(ev)
+        return len(ev.choices) - 1  # the bottom choice: a policy's pick, not the default
+
+    while not car.done:
+        car.begin_turn()
+        car.step("train:wit", choose_event=choose)
+    support = [ev for ev in seen if ev.card is not None]
+    assert len(support) >= 10  # EVENT_PROB 0.35 over ~72 turns
+    assert any(len(ev.choices) >= 2 for ev in support)
+    names = {deck[ev.card].name for ev in support}
+    assert names  # each comes from a deck card's own events
+    assert any("mood" in eff for ev in support for _, eff in ev.choices) or any(
+        "energy" in eff for ev in support for _, eff in ev.choices
+    )
+
+
+def test_a_choice_event_applies_the_picked_choice_with_the_cards_event_bonus(tr, deck):
+    car = Career(tr, CareerConfig(deck=list(deck), choice_events=True), seed=4)
+    car.begin_turn()
+    before_speed, before_sp = car.stats["speed"], car.skill_pts
+    ev = car.choice_event_from(0, title="test", choices=[("a", {"speed": 10, "skill_pts": 10}), ("b", {"energy": 5})])
+    car.play_choice_event(ev, lambda c, e: 0)
+    mult = 1 + deck[0].get("event_eff") / 100.0
+    assert car.stats["speed"] - before_speed == int(10 * mult)
+    assert car.skill_pts - before_sp == int(10 * mult)
+
+
+def test_the_adapter_shows_hints_and_bond_to_the_chooser():
+    from umabot.sim.career import PendingEvent
+
+    read = PolicyPlayer(GrandConcert(), True).event_read(PendingEvent("x", [("a", {"hint": 1, "bond": 5, "mood": 1})]))
+    kinds = {e.kind for e in read.choices[0].effects}
+    assert kinds == {"hint", "bond", "mood"}

@@ -194,7 +194,7 @@ class PolicyPlayer:
                     effects.append(Effect(kind="stat", key=k, amount=v))
                 elif k == "skill_pts":
                     effects.append(Effect(kind="sp", key="sp", amount=v))
-                elif k in ("energy", "mood"):
+                elif k in ("energy", "mood") or k in ("hint", "bond"):
                     effects.append(Effect(kind=k, key=k, amount=v))
             choices.append(EventChoice(index=i, label=label, effects=tuple(effects), parsed=True))
         return EventRead(title=ev.title, choices=tuple(choices))

@@ -32,3 +32,5 @@ a mood choice: the simulator doesn't play the random events whose mood choices t
 The switch stays off (tested: `tests/policy/test_event_chooser.py`). To judge it, the simulator needs the event pool
 with mood effects (data/events.json has them), calibrated against live event counts (R7), or live careers with it on
 and the event decisions compared.
+
+**Update, same day:** with the simulator playing the cards' real events ([choice events](sim-2026-11-22-choice-events.md)) the A/B ran: dev -9 +- 7, holdout +25 +- 29, one pick changed per ~33 careers. **Rejected**: no measurable effect.

@@ -27,7 +27,8 @@ and push it to the main version on my main computer").
 | S2 | Covered by `nav.reuse_obs_s` (S1 switch 3); the other two captures are safety checks and stay | — | — | — |
 | S18 | `umabot checkup`; the loop logs it at its start | always on (read-only) | Tests; the laptop reads clean | `umabot checkup` with the game open |
 | S16 | Hachimi Edge `target_fps` / `ui_animation_scale` in the checkup and the runbook | Hachimi's own config | Docs ([Hachimi config](https://hachimi.leadrdrk.com/docs/hachimi/config.html)) | One career each, after the S1 switches |
-| R6 | Mood as a multiplier on the training still to come | `events.mood_horizon` (0 = off) | **Untestable**: the simulator plays no mood events (A/B exactly 0) ([note](sim-2026-11-22-r6-mood-multiplier.md)) | Needs simulated events first |
+| R6 | Mood as a multiplier on the training still to come | `events.mood_horizon` (0 = off) | **Rejected**: once the simulator played real events, -9 +- 7 rating ([note](sim-2026-11-22-r6-mood-multiplier.md)) | — |
+| Sim events | The simulator plays the cards' real events through the bot's chooser | `sim.choice_events` (off) | Alone it puts the simulator ~1,000-1,400 below live ([note](sim-2026-11-22-choice-events.md)) | Trainee events next, then R7 calibration against the run DB |
 
 Not built, with why: R3 and R5 overlap the KB upgrades the simulator rejected on 11-17 (U1, U2, U5); R4 changes the
 trainee guide's targets (the owner's call); R7/R8 need the live careers' run DB; R9/R10, S4-S7, S9-S15 and S17 need the
