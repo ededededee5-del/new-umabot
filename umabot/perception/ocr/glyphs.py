@@ -216,6 +216,9 @@ class GlyphRead:
     right: int  # x just past the last digit's box
     left: int  # where the number starts, on the same footing as `plus[0]`: there, or further left by the chevron
     prefix: bool = False  # a chevron before the '+' (a boosted gain)
+    # a digit passed its accept score but not the margin over its runner-up (read_plus_number's `ambiguous_ok`): the
+    # caller must confirm the value another way (the training reader: OCR must read the same number)
+    ambiguous: bool = False
 
 
 def load_font(directory: Path) -> Font:
@@ -351,7 +354,9 @@ def pixel_diff(img: np.ndarray, at: SlotScore) -> float:
     return float(np.abs(region[on] - g.image[on].astype(np.int16)).mean())
 
 
-def read_plus_number(img: np.ndarray, font: Font, near: tuple[int, int], field: str) -> GlyphRead:
+def read_plus_number(
+    img: np.ndarray, font: Font, near: tuple[int, int], field: str, ambiguous_ok: bool = False
+) -> GlyphRead:
     """The "+N" whose '+' is near `near` (reference px, where the '+' variants' dx/dy are measured from).
 
     `img` is the reference frame (BGR). Raises Unsure(field) unless every glyph matches clearly (module docstring).
@@ -363,6 +368,7 @@ def read_plus_number(img: np.ndarray, font: Font, near: tuple[int, int], field: 
         raise Unsure(field, f"'+' pixels differ by {d:.0f} > {font.max_diff:.0f} (faded or tinted)")
     plus = (p.x - p.glyph.dx, p.y - p.glyph.dy)
     text, low, lead, right = "", p.score, 1.0, p.right
+    ambiguous = ""  # the first digit that passed its accept score but not the margin (ambiguous_ok)
     chevron = _prefix(img, font, plus, field)
     left = plus[0] if chevron is None else plus[0] - (p.x - chevron.x)
     if chevron is not None:
@@ -375,8 +381,12 @@ def read_plus_number(img: np.ndarray, font: Font, near: tuple[int, int], field: 
         where = f"digit {slot + 1} after '+{text}'"
         if slot == font.max_digits:
             raise Unsure(field, f"more than {font.max_digits} digits after '+' ({text}{best.char}?)")
-        if best.score < font.accept[best.char] or best.score - second.score < font.margin:
+        if best.score < font.accept[best.char]:
             raise Unsure(field, f"{where}: {best.char} {best.score:.2f} vs {second.char} {second.score:.2f}")
+        if best.score - second.score < font.margin:
+            if not ambiguous_ok:
+                raise Unsure(field, f"{where}: {best.char} {best.score:.2f} vs {second.char} {second.score:.2f}")
+            ambiguous = f"{where}: {best.char} {best.score:.2f} vs {second.char} {second.score:.2f}"
         if (d := pixel_diff(img, best)) > font.max_diff:
             raise Unsure(field, f"{where}: {best.char} pixels differ by {d:.0f} > {font.max_diff:.0f}")
         text += best.char
@@ -385,7 +395,7 @@ def read_plus_number(img: np.ndarray, font: Font, near: tuple[int, int], field: 
         raise Unsure(field, f"'+' but no digit after it (best {ranked[0].char} {ranked[0].score:.2f})")
     if len(text) > 1 and text[0] == "0":
         raise Unsure(field, f"leading zero in +{text}")
-    return GlyphRead(int(text), f"+{text}", low, lead, plus, right, left, chevron is not None)
+    return GlyphRead(int(text), f"+{text}", low, lead, plus, right, left, chevron is not None, bool(ambiguous))
 
 
 # --- solid fonts --------------------------------------------------------------------------------------------------

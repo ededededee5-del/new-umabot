@@ -302,7 +302,7 @@ def _glyph_gain(
     if plus is None:
         return None
     try:
-        r = read_plus_number(img, font, (plus.box[0], plus.box[1]), field)
+        r = read_plus_number(img, font, (plus.box[0], plus.box[1]), field, ambiguous_ok=True)
         mid = (r.left + r.right) / 2  # a boosted gain's chevron is part of the centred number
         if centre is not None and abs(mid - centre) > GAIN_CENTRE_TOL:
             raise Unsure(field, f"{r.text} centred at {mid:.0f}, not at the column's {centre}")
@@ -345,13 +345,17 @@ def _line_values(text: str, score: float, n: int) -> list[int] | None:
 
 def confident(r: GlyphRead) -> bool:
     """A glyph read clear enough to need no OCR cross-check (CONFIDENT_SCORE, CONFIDENT_LEAD)."""
-    return r.score >= CONFIDENT_SCORE and r.margin >= CONFIDENT_LEAD
+    return r.score >= CONFIDENT_SCORE and r.margin >= CONFIDENT_LEAD and not r.ambiguous
 
 
 def _cross_check(r: GlyphRead, ocr_value: int | None, field: str) -> int:
-    """The glyph value unless a clean OCR read says another number (module docstring)."""
+    """The glyph value unless a clean OCR read says another number (module docstring). An ambiguous glyph read (a digit
+    under the font's margin over its runner-up) counts only when a clean OCR read says the same number (live
+    2026-11-22, Maruzensky turn 77: "+18" under a song bubble, its 8 at 0.90 against a 3 at 0.80)."""
     if ocr_value is not None and ocr_value != r.value:
         raise Unsure(field, f"glyphs read {r.text}, OCR read +{ocr_value}")
+    if r.ambiguous and ocr_value is None:
+        raise Unsure(field, f"glyphs read {r.text} with a digit under the margin, and OCR gave no clean read")
     return r.value
 
 
