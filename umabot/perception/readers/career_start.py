@@ -244,6 +244,41 @@ def grid_ends(frame: Frame) -> tuple[bool, bool]:
     return top <= GRID_THUMB_TOP + GRID_SLACK, end >= GRID_THUMB_END - GRID_SLACK
 
 
+# Trainee Select's portrait cells (config/graph.yaml trainee_cell_1..10) and the selected cell's green brackets: both
+# top corners of the selected cell are green (measured 0.52-0.66 on four fixtures); a neighbour shows one corner at most
+# (0.38), the bracket of the selected cell next to it.
+GRID_CELL_X = (324, 437, 551, 665, 779)
+GRID_CELL_Y = (600, 733)
+BRACKET_LEFT = (-62, -52, 22, 22)  # dx, dy, w, h from the cell's centre
+BRACKET_RIGHT = (40, -52, 22, 22)
+BRACKET_HUE = (35, 75)
+BRACKET_SAT = 150
+BRACKET_VAL = 120
+BRACKET_MIN = 0.45
+
+
+def _bracket(img: np.ndarray, cx: int, cy: int, corner: Box) -> float:
+    dx, dy, w, h = corner
+    hsv = _hsv(img, (cx + dx, cy + dy, w, h))
+    lo, hi = BRACKET_HUE
+    return float(
+        ((hsv[..., 0] >= lo) & (hsv[..., 0] <= hi) & (hsv[..., 1] > BRACKET_SAT) & (hsv[..., 2] > BRACKET_VAL)).mean()
+    )
+
+
+def selected_cell(frame: Frame) -> int | None:
+    """The Trainee Select cell (1-10, rows of five) wearing the selection brackets, or None when no cell or more than
+    one does. Tapping the selected cell changes nothing (live 2026-11-22: no_effect, recovery, a game restart)."""
+    img = to_reference(frame.image)
+    hits = [
+        row * len(GRID_CELL_X) + col + 1
+        for row, cy in enumerate(GRID_CELL_Y)
+        for col, cx in enumerate(GRID_CELL_X)
+        if min(_bracket(img, cx, cy, BRACKET_LEFT), _bracket(img, cx, cy, BRACKET_RIGHT)) >= BRACKET_MIN
+    ]
+    return hits[0] if len(hits) == 1 else None
+
+
 def legacy_empty(frame: Frame) -> bool:
     """True when either legacy slot is empty (its green '+')."""
     img = to_reference(frame.image)

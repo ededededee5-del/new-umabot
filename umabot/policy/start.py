@@ -121,6 +121,7 @@ class StartReaders:
     borrow_rows: Callable[[Frame], list[cs.BorrowRow]]
     final: Callable[[Frame], cs.FinalRead]
     deck_name: Callable[[Frame], str] = lambda f: ""  # Support Formation's selected deck (read only for a named deck)
+    selected_cell: Callable[[Frame], int | None] = lambda f: None  # Trainee Select's selected cell (never tapped)
 
 
 def real_start_readers(lib: TemplateLibrary, ocr: Ocr) -> StartReaders:
@@ -136,6 +137,7 @@ def real_start_readers(lib: TemplateLibrary, ocr: Ocr) -> StartReaders:
         borrow_rows=lambda f: cs.read_borrow_rows(f, ocr, lib),
         final=lambda f: cs.read_final(f, ocr),
         deck_name=lambda f: cs.read_deck_name(f, ocr),
+        selected_cell=cs.selected_cell,
     )
 
 
@@ -319,6 +321,9 @@ class StartPolicy:
             if not at_top:
                 self._pause(obs, f"Trainee Select: the grid stays scrolled after {self.grid_ups} drags up")
             self.grid_topped = True
+        selected = self.readers.selected_cell(obs.frame)
+        if selected is not None:  # she isn't the wanted trainee (read above): a tap on her cell would change nothing
+            self.grid_tried.add((self.grid_drags, selected))
         if not self.grid_guessed:
             index = next((i for i, c in enumerate(self.roster) if same_card(c, self.plan.card)), None)
             if index is not None:
@@ -327,8 +332,8 @@ class StartPolicy:
                     self.grid_drags += 1
                     return Do("trainee_grid_down")
                 self.grid_guessed = True
-                if self.grid_drags <= row <= self.grid_drags + 1:
-                    cell = (row - self.grid_drags) * GRID_COLS + col + 1
+                cell = (row - self.grid_drags) * GRID_COLS + col + 1
+                if self.grid_drags <= row <= self.grid_drags + 1 and (self.grid_drags, cell) not in self.grid_tried:
                     self.grid_tried.add((self.grid_drags, cell))
                     self.log(f"start: Trainee Select shows {got!r}: {self.plan.card} at roster cell {cell}")
                     return Do(f"trainee_cell_{cell}")

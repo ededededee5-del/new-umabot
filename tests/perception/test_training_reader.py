@@ -848,3 +848,15 @@ def test_a_gold_boosted_five_is_read(ocr: Ocr) -> None:
     r = read_facility(frame(load("live-20261118-193045-gold-5.png")), ocr, LIB)
     assert (r.facility, r.level) == ("wit", 5)
     assert r.gains == gains(speed=5, wit=23, sp=10)
+
+
+@pytest.mark.slow
+def test_a_plain_gain_under_a_song_bubble_is_not_a_chevron(ocr: Ocr) -> None:
+    """Live 2026-11-22 (laptop, Grass Wonder turn 41, Wit Lvl 4): "+10" Wit under a "+1" song bubble, no chevron. The
+    chevron template scored 0.39 before its '+', above the cut prefix_absent 0.379, so the read was refused three times
+    and the career loop stopped. Values by eye off the frame."""
+    r = read_facility(frame(load("laptop-20261122-070423.png")), ocr, LIB)
+    assert (r.facility, r.level) == ("wit", 4)
+    assert r.gains == gains(speed=4, wit=10, sp=5)
+    assert r.failure == 0
+    assert r.performance_gain == {"pa": 9}

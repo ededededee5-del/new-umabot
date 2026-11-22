@@ -17,7 +17,10 @@ max_digits = 3
 margin = 0.112
 absent = 0.445
 max_diff = 31.0
-prefix_absent = 0.379  # highest chevron score before a gain with none on dev 0.329, plus 0.05
+# highest chevron score before a gain with none: 0.329 on dev, 0.390 live 2026-11-22 (laptop, Wit "+10" under a "+1"
+# song bubble; tests/fixtures/screens/training_preview/laptop-20261122-070423.png), plus 0.05 (glyph_build's rule).
+# Re-cut on the main PC with that frame in the dataset; true chevrons score 0.915+ (accept 0.9)
+prefix_absent = 0.44
 accept = { "+" = 0.9, "0" = 0.9, "1" = 0.9, "2" = 0.9, "3" = 0.9, "4" = 0.9, "5" = 0.9, "6" = 0.9, "7" = 0.9, "8" = 0.9, "9" = 0.9, "^" = 0.9 }
 
 [[glyph]]

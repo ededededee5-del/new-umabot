@@ -214,3 +214,26 @@ def test_deck_names_match_loosely() -> None:
 
     assert same_deck("Deck 3", "deck 3") and same_deck(" Long-K ", "Long-K") and same_deck("Speed V", "Speed-V")
     assert not same_deck("Long", "Long-K") and not same_deck("Speed", "Speed-V") and not same_deck("Deck 3", "Deck 2")
+
+
+@pytest.mark.parametrize(
+    ("rel", "cell"),
+    [
+        ("screens/trainee_select/golden-d-2ca73a7ec2bd.png", 1),
+        ("screens/trainee_select/laptop-20261122-064933.png", 3),
+        ("screens/trainee_select/live-20261117-004723-bottom.png", 5),
+        ("screens/trainee_select/live-20261117-125013-top-selected.png", 5),
+    ],
+)
+def test_the_selected_trainee_cell_is_the_one_with_both_green_corners(rel: str, cell: int) -> None:
+    """Live 2026-11-22: the starter tapped the cell of the trainee already selected (no change: no_effect, recovery,
+    a game restart). The selected cell wears green brackets on both top corners; a neighbour shows one at most."""
+    from umabot.perception.readers.career_start import selected_cell
+
+    assert selected_cell(fx(rel)) == cell
+
+
+def test_no_selected_cell_on_another_screen() -> None:
+    from umabot.perception.readers.career_start import selected_cell
+
+    assert selected_cell(fx("screens/support_formation/laptop-20261122-045113.png")) is None

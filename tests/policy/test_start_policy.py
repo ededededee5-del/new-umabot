@@ -504,3 +504,14 @@ def test_every_owned_trainee_has_a_deck_from_the_run_plan() -> None:
     assert trainee_deck("[Tach-nology] Agnes Tachyon") == "Medium-T"
     assert trainee_deck("not a card") is None
     assert {p.card for p in load_plans()} >= set(names)
+
+
+def test_the_brute_force_never_taps_the_trainee_already_selected(tmp_path: Path) -> None:
+    """Live 2026-11-22: a tap on the selected trainee's cell changes nothing (no_effect: recovery and a game restart).
+    The starter skips the cell with the selection brackets, in its guess and in the cell-by-cell search."""
+    roster = ["[A] a", "[B] b", "[C] c", "[Gilded Shrine to Glory] Kitasan Black"]  # her guess: cell 4
+    p, _ = starter(tmp_path, trainee=lambda f: "[C] c", selected_cell=lambda f: 4, grid_ends=lambda f: (True, True))
+    p.roster = roster
+    steps = [p.next(obs(Screen.TRAINEE_SELECT), CTX) for _ in range(9)]
+    assert Do("trainee_cell_4") not in steps
+    assert steps[0] == Do("trainee_cell_1")
