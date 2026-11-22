@@ -462,3 +462,35 @@ def test_the_adapter_shows_hints_and_bond_to_the_chooser():
     read = PolicyPlayer(GrandConcert(), True).event_read(PendingEvent("x", [("a", {"hint": 1, "bond": 5, "mood": 1})]))
     kinds = {e.kind for e in read.choices[0].effects}
     assert kinds == {"hint", "bond", "mood"}
+
+
+def test_choice_events_add_the_trainees_own_events_once_each(tr, deck):
+    car = Career(tr, CareerConfig(deck=list(deck), choice_events=True, trainee_event_prob=0.5), seed=7)
+    seen = []
+
+    def choose(c, ev):
+        seen.append(ev)
+        return 0
+
+    while not car.done:
+        car.begin_turn()
+        car.step("train:wit", choose_event=choose)
+    mine = [ev.title for ev in seen if ev.card is None and ev.trainee]
+    pool = {e.title for e in car.trainee_events()}
+    assert len(mine) >= 5 and set(mine) <= pool
+    assert len(mine) == len(set(mine))  # never the same story event twice
+
+
+def test_the_trainee_pool_is_her_outfit_and_her_character(tr):
+    car = Career(tr, CareerConfig(choice_events=True), seed=1)
+    owners = {e.owner for e in car.trainee_events()}
+    assert owners and owners <= {tr.plan.card, tr.plan.character}
+
+
+def test_no_trainee_events_without_the_switch(tr, deck):
+    car = Career(tr, CareerConfig(deck=list(deck), trainee_event_prob=1.0), seed=7)
+    seen = []
+    while not car.done:
+        car.begin_turn()
+        car.step("train:wit", choose_event=lambda c, ev: seen.append(ev) or 0)
+    assert not [ev for ev in seen if ev.trainee]

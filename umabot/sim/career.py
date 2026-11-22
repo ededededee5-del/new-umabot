@@ -118,6 +118,10 @@ class CareerConfig:
     # data/events.json (certain outcomes; stats and skill points x the card's event bonus), its choice picked by the
     # policy's event chooser like a live event. Same rate (EVENT_PROB), so only what an event gives changes.
     choice_events: bool = False
+    # with choice_events: the trainee's own events (her outfit's and her character's, data/events.json), each at most
+    # once a career, this likely a turn before the finale. ASSUMPTION: 0.15 (~11 a career; live careers showed ~21
+    # events with choices, the card events give ~14); R7 fits it against the live run DB
+    trainee_event_prob: float = 0.15
 
 
 @dataclass
@@ -148,6 +152,7 @@ class PendingEvent:
     title: str
     choices: list[tuple[str, dict[str, int]]]
     card: int | None = None  # the deck card whose event it is (choice events); its hints and bond go to that card
+    trainee: bool = False  # one of the trainee's own events (choice events)
 
 
 EventChooser = Callable[["Career", PendingEvent], int]
@@ -167,6 +172,8 @@ class Career:
         self.rng = random.Random(seed)
         self.seed = seed
         self._card_events: dict[int, list[DbEvent]] = {}  # deck card -> its own events (choice_events)
+        self._trainee_events: list[DbEvent] | None = None
+        self._trainee_seen: set[str] = set()  # titles of her events already played this career
         self.apt = dict(tr.plan.aptitudes)
         self.style = tr.plan.style.lower()
         self.growth = {s: tr.growth.get(s, 0) for s in STATS}
@@ -547,6 +554,33 @@ class Career:
             ]
         return self._card_events[i]
 
+    def trainee_events(self) -> list[DbEvent]:
+        """The trainee's own events with outcomes: her outfit's (the card she is) and her character's."""
+        if self._trainee_events is None:
+            from umabot.policy.events.database import EventDatabase, norm
+
+            outfit, character = norm(self.plan.card), norm(self.plan.character)
+            self._trainee_events = [
+                e
+                for e in EventDatabase.load().events
+                if any(e.choices)
+                and (
+                    (e.owner_type == "uma_outfit" and norm(e.owner) == outfit)
+                    or (e.owner_type == "uma" and norm(e.owner) == character)
+                )
+            ]
+        return self._trainee_events
+
+    def _trainee_event(self, choose_event: EventChooser | None) -> None:
+        left = [e for e in self.trainee_events() if e.title not in self._trainee_seen]
+        if not left:
+            return
+        e = self.rng.choice(left)
+        self._trainee_seen.add(e.title)
+        self.stat["events"] += 1
+        choices = [(f"choice {n}", _effects_dict(effects)) for n, effects in enumerate(e.choices, start=1)]
+        self.play_choice_event(PendingEvent(e.title, choices, trainee=True), choose_event)
+
     def choice_event_from(self, i: int, title: str, choices: list[tuple[str, dict[str, int]]]) -> PendingEvent:
         """An event of deck card `i` with its choices' effects (stats, skill_pts, energy, mood, hint, bond); stats and
         skill points x the card's event bonus (Event Effectiveness)."""
@@ -609,6 +643,8 @@ class Career:
             return
         if self.rng.random() < M.EVENT_PROB:
             self._support_event(choose_event)
+        if self.cfg.choice_events and self.rng.random() < self.cfg.trainee_event_prob:
+            self._trainee_event(choose_event)
         for p, eff, from_turn in M.RANDOM_EVENTS:
             if self.turn >= from_turn and self.rng.random() < p:
                 self.apply_effects(eff)

@@ -21,8 +21,8 @@ Per career with it on (30 careers each, live deck): Maruzensky 28 events, 26 of 
 choices, 4.6 with a mood choice; the chooser takes a choice other than the top one 8.6 times. Kitasan: 25 / 23 / 13 /
 3.6 / 8.5.
 
-Not modelled yet: the trainee's own events (her story events and their choices), chain events' order, and random
-outcomes (only certain outcomes are applied, as the chooser sees them).
+Not modelled yet: chain events' order and turn timing, and random outcomes (only certain outcomes are applied, as
+the chooser sees them). The trainee's own events were added the same day (below).
 
 ## Results
 
@@ -42,3 +42,19 @@ also standing in for what isn't simulated, above all the trainee's own story eve
 **R6 with the events on** (`--base-set sim.choice_events=true --set events.mood_horizon=6`, dev 0-299, holdout
 1000-1149): dev pooled -9 +- 7 rating, holdout +25 +- 29, P >= SS 0% on both sides (the simulator with events on runs
 low). It changes a pick about once in 33 careers. **R6 rejected**: no measurable effect; `events.mood_horizon` stays 0.
+
+## Update: the trainee's own events (same day)
+
+With `choice_events` on, each turn before the finale now also has `trainee_event_prob` (ASSUMPTION 0.15, ~11 a career)
+of one of the trainee's own events: her outfit's (`uma_outfit`, the card she is) and her character's (`uma`), each at
+most once a career, through the bot's chooser. Pools: Maruzensky 38 events, Kitasan 20.
+
+| Trainee | Simulator off | On, card events only | On, card + trainee events | Live, 11-21 (mean) |
+|---|---|---|---|---|
+| Maruzensky (300) | 16,658 | 14,910 | **15,626** (-1,031 +- 84 vs off) | 15,973 (3 careers) |
+| Kitasan Black (300) | 15,666 | 14,001 | **14,770** (-895 +- 109 vs off) | 15,358 (2 careers) |
+
+Off is ~300-700 above live; on is now ~350-600 below. With five live careers (spread ~±800) the two can't be told
+apart from here. P >= SS: off 21% / 2%, on 1% / 0.7%; live 0 of 5 (best 17,092). **Still off**: which side fits is
+R7's call on the main PC, with the run DB's stats by turn and the live event counts (`trainee_event_prob` fits there).
+Note that R1's +59 was measured with it off.
