@@ -731,3 +731,8 @@ box = [305, 312, 480, 50]  # runs/20261120-142416-929b5803 143840-214 (tests/fix
 threshold = 0.75  # own 1.0, elsewhere <= 0.41 (room for confetti); the popup's height follows its text, so searched
 # down the column like rewards_collected_title
 search = [250, 0, 590, 1080]
+
+[legacy_view_sparks]  # the "View Sparks" pill of Legacy Select's legacy list (opened by a slot), laptop 2026-11-22
+box = [270, 824, 100, 26]  # cut from tests/fixtures/screens/legacy_list/laptop-20261122-211905-top-asc.png
+threshold = 0.85  # the 6 legacy_list fixtures 1.0; every other fixture <= 0.49 (381 frames)
+search = [245, 800, 160, 75]

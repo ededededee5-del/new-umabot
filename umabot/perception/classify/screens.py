@@ -58,6 +58,7 @@ class Screen(StrEnum):
     SCENARIO_SELECT = "scenario_select"
     TRAINEE_SELECT = "trainee_select"
     LEGACY_SELECT = "legacy_select"
+    LEGACY_LIST = "legacy_list"  # a slot's legacy list (Set up build)
     SUPPORT_FORMATION = "support_formation"
     BORROW_CARD = "borrow_card"
     OPENING = "opening"  # the new career's opening scene: a story line over the stage, a skip button bottom right

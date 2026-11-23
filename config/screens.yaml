@@ -28,6 +28,7 @@ rules:
   - {screen: scenario_select, need: [scenario_record, setup_back]}
   - {screen: trainee_select, need: [career_info_button, setup_back]}
   - {screen: legacy_select, need: [legacy_tab, setup_back]}
+  - {screen: legacy_list, need: [legacy_view_sparks, setup_back]}  # a slot's list (Set up build picker)
   - {screen: support_formation, need: [perks_button, setup_back]}
   # The new career's opening scene: the skip button (the concert live's icon too) and the rule under the speaker's name
   - {screen: opening, need: [scene_nameplate, scene_skip], forbid: [concert_title]}

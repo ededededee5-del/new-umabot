@@ -650,6 +650,36 @@ edges:
     tap: {template: next_button}
     to: [support_formation]
     timeout_s: 15
+  # Set up build's picker (laptop, live 2026-11-22; tests/fixtures/screens/legacy_list/). A slot's card (filled or its
+  # "+") opens that slot's list; Reset empties both slots at once (no dialog). The list: tabs, a 5-column grid whose
+  # top row is the only one read and tapped (the second row's badges sit under the bar), one row a drag (measured:
+  # exactly one row), the order button (Asc <-> Desc; Desc jumps to the top), Confirm puts the selected legacy in the
+  # slot. A cell tap only selects (green arcs); tapping the selected cell changes nothing, so the picker never does.
+  - {id: legacy_open_1, from: legacy_select, tap: {at: [350, 670]}, to: [legacy_list], timeout_s: 15}
+  - {id: legacy_open_2, from: legacy_select, tap: {at: [625, 670]}, to: [legacy_list], timeout_s: 15}
+  - {id: legacy_reset, from: legacy_select, tap: {at: [420, 820]}, to: [legacy_select], timeout_s: 10, change: true, change_region: [270, 545, 560, 240], change_diff: 12}
+  - {id: legacy_tab_veteran, from: legacy_list, tap: {at: [400, 555]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [262, 540, 580, 30], change_diff: 12}
+  - {id: legacy_tab_guests, from: legacy_list, tap: {at: [695, 555]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [262, 540, 580, 30], change_diff: 12}
+  - {id: legacy_list_col_0, from: legacy_list, tap: {at: [323, 650]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [260, 590, 590, 130], change_diff: 8}
+  - {id: legacy_list_col_1, from: legacy_list, tap: {at: [437, 650]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [260, 590, 590, 130], change_diff: 8}
+  - {id: legacy_list_col_2, from: legacy_list, tap: {at: [551, 650]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [260, 590, 590, 130], change_diff: 8}
+  - {id: legacy_list_col_3, from: legacy_list, tap: {at: [665, 650]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [260, 590, 590, 130], change_diff: 8}
+  - {id: legacy_list_col_4, from: legacy_list, tap: {at: [779, 650]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [260, 590, 590, 130], change_diff: 8}
+  - id: legacy_list_down  # one row (130 px) down the list
+    from: legacy_list
+    drag: {from: [550, 780], to: [550, 650]}
+    to: [legacy_list]
+    timeout_s: 10
+    change: true
+  - id: legacy_list_up
+    from: legacy_list
+    drag: {from: [550, 650], to: [550, 780]}
+    to: [legacy_list]
+    timeout_s: 10
+    change: true
+  - {id: legacy_list_order, from: legacy_list, tap: {at: [780, 839]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [758, 826, 40, 26], change_diff: 12}
+  - {id: legacy_list_confirm, from: legacy_list, tap: {at: [552, 908]}, to: [legacy_select], timeout_s: 15}
+  - {id: legacy_list_back, from: legacy_list, tap: {template: setup_back}, to: [legacy_select], timeout_s: 15}
   - id: back_formation
     from: support_formation
     tap: {template: setup_back}
