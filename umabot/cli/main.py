@@ -380,6 +380,29 @@ def _packet_turn() -> Any:
     return None if reader is None else reader.latest
 
 
+def _with_legacy_store(
+    on_record: Callable[[dict[str, Any]], None] | None, path: Path, log: Callable[[str], None]
+) -> Callable[[dict[str, Any]], None]:
+    """`on_record`, and every record that carries legacies (own veterans, followed trainers' shared ones) into the
+    local legacy store (Set up build); a store failure never reaches the capture."""
+    from umabot.legacy.store import LegacyStore, legacies_from_record
+
+    store = LegacyStore(path)
+
+    def both(rec: dict[str, Any]) -> None:
+        if on_record is not None:
+            on_record(rec)
+        try:
+            legs = legacies_from_record(rec)
+            if legs:
+                store.update(legs)
+                log(f"packets: legacy store: {len(legs)} {'own' if legs[0].own else 'guest'} legacies")
+        except Exception as e:  # the capture must go on, whatever the store does
+            log(f"packets: legacy store update failed ({e})")
+
+    return both
+
+
 def _start_packets(
     cfg: UmabotConfig, run: RunContext, log: Callable[[str], None], resume: bool = False
 ) -> PacketCapture | None:
@@ -407,7 +430,8 @@ def _start_packets(
             if pt is not None:
                 log(f"packets: {describe(pt)}")
 
-    cap = PacketCapture(run.dir / FILE_NAME, cfg.packets.port, on_record=on_record, log=lambda s: log(f"packets: {s}"))
+    feed = _with_legacy_store(on_record, ROOT / "data" / "legacies.local.json", log)
+    cap = PacketCapture(run.dir / FILE_NAME, cfg.packets.port, on_record=feed, log=lambda s: log(f"packets: {s}"))
     try:
         cap.start()
     except OSError as e:

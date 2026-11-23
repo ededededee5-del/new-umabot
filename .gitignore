@@ -31,3 +31,5 @@ docs/notes/claude-memory
 # Obsidian Copilot plugin: its model cache and skills folder (owner's, 2026-11-19), not project files
 .copilot/
 copilot/
+# local game data the bot collects (Set up build): never committed
+data/*.local.json
