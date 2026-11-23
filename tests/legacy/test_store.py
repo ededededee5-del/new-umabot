@@ -88,3 +88,31 @@ def test_the_packet_hook_survives_a_broken_store_file(tmp_path: Path) -> None:
     hook = _with_legacy_store(None, path, lambda s: None)
     hook(rec("guest_legacies.json"))
     assert len(LegacyStore(path).all()) == 7
+
+
+def test_record_keeps_created_and_blue() -> None:
+    r = rec("login_trained_chara.json")
+    for x in r["body"]["data"]["trained_chara"]:  # the fixture is trimmed of create_time; live records carry it
+        if x["trained_chara_id"] == 2:
+            x["create_time"] = "2026-03-13 03:01:20"
+    leg = next(leg for leg in legacies_from_record(r) if leg.key == "own:2")
+    assert leg.created == "2026-03-13 03:01:20"
+    assert leg.blue == ("stamina", 1)
+    assert leg.chara_id == 1007
+
+
+def test_old_store_file_loads(tmp_path: Path) -> None:
+    path = tmp_path / "old.json"
+    path.write_text(json.dumps({"legacies": [
+        {"key": "own:1", "own": True, "card_id": 100901, "rank_score": 5, "pinks": {"pace": 1},
+         "parents": [{}, {}]}]}), encoding="utf-8")
+    (leg,) = LegacyStore(path).all()
+    assert leg.created == "" and leg.blue is None and leg.pinks == {"pace": 1}
+
+
+def test_store_round_trips_created_and_blue(tmp_path: Path) -> None:
+    path = tmp_path / "s.json"
+    leg = Legacy("own:9", True, 100101, 1, {"dirt": 3}, ({}, {}), created="2026-01-01 00:00:00",
+                 blue=("speed", 2))
+    LegacyStore(path).update([leg])
+    assert LegacyStore(path).all() == [leg]

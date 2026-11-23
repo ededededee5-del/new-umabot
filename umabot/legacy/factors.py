@@ -38,3 +38,16 @@ def pink_of(factor_id: int) -> tuple[str, int] | None:
     if group not in PINK_GROUPS or not 1 <= stars <= 3:
         return None
     return PINK_GROUPS[group], stars
+
+
+BLUE_GROUPS: dict[int, str] = {1: "speed", 2: "stamina", 3: "power", 4: "guts", 5: "wit"}
+
+
+def blue_of(factor_id: int) -> tuple[str, int] | None:
+    """(stat, stars) of a blue (stat) factor id (`group * 100 + stars`, 203 = Stamina 3), None for any other."""
+    if not 0 < factor_id < 1000:
+        return None
+    group, stars = divmod(factor_id, 100)
+    if group not in BLUE_GROUPS or not 1 <= stars <= 3:
+        return None
+    return BLUE_GROUPS[group], stars

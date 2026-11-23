@@ -12,7 +12,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from umabot.legacy.factors import pink_of
+from umabot.legacy.factors import blue_of, pink_of
 
 PARENT_POSITIONS = (10, 20)
 
@@ -25,6 +25,12 @@ class Legacy:
     rank_score: int
     pinks: dict[str, int] = field(default_factory=dict)  # spark -> stars, the legacy's own
     parents: tuple[dict[str, int], dict[str, int]] = field(default_factory=lambda: ({}, {}))
+    created: str = ""  # the packet's create_time: the game's Date Acquired, which orders the Legacy Select lists
+    blue: tuple[str, int] | None = None  # (stat, stars), the legacy's own blue spark (shown on its list cell)
+
+    @property
+    def chara_id(self) -> int:
+        return self.card_id // 100
 
 
 def _pinks(factors: Any) -> dict[str, int]:
@@ -34,6 +40,14 @@ def _pinks(factors: Any) -> dict[str, int]:
         if p is not None:
             out[p[0]] = out.get(p[0], 0) + p[1]
     return out
+
+
+def _blue(factors: Any) -> tuple[str, int] | None:
+    for f in factors if isinstance(factors, list) else []:
+        b = blue_of(int(f["factor_id"])) if isinstance(f, Mapping) and "factor_id" in f else None
+        if b is not None:
+            return b
+    return None
 
 
 def _legacy(x: Any, own: bool) -> Legacy | None:
@@ -50,6 +64,8 @@ def _legacy(x: Any, own: bool) -> Legacy | None:
         int(x.get("rank_score") or 0),
         _pinks(x.get("factor_info_array")),
         (parents[0], parents[1]),
+        str(x.get("create_time") or ""),
+        _blue(x.get("factor_info_array")),
     )
 
 
@@ -93,6 +109,8 @@ class LegacyStore:
                         {str(k): int(v) for k, v in d["parents"][0].items()},
                         {str(k): int(v) for k, v in d["parents"][1].items()},
                     ),
+                    str(d.get("created") or ""),
+                    (str(d["blue"][0]), int(d["blue"][1])) if d.get("blue") else None,
                 )
                 for d in raw["legacies"]
             ]

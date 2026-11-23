@@ -49,3 +49,12 @@ def test_groups_match_master_mdb(tmp_path: Path) -> None:
     assert rows
     for fid, group, rarity in rows:
         assert pink_of(fid) == (PINK_GROUPS[group], rarity), fid
+
+
+def test_blue_of() -> None:
+    from umabot.legacy.factors import blue_of
+
+    assert blue_of(203) == ("stamina", 3)
+    assert blue_of(501) == ("wit", 1)
+    assert blue_of(1203) is None
+    assert blue_of(604) is None
