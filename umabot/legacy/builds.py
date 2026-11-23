@@ -85,10 +85,15 @@ class Choice:
 
 
 def choose(legs: Sequence[Legacy], build: Build, trainee_chara: int) -> Choice:
-    """The build's pair. Legacies of the trainee's own character are left out: Legacy Select badges them "Trainee"
-    and won't take them (laptop frame, 2026-11-22). Pins win when the pinned legacy is still there and allowed."""
+    """The build's pair, two different characters. Legacies of the trainee's own character are left out: Legacy
+    Select badges them "Trainee" and won't take them (laptop frame, 2026-11-22). Pins win when the pinned legacy is
+    still there and allowed."""
     allowed = [leg for leg in legs if leg.chara_id != trainee_chara]
-    first, second = pick_pair(allowed, build.sparks, {"own": build.pin_own, "guest": build.pin_guest})
+    pins = {"own": build.pin_own, "guest": build.pin_guest}
+    first, _ = pick_pair(allowed, build.sparks, pins)
+    # the second slot can't hold the first's character (the list marks it "Duplicate", laptop frame 2026-11-22)
+    rest = [first] + [leg for leg in allowed if leg.chara_id != first.chara_id]
+    first, second = pick_pair(rest, build.sparks, pins)
     return Choice(first, second, rank(allowed, build.sparks))
 
 

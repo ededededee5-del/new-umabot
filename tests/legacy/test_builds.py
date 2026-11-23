@@ -83,3 +83,12 @@ def test_targets_positions_count_excluded() -> None:
     t1, t2 = targets(c, LEGS)
     assert t1 == Target(1, OWN_B, "veteran", list_position(LEGS, "own:2")) and t1.position == 2
     assert t2 == Target(2, GUEST, "guests", list_position(LEGS, "guest:9:1")) and t2.position == 1
+
+
+def test_choose_two_different_characters() -> None:
+    # Legacy Select marks the other slot's character "Duplicate" (laptop frame, 2026-11-22): never pick it twice
+    same_as_first = leg("guest:6:1", 100101, dirt=3, n=7, score=99)  # Special Week, like OWN_B
+    c = choose([OWN_B, OWN_C, same_as_first], Build(("dirt",)), trainee_chara=9999)
+    assert c.first == OWN_B and c.second == OWN_C
+    c = choose([OWN_B, OWN_C, same_as_first, GUEST], Build(("dirt",)), trainee_chara=9999)
+    assert c.second == GUEST
