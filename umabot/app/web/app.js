@@ -814,7 +814,7 @@ async function loadRoster() {
 /* ---------- Set up build (docs/superpowers/specs/2026-11-22-set-up-build-design.md) ---------- */
 const SPARK_LABEL = { turf: "Turf", dirt: "Dirt", sprint: "Sprint", mile: "Mile", medium: "Medium", long: "Long",
   front: "Front Runner", pace: "Pace Chaser", late: "Late Surger", end: "End Closer" };
-const build = { card: null, sparks: [], pin_own: null, pin_guest: null, page: null, rows: [], error: null };
+const build = { card: null, trainees: [], sparks: [], pin_own: null, pin_guest: null, page: null, rows: [], error: null };
 async function loadBuild() {
   try { build.page = await api.build_page(build.card); } catch (e) {
     build.page = { card: build.card, build: null, sparks: Object.keys(SPARK_LABEL), store_age_h: null, rows: [], error: String(e) };
@@ -834,8 +834,9 @@ async function refreshCandidates() {
   } catch (e) { build.rows = []; build.error = String(e); }
 }
 async function renderBuilds() {
-  if (!rosterRows.length) await fetchRoster();
-  if (!build.card && rosterRows.length) build.card = rosterRows[0].card;
+  // trainees by card id: with hide_names on the labels are masked, the ids still work
+  try { build.trainees = await api.build_trainees(); } catch (e) { build.trainees = []; }
+  if (!build.trainees.some((t) => t.id === build.card)) { build.card = build.trainees.length ? build.trainees[0].id : null; build.page = null; }
   if (build.card && (!build.page || build.page.card !== build.card)) await loadBuild();
   drawBuilds();
 }
@@ -845,7 +846,7 @@ function drawBuilds() {
   const t = el("div");
   t.append(el("h2", "", "Set up build"), el("p", "muted", "Pick a trainee and up to three sparks: her next careers use the legacies with the most stars for them."));
   const pick = el("label", "inline-label", "Trainee ");
-  pick.appendChild(dropdown(rosterRows.map((r) => [r.card, r.card]), build.card, (v) => { build.card = v; build.page = null; renderBuilds(); }));
+  pick.appendChild(dropdown(build.trainees.map((t) => [String(t.id), t.label]), String(build.card), (v) => { build.card = Number(v); build.page = null; renderBuilds(); }));
   head.append(t, pick);
   box.appendChild(head);
   if (!build.card) { box.appendChild(emptyState("users", "No trainees found")); return; }
@@ -1381,6 +1382,7 @@ function mockApi() {
       changelog: [{ version: "0.2.0", date: "2026-11-18", items: ["A new look in the style of Real", "The Overview is a live Dashboard"] }, { version: "0.1.0", date: "2026-11-12", items: ["First app"] }] }),
     live: async () => states[Math.floor(Date.now() / 10000) % 3],
     roster: async () => roster, picture: async () => null,
+    build_trainees: async () => [{ id: 106801, label: KITA }, { id: 100402, label: MARU }, { id: 101401, label: "[El☆Número 1] El Condor Pasa" }],
     build_page: async (card) => ({ card, build: null, sparks: ["turf", "dirt", "sprint", "mile", "medium", "long", "front", "pace", "late", "end"], store_age_h: 30, rows: [], error: null }),
     build_candidates: async (card, sparks) => ({ error: null, rows: [
       { key: "guest:9:1", name: "Kitasan Black", own: false, stars: Object.fromEntries(sparks.map((x) => [x, "3+3+3"])), rank_score: 18306, chosen: true },

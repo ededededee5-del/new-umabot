@@ -324,3 +324,28 @@ def test_roster_rows_carry_the_build(api, tmp_path, monkeypatch):
     a._builds.builds.put("C", Build(("dirt", "late")))
     rows = {r["card"]: r for r in a.roster()}
     assert rows["C"]["build"] == ["dirt", "late"] and rows["D"]["build"] is None
+
+
+def test_build_page_works_with_names_hidden(api, tmp_path):
+    import json as _json
+
+    from umabot.app.builds import BuildsPage
+    from umabot.legacy.store import Legacy, LegacyStore
+
+    store = tmp_path / "legs.json"
+    LegacyStore(store).update([Legacy("own:1", True, 100101, 1, {"dirt": 3}, ({}, {}), created="2026-01-01 00:00:01"),
+                               Legacy("own:2", True, 100201, 1, {"dirt": 1}, ({}, {}), created="2026-01-01 00:00:02")])
+    owned = tmp_path / "owned.json"
+    owned.write_text(_json.dumps({"trainees": [{"card_id": 104001, "card": "[x] El Condor Pasa"}]}), encoding="utf-8")
+    a = api()
+    a._builds = BuildsPage(store, tmp_path / "builds.json", tmp_path / "r.json", owned)
+    a._owned = owned
+    a.save_settings({"hide_names": True})
+    trainees = a.build_trainees()
+    assert trainees == [{"id": 104001, "label": "Trainee hidden"}]
+    assert a.save_build(104001, ["dirt"], None, None) == {"ok": True}
+    page = a.build_page(104001)
+    assert page["build"]["sparks"] == ["dirt"] and "Condor" not in str(page)
+    assert a.clear_build(104001) == {"ok": True}
+    a.save_settings({"hide_names": False})
+    assert a.build_trainees() == [{"id": 104001, "label": "[x] El Condor Pasa"}]

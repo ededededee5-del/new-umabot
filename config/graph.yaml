@@ -678,7 +678,7 @@ edges:
     timeout_s: 10
     change: true
   - {id: legacy_list_order, from: legacy_list, tap: {at: [780, 839]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [758, 826, 40, 26], change_diff: 12}
-  - {id: legacy_list_confirm, from: legacy_list, tap: {at: [552, 908]}, to: [legacy_select], timeout_s: 15}
+  - {id: legacy_list_confirm, from: legacy_list, tap: {at: [552, 908]}, to: [legacy_select], timeout_s: 15}  # a plain tap like legacy_auto_select (its carat-icon check); a guest's monies are paid at Start Career
   - {id: legacy_list_back, from: legacy_list, tap: {template: setup_back}, to: [legacy_select], timeout_s: 15}
   - id: back_formation
     from: support_formation

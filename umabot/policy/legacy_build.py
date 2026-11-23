@@ -47,6 +47,8 @@ class _Slot:
     confirmed: bool = False  # Confirm was pressed for this slot
     row: int | None = None  # the list's top row in view; None until the list was seen at its top
     tapped: bool = False
+    descending: bool = False  # counted from the list's end (a target in its last rows can't reach the top row)
+    cell: int = 0  # the target's cell in that order
     checked: bool = False  # the top row matched the store
     tab_taps: int = 0
     order_taps: int = 0
@@ -62,6 +64,9 @@ class BuildPicker:
     reset: bool = False
     slots: list[_Slot] = field(default_factory=list)
     at: int = 0  # index of the slot being filled
+
+    def give_up_on_recovery(self, what: str) -> Failed:
+        return Failed(f"recovery during the picker ({what})")
 
     def __post_init__(self) -> None:
         self.slots = [_Slot(t) for t in self.plan.targets]
@@ -94,8 +99,15 @@ class BuildPicker:
         if s.tries >= MAX_TRIES:
             return Failed(f"slot {s.target.slot}: the list's row {s.target.position // 5} didn't match the store "
                           f"({MAX_TRIES} tries; the store may be stale)")
+        n = len(self.plan.side(s.target.tab))
+        asc, desc = s.target.position, n + 1 - s.target.position
+        s.descending = desc // 5 < asc // 5
+        s.cell = desc if s.descending else asc
+        if s.cell // 5 > max(0, n // 5 - 1):  # the list shows two rows and stops at its end
+            return Failed(f"slot {s.target.slot}: cell {s.cell} of {n} can't be brought to the list's top row")
         s.tries += 1
         s.row, s.tapped, s.checked = None, False, False
+        s.ups = s.downs = s.tab_taps = s.order_taps = 0
         return Do(f"legacy_open_{s.target.slot}")
 
     # --- the list ------------------------------------------------------------------------------------------------------
@@ -122,13 +134,13 @@ class BuildPicker:
         if bar.filters_on or SORT not in bar.sort:
             return Failed(f"the list is {'filtered' if bar.filters_on else 'sorted by ' + bar.sort}: "
                           "set Date Acquired and no filters in the game's list")
-        if not bar.ascending:
+        if bar.ascending == s.descending:
             s.order_taps += 1
             if s.order_taps > MAX_ORDER_TAPS:
-                return Failed("the list stays in Desc order")
+                return Failed(f"the list stays in {'Asc' if s.descending else 'Desc'} order")
             s.row = None
             return Do("legacy_list_order")
-        want = t.position // 5
+        want = s.cell // 5
         if s.row is None:
             if r.list_at_top(f):  # type: ignore[attr-defined]
                 s.row = 0
@@ -144,7 +156,7 @@ class BuildPicker:
             s.row += 1
             s.checked = False
             return Do("legacy_list_down")
-        col = t.position % 5
+        col = s.cell % 5
         if not s.checked:
             bad = self._row_problem(obs, s, want, col)
             if bad:
@@ -163,9 +175,10 @@ class BuildPicker:
 
     def _row_problem(self, obs: Observation, s: _Slot, row: int, col: int) -> str | None:
         """Why the top row isn't the store's row `row` (None: it is)."""
-        expected = self.plan.row_legacies(s.target.tab, row)
+        expected = self.plan.row_legacies(s.target.tab, row, s.descending)
+        placed = {o.target.legacy.key for o in self.slots if o.confirmed and o is not s}
         for c, leg in enumerate(expected):
-            if leg is None:
+            if leg is None or leg.key in placed:  # the other slot's legacy wears a "Legacy 1" tag: not read
                 continue
             read = self.readers.cell_label(obs.frame, c)  # type: ignore[attr-defined]
             if read.marked:

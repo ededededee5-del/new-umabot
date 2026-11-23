@@ -35,9 +35,9 @@ LEGS = OWN + GUESTS
 PLAN = plan_build(LEGS, Build(("dirt",)), trainee_chara=1068)
 
 
-def labels_for(plan: BuildPlan, tab: str, row: int) -> list[CellLabel]:
+def labels_for(plan: BuildPlan, tab: str, row: int, descending: bool = False) -> list[CellLabel]:
     out = []
-    for leg_ in plan.row_legacies(tab, row):  # type: ignore[arg-type]
+    for leg_ in plan.row_legacies(tab, row, descending):  # type: ignore[arg-type]
         if leg_ is None:
             out.append(CellLabel(None, None, False))
         else:
@@ -59,9 +59,17 @@ class FakeList:
         self.sort = "date acquired"
         self.filters_on = False
         self.lie: dict[tuple[str, int, int], CellLabel] = {}  # (tab, row, col) -> what the cell shows instead
+        self.unreadable: set[tuple[str, int, int]] = set()
 
     def cell(self, f: object, col: int) -> CellLabel:
-        return self.lie.get((self.tab, self.row, col)) or labels_for(self.plan, self.tab, self.row)[col]
+        if (self.tab, self.row, col) in self.unreadable and self.filled[1]:  # tagged "Legacy 1" once in slot 1
+            raise Unsure("legacy_cell", "a Legacy 1 tag over it")
+        return self.lie.get((self.tab, self.row, col)) or labels_for(self.plan, self.tab, self.row, not self.ascending)[col]
+
+    def max_row(self) -> int:
+        """The last row that can be the top row: the list shows two rows and stops at its end."""
+        n = sum(1 for leg_ in self.plan.legs if leg_.own == (self.tab == "veteran"))
+        return max(0, n // 5 - 1)
 
     def readers(self, **over: object):  # type: ignore[no-untyped-def]
         base = readers(
@@ -107,6 +115,7 @@ def play(p: StartPolicy, game: FakeList, steps: int = 60) -> list[object]:
         elif e == "legacy_list_order":
             game.ascending, game.row = not game.ascending, 0
         elif e == "legacy_list_down":
+            assert game.row < game.max_row(), "dragged past the list's end"
             game.row += 1
         elif e == "legacy_list_up":
             game.row = max(0, game.row - 1)
@@ -151,7 +160,9 @@ def test_build_resets_then_fills_both_slots(tmp_path: Path) -> None:
 
 
 def test_a_target_two_rows_down_takes_two_drags(tmp_path: Path) -> None:
-    plan = plan_build(LEGS, Build(("dirt",), pin_own="own:11"), trainee_chara=1068)  # position 11: row 2, col 1
+    own = many_own(30)  # rows 0-6; position 11 is row 2 Asc (Desc would be row 4)
+    own[10] = leg(11, 109900, ("dirt", 3), ("power", 3))
+    plan = plan_build(own + GUESTS, Build(("dirt",)), trainee_chara=1068)
     assert plan.targets[0].position == 11
     game = FakeList(plan)
     seen = edges(play(picker(tmp_path, game, plan=plan), game))
@@ -244,3 +255,47 @@ def test_a_marked_target_cell_falls_back(tmp_path: Path) -> None:
     notes: list[str] = []
     seen = edges(play(picker(tmp_path, game, notes=notes), game))
     assert "legacy_list_col_2" not in seen[:4] and seen[-2:] == ["legacy_auto_select", "legacy_next"]
+
+
+def many_own(n: int) -> list[Legacy]:
+    return [leg(i, 100100 + (i % 40) * 100, ("turf", 1 + i % 3), ("speed", 1 + i % 2)) for i in range(1, n + 1)]
+
+
+def test_a_target_near_the_end_is_counted_from_the_end(tmp_path: Path) -> None:
+    own = many_own(20)
+    own[18] = leg(19, 109900, ("dirt", 3), ("power", 3))  # position 19 of 20: the last row (3), never the top row
+    plan = plan_build(own + GUESTS, Build(("dirt",)), trainee_chara=1068)
+    assert plan.targets[0].position == 19
+    game = FakeList(plan)
+    seen = edges(play(picker(tmp_path, game, plan=plan), game))
+    # Desc: position 19 of 20 is Desc cell 2 (row 0)
+    assert seen[:4] == ["legacy_open_1", "legacy_list_order", "legacy_list_col_2", "legacy_list_confirm"]
+    assert seen[-1] == "legacy_next"
+
+
+def test_a_recovery_during_the_picker_gives_up(tmp_path: Path) -> None:
+    from umabot.supervisor.bot import BotContext
+
+    game = FakeList(PLAN)
+    notes: list[str] = []
+    p = picker(tmp_path, game, notes=notes)
+    assert p.next(obs(Screen.LEGACY_SELECT), CTX) == Do("legacy_open_1")
+    rec = BotContext("c1", None, None, None, recovered="no_effect:legacy_list_down")
+    assert p.next(obs(Screen.LEGACY_LIST), rec) == Do("legacy_list_back")
+    assert p.next(obs(Screen.LEGACY_SELECT), CTX) == Do("legacy_auto_select")
+    assert len(notes) == 1 and "recovery" in notes[0]
+
+
+def test_the_other_slots_legacy_is_not_read(tmp_path: Path) -> None:
+    # no guest with stars: both slots own, on the same row; the slot-1 legacy wears a "Legacy 1" tag the reader can't
+    # read (live Desc frame, 2026-11-22)
+    own = [leg(i, 100100 + i * 100, ("turf", 1)) for i in range(1, 9)]
+    own[1] = leg(2, 100200, ("dirt", 3))
+    own[2] = leg(3, 100300, ("dirt", 2))
+    plan = plan_build(own, Build(("dirt",)), trainee_chara=1068)
+    assert [t.position for t in plan.targets] == [2, 3]
+    game = FakeList(plan)
+    game.unreadable = {("veteran", 0, 2)}  # unreadable once slot 1 holds it
+    p = picker(tmp_path, game, plan=plan)
+    seen = edges(play(p, game))
+    assert seen[-1] == "legacy_next" and "legacy_auto_select" not in seen

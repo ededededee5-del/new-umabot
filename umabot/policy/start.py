@@ -245,6 +245,9 @@ class StartPolicy:
     def next(self, obs: Observation, ctx: BotContext) -> Step:
         if self.started:
             return self.career.next(obs, ctx)
+        if ctx.recovered is not None and self.picker is not None:
+            # a picker edge went wrong (no effect, timeout, a restart): its state can't be trusted, so it gives up
+            self._build_failed(self.picker.give_up_on_recovery(ctx.recovered).reason)
         if ctx.recovered is not None:
             self.recoveries += 1
             if self.recoveries > MAX_RECOVERIES:

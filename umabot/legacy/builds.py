@@ -122,9 +122,17 @@ class BuildPlan:
     targets: tuple[Target, Target]
     legs: tuple[Legacy, ...]
 
-    def row_legacies(self, tab: Literal["veteran", "guests"], row: int) -> list[Legacy | None]:
-        """The five legacies the store puts on list row `row` of `tab` (None: the Remove cell or past the end)."""
-        side = sorted((leg for leg in self.legs if leg.own == (tab == "veteran")), key=lambda leg: (leg.created, leg.card_id))
+    def side(self, tab: Literal["veteran", "guests"]) -> list[Legacy]:
+        """The tab's legacies in the list's Asc order (Date Acquired, ties by card id)."""
+        own = tab == "veteran"
+        return sorted((leg for leg in self.legs if leg.own == own), key=lambda leg: (leg.created, leg.card_id))
+
+    def row_legacies(self, tab: Literal["veteran", "guests"], row: int, descending: bool = False) -> list[Legacy | None]:
+        """The five legacies the store puts on list row `row` of `tab` (None: the Remove cell or past the end). Desc
+        is the reverse order (live frame 2026-11-22: the newest veterans first, Remove still cell 0)."""
+        side = self.side(tab)
+        if descending:
+            side = side[::-1]
         return [side[p - 1] if 1 <= p <= len(side) else None for p in range(row * 5, row * 5 + 5)]
 
 

@@ -1,6 +1,7 @@
 """The Python side of the app, called from JavaScript (pywebview js_api). Every method returns JSON-safe data."""
 from __future__ import annotations
 
+import json
 import re
 import sys
 import time
@@ -304,17 +305,40 @@ class AppApi:
         return rows
 
     # --- Set up build ------------------------------------------------------
-    def build_page(self, card: str) -> dict:
-        return self._builds.page(str(card), hide=self._store.load().hide_names)
+    # The page names a trainee by her card id: with hide_names on, the roster's cards are masked, so the page never
+    # holds the card text (umabot/app/builds.py keys builds by the card; this maps the id back).
+    def _owned_cards(self) -> dict[int, str]:
+        try:
+            data = json.loads(self._owned.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        rows = data.get("trainees") if isinstance(data, dict) else data
+        return {int(r["card_id"]): str(r["card"]) for r in rows or []
+                if isinstance(r, dict) and isinstance(r.get("card_id"), int) and r.get("card")}
 
-    def build_candidates(self, card: str, sparks: list) -> dict:
-        return self._builds.candidates(str(card), [str(s) for s in sparks or []], hide=self._store.load().hide_names)
+    def _card(self, trainee) -> str:
+        if isinstance(trainee, int) and not isinstance(trainee, bool):
+            return self._owned_cards().get(trainee, f"card {trainee}")
+        return str(trainee)
 
-    def save_build(self, card: str, sparks: list, pin_own: str | None = None, pin_guest: str | None = None) -> dict:
-        return self._builds.save(str(card), [str(s) for s in sparks or []], pin_own, pin_guest)
+    def build_trainees(self) -> list[dict]:
+        hide = self._store.load().hide_names
+        return [{"id": cid, "label": "Trainee hidden" if hide else card} for cid, card in self._owned_cards().items()]
 
-    def clear_build(self, card: str) -> dict:
-        return self._builds.clear(str(card))
+    def build_page(self, trainee) -> dict:
+        page = self._builds.page(self._card(trainee), hide=self._store.load().hide_names)
+        page["card"] = trainee
+        return page
+
+    def build_candidates(self, trainee, sparks: list) -> dict:
+        return self._builds.candidates(self._card(trainee), [str(s) for s in sparks or []],
+                                       hide=self._store.load().hide_names)
+
+    def save_build(self, trainee, sparks: list, pin_own: str | None = None, pin_guest: str | None = None) -> dict:
+        return self._builds.save(self._card(trainee), [str(s) for s in sparks or []], pin_own, pin_guest)
+
+    def clear_build(self, trainee) -> dict:
+        return self._builds.clear(self._card(trainee))
 
     def picture(self, card_id) -> str | None:
         """The trainee picture's page path, or None while it downloads (or when GameTora has none)."""
