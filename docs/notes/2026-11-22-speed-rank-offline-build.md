@@ -36,6 +36,13 @@ timing table or live frames first (measure first).
 
 ## At home, in order
 
+Status on the main PC (2026-11-23): steps 1-2 done. Branch merged into `restart` (from the laptop) and into
+`m7-dailies`. On the main PC, `restart` passes the template and graph tests (398); `pytest -m replay` has one failure, golden-b (a restart at 304.7 s), there since `588cb1b` (11-20, `result_next` 15 -> 25 s; bisected), before this branch. `uv sync` refuses the glob key in `tool.setuptools.package-data` with the newest setuptools; the existing `.venv` is fine. Before numbers:
+[timing baseline](timing-baseline-2026-11-21.md) (5 careers, mean 118.5 min) and
+[career report](career-report-2026-11-21.md) (SP left 0-36). Step 3 is superseded by the owner's 2026-11-22 ruling
+(all speed-ups on together): the laptop's set is now in this PC's app settings and live config, and Hachimi
+`target_fps` 690 / `ui_animation_scale` 1.5 in the game's Hachimi config. Not yet run live on this PC.
+
 1. Pull `claude/go-speed-7a3afd`, commit what the laptop left, run the full suite with the hooks (`pytest`, then
    `pytest -m replay`), merge into `restart` (owner).
 2. `umabot timing --run "runs/20261121-*" --out docs/notes/timing-baseline-2026-11-21.md` and
