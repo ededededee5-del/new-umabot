@@ -92,3 +92,33 @@ def test_choose_two_different_characters() -> None:
     assert c.first == OWN_B and c.second == OWN_C
     c = choose([OWN_B, OWN_C, same_as_first, GUEST], Build(("dirt",)), trainee_chara=9999)
     assert c.second == GUEST
+
+
+def test_plan_build_bundles_targets_and_rows() -> None:
+    from umabot.legacy.builds import plan_build
+
+    p = plan_build(LEGS, Build(("dirt",)), trainee_chara=1052)
+    assert p.targets == targets(choose(LEGS, Build(("dirt",)), 1052), LEGS)
+    assert p.row_legacies("veteran", 0) == [None, URARA, OWN_B, OWN_C, None]  # cell 0 is Remove
+    assert p.row_legacies("guests", 0) == [None, GUEST, WEAK_GUEST, None, None]
+
+
+def test_build_plan_for_reads_the_files(tmp_path: Path) -> None:
+    import json as _json
+
+    from umabot.legacy.builds import build_plan_for
+    from umabot.legacy.store import LegacyStore
+
+    store = tmp_path / "legacies.local.json"
+    LegacyStore(store).update([URARA, OWN_B, OWN_C])
+    LegacyStore(store).update([GUEST, WEAK_GUEST])
+    owned = tmp_path / "owned.json"
+    owned.write_text(_json.dumps({"trainees": [{"card": "[x] El Condor Pasa", "card_id": 101401}]}), encoding="utf-8")
+    builds = tmp_path / "builds.json"
+    assert build_plan_for("[x] El Condor Pasa", builds, store, owned) is None  # no build: today's path
+    BuildFile(builds).put("[x] El Condor Pasa", Build(("dirt",)))
+    plan = build_plan_for("[x] El Condor Pasa", builds, store, owned)
+    assert plan is not None and [t.legacy.key for t in plan.targets] == ["own:1", "guest:9:1"]
+    with pytest.raises(ValueError):  # a build for a trainee the owned list doesn't know
+        BuildFile(builds).put("[y] Nobody", Build(("dirt",)))
+        build_plan_for("[y] Nobody", builds, store, owned)

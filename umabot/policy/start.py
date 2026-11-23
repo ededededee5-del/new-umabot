@@ -47,9 +47,12 @@ from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
+from umabot.legacy.builds import BuildPlan
 from umabot.perception.readers import career_start as cs
+from umabot.perception.readers import legacy_list as ll
 from umabot.perception.readers.base import Unsure
 from umabot.policy.flows.base import pause_at
+from umabot.policy.legacy_build import BuildPicker, Failed, on_screen
 from umabot.policy.trainees.plan import TraineePlan
 from umabot.supervisor.bot import BotContext, Confirm, Do, Hold, Policy, Step
 
@@ -100,6 +103,7 @@ SETUP = frozenset(
         Screen.SCENARIO_SELECT,
         Screen.TRAINEE_SELECT,
         Screen.LEGACY_SELECT,
+        Screen.LEGACY_LIST,
         Screen.SUPPORT_FORMATION,
         Screen.BORROW_CARD,
     }
@@ -122,6 +126,13 @@ class StartReaders:
     final: Callable[[Frame], cs.FinalRead]
     deck_name: Callable[[Frame], str] = lambda f: ""  # Support Formation's selected deck (read only for a named deck)
     selected_cell: Callable[[Frame], int | None] = lambda f: None  # Trainee Select's selected cell (never tapped)
+    # Set up build's picker (umabot/perception/readers/legacy_list.py); read only when the trainee has a build
+    slot_filled: Callable[[Frame, int], bool] = lambda f, slot: False
+    list_tab: Callable[[Frame], str] = lambda f: "veteran"
+    list_bar: Callable[[Frame], ll.ListBar] = lambda f: ll.ListBar(False, "date acquired", True)
+    list_at_top: Callable[[Frame], bool] = lambda f: True
+    cell_label: Callable[[Frame, int], ll.CellLabel] = lambda f, col: ll.CellLabel(None, None, True)
+    list_selected: Callable[[Frame], int | None] = lambda f: None
 
 
 def real_start_readers(lib: TemplateLibrary, ocr: Ocr) -> StartReaders:
@@ -138,6 +149,12 @@ def real_start_readers(lib: TemplateLibrary, ocr: Ocr) -> StartReaders:
         final=lambda f: cs.read_final(f, ocr),
         deck_name=lambda f: cs.read_deck_name(f, ocr),
         selected_cell=cs.selected_cell,
+        slot_filled=ll.slot_filled,
+        list_tab=ll.list_tab,
+        list_bar=lambda f: ll.bar(f, ocr),
+        list_at_top=lambda f: ll.at_top(f, ocr),
+        cell_label=lambda f, col: ll.cell_label(f, col, ocr),
+        list_selected=ll.selected_col,
     )
 
 
@@ -179,8 +196,16 @@ class StartPolicy:
         roster: Sequence[str] | None = None,
         guest_legacy: bool = False,
         deck: str | None = None,
+        build_targets: Callable[[], BuildPlan | None] | None = None,
+        notify: Callable[[str], None] = lambda text: None,
     ) -> None:
         self.career = career
+        # Set up build: the trainee's build, ranked at the first Legacy Select (None: today's Auto-Select)
+        self.build_targets = build_targets
+        self.notify = notify
+        self.build_checked = False
+        self.picker: BuildPicker | None = None
+        self.force_auto = False  # the build gave up: Auto-Select once, whatever the slots hold
         # Support Formation: page to the deck of this name first (data/trainee_decks.json; config career.select_deck);
         # None keeps the selected deck, as before
         self.deck = deck
@@ -265,6 +290,8 @@ class StartPolicy:
             return self._trainee(obs)
         if screen is Screen.LEGACY_SELECT:
             return self._legacy(obs)
+        if screen is Screen.LEGACY_LIST:
+            return self._legacy_list(obs)
         if screen is Screen.SUPPORT_FORMATION:
             return self._formation(obs)
         if screen is Screen.BORROW_CARD:
@@ -377,7 +404,48 @@ class StartPolicy:
         self.grid_drags, self.grid_rewound, self.grid_rewinding = 0, True, False
         return self._trainee(obs)
 
+    def _build(self) -> BuildPicker | None:
+        if not self.build_checked:
+            self.build_checked = True
+            plan = None
+            if self.build_targets is not None:
+                try:
+                    plan = self.build_targets()
+                except Exception as e:  # noqa: BLE001 - a build that can't be planned is no build
+                    self._build_failed(f"no pair ({e})")
+            if plan is not None:
+                t1, t2 = plan.targets
+                self.log(f"start: build: slot 1 {t1.legacy.key} ({t1.tab} cell {t1.position}), "
+                         f"slot 2 {t2.legacy.key} ({t2.tab} cell {t2.position})")
+                self.picker = BuildPicker(plan, self.readers, self.log)
+        return self.picker
+
+    def _build_failed(self, reason: str) -> None:
+        msg = f"{self.plan.card}: build not applied: {reason}; Auto-Select instead"
+        self.log(f"start: {msg}")
+        self.notify(msg)
+        self.picker = None
+        self.force_auto = True
+
+    def _legacy_list(self, obs: Observation) -> Step:
+        picker = self.picker
+        if picker is not None:
+            step = on_screen(picker, obs)
+            if not isinstance(step, Failed):
+                return step
+            self._build_failed(step.reason)
+        return Do("legacy_list_back")
+
     def _legacy(self, obs: Observation) -> Step:
+        picker = self._build()
+        if picker is not None:
+            step = on_screen(picker, obs)
+            if not isinstance(step, Failed):
+                return step
+            self._build_failed(step.reason)
+        if self.force_auto and not self.auto_selected:
+            self.auto_selected = True
+            return Do("legacy_auto_select")
         if self.guest_legacy and not self.auto_selected:
             # owner 2026-11-16: borrow a followed trainer's legacy; Auto-Select with "Include guests" picks it (monies)
             self.auto_selected = True

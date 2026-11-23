@@ -112,3 +112,43 @@ def targets(choice: Choice, legs: Sequence[Legacy]) -> tuple[Target, Target]:
         return Target(slot, leg, "veteran" if leg.own else "guests", list_position(legs, leg.key))
 
     return one(1, choice.first), one(2, choice.second)
+
+
+@dataclass(frozen=True)
+class BuildPlan:
+    """What a career start needs: the two targets and the store snapshot their cells were counted in (the picker
+    checks the whole row it lands on against it)."""
+
+    targets: tuple[Target, Target]
+    legs: tuple[Legacy, ...]
+
+    def row_legacies(self, tab: Literal["veteran", "guests"], row: int) -> list[Legacy | None]:
+        """The five legacies the store puts on list row `row` of `tab` (None: the Remove cell or past the end)."""
+        side = sorted((leg for leg in self.legs if leg.own == (tab == "veteran")), key=lambda leg: (leg.created, leg.card_id))
+        return [side[p - 1] if 1 <= p <= len(side) else None for p in range(row * 5, row * 5 + 5)]
+
+
+def plan_build(legs: Sequence[Legacy], build: Build, trainee_chara: int) -> BuildPlan:
+    return BuildPlan(targets(choose(legs, build, trainee_chara), legs), tuple(legs))
+
+
+DEFAULT_STORE = ROOT / "data" / "legacies.local.json"
+DEFAULT_OWNED = ROOT / "data" / "owned_trainees.json"
+
+
+def build_plan_for(
+    card: str, builds: Path = DEFAULT_BUILDS, store: Path = DEFAULT_STORE, owned: Path = DEFAULT_OWNED
+) -> BuildPlan | None:
+    """The career start's plan for this trainee card: None without a build (today's Auto-Select). ValueError when a
+    build can't be planned (an unknown trainee, too few legacies, a store without acquire times)."""
+    from umabot.legacy.store import LegacyStore
+
+    build = BuildFile(builds).get(card)
+    if build is None:
+        return None
+    data = json.loads(Path(owned).read_text(encoding="utf-8"))
+    rows = data.get("trainees") if isinstance(data, dict) else data
+    card_id = next((r.get("card_id") for r in rows or [] if isinstance(r, dict) and r.get("card") == card), None)
+    if not isinstance(card_id, int):
+        raise ValueError(f"{card} is not in the owned trainees list")
+    return plan_build(LegacyStore(store).all(), build, card_id // 100)
