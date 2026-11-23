@@ -62,3 +62,29 @@ def test_the_packet_hook_feeds_the_store_and_the_old_callback(tmp_path: Path) ->
     hook(rec("guest_legacies.json"))
     hook({"kind": "response", "body": {"data": {"chara_info": {}}}})
     assert len(seen) == 2 and len(LegacyStore(tmp_path / "s.json").all()) == 7
+
+
+def test_a_schema_off_store_file_loads_empty(tmp_path: Path) -> None:
+    """Final review: a store file of the wrong shape must not stop the bot (only OSError/ValueError were caught)."""
+    path = tmp_path / "s.json"
+    for text in ("[1, 2]", '{"legacies": [{"key": "own:1"}]}', '{"legacies": 5}'):
+        path.write_text(text, encoding="utf-8")
+        assert LegacyStore(path).all() == []
+
+
+def test_the_store_writes_whole_files(tmp_path: Path) -> None:
+    """The write goes to a temporary file and replaces the store, so a kill mid-write leaves the old file."""
+    path = tmp_path / "s.json"
+    store = LegacyStore(path)
+    store.update(legacies_from_record(rec("guest_legacies.json")))
+    assert not list(tmp_path.glob("*.tmp")) and len(LegacyStore(path).all()) == 7
+
+
+def test_the_packet_hook_survives_a_broken_store_file(tmp_path: Path) -> None:
+    from umabot.cli.main import _with_legacy_store
+
+    path = tmp_path / "s.json"
+    path.write_text('{"legacies": [{"key": 1}]}', encoding="utf-8")
+    hook = _with_legacy_store(None, path, lambda s: None)
+    hook(rec("guest_legacies.json"))
+    assert len(LegacyStore(path).all()) == 7

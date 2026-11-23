@@ -6,6 +6,7 @@ two parents' (positions 10 and 20). Kept in a git-ignored JSON file; a bad recor
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -77,21 +78,26 @@ class LegacyStore:
         self._legs: list[Legacy] = self._load()
 
     def _load(self) -> list[Legacy]:
+        """The stored legacies; a missing, unreadable or wrongly shaped file is an empty store (never an error: the
+        store is only a cache of what the packets said)."""
         try:
             raw = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            return [
+                Legacy(
+                    str(d["key"]),
+                    bool(d["own"]),
+                    int(d["card_id"]),
+                    int(d["rank_score"]),
+                    {str(k): int(v) for k, v in d["pinks"].items()},
+                    (
+                        {str(k): int(v) for k, v in d["parents"][0].items()},
+                        {str(k): int(v) for k, v in d["parents"][1].items()},
+                    ),
+                )
+                for d in raw["legacies"]
+            ]
+        except Exception:  # a broken cache is an empty one
             return []
-        return [
-            Legacy(
-                d["key"],
-                d["own"],
-                d["card_id"],
-                d["rank_score"],
-                dict(d["pinks"]),
-                (dict(d["parents"][0]), dict(d["parents"][1])),
-            )
-            for d in raw.get("legacies", [])
-        ]
 
     def update(self, legs: list[Legacy]) -> None:
         """A new own list replaces the own snapshot, a new guest list the guests; [] changes nothing."""
@@ -100,7 +106,9 @@ class LegacyStore:
         own = legs[0].own
         self._legs = [leg for leg in self._legs if leg.own != own] + list(legs)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"legacies": [asdict(leg) for leg in self._legs]}, indent=1), encoding="utf-8")
+        tmp = self.path.with_suffix(self.path.suffix + ".tmp")
+        tmp.write_text(json.dumps({"legacies": [asdict(leg) for leg in self._legs]}, indent=1), encoding="utf-8")
+        os.replace(tmp, self.path)  # whole files only: a kill mid-write leaves the old store
 
     def all(self) -> list[Legacy]:
         return list(self._legs)

@@ -387,12 +387,15 @@ def _with_legacy_store(
     local legacy store (Set up build); a store failure never reaches the capture."""
     from umabot.legacy.store import LegacyStore, legacies_from_record
 
-    store = LegacyStore(path)
+    stores: list[LegacyStore] = []
 
     def both(rec: dict[str, Any]) -> None:
         if on_record is not None:
             on_record(rec)
         try:
+            if not stores:
+                stores.append(LegacyStore(path))
+            store = stores[0]
             legs = legacies_from_record(rec)
             if legs:
                 store.update(legs)
