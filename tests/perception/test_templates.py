@@ -534,3 +534,10 @@ def test_find_fast_finds_a_dimmed_faded_anchor(name: str) -> None:  # a dialog o
         img[y : y + h, x : x + w] = (alpha * tpl * dim + (1 - alpha) * img[y : y + h, x : x + w]).astype(np.uint8)
         exact = lib.find(img, name)
         assert same_hit(lib.find_fast(img, name), exact), (alpha, dim, exact)
+
+
+def test_tp_header_found_on_a_rank_a_home() -> None:
+    """Live 2026-11-22 (laptop): with Team Rank A the bigger wreath crowds the "TP" logo; it scored 0.825 under the cut
+    0.85, the Toughness 30 tap found no target and recovery restarted the game three times."""
+    lib = TemplateLibrary(LIB)
+    assert lib.find(cv2.imread(str(FIXTURES / "home" / "laptop-20261122-180734-rank-a.png")), "tp_header") is not None

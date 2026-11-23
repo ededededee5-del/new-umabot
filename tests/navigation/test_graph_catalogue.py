@@ -488,3 +488,11 @@ def test_the_landscape_runner_list_and_race_view() -> None:
     assert set(skip.dst) == {Screen.RACE_VIEW, Screen.RACE_PLACING, Screen.RESULT} and skip.on_unknown == "pause"
     path = GRAPH.path(Screen.RACE_LINEUP, Screen.CAREER_TURN)  # a route through the graph keeps the portrait taps
     assert path is not None and [e.id for e in path][:2] == ["start_race", "race_skip"]
+
+
+def test_a_training_or_an_event_can_end_on_a_goal_banner_or_a_paddock() -> None:
+    """Live 2026-11-22 (laptop, Manhattan Cafe): a training that met the fan goal ended on GOAL COMPLETE! (a result
+    screen with Next), and an event's last page went straight to a race's paddock. Neither was a listed arrival: the
+    edges timed out and recovery restarted the game."""
+    assert Screen.RESULT in GRAPH.edge("train").dst
+    assert Screen.PADDOCK in GRAPH.edge("advance_event").dst

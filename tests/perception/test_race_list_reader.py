@@ -123,6 +123,14 @@ LABELLED = {
     KYOTO: (33639, "G2", "G2:turf:2200:5400*|G1:turf:1600:10500", 0, 0),
     # live 2026-11-22: Tosen Jordan's checkered outfit behind the fans bar; the plain read lost the "1" ('Fans', 0.87)
     "readers/race_list/laptop-20261122-094133-tosen-jordan.png": (1, "Debut", "Debut:turf:2000:700*", 1, 0),
+    # live 2026-11-22: a Pre-OP race (orange badge, "Pre-OP"); the reader knew only OP and EX for that colour
+    "readers/race_list/laptop-20261122-182418-pre-op.png": (
+        1375,
+        "Pre-OP",
+        "Pre-OP:turf:2000:1000*|G2:turf:1400:3800",
+        0,
+        0,
+    ),
 }
 
 

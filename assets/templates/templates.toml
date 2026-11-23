@@ -661,7 +661,8 @@ search = [250, 345, 565, 130]
 
 [tp_header]  # the orange "TP" logo of the header (Home, menus), live 2026-11-15 225851; the TP "+" is 167 px right of it
 box = [386, 27, 32, 24]
-threshold = 0.85  # Home, setup pages and continue_career 1.0; elsewhere below the threshold (test_templates EXPECTED)
+threshold = 0.8  # Home, setup pages and continue_career 1.0, a Team Rank A Home 0.825 (live 2026-11-22: the bigger
+# wreath crowds the logo); elsewhere below it (test_templates EXPECTED)
 search = [366, 7, 72, 64]
 
 [tp_item_row]  # "Toughness 30" on its row of the Recover TP list (the Carats row sits above it), live 225917

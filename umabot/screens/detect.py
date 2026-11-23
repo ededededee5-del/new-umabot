@@ -18,6 +18,9 @@ RULES: list[tuple[ScreenId, tuple[str, ...], tuple[str, ...]]] = [
     (ScreenId.CAREER_TURN, ("hdr_career", "rest_button"), ()),
     (ScreenId.EVENT_DIALOGUE, ("hdr_career", "event_banner"), ("rest_button", "effects_button")),
     (ScreenId.HOME, ("home_team_rank",), ()),
+    # the tab bar, as the new classifier has it (config/screens.yaml): the team-rank badge changes with the rank (live
+    # 2026-11-22: a Team Rank A badge scored 0.48 against the template cut from a lower rank)
+    (ScreenId.HOME, ("scout_tab", "home_tab"), ("setup_back",)),
 ]
 
 

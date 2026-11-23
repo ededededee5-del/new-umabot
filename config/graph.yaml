@@ -195,7 +195,8 @@ edges:
   - id: train
     from: training_preview
     tap: {facility: selected}
-    to: [event_dialogue, event_choice, career_turn, race_day, concert]
+    # result: GOAL COMPLETE! when the training meets a fan goal (live 2026-11-22, Manhattan Cafe)
+    to: [event_dialogue, event_choice, career_turn, race_day, concert, result]
     timeout_s: 30
     commit: true
     confirm: true  # a Train click goes through Actor.confirm (full carat check)
@@ -424,7 +425,8 @@ edges:
   - id: advance_event
     from: event_dialogue
     tap: {at: [555, 905]}
-    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker]
+    # paddock: an event's last page can lead straight into a race (live 2026-11-22, Manhattan Cafe)
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker, paddock]
     timeout_s: 15
     change: true
     change_region: [264, 790, 580, 160]  # the text box: a new page can move the whole frame by < still_diff

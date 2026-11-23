@@ -68,6 +68,7 @@ _REWARD = re.compile(r"^\+\s*([\d,]+)\s*fans?$", re.IGNORECASE)
 _COURSE = re.compile(r"(turf|dirt)\s*(\d{4})\s*m\s*\((sprint|mile|med|medium|long)\)", re.IGNORECASE)
 _BADGE_TOKENS: tuple[tuple[str, Grade], ...] = (
     ("DEBUT", "Debut"),
+    ("PRE-OP", "Pre-OP"),  # before OP: "PRE-OP" doesn't start with "OP", but keep the longer token first
     ("G1", "G1"),
     ("G2", "G2"),
     ("G3", "G3"),
@@ -78,7 +79,7 @@ CLASS_WORDS = {"sprint": "sprint", "mile": "mile", "med": "medium", "medium": "m
 # Badge colour families: OpenCV hue ranges (inclusive) of the badge pill's rim, measured on the dev frames: DEBUT 38,
 # OP 20, EX 22, G3 66, G1 106, G2 171.
 _FAMILIES: tuple[tuple[str, int, int, tuple[Grade, ...]], ...] = (
-    ("orange", 12, 28, ("OP", "EX")),
+    ("orange", 12, 28, ("OP", "Pre-OP", "EX")),  # Pre-OP: live 2026-11-22 (Kigiku Sho), the same orange
     ("lime", 30, 48, ("Debut",)),
     ("green", 55, 80, ("G3",)),
     ("blue", 95, 118, ("G1",)),
@@ -170,7 +171,8 @@ def _family(ref: np.ndarray, dy: int) -> tuple[str, tuple[Grade, ...]]:
 
 
 def _grade(ref: np.ndarray, dy: int, text: str, score: float) -> Grade:
-    """The badge colour names the family; OCR picks OP or EX and may not contradict any other family's grade."""
+    """The badge colour names the family; OCR picks OP, Pre-OP or EX and may not contradict any other family's
+    grade."""
     _, grades = _family(ref, dy)
     token = "".join(text.split()).upper().replace("0P", "OP").replace("GI", "G1")
     read: Grade | None = None
