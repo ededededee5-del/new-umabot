@@ -46,11 +46,21 @@ def test_a_proc_raises_the_aptitude_one_grade(tr, deck) -> None:
     assert c.apt["Dirt"] == "A" and (31, "dirt") in c.pink_procs
 
 
-def test_a_proc_never_raises_past_a(tr, deck) -> None:
+def test_an_inspiration_can_raise_a_to_s_but_never_past(tr, deck) -> None:
+    """Final review: the reference doc (06_inheritance_and_skills.md: "At an Inspiration, A -> S is possible") and two
+    live packets (Turf 7 -> 8 at turns 31 and 55) show A -> S at the Inspiration events."""
     c = Career(tr, CareerConfig(deck=deck, legacies=(leg({"dirt": 3, "mile": 3}),)), seed=1)
     c.apt["Dirt"], c.apt["Mile"], c.rng = "A", "S", Always()
     c._pink_inheritance(55)
-    assert (c.apt["Dirt"], c.apt["Mile"]) == ("A", "S")
+    assert (c.apt["Dirt"], c.apt["Mile"]) == ("S", "S")
+
+
+def test_the_start_inheritance_never_raises_to_s(tr, deck) -> None:
+    """The doc: before the run an aptitude rises "up to 4 steps (not to S)"."""
+    c = Career(tr, CareerConfig(deck=deck, legacies=(leg({"dirt": 3}),)), seed=1)
+    c.apt["Dirt"], c.rng = "A", Always()
+    c._pink_inheritance(0)
+    assert c.apt["Dirt"] == "A"
 
 
 def test_parent_sparks_roll_at_half(tr, deck) -> None:

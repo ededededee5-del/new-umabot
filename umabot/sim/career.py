@@ -459,9 +459,10 @@ class Career:
 
     def _pink_inheritance(self, turn: int) -> None:
         """Each pink spark of the legacies (their own, and their parents' at M.PARENT_FACTOR) may raise its aptitude a
-        grade (capped at A). Draws from the career's rng only when there are legacies, so careers without keep their
-        seeds' sequences."""
+        grade (up to A at the start, S at an Inspiration). Draws from the career's rng only when there are legacies,
+        so careers without keep their seeds' sequences."""
         boost = 1 + self.cfg.affinity / 100
+        cap = "S" if turn in M.INHERIT_TURNS else "A"  # the start inheritance stops short of S
         for leg in self.cfg.legacies:
             sources = [(leg.pinks, 1.0), *((p, M.PARENT_FACTOR) for p in leg.parents)]
             for pinks, factor in sources:
@@ -469,7 +470,7 @@ class Career:
                     if self.rng.random() < M.PINK_CHANCE[min(3, stars)] * boost * factor:
                         key = APT_KEY[spark]
                         cur = self.apt.get(key, "G")
-                        if cur in M.APT_ORDER and cur != "A":
+                        if cur in M.APT_ORDER and M.APT_ORDER.index(cur) < M.APT_ORDER.index(cap):
                             self.apt[key] = M.APT_ORDER[M.APT_ORDER.index(cur) + 1]
                         self.pink_procs.append((turn, spark))
 

@@ -178,11 +178,12 @@ RAFFLE_TURN = 50
 INHERIT_TURNS = (31, 55)  # Classic + Senior early April (game calendar; inheritance events)
 # Pink (aptitude) sparks at each inheritance (the start and INHERIT_TURNS): base chance by stars, times
 # (1 + affinity / 100); a parent's spark at PARENT_FACTOR of it
-# (docs/reference/game-knowledge/06_inheritance_and_skills.md). ASSUMPTION: a proc raises the aptitude one grade,
-# capped at A (Set up build part 1; tools/inherit_calibrate.py checks it)
+# (docs/reference/game-knowledge/06_inheritance_and_skills.md). A proc raises the aptitude one grade (ASSUMPTION:
+# steps per star unsettled; tools/inherit_calibrate.py checks the rate), up to A at the start ("not to S") and up to S
+# at an Inspiration (the doc; two live A -> S Turf ups at turns 31 and 55, 2026-11-22)
 PINK_CHANCE = {1: 0.01, 2: 0.03, 3: 0.05}
 PARENT_FACTOR = 0.5
-APT_ORDER: tuple[Aptitude, ...] = ("G", "F", "E", "D", "C", "B", "A")
+APT_ORDER: tuple[Aptitude, ...] = ("G", "F", "E", "D", "C", "B", "A", "S")
 
 # ------------------------------------------------------------------ skills (hints are discounts: old knowledge.py)
 HINT_DISCOUNT = {0: 0.0, 1: 0.10, 2: 0.20, 3: 0.30, 4: 0.35, 5: 0.40}  # doc 03 s3
