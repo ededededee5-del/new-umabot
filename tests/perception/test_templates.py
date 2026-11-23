@@ -401,6 +401,7 @@ OUTSIDE_ITS_USE = {
         "laptop-20261122-211801-row1-selected.png",
         "laptop-20261122-211807-desc.png",
         "laptop-20261122-210344-guests.png",
+        "laptop-20261122-210355-guest-selected-redacted.png",
     },
     # the title screen's menu button is the landscape race's (0.96); the race_view rule forbids title_criware
     "race_menu_land": {"dev-a-7b20a2f6ec16.png", "dev-a-b87ddb7f7fb5.png"},

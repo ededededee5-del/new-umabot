@@ -9,7 +9,7 @@
   reads and taps the top row only.
 - A cell the game won't take carries a red banner at its top: "Trainee" (the trainee's own character) or "Duplicate"
   (the other slot's character); its badges are greyed.
-- The selected cell wears green arcs on the left of its ring.
+- The selected cell wears green arcs around its ring; only the top-left one is always in view.
 
 Every reader raises Unsure rather than guess.
 """
@@ -44,8 +44,10 @@ WORD_MATCH = 75  # rapidfuzz ratio for a badge word ("ERONT" is FRONT)
 MIN_BADGE_AREA = 200  # px of badge colour: smaller blobs are star outlines or portraits
 BANNER = (-55, 592, 80, 20)  # dx, y, w, h: the red Trainee / Duplicate banner over a cell
 BANNER_RED = 0.3
-ARCS = ((-60, 600, 22, 28), (-60, 680, 22, 26))  # dx, y, w, h: the selection's left arcs
-ARC_GREEN = 0.25
+# The selection's top-left arc (dx, y, w, h): the lower arcs hide behind a guest's three badges (live 2026-11-22).
+# Selected 0.48-0.54 on the fixtures, every other cell <= 0.07.
+ARC = (-60, 600, 22, 28)
+ARC_GREEN = 0.3
 TAB_VETERAN: Box = (300, 545, 200, 22)
 TAB_GUESTS: Box = (600, 545, 200, 22)
 TAB_ON = 0.5
@@ -157,7 +159,7 @@ def selected_col(frame: Frame) -> int | None:
     hits = [
         c
         for c, cx in enumerate(CELL_X)
-        if min(green_share(img, (cx + dx, y, w, h)) for dx, y, w, h in ARCS) >= ARC_GREEN
+        if green_share(img, (cx + ARC[0], ARC[1], ARC[2], ARC[3])) >= ARC_GREEN
     ]
     return hits[0] if len(hits) == 1 else None
 

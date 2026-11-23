@@ -33,6 +33,7 @@ ROW1_SEL = "legacy_list/laptop-20261122-211801-row1-selected.png"
 TOP_SEL = "legacy_list/laptop-20261122-211911-top-selected.png"
 DESC = "legacy_list/laptop-20261122-211807-desc.png"
 GUESTS = "legacy_list/laptop-20261122-210344-guests.png"
+GUEST_SEL = "legacy_list/laptop-20261122-210355-guest-selected-redacted.png"  # the lender's name blacked out
 FILLED = "legacy_select/laptop-20261122-211917-slot1-filled.png"
 EMPTY = "legacy_select/laptop-20261122-211839-empty.png"
 
@@ -107,3 +108,9 @@ def test_unreadable_cell_is_unsure(ocr: Ocr) -> None:
     blank = Frame(image=np.full((1080, 1920, 3), 255, np.uint8), t=1.0, viewport=VP)
     with pytest.raises(Unsure):
         cell_label(blank, 1, ocr)
+
+
+def test_a_selected_guest_cell() -> None:
+    # live 2026-11-22 22:5x: a guest's three badges (with UNIQ) cover the selection's lower-left arc, so the picker
+    # saw no selection and fell back
+    assert selected_col(fx(GUEST_SEL)) == 1
