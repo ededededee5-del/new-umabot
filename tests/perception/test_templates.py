@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures" / "screens"
 LIB = ROOT / "assets" / "templates"
 
-SETUP_PAGES = ("scenario_select", "trainee_select", "legacy_select", "support_formation")
+SETUP_PAGES = ("scenario_select", "trainee_select", "legacy_select", "legacy_list", "support_formation")
 # template name -> the fixture folders it may match (it must match at least one frame of each, and nothing elsewhere).
 # The `transition` folder holds frames caught mid-animation: any anchor may show there half-drawn, so a match in it is
 # never a failure; list `transition` only for an anchor that exists to recognise one (a splash used as a forbid).
@@ -138,6 +138,7 @@ EXPECTED = {
     # Golden round 3 (golden-d, now dev). The career-setup pages have their own Back button, bottom left; it keeps them
     # from being called home or result.
     "setup_back": set(SETUP_PAGES),
+    "legacy_view_sparks": {"legacy_list"},
     # Career start (umabot run --new-career, golden-d): each setup page's own label, the Borrow Card list, the opening
     # scene; the confirm buttons only on their tests/fixtures/dialogs/ frames.
     "scenario_record": {"scenario_select"},
@@ -391,6 +392,16 @@ OUTSIDE_ITS_USE = {
     # race_placing rule also needs TAP, and the classifier calls the popup a popup first.
     "placing_tabs": {"dev-m4a-0d846d81adfd.png"},
     "hint_badge": {"dev-d-a46490c89878.png", "dev-d-eddeaf7e0af5.png"},
+    # Legacy Select's list (Set up build) has a big green Confirm where the skill list has its own (0.98); the skill
+    # flow only searches skills_confirm on the skill list, and the list's own rule is legacy_view_sparks
+    "skills_confirm": {
+        "laptop-20261122-211905-top-asc.png",
+        "laptop-20261122-211911-top-selected.png",
+        "laptop-20261122-211736-row1.png",
+        "laptop-20261122-211801-row1-selected.png",
+        "laptop-20261122-211807-desc.png",
+        "laptop-20261122-210344-guests.png",
+    },
     # the title screen's menu button is the landscape race's (0.96); the race_view rule forbids title_criware
     "race_menu_land": {"dev-a-7b20a2f6ec16.png", "dev-a-b87ddb7f7fb5.png"},
     # the "Connecting" badge is an overlay over any screen: these screen fixtures really show it (R17; the full list is
