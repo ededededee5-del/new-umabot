@@ -14,7 +14,7 @@ import glob
 import json
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from umabot.legacy.store import Legacy, LegacyStore
@@ -41,6 +41,7 @@ class Observed:
     card_id: int
     legacy_ids: tuple[int, int]
     ups: list[tuple[int, str]]  # (inheritance turn, spark) of each aptitude grade gained there
+    grades_before: dict[int, dict[str, int]] = field(default_factory=dict)  # turn -> spark -> grade (1-8) before it
 
 
 def _states(path: Path) -> list[dict]:
@@ -56,41 +57,70 @@ def _states(path: Path) -> list[dict]:
     return out
 
 
+def _career_key(state: dict) -> tuple[object, ...]:
+    """One key per career: the game's single_mode_chara_id when the state has it (two careers can share a legacy
+    pair), else (card, legacy ids)."""
+    sid = state.get("single_mode_chara_id")
+    if sid:
+        return ("sid", int(sid))
+    ids = (int(state.get("succession_trained_chara_id_1") or 0), int(state.get("succession_trained_chara_id_2") or 0))
+    return ("pair", int(state.get("card_id") or 0), ids)
+
+
 def observed(run_dirs: Sequence[Path]) -> list[Observed]:
-    """One Observed per career: the runs of a career (resumes) are merged by (card, legacy ids), in run order."""
-    careers: dict[tuple[int, tuple[int, int]], tuple[str, list[dict]]] = {}
+    """One Observed per career (its resume runs merged in run order). An up is the grade gained between the last state
+    before an Inspiration turn and the last state of that turn (the up lands after the turn's first state)."""
+    careers: dict[tuple[object, ...], tuple[str, list[dict]]] = {}
     for run in run_dirs:
         f = Path(run) / "packets.jsonl"
-        states = _states(f) if f.exists() else []
-        if not states:
-            continue
-        last = states[-1]
-        ids = (int(last.get("succession_trained_chara_id_1") or 0), int(last.get("succession_trained_chara_id_2") or 0))
-        key = (int(last.get("card_id") or 0), ids)
-        name, merged = careers.get(key, (Path(run).name, []))
-        careers[key] = (name, merged + states)
+        for state in _states(f) if f.exists() else []:
+            key = _career_key(state)
+            name, merged = careers.get(key, (Path(run).name, []))
+            careers[key] = (name, [*merged, state])
     found = []
-    for (card, ids), (name, states) in careers.items():
+    for name, states in careers.values():
         ups: list[tuple[int, str]] = []
         for t in M.INHERIT_TURNS:
             before = [s for s in states if s["turn"] < t]
-            after = [s for s in states if s["turn"] >= t]
-            if not before or not after:
+            at_t = [s for s in states if s["turn"] == t] or [s for s in states if s["turn"] > t][:1]
+            if not before or not at_t:
                 continue
-            a, b = before[-1], after[0]
-            for field, spark in PROPER.items():
-                if isinstance(a.get(field), int) and isinstance(b.get(field), int):
-                    ups += [(t, spark)] * max(0, b[field] - a[field])
-        found.append(Observed(name, card, ids, ups))
+            a, b = before[-1], at_t[-1]
+            for name_, spark in PROPER.items():
+                if isinstance(a.get(name_), int) and isinstance(b.get(name_), int):
+                    ups += [(t, spark)] * max(0, b[name_] - a[name_])
+        last = states[-1]
+        ids = (int(last.get("succession_trained_chara_id_1") or 0), int(last.get("succession_trained_chara_id_2") or 0))
+        found.append(Observed(name, int(last.get("card_id") or 0), ids, ups, before_grades(states)))
     return found
 
 
-def expected_procs(legs: Sequence[Legacy], affinity: int = 100, inheritances: int = 1 + len(M.INHERIT_TURNS)) -> float:
+def before_grades(states: list[dict]) -> dict[int, dict[str, int]]:
+    """{inheritance turn: {spark: grade (1-8) just before it}}, for leaving capped sparks out of the expectation."""
+    out: dict[int, dict[str, int]] = {}
+    for t in M.INHERIT_TURNS:
+        before = [s for s in states if s["turn"] < t]
+        if before:
+            out[t] = {spark: before[-1][f] for f, spark in PROPER.items() if isinstance(before[-1].get(f), int)}
+    return out
+
+
+def expected_procs(
+    legs: Sequence[Legacy],
+    affinity: int = 100,
+    inheritances: int = 1 + len(M.INHERIT_TURNS),
+    capped: frozenset[str] = frozenset(),
+) -> float:
+    """Expected pink procs that can show: sparks in `capped` (already at the top grade) can't raise anything."""
     boost = 1 + affinity / 100
     per = 0.0
     for leg in legs:
-        per += sum(M.PINK_CHANCE[min(3, s)] for s in leg.pinks.values()) * boost
-        per += sum(M.PINK_CHANCE[min(3, s)] for p in leg.parents for s in p.values()) * boost * M.PARENT_FACTOR
+        per += sum(M.PINK_CHANCE[min(3, n)] for sp, n in leg.pinks.items() if sp not in capped) * boost
+        per += (
+            sum(M.PINK_CHANCE[min(3, n)] for p in leg.parents for sp, n in p.items() if sp not in capped)
+            * boost
+            * M.PARENT_FACTOR
+        )
     return per * inheritances
 
 
@@ -110,8 +140,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         if len(known) != 2:
             print(f"{o.run}: legacies {o.legacy_ids} not in the store; skipped")
             continue
-        # only the two inheritance turns are seen
-        e = expected_procs(known, args.affinity, inheritances=len(M.INHERIT_TURNS))
+        # only the two inheritance turns are seen; a spark already at S there can't show
+        e = sum(
+            expected_procs(
+                known, args.affinity, 1, frozenset(sp for sp, g in o.grades_before.get(t, {}).items() if g >= 8)
+            )
+            for t in M.INHERIT_TURNS
+        )
         careers += 1
         obs_total += len(o.ups)
         exp_total += e
