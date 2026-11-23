@@ -527,3 +527,24 @@ def test_back_on_scenario_select_the_grid_search_starts_over(tmp_path: Path) -> 
     assert p.next(obs(Screen.SCENARIO_SELECT), CTX) == Do("scenario_next")
     again = [p.next(obs(Screen.TRAINEE_SELECT), CTX) for _ in range(3)]
     assert again == first
+
+
+def test_after_a_wrong_guess_the_search_starts_at_the_top(tmp_path: Path) -> None:
+    """Live 2026-11-22: the roster file's order no longer matched the game's grid; the guess (three rows down) missed
+    and the cell-by-cell search went on from there, downwards only, so Sakura Bakushin O in a top row was never tapped.
+    After a missed guess the grid goes back to its top and the search starts there."""
+    pos = [0]  # the grid's top shown row, as the fake game scrolls
+    p, _ = starter(tmp_path, trainee=lambda f: "[C] c", grid_ends=lambda f: (pos[0] == 0, pos[0] >= 5))
+    p.roster = ["[A] a"] * 17 + ["[Gilded Shrine to Glory] Kitasan Black"]  # row 3: the guess drags down twice
+    tapped_at_top = []
+    for _ in range(120):  # the rows below the guess are searched first, then the top
+        step = p.next(obs(Screen.TRAINEE_SELECT), CTX)
+        if step == Do("trainee_grid_down"):
+            pos[0] += 1
+        elif step == Do("trainee_grid_up"):
+            pos[0] = max(0, pos[0] - 1)
+        elif isinstance(step, Do) and step.edge_id.startswith("trainee_cell_") and pos[0] == 0:
+            tapped_at_top.append(step.edge_id)
+        if len(tapped_at_top) == 10:
+            break
+    assert tapped_at_top == [f"trainee_cell_{n}" for n in range(1, 11)]

@@ -193,6 +193,9 @@ class StartPolicy:
         self.grid_guessed = False
         self.grid_topped = False  # the grid was seen at its top: the drag count from there is the top shown row
         self.grid_ups = 0
+        self.grid_rewound = False  # after a missed guess, the search went back to the grid's top
+        self.grid_rewinding = False  # dragging up to the top for that
+        self.grid_rewinds = 0
         self.use_tp_items = use_tp_items  # drink a Toughness 30 when TP is short (owner rule: items yes, carats never)
         self.tp_refills = 0
         self.plan = plan
@@ -302,9 +305,9 @@ class StartPolicy:
         if got == self.scenario:
             # Trainee Select opens its grid anew (on the last trainee played): the search starts over (live 2026-11-22:
             # after a recovery the old drag count tapped cells of a grid shown elsewhere)
-            self.grid_drags, self.grid_ups = 0, 0
+            self.grid_drags, self.grid_ups, self.grid_rewinds = 0, 0, 0
             self.grid_tried = set()
-            self.grid_guessed = self.grid_topped = False
+            self.grid_guessed = self.grid_topped = self.grid_rewound = self.grid_rewinding = False
             self.log(f"start: scenario {got}: Next")
             return Do("scenario_next")
         if self.arrows >= MAX_ARROWS:
@@ -343,6 +346,8 @@ class StartPolicy:
                     self.log(f"start: Trainee Select shows {got!r}: {self.plan.card} at roster cell {cell}")
                     return Do(f"trainee_cell_{cell}")
             self.grid_guessed = True
+        if self.grid_rewinding:
+            return self._rewind(obs, at_top)
         for cell in range(1, GRID_CELLS + 1):
             if (self.grid_drags, cell) not in self.grid_tried:
                 self.grid_tried.add((self.grid_drags, cell))
@@ -350,10 +355,27 @@ class StartPolicy:
         if self.grid_drags < MAX_GRID_DRAGS and not at_bottom:
             self.grid_drags += 1
             return Do("trainee_grid_down")
+        if not self.grid_rewound and self.grid_drags > 0:
+            # nothing from the guess down (the roster file's order isn't always the grid's, live 2026-11-22): the rows
+            # above were never tapped, so the search goes back to the top and down again, skipping what it tried
+            self.grid_rewinding = True
+            return self._rewind(obs, at_top)
         self._pause(
             obs,
             f"Trainee Select: {self.plan.card!r} not found in the grid ({self.grid_drags} drags, last shown {got!r})",
         )
+
+    def _rewind(self, obs: Observation, at_top: bool) -> Step:
+        """Drags up to the grid's top (one row a drag), then the search starts over there."""
+        if not at_top:
+            if self.grid_rewinds >= MAX_GRID_DRAGS:
+                self._pause(obs, f"Trainee Select: the grid stays scrolled after {self.grid_rewinds} drags up")
+            self.grid_rewinds += 1
+            self.grid_drags = max(1, self.grid_drags - 1)  # one row up a drag; the top itself is read, not counted
+            return Do("trainee_grid_up")
+        self.log("start: Trainee Select: not found from the guess down; searching from the top")
+        self.grid_drags, self.grid_rewound, self.grid_rewinding = 0, True, False
+        return self._trainee(obs)
 
     def _legacy(self, obs: Observation) -> Step:
         if self.guest_legacy and not self.auto_selected:
