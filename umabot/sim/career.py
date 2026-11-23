@@ -32,6 +32,8 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from umabot.data.skills import apt_mult
+from umabot.legacy.factors import APT_KEY
+from umabot.legacy.store import Legacy
 from umabot.policy.planner.retry import MAX_RETRIES_PER_RACE as ALARM_PER_RACE
 from umabot.policy.trainees.goals import goal_turn, parse_goal
 from umabot.sim import mechanics as M
@@ -122,6 +124,11 @@ class CareerConfig:
     # once a career, this likely a turn before the finale. ASSUMPTION: 0.15 (~11 a career; live careers showed ~21
     # events with choices, the card events give ~14); R7 fits it against the live run DB
     trainee_event_prob: float = 0.15
+    # Set up build: the career's two legacies (umabot/legacy), whose pink sparks may raise aptitudes at each
+    # inheritance; empty = no pink inheritance (as before). ASSUMPTION: affinity 100 (a middling one) until master.mdb's
+    # succession_relation tables are read
+    legacies: tuple[Legacy, ...] = ()
+    affinity: int = 100
 
 
 @dataclass
@@ -185,6 +192,8 @@ class Career:
         }
         for s, v in cfg.inherit_start.items():
             self._add(s, int(v))
+        self.pink_procs: list[tuple[int, str]] = []  # (turn, spark) of each pink spark that raised an aptitude
+        self._pink_inheritance(0)
         self.hint_levels: dict[int, int] = {}  # skill id -> hint level (the skill list's discount)
         self._legacy_hints()
         self.bond = [min(100, int(c.get("init_bond"))) for c in self.deck]
@@ -447,6 +456,22 @@ class Career:
     def options(self) -> dict[str, Preview]:
         self.begin_turn()
         return {s: self.preview(s) for s in STATS}
+
+    def _pink_inheritance(self, turn: int) -> None:
+        """Each pink spark of the legacies (their own, and their parents' at M.PARENT_FACTOR) may raise its aptitude a
+        grade (capped at A). Draws from the career's rng only when there are legacies, so careers without keep their
+        seeds' sequences."""
+        boost = 1 + self.cfg.affinity / 100
+        for leg in self.cfg.legacies:
+            sources = [(leg.pinks, 1.0), *((p, M.PARENT_FACTOR) for p in leg.parents)]
+            for pinks, factor in sources:
+                for spark, stars in pinks.items():
+                    if self.rng.random() < M.PINK_CHANCE[min(3, stars)] * boost * factor:
+                        key = APT_KEY[spark]
+                        cur = self.apt.get(key, "G")
+                        if cur in M.APT_ORDER and cur != "A":
+                            self.apt[key] = M.APT_ORDER[M.APT_ORDER.index(cur) + 1]
+                        self.pink_procs.append((turn, spark))
 
     def _legacy_hints(self) -> None:
         """An inheritance: each legacy spark skill gets a hint level with `legacy_hint_prob` (M6 calibration)."""
@@ -721,6 +746,7 @@ class Career:
                 return
             goal.status = "met"
         if t in M.INHERIT_TURNS:
+            self._pink_inheritance(t)
             self._legacy_hints()
             for s, v in self.cfg.inherit_stats.items():
                 self._add(s, int(v))

@@ -20,6 +20,7 @@ import random
 from collections.abc import Sequence
 
 from umabot.core.mathtools import interpolate
+from umabot.policy.trainees.plan import Aptitude
 from umabot.policy.value.goal_ready import career_stamina_need
 
 STATS = ("speed", "stamina", "power", "guts", "wit")
@@ -175,6 +176,13 @@ CONDITION_MOOD_DROP = 0.25  # ASSUMPTION: chance per turn that a bad condition c
 RAFFLE = ((10, 0, -1, 0), (45, 20, 0, 0), (30, 20, 1, 5), (10, 30, 1, 10), (5, 30, 1, 10))
 RAFFLE_TURN = 50
 INHERIT_TURNS = (31, 55)  # Classic + Senior early April (game calendar; inheritance events)
+# Pink (aptitude) sparks at each inheritance (the start and INHERIT_TURNS): base chance by stars, times
+# (1 + affinity / 100); a parent's spark at PARENT_FACTOR of it
+# (docs/reference/game-knowledge/06_inheritance_and_skills.md). ASSUMPTION: a proc raises the aptitude one grade,
+# capped at A (Set up build part 1; tools/inherit_calibrate.py checks it)
+PINK_CHANCE = {1: 0.01, 2: 0.03, 3: 0.05}
+PARENT_FACTOR = 0.5
+APT_ORDER: tuple[Aptitude, ...] = ("G", "F", "E", "D", "C", "B", "A")
 
 # ------------------------------------------------------------------ skills (hints are discounts: old knowledge.py)
 HINT_DISCOUNT = {0: 0.0, 1: 0.10, 2: 0.20, 3: 0.30, 4: 0.35, 5: 0.40}  # doc 03 s3
