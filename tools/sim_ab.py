@@ -13,12 +13,18 @@ import argparse
 import statistics
 import sys
 from collections.abc import Sequence
+from dataclasses import replace
+from pathlib import Path
 from typing import Any
 
 from umabot.cli.main import _sim_deck
+from umabot.legacy.factors import APT_KEY
+from umabot.legacy.rank import pick_pair
+from umabot.legacy.store import Legacy, LegacyStore
 from umabot.sim.runner import build_config, run_many
 
 SS, SS_PLUS = 17_500, 19_200
+ROOT = Path(__file__).resolve().parents[1]
 ROTATION = ("[Hot☆Summer Night] Maruzensky", "[Gilded Shrine to Glory] Kitasan Black")
 
 
@@ -29,6 +35,34 @@ def _span(text: str) -> range:
 
 def _p(rs: Sequence[dict[str, Any]], floor: int) -> float:
     return sum(r["rating"] >= floor for r in rs) / len(rs)
+
+
+def auto_pair(legs: Sequence[Legacy]) -> tuple[Legacy, Legacy]:
+    """Auto-Select's stand-in for a build A/B: the best own veteran and the best guest by rank score (two own veterans
+    when there is no guest)."""
+    own = sorted((x for x in legs if x.own), key=lambda x: -x.rank_score)
+    guests = sorted((x for x in legs if not x.own), key=lambda x: -x.rank_score)
+    if not own or len(own) + len(guests) < 2:
+        raise ValueError("the legacy store has fewer than two legacies (run the bot once with packets on)")
+    return own[0], guests[0] if guests else own[1]
+
+
+def build_sides(legs: Sequence[Legacy], sparks: Sequence[str]) -> tuple[tuple[Legacy, ...], tuple[Legacy, ...]]:
+    """(side A legacies, side B legacies) for a build: Auto-Select's stand-in against the build's pick."""
+    return auto_pair(legs), pick_pair(legs, sparks)
+
+
+def apt_report(name: str, spark: str, a: list[dict[str, Any]], b: list[dict[str, Any]]) -> str:
+    """P(the build spark's aptitude is A or better at the end), paired."""
+    key = APT_KEY[spark]
+    d = [
+        float(y["aptitudes"].get(key) in ("A", "S")) - float(x["aptitudes"].get(key) in ("A", "S"))
+        for x, y in zip(a, b, strict=True)
+    ]
+    se = statistics.stdev(d) / len(d) ** 0.5 if len(d) > 1 else 0.0
+    pa = sum(x["aptitudes"].get(key) in ("A", "S") for x in a) / len(a)
+    pb = sum(y["aptitudes"].get(key) in ("A", "S") for y in b) / len(b)
+    return f"{name}: P({key} >= A) {pa:.1%} -> {pb:.1%} ({statistics.fmean(d):+.1%} +- {se:.1%})"
 
 
 def report(name: str, a: list[dict[str, Any]], b: list[dict[str, Any]]) -> str:
@@ -55,19 +89,32 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--trainee", action="append", default=None)
     ap.add_argument("--deck", default="live")
     ap.add_argument("--jobs", type=int, default=1)
+    ap.add_argument("--build", default=None, help="Set up build A/B: spark[,spark] (side A Auto-Select's stand-in)")
     args = ap.parse_args(argv)
     a_cfg = build_config("A", sets=args.base_set)
     b_cfg = build_config("B", sets=[*args.base_set, *args.sets])
     print(f"B = A + {' '.join(args.sets)}" + (f"; both: {' '.join(args.base_set)}" if args.base_set else ""))
+    sparks = [x.strip() for x in args.build.split(",")] if args.build else []
+    store = LegacyStore(ROOT / "data" / "legacies.local.json").all() if sparks else []
+    if sparks:
+        a, b = build_sides(store, sparks)
+        print(f"build {sparks}: A {[x.key for x in a]} | B {[x.key for x in b]}")
     spans = [("dev", _span(args.seeds))] + ([("holdout", _span(args.holdout))] if args.holdout else [])
     for label, seeds in spans:
         all_a: list[dict[str, Any]] = []
         all_b: list[dict[str, Any]] = []
         for card in args.trainee or ROTATION:
             deck = _sim_deck(args.deck, 4, card)
-            a = run_many(card, seeds, a_cfg, deck=deck, jobs=args.jobs)
-            b = run_many(card, seeds, b_cfg, deck=deck, jobs=args.jobs)
+            ca, cb = a_cfg, b_cfg
+            if sparks:
+                side_a, side_b = build_sides(store, sparks)
+                ca = replace(a_cfg, sim={**a_cfg.sim, "legacies": side_a})
+                cb = replace(b_cfg, sim={**b_cfg.sim, "legacies": side_b})
+            a = run_many(card, seeds, ca, deck=deck, jobs=args.jobs)
+            b = run_many(card, seeds, cb, deck=deck, jobs=args.jobs)
             print(report(f"  {label} {card}", a, b))
+            if sparks:
+                print(apt_report(f"  {label} {card}", sparks[0], a, b))
             all_a += a
             all_b += b
         print(report(f"{label} pooled", all_a, all_b))

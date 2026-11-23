@@ -70,3 +70,8 @@ def test_procs_happen_only_at_start_and_inherit_turns(tr, deck) -> None:
     car = Career(tr, CareerConfig(deck=deck, legacies=(leg(sparks, sparks, sparks),), affinity=900), seed=5)
     PolicyPlayer().play(car)
     assert car.pink_procs and {t for t, _ in car.pink_procs} <= {0, *M.INHERIT_TURNS}
+
+
+def test_the_result_carries_the_final_aptitudes() -> None:
+    res, _ = play_career(KITASAN, 7)
+    assert isinstance(res["aptitudes"], dict) and res["aptitudes"]["Turf"] in ("A", "S")

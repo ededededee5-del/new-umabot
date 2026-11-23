@@ -845,6 +845,7 @@ class Career:
             "fans": self.fans,
             "rating": rating,
             "rank": rating_tables().rank(rating),
+            "aptitudes": dict(self.apt),  # at the career's end (pink inheritance may have raised some)
             "stat_score": stat_score,
             "unique_score": self.unique_score(),
             "skill_score": self.skill_score(),
