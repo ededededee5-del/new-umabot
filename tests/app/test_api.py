@@ -288,3 +288,39 @@ def test_save_settings_accepts_the_new_look_fields_but_not_app_owned_ones(tmp_pa
 def test_the_dashboard_snapshot_carries_the_daily_cap(tmp_path):
     a = _api_with_bot_config(tmp_path, "safety:\n  dry_run: true\n  daily_cap_hours: 8\n")
     assert a.live()["cap_hours"] == 8.0
+
+
+def test_build_calls_go_to_the_builds_page(api, tmp_path):
+    import json as _json
+
+    from umabot.app.builds import BuildsPage
+    from umabot.legacy.store import Legacy, LegacyStore
+
+    store = tmp_path / "legs.json"
+    LegacyStore(store).update([Legacy("own:1", True, 100101, 1, {"dirt": 3}, ({}, {}), created="2026-01-01 00:00:01"),
+                               Legacy("own:2", True, 100201, 1, {"dirt": 1}, ({}, {}), created="2026-01-01 00:00:02")])
+    owned = tmp_path / "owned.json"
+    owned.write_text(_json.dumps({"trainees": [{"card_id": 104001, "card": "C"}]}), encoding="utf-8")
+    roster = tmp_path / "roster.json"
+    roster.write_text(_json.dumps([{"card_id": 100101, "character": "Special Week"}]), encoding="utf-8")
+    a = api()
+    a._builds = BuildsPage(store, tmp_path / "builds.json", roster, owned)
+    assert a.save_build("C", ["dirt"], None, None) == {"ok": True}
+    assert a.build_page("C")["build"]["sparks"] == ["dirt"]
+    assert a.build_candidates("C", ["dirt"])["rows"][0]["name"] == "Special Week"
+    a.save_settings({"hide_names": True})
+    assert "Special Week" not in str(a.build_page("C"))
+    assert a.clear_build("C") == {"ok": True} and a.build_page("C")["build"] is None
+
+
+def test_roster_rows_carry_the_build(api, tmp_path, monkeypatch):
+    from umabot.app import api as api_mod
+    from umabot.app.builds import BuildsPage
+    from umabot.legacy.builds import Build
+
+    a = api()
+    monkeypatch.setattr(api_mod._roster, "roster", lambda *args, **kw: [{"card": "C", "name": "C"}, {"card": "D", "name": "D"}])
+    a._builds = BuildsPage(tmp_path / "s.json", tmp_path / "builds.json", tmp_path / "r.json", tmp_path / "o.json")
+    a._builds.builds.put("C", Build(("dirt", "late")))
+    rows = {r["card"]: r for r in a.roster()}
+    assert rows["C"]["build"] == ["dirt", "late"] and rows["D"]["build"] is None

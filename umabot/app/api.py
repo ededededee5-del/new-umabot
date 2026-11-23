@@ -12,6 +12,7 @@ from typing import Callable
 
 from umabot.app import assets, history as _history, live as _live, roster as _roster
 from umabot.app import botcfg as _botcfg
+from umabot.app.builds import BuildsPage
 from umabot.app.pictures import PictureCache
 from umabot.app.profiles import get_profile
 from umabot.app.settings_store import SettingsStore
@@ -104,6 +105,9 @@ class AppApi:
         self._now: Callable[[], float] = time.time
         self._owned = ROOT / "data" / "owned_trainees.json"
         self._plans = ROOT / "data" / "trainee_plans.json"
+        # Set up build (docs/superpowers/specs/2026-11-22-set-up-build-design.md): reads the legacy store, writes builds
+        self._builds = BuildsPage(ROOT / "data" / "legacies.local.json", ROOT / "config" / "builds.json",
+                                  ROOT / "data" / "roster.json", self._owned)
         self._pictures = PictureCache(assets.user_web_dir() / "pictures")
         self._open: Callable[[Path], None] = _open_in_explorer
         self.on_icon_changed: Callable[[Path], None] | None = None
@@ -290,10 +294,27 @@ class AppApi:
 
     def roster(self) -> list[dict]:
         rows = _roster.roster(self._run_db, self._owned, self._plans)
+        builds = self._builds.builds.all()
+        for r in rows:  # the trainee's Set up build, shown on her card
+            b = builds.get(r["card"])
+            r["build"] = list(b.sparks) if b else None
         if self._store.load().hide_names:
             for r in rows:
                 r.update(card="Trainee hidden", name="Trainee hidden", outfit="", card_id=None, chara_id=None)
         return rows
+
+    # --- Set up build ------------------------------------------------------
+    def build_page(self, card: str) -> dict:
+        return self._builds.page(str(card), hide=self._store.load().hide_names)
+
+    def build_candidates(self, card: str, sparks: list) -> dict:
+        return self._builds.candidates(str(card), [str(s) for s in sparks or []], hide=self._store.load().hide_names)
+
+    def save_build(self, card: str, sparks: list, pin_own: str | None = None, pin_guest: str | None = None) -> dict:
+        return self._builds.save(str(card), [str(s) for s in sparks or []], pin_own, pin_guest)
+
+    def clear_build(self, card: str) -> dict:
+        return self._builds.clear(str(card))
 
     def picture(self, card_id) -> str | None:
         """The trainee picture's page path, or None while it downloads (or when GameTora has none)."""

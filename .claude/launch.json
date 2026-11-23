@@ -4,8 +4,30 @@
     {
       "name": "app-web-preview",
       "runtimeExecutable": "C:/Program Files/New umabot/.venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "umabot/app/web"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "umabot/app/web"
+      ],
       "port": 8765
+    },
+    {
+      "name": "app-web-preview-laptop",
+      "runtimeExecutable": "E:/temp umabot/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "umabot/app/web"
+      ],
+      "port": 8766
     }
   ]
 }
