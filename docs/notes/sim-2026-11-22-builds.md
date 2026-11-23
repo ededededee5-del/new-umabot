@@ -31,19 +31,22 @@ inside the 2 SE rule but weak evidence.
 
 ## Results
 
+Re-run after the final review's fix (an Inspiration can raise an aptitude A -> S; the first run capped at A).
 `tools/sim_ab.py --build <spark> --trainee <card> --deck live --seeds 0:300 --holdout 1000:1150 --jobs 6`. Side A was
 own:258 + a guest with 0 stars of each spark; side B the build's pick (a friend's 9-star legacy and the best own
 veteran for that spark).
 
-| Build | Rating, dev / holdout | P(target >= A), dev | holdout | Verdict |
-|---|---|---|---|---|
-| Dirt on El Condor Pasa | +0 +- 0 / +0 +- 0; P>=SS 0.3% both sides | **0.0% -> 60.3%** (+- 2.8) | **0.0% -> 58.7%** (+- 4.0) | passes both gates |
-| Late on Tosen Jordan | +1 +- 0 / -2 +- 3; P>=SS unchanged | **0.0% -> 57.3%** (+- 2.9) | **0.0% -> 51.3%** (+- 4.1) | passes both gates |
-| End on Gold Ship (control) | +0 / +0 | 100% -> 100% | 100% -> 100% | holds (nothing to gain) |
+| Build | Mean rating A -> B, dev | holdout | P>=SS A -> B (dev) | P(target >= A), dev | holdout |
+|---|---|---|---|---|---|
+| Dirt on El Condor Pasa | 14,772 -> 14,772 (+1 +- 1) | 15,015 -> 15,015 (-0 +- 0) | 0.3% -> 0.3% | **0.0% -> 60.3%** (+- 2.8) | **0.0% -> 58.7%** (+- 4.0) |
+| Late on Tosen Jordan | 14,858 -> 14,857 (-1 +- 2) | 14,664 -> 14,655 (-9 +- 5) | 0.3% -> 0.3% | **0.0% -> 57.3%** (+- 2.9) | **0.0% -> 51.3%** (+- 4.1) |
+| End on Gold Ship (control) | 13,620 -> 13,607 (-14 +- 9) | 13,419 -> 13,418 (-1 +- 1) | 0.0% -> 0.0% | 100% -> 100% | 100% -> 100% |
 
-Completion unchanged in every run. The ratings don't move because neither target is on the trainee's race plan (El
-Condor Pasa's goals are turf; Tosen Jordan's plan runs Pace); a raised aptitude matters for the veteran's later use (team
-slots), which the simulator doesn't score. **Both builds pass; part 2 (the app page and the career-start picker) may
-go ahead, and the owner confirms live.** The simulated rate leans on the model's assumptions (above); the first live
-build careers are the real check (`tools/inherit_calibrate.py` again once careers with builds exist, after part 2
-resolves borrowed legacies' local ids).
+P>=SS+ 0.0% on every side; completion unchanged except Gold Ship dev -0.3 points.
+
+**Verdict: Dirt and Late pass the proposed rule, pending the owner's ruling on the rule itself** (the plan scored on
+P(>= SS) with "dMean > 0 by 2 SE"; the executor proposed no-harm-to-rating plus the aptitude gain, above). Read the
+numbers with these limits (final review): the rating gate barely moves because the simulator scores nothing a raised
+off-plan aptitude does for the veteran later (team slots); the aptitude gate measures the model's own constants
+(1/3/5 %, one grade a proc), which the live calibration could check on only 3 careers (careers with a borrowed legacy
+can't be resolved yet). The first live careers with builds are the real check.
