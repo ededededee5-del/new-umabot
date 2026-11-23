@@ -44,8 +44,8 @@ veteran for that spark).
 
 P>=SS+ 0.0% on every side; completion unchanged except Gold Ship dev -0.3 points.
 
-**Verdict: Dirt and Late pass the proposed rule, pending the owner's ruling on the rule itself** (the plan scored on
-P(>= SS) with "dMean > 0 by 2 SE"; the executor proposed no-harm-to-rating plus the aptitude gain, above). Read the
+**Verdict: Dirt and Late pass.** The owner ruled on 2026-11-22 (chat: "No-harm + aptitude") that builds are scored
+on no harm to rating plus the target-aptitude gain (above), not the plan's "dMean > 0 by 2 SE". Read the
 numbers with these limits (final review): the rating gate barely moves because the simulator scores nothing a raised
 off-plan aptitude does for the veteran later (team slots); the aptitude gate measures the model's own constants
 (1/3/5 %, one grade a proc), which the live calibration could check on only 3 careers (careers with a borrowed legacy
