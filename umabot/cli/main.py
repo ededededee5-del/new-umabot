@@ -464,9 +464,12 @@ def _career_policy_for(
         career = _career(db)
         if not new_career:
             return career
+        from umabot.legacy.builds import build_plan_for
         from umabot.policy.start import StartPolicy, real_start_readers, trainee_deck
+        from umabot.supervisor.notify import build_notifiers
 
         readers = real_start_readers(session.actor.lib, ocr)
+        notifier = build_notifiers(cfg.notify, run.dir, log=log)
         return StartPolicy(
             career,
             trainee,
@@ -478,6 +481,9 @@ def _career_policy_for(
             guest_legacy=cfg.career.guest_legacy,
             log=log,
             deck=trainee_deck(trainee.card) if cfg.career.select_deck else None,
+            # Set up build (config/builds.json, written by the app): ranked from the legacy store at Legacy Select
+            build_targets=lambda: build_plan_for(trainee.card),
+            notify=lambda text: notifier.notify("Umabot", text, "warning"),
         )
 
     def _career(db: RunDb) -> Policy:
