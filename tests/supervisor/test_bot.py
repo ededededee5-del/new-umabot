@@ -1078,3 +1078,76 @@ def test_hp_skills_is_off_by_default() -> None:
     from umabot.policy.scenarios.kb import KbConfig
 
     assert not KbConfig().hp_skills.enabled
+
+
+def test_build_bot_times_every_step_when_telemetry_timing_is_on(tmp_path: Path) -> None:
+    from umabot.core.config import TelemetryConfig
+    from umabot.telemetry.timing import TimedDevice, TimedPolicy
+
+    dev = ScriptDevice(states(), "turn", MOVES)  # type: ignore[arg-type]
+    actor = Actor(dev, LIB, NoOcr())
+    session = Session(device=dev, actor=actor, close=lambda: None, lifecycle=FakeLifecycle(), reconnect=lambda: None)
+    cfg = UmabotConfig(notify=NotifyConfig(windows=False), telemetry=TelemetryConfig(timing=True))
+    bot = build_bot(cfg, session, HoldPolicy(), RunContext("run-x", tmp_path), False, None, db_path=tmp_path / "db")
+    try:
+        assert isinstance(bot.nav.device, TimedDevice) and bot.nav.device._inner is dev
+        assert bot.nav.actor.device is bot.nav.device and actor.device is dev  # the session's actor is untouched
+        assert isinstance(bot.policy, TimedPolicy)
+        assert bot.nav.clock is actor.clock
+    finally:
+        bot.db.close()
+
+
+# --- roadmap S8: a loop between screens with nothing changing is caught (the 11-08 home <-> training and race list) --
+
+
+class Looping:
+    """A policy stuck between two screens: on the turn screen it opens `there`, there it goes back, forever."""
+
+    def __init__(self, there: str, back: str) -> None:
+        self.there, self.back = there, back
+        self.asked = 0
+
+    def next(self, obs: Observation, ctx: BotContext) -> Step:
+        self.asked += 1
+        if self.asked > 60:
+            return Done()  # the test's own stop, far past the loop rule
+        return Do(self.there) if obs.screen is Screen.CAREER_TURN else Do(self.back)
+
+
+@pytest.mark.parametrize(("there", "back"), [("open_training", "back_training"), ("open_races", "back_races")])
+def test_a_two_screen_loop_is_backed_out_of_once_then_pauses(tmp_path: Path, there: str, back: str) -> None:
+    r = rig(tmp_path, "turn")
+    pol = Looping(there, back)
+    b = r.bot(pol)
+    assert b.run(resume=False) == ExitCode.PAUSED
+    assert b.pause_reason is not None and "loop" in b.pause_reason
+    loops = [x for x in r.logs if x.startswith("bot: loop")]
+    assert len(loops) == 2, loops  # once recovered, the second time paused
+    assert pol.asked < 30  # caught within a few cycles, not at the test's own stop
+
+
+def test_one_screen_repeats_are_not_a_loop(tmp_path: Path) -> None:
+    """Paging event text or scrolling a list repeats one edge on one screen: never a loop."""
+    r = rig(tmp_path, "turn")
+    steps: list[Step] = [Do("open_training"), Do("back_training")] + [Hold(0.5)] * 10 + [Do("open_skills")]
+    b = r.bot(Scripted([*steps, Do("back_skills")]))
+    assert b.run(resume=False) == ExitCode.OK
+    assert not any(x.startswith("bot: loop") for x in r.logs)
+
+
+def test_a_turn_that_moves_on_resets_the_loop_count(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn")
+    cycle: list[Step] = [Do("open_training"), Do("back_training")]
+    b = r.bot(Scripted([*cycle, *cycle, Do("open_training"), Do("train"), *cycle, *cycle]))
+    assert b.run(resume=False) == ExitCode.OK
+    assert not any(x.startswith("bot: loop") for x in r.logs)
+
+
+def test_the_loop_watch_never_fails_on_an_edge_the_graph_lacks(tmp_path: Path) -> None:
+    """Live 2026-11-22: Do("borrow_row_5") crashed the bot inside the loop watch (KeyError) before the step's own
+    handling. The watch treats an unknown edge as no commit; what the step does with it is the step's business."""
+    r = rig(tmp_path, "turn")
+    b = r.bot(HoldPolicy())
+    o = r.nav.observe()
+    assert b._loop_caught(Do("no_such_edge"), o) is False

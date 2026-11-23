@@ -317,6 +317,24 @@ def packet_facility_reads(pt: PacketTurn) -> dict[str, FacilityRead]:
     return out
 
 
+def seed_from_previous(reader: PacketTurnReader, runs_dir: Path, current: Path) -> Path | None:
+    """Feed `reader` the newest earlier run's `packets.jsonl` that recorded anything (newest by its last write); the
+    recording used, or None. A resumed run in the middle of a turn records nothing until the game's next server call
+    (live 2026-11-22, Maruzensky turn 77); its policy still uses the packet only for the turn on screen, and only once
+    the screen agrees with it (TrainScanFlow)."""
+    files = [
+        f
+        for f in Path(runs_dir).glob("*/packets.jsonl")
+        if f.parent.resolve() != Path(current).resolve() and f.stat().st_size > 0
+    ]
+    if not files:
+        return None
+    last = max(files, key=lambda f: f.stat().st_mtime)
+    for rec in read_records(last):
+        reader.feed(rec)
+    return last
+
+
 def turn_logger(log: Callable[[str], None]) -> Callable[[dict[str, Any]], None]:
     """A PacketCapture `on_record` that logs each turn state it reads (`packets.read_state`); it decides nothing."""
     reader = PacketTurnReader(log=lambda s: log(f"packets: {s}"))

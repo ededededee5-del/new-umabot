@@ -47,9 +47,12 @@ from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
+from umabot.legacy.builds import BuildPlan
 from umabot.perception.readers import career_start as cs
+from umabot.perception.readers import legacy_list as ll
 from umabot.perception.readers.base import Unsure
 from umabot.policy.flows.base import pause_at
+from umabot.policy.legacy_build import BuildPicker, Failed, on_screen
 from umabot.policy.trainees.plan import TraineePlan
 from umabot.supervisor.bot import BotContext, Confirm, Do, Hold, Policy, Step
 
@@ -100,6 +103,7 @@ SETUP = frozenset(
         Screen.SCENARIO_SELECT,
         Screen.TRAINEE_SELECT,
         Screen.LEGACY_SELECT,
+        Screen.LEGACY_LIST,
         Screen.SUPPORT_FORMATION,
         Screen.BORROW_CARD,
     }
@@ -120,6 +124,15 @@ class StartReaders:
     start_lit: Callable[[Frame], bool]
     borrow_rows: Callable[[Frame], list[cs.BorrowRow]]
     final: Callable[[Frame], cs.FinalRead]
+    deck_name: Callable[[Frame], str] = lambda f: ""  # Support Formation's selected deck (read only for a named deck)
+    selected_cell: Callable[[Frame], int | None] = lambda f: None  # Trainee Select's selected cell (never tapped)
+    # Set up build's picker (umabot/perception/readers/legacy_list.py); read only when the trainee has a build
+    slot_filled: Callable[[Frame, int], bool] = lambda f, slot: False
+    list_tab: Callable[[Frame], str] = lambda f: "veteran"
+    list_bar: Callable[[Frame], ll.ListBar] = lambda f: ll.ListBar(False, "date acquired", True)
+    list_at_top: Callable[[Frame], bool] = lambda f: True
+    cell_label: Callable[[Frame, int], ll.CellLabel] = lambda f, col: ll.CellLabel(None, None, True)
+    list_selected: Callable[[Frame], int | None] = lambda f: None
 
 
 def real_start_readers(lib: TemplateLibrary, ocr: Ocr) -> StartReaders:
@@ -134,7 +147,29 @@ def real_start_readers(lib: TemplateLibrary, ocr: Ocr) -> StartReaders:
         start_lit=cs.start_lit,
         borrow_rows=lambda f: cs.read_borrow_rows(f, ocr, lib),
         final=lambda f: cs.read_final(f, ocr),
+        deck_name=lambda f: cs.read_deck_name(f, ocr),
+        selected_cell=cs.selected_cell,
+        slot_filled=ll.slot_filled,
+        list_tab=ll.list_tab,
+        list_bar=lambda f: ll.bar(f, ocr),
+        list_at_top=lambda f: ll.at_top(f, ocr),
+        cell_label=lambda f, col: ll.cell_label(f, col, ocr),
+        list_selected=ll.selected_col,
     )
+
+
+TRAINEE_DECKS = Path(__file__).resolve().parents[2] / "data" / "trainee_decks.json"
+
+
+def trainee_deck(card: str, path: Path = TRAINEE_DECKS) -> str | None:
+    """The deck (by its name in the game) the run plan gives this trainee card, or None
+    (docs/reference/trainee-runs.md)."""
+    try:
+        decks = json.loads(path.read_text(encoding="utf-8"))["decks"]
+    except (OSError, ValueError, KeyError):
+        return None
+    deck = decks.get(card)
+    return str(deck) if deck else None
 
 
 def same_card(read: str, want: str) -> bool:
@@ -160,8 +195,22 @@ class StartPolicy:
         log: Callable[[str], None] = print,
         roster: Sequence[str] | None = None,
         guest_legacy: bool = False,
+        deck: str | None = None,
+        build_targets: Callable[[], BuildPlan | None] | None = None,
+        notify: Callable[[str], None] = lambda text: None,
     ) -> None:
         self.career = career
+        # Set up build: the trainee's build, ranked at the first Legacy Select (None: today's Auto-Select)
+        self.build_targets = build_targets
+        self.notify = notify
+        self.build_checked = False
+        self.picker: BuildPicker | None = None
+        self.force_auto = False  # the build gave up: Auto-Select once, whatever the slots hold
+        # Support Formation: page to the deck of this name first (data/trainee_decks.json; config career.select_deck);
+        # None keeps the selected deck, as before
+        self.deck = deck
+        self.deck_ok = False
+        self.decks_seen: list[str] = []
         self.guest_legacy = guest_legacy  # Auto-Select with "Include guests" every start (config career.guest_legacy)
         self.roster = list(roster) if roster is not None else owned_roster()  # Trainee Select's order
         self.grid_drags = 0
@@ -169,6 +218,9 @@ class StartPolicy:
         self.grid_guessed = False
         self.grid_topped = False  # the grid was seen at its top: the drag count from there is the top shown row
         self.grid_ups = 0
+        self.grid_rewound = False  # after a missed guess, the search went back to the grid's top
+        self.grid_rewinding = False  # dragging up to the top for that
+        self.grid_rewinds = 0
         self.use_tp_items = use_tp_items  # drink a Toughness 30 when TP is short (owner rule: items yes, carats never)
         self.tp_refills = 0
         self.plan = plan
@@ -193,6 +245,9 @@ class StartPolicy:
     def next(self, obs: Observation, ctx: BotContext) -> Step:
         if self.started:
             return self.career.next(obs, ctx)
+        if ctx.recovered is not None and self.picker is not None:
+            # a picker edge went wrong (no effect, timeout, a restart): its state can't be trusted, so it gives up
+            self._build_failed(self.picker.give_up_on_recovery(ctx.recovered).reason)
         if ctx.recovered is not None:
             self.recoveries += 1
             if self.recoveries > MAX_RECOVERIES:
@@ -238,6 +293,8 @@ class StartPolicy:
             return self._trainee(obs)
         if screen is Screen.LEGACY_SELECT:
             return self._legacy(obs)
+        if screen is Screen.LEGACY_LIST:
+            return self._legacy_list(obs)
         if screen is Screen.SUPPORT_FORMATION:
             return self._formation(obs)
         if screen is Screen.BORROW_CARD:
@@ -276,6 +333,11 @@ class StartPolicy:
     def _scenario(self, obs: Observation) -> Step:
         got = self.readers.scenario(obs.frame)
         if got == self.scenario:
+            # Trainee Select opens its grid anew (on the last trainee played): the search starts over (live 2026-11-22:
+            # after a recovery the old drag count tapped cells of a grid shown elsewhere)
+            self.grid_drags, self.grid_ups, self.grid_rewinds = 0, 0, 0
+            self.grid_tried = set()
+            self.grid_guessed = self.grid_topped = self.grid_rewound = self.grid_rewinding = False
             self.log(f"start: scenario {got}: Next")
             return Do("scenario_next")
         if self.arrows >= MAX_ARROWS:
@@ -297,6 +359,9 @@ class StartPolicy:
             if not at_top:
                 self._pause(obs, f"Trainee Select: the grid stays scrolled after {self.grid_ups} drags up")
             self.grid_topped = True
+        selected = self.readers.selected_cell(obs.frame)
+        if selected is not None:  # she isn't the wanted trainee (read above): a tap on her cell would change nothing
+            self.grid_tried.add((self.grid_drags, selected))
         if not self.grid_guessed:
             index = next((i for i, c in enumerate(self.roster) if same_card(c, self.plan.card)), None)
             if index is not None:
@@ -305,12 +370,14 @@ class StartPolicy:
                     self.grid_drags += 1
                     return Do("trainee_grid_down")
                 self.grid_guessed = True
-                if self.grid_drags <= row <= self.grid_drags + 1:
-                    cell = (row - self.grid_drags) * GRID_COLS + col + 1
+                cell = (row - self.grid_drags) * GRID_COLS + col + 1
+                if self.grid_drags <= row <= self.grid_drags + 1 and (self.grid_drags, cell) not in self.grid_tried:
                     self.grid_tried.add((self.grid_drags, cell))
                     self.log(f"start: Trainee Select shows {got!r}: {self.plan.card} at roster cell {cell}")
                     return Do(f"trainee_cell_{cell}")
             self.grid_guessed = True
+        if self.grid_rewinding:
+            return self._rewind(obs, at_top)
         for cell in range(1, GRID_CELLS + 1):
             if (self.grid_drags, cell) not in self.grid_tried:
                 self.grid_tried.add((self.grid_drags, cell))
@@ -318,12 +385,70 @@ class StartPolicy:
         if self.grid_drags < MAX_GRID_DRAGS and not at_bottom:
             self.grid_drags += 1
             return Do("trainee_grid_down")
+        if not self.grid_rewound and self.grid_drags > 0:
+            # nothing from the guess down (the roster file's order isn't always the grid's, live 2026-11-22): the rows
+            # above were never tapped, so the search goes back to the top and down again, skipping what it tried
+            self.grid_rewinding = True
+            return self._rewind(obs, at_top)
         self._pause(
             obs,
             f"Trainee Select: {self.plan.card!r} not found in the grid ({self.grid_drags} drags, last shown {got!r})",
         )
 
+    def _rewind(self, obs: Observation, at_top: bool) -> Step:
+        """Drags up to the grid's top (one row a drag), then the search starts over there."""
+        if not at_top:
+            if self.grid_rewinds >= MAX_GRID_DRAGS:
+                self._pause(obs, f"Trainee Select: the grid stays scrolled after {self.grid_rewinds} drags up")
+            self.grid_rewinds += 1
+            self.grid_drags = max(1, self.grid_drags - 1)  # one row up a drag; the top itself is read, not counted
+            return Do("trainee_grid_up")
+        self.log("start: Trainee Select: not found from the guess down; searching from the top")
+        self.grid_drags, self.grid_rewound, self.grid_rewinding = 0, True, False
+        return self._trainee(obs)
+
+    def _build(self) -> BuildPicker | None:
+        if not self.build_checked:
+            self.build_checked = True
+            plan = None
+            if self.build_targets is not None:
+                try:
+                    plan = self.build_targets()
+                except Exception as e:  # noqa: BLE001 - a build that can't be planned is no build
+                    self._build_failed(f"no pair ({e})")
+            if plan is not None:
+                t1, t2 = plan.targets
+                self.log(f"start: build: slot 1 {t1.legacy.key} ({t1.tab} cell {t1.position}), "
+                         f"slot 2 {t2.legacy.key} ({t2.tab} cell {t2.position})")
+                self.picker = BuildPicker(plan, self.readers, self.log)
+        return self.picker
+
+    def _build_failed(self, reason: str) -> None:
+        msg = f"{self.plan.card}: build not applied: {reason}; Auto-Select instead"
+        self.log(f"start: {msg}")
+        self.notify(msg)
+        self.picker = None
+        self.force_auto = True
+
+    def _legacy_list(self, obs: Observation) -> Step:
+        picker = self.picker
+        if picker is not None:
+            step = on_screen(picker, obs)
+            if not isinstance(step, Failed):
+                return step
+            self._build_failed(step.reason)
+        return Do("legacy_list_back")
+
     def _legacy(self, obs: Observation) -> Step:
+        picker = self._build()
+        if picker is not None:
+            step = on_screen(picker, obs)
+            if not isinstance(step, Failed):
+                return step
+            self._build_failed(step.reason)
+        if self.force_auto and not self.auto_selected:
+            self.auto_selected = True
+            return Do("legacy_auto_select")
         if self.guest_legacy and not self.auto_selected:
             # owner 2026-11-16: borrow a followed trainer's legacy; Auto-Select with "Include guests" picks it (monies)
             self.auto_selected = True
@@ -340,6 +465,21 @@ class StartPolicy:
 
     def _formation(self, obs: Observation) -> Step:
         f = obs.frame
+        if self.deck is not None and not self.deck_ok:
+            name = self.readers.deck_name(f)
+            if cs.same_deck(name, self.deck):
+                self.deck_ok = True
+                self.log(f"start: Support Formation: deck {name!r} selected")
+            else:
+                if any(cs.same_deck(name, seen) for seen in self.decks_seen):
+                    self._pause(
+                        obs,
+                        f"deck {self.deck!r} is not among the decks ({', '.join(self.decks_seen)}): set it up and give "
+                        "it that name in the game",
+                    )
+                self.decks_seen.append(name)
+                self.log(f"start: deck {name!r} selected, {self.deck!r} wanted: the next deck")
+                return Do("deck_next")
         if not self.borrowed:
             if self.plan.borrow is None:
                 if self.readers.friend_empty(f):
@@ -412,8 +552,13 @@ class StartPolicy:
             self._pause(obs, f"Final Confirmation: Normal Career is not selected ({r.tab or 'unread'})")
         if r.scenario != self.scenario:
             self._pause(obs, f"Final Confirmation names {r.scenario or 'an unknown scenario'}, not {self.scenario}")
-        if r.tp < cs.TP_COST or r.tp - r.tp_after != cs.TP_COST:
-            self._pause(obs, f"Final Confirmation: TP {r.tp} -> {r.tp_after}, not a {cs.TP_COST} TP start")
+        cost = r.tp - r.tp_after
+        if cost not in cs.TP_COSTS or r.tp < cost:  # 30, or 15 under a half-cost promotion (owner 2026-11-22)
+            self._pause(
+                obs,
+                f"Final Confirmation: TP {r.tp} -> {r.tp_after}, not a {cs.TP_COST} TP start"
+                " (nor a 15 TP half-cost one)",
+            )
         self.pressed = True
         self.unsure = 0
         self.log(f"start: Final Confirmation: {r.scenario}, Normal Career, TP {r.tp} -> {r.tp_after}: Start Career!")

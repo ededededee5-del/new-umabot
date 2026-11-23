@@ -38,6 +38,9 @@ class TrainScanFlow:
         try:
             read = fx.readers.facility(obs.frame, scratch.expect)
         except Unsure as e:
+            crossed = self._unreadable(obs, fx, state, e)
+            if crossed is not None:
+                return crossed
             scratch.unsure += 1
             if scratch.unsure >= MAX_UNSURE:
                 pause(fx, obs, f"turn {state.turn}: the training screen was unreadable {scratch.unsure} times: {e}")
@@ -77,6 +80,47 @@ class TrainScanFlow:
             return Do("train")
         scratch.expect = chosen.facility
         return Do(f"select_{chosen.facility}")
+
+    def _unreadable(self, obs: Observation, fx: FlowContext, state: TurnState, err: Unsure) -> Step | None:
+        """A selected facility whose read is refused (live 2026-11-22, Maruzensky turn 77: an "8" under the glyph
+        margin, three times), when this turn's packets are in (career.packet_facilities); None leaves the usual
+        retries and pause. With the turn decided and the facility's gains known, the banner alone must name the pick
+        before Train. Undecided, at the last retry, another facility is read instead: when it matches the packets,
+        they give all five (`_from_packets`), the unreadable one included. Nothing is guessed: the packets count only
+        once the screen agrees with them on a facility, and Train only on a banner that names the pick."""
+        scratch = fx.scratch
+        if not fx.cfg.packet_facilities:
+            return None
+        pt = fx.readers.packet_turn()
+        if pt is None or pt.turn != state.turn:
+            return None
+        decision = scratch.decision
+        if decision is not None:
+            pick = decision.chosen.facility
+            if decision.chosen.kind != "train" or pick is None or pick not in scratch.scans:
+                return None
+            try:
+                shown, _ = fx.readers.selected(obs.frame)
+            except Unsure:
+                return None
+            if shown != pick:
+                return Do(f"select_{pick}")
+            fx.log(f"scan: {pick} unreadable ({err}); its banner names the pick, its gains are the packet's: Train")
+            return Do("train")
+        if scratch.unsure + 1 < MAX_UNSURE:
+            return None
+        try:
+            shown, _ = fx.readers.selected(obs.frame)
+        except Unsure:
+            return None
+        scratch.unreadable.add(shown)
+        other = next((f for f in FACILITIES if f not in scratch.unreadable and f not in scratch.scans), None)
+        if other is None:
+            return None
+        fx.log(f"scan: {shown} unreadable 3 times ({err}); reading {other} to check this turn's packets instead")
+        scratch.unsure = 0
+        scratch.expect = other
+        return Do(f"select_{other}")
 
     def _from_packets(self, fx: FlowContext, state: TurnState, read: FacilityRead) -> bool:
         """Speed (career.packet_facilities): the facilities not read yet come from the game's packets when the packet

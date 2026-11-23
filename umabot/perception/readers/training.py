@@ -125,6 +125,7 @@ LABEL_STRIP: Box = (280, 702, 460, 12)
 SKILL_LABEL: Box = (756, 702, 70, 12)
 LABEL_MIN_ORANGE, LABEL_MIN_TEAL = 0.5, 0.45
 LABEL_HUE_SPREAD = 6  # the header strip's hue around its most common value
+LABEL_MIN_VALUE = 180  # the strip's brightness: Tosen Jordan's teal is 200 (live 2026-11-22); orange/pink/blue 220+
 
 CARD_SLOTS = 6
 BAR_TOP0, SLOT_PITCH, BAR_SLACK = 234, 97, 4  # first bar's inner top row; distance between portraits
@@ -241,10 +242,11 @@ def _panel_settled(img: np.ndarray) -> bool:
     strip = cv2.cvtColor(img[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
     hue = strip[..., 0]
     # the header strip takes the trainee's own colour: orange (hue ~5) for most, pink (~159) Mihono Bourbon, rose
-    # (~168) Haru Urara, blue (~117) Meisho Doto (live 2026-11-16/17). Any one strong colour filling the strip counts
+    # (~168) Haru Urara, blue (~117) Meisho Doto (live 2026-11-16/17), teal (~88, darker) Tosen Jordan (2026-11-22).
+    # Any one strong colour filling the strip counts
     # (hue within LABEL_HUE_SPREAD of its most common value, wrapping at 180); a strip still sliding in shows the
     # varied background there, and the teal Skill Pts label below must be in place too.
-    strong = (strip[..., 1] > 110) & (strip[..., 2] > 220)
+    strong = (strip[..., 1] > 110) & (strip[..., 2] > LABEL_MIN_VALUE)
     if not strong.any():
         return False
     mode = int(np.bincount(hue[strong].astype(np.int64).ravel(), minlength=180).argmax())
@@ -300,7 +302,7 @@ def _glyph_gain(
     if plus is None:
         return None
     try:
-        r = read_plus_number(img, font, (plus.box[0], plus.box[1]), field)
+        r = read_plus_number(img, font, (plus.box[0], plus.box[1]), field, ambiguous_ok=True)
         mid = (r.left + r.right) / 2  # a boosted gain's chevron is part of the centred number
         if centre is not None and abs(mid - centre) > GAIN_CENTRE_TOL:
             raise Unsure(field, f"{r.text} centred at {mid:.0f}, not at the column's {centre}")
@@ -343,13 +345,17 @@ def _line_values(text: str, score: float, n: int) -> list[int] | None:
 
 def confident(r: GlyphRead) -> bool:
     """A glyph read clear enough to need no OCR cross-check (CONFIDENT_SCORE, CONFIDENT_LEAD)."""
-    return r.score >= CONFIDENT_SCORE and r.margin >= CONFIDENT_LEAD
+    return r.score >= CONFIDENT_SCORE and r.margin >= CONFIDENT_LEAD and not r.ambiguous
 
 
 def _cross_check(r: GlyphRead, ocr_value: int | None, field: str) -> int:
-    """The glyph value unless a clean OCR read says another number (module docstring)."""
+    """The glyph value unless a clean OCR read says another number (module docstring). An ambiguous glyph read (a digit
+    under the font's margin over its runner-up) counts only when a clean OCR read says the same number (live
+    2026-11-22, Maruzensky turn 77: "+18" under a song bubble, its 8 at 0.90 against a 3 at 0.80)."""
     if ocr_value is not None and ocr_value != r.value:
         raise Unsure(field, f"glyphs read {r.text}, OCR read +{ocr_value}")
+    if r.ambiguous and ocr_value is None:
+        raise Unsure(field, f"glyphs read {r.text} with a digit under the margin, and OCR gave no clean read")
     return r.value
 
 

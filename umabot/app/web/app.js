@@ -117,7 +117,7 @@ const SECTIONS = [
   { id: "careers", icon: "trophy", title: "Careers", subtitle: "Every finished career and the rating trend",
     items: [["all", "trophy", "All careers", "#facc15"]] },
   { id: "roster", icon: "users", title: "Roster", subtitle: "Your trainees and how they did",
-    items: [["all", "users", "Trainees", "#f472b6"]] },
+    items: [["all", "users", "Trainees", "#f472b6"], ["builds", "layers", "Set up build", "#4ade80"]] },
   { id: "settings", icon: "gear", title: "Settings", subtitle: "Customise Umabot",
     items: [["appearance", "palette", "Appearance", "#f472b6"], ["window", "monitor", "Window", "#60a5fa"], ["bot", "bot", "Bot", "#4ade80"],
       ["safety", "shield", "Safety", "#facc15"], ["hotkeys", "keyboard", "Hotkeys", "#a78bfa"], ["notifications", "bell", "Notifications", "#fb923c"],
@@ -217,7 +217,11 @@ function renderPage() {
     if (p === "overview") renderOverview(); else renderUpdates();
   } else if (nav.screen === "run") renderRun();
   else if (nav.screen === "careers") loadHistory();
-  else if (nav.screen === "roster") loadRoster();
+  else if (nav.screen === "roster") {
+    $("#rosterAll").hidden = p === "builds";
+    $("#buildsPage").hidden = p !== "builds";
+    if (p === "builds") renderBuilds(); else loadRoster();
+  }
   else if (nav.screen === "settings") renderSettings(p);
 }
 
@@ -799,12 +803,101 @@ async function loadRoster() {
     grid.appendChild(pictureCard({
       cardId: r.card_id, name: r.card,
       chipsTL: r.distance ? [chip(r.distance, "dark")] : [],
-      chipsTR: r.style ? [chip(r.style, "dark")] : [],
+      chipsTR: (r.style ? [chip(r.style, "dark")] : []).concat(r.build ? [chip("Build: " + r.build.map((x) => SPARK_LABEL[x] || x).join(", "), "green")] : []),
       badges: (r.best_rank ? [chip(`★ ${r.best_rank} ${num(r.best_rating)}`, rankTone(r.best_rank))] : []).concat([chip(`${r.careers} career${r.careers === 1 ? "" : "s"}`, r.careers ? "green" : null)]),
       category: [r.outfit, r.surface].filter(Boolean).join(" · "),
       title: r.name,
     }));
   }
+}
+
+/* ---------- Set up build (docs/superpowers/specs/2026-11-22-set-up-build-design.md) ---------- */
+const SPARK_LABEL = { turf: "Turf", dirt: "Dirt", sprint: "Sprint", mile: "Mile", medium: "Medium", long: "Long",
+  front: "Front Runner", pace: "Pace Chaser", late: "Late Surger", end: "End Closer" };
+const build = { card: null, trainees: [], sparks: [], pin_own: null, pin_guest: null, page: null, rows: [], error: null };
+async function loadBuild() {
+  try { build.page = await api.build_page(build.card); } catch (e) {
+    build.page = { card: build.card, build: null, sparks: Object.keys(SPARK_LABEL), store_age_h: null, rows: [], error: String(e) };
+  }
+  const b = build.page.build;
+  build.sparks = b ? b.sparks.slice() : [];
+  build.pin_own = b ? b.pin_own : null;
+  build.pin_guest = b ? b.pin_guest : null;
+  build.rows = build.page.rows || [];
+  build.error = build.page.error || null;
+}
+async function refreshCandidates() {
+  if (!build.sparks.length) { build.rows = []; build.error = null; return; }
+  try {
+    const r = await api.build_candidates(build.card, build.sparks);
+    build.rows = r.rows || []; build.error = r.error || null;
+  } catch (e) { build.rows = []; build.error = String(e); }
+}
+async function renderBuilds() {
+  // trainees by card id: with hide_names on the labels are masked, the ids still work
+  try { build.trainees = await api.build_trainees(); } catch (e) { build.trainees = []; }
+  if (!build.trainees.some((t) => t.id === build.card)) { build.card = build.trainees.length ? build.trainees[0].id : null; build.page = null; }
+  if (build.card && (!build.page || build.page.card !== build.card)) await loadBuild();
+  drawBuilds();
+}
+function drawBuilds() {
+  const box = clear($("#buildsPage"));
+  const head = el("div", "page-head");
+  const t = el("div");
+  t.append(el("h2", "", "Set up build"), el("p", "muted", "Pick a trainee and up to three sparks: her next careers use the legacies with the most stars for them."));
+  const pick = el("label", "inline-label", "Trainee ");
+  pick.appendChild(dropdown(build.trainees.map((t) => [String(t.id), t.label]), String(build.card), (v) => { build.card = Number(v); build.page = null; renderBuilds(); }));
+  head.append(t, pick);
+  box.appendChild(head);
+  if (!build.card) { box.appendChild(emptyState("users", "No trainees found")); return; }
+  const c = card();
+  c.appendChild(el("div", "label-up", build.page.build ? "Saved build" : "No build saved: careers use Auto-Select"));
+  const chips = el("div", "row gap wrap");
+  for (const s of build.page.sparks) {
+    const i = build.sparks.indexOf(s);
+    const label = (i >= 0 ? `${i + 1}. ` : "") + SPARK_LABEL[s] + (i >= 0 ? " ✕" : "");
+    chips.appendChild(button(label, async () => {
+      if (i >= 0) build.sparks.splice(i, 1);
+      else if (build.sparks.length < 3) build.sparks.push(s);
+      else { toast("Three sparks at most"); return; }
+      await refreshCandidates();
+      drawBuilds();
+    }, i >= 0 ? "primary" : ""));
+  }
+  c.appendChild(chips);
+  if (build.page.store_age_h != null && build.page.store_age_h > 24) {
+    c.appendChild(el("p", "muted small", `The legacy list is ${Math.round(build.page.store_age_h)} h old: run the bot through the game's Home to refresh it.`));
+  }
+  const actions = el("div", "row gap");
+  actions.append(
+    button("Save", async () => {
+      const r = await api.save_build(build.card, build.sparks, build.pin_own, build.pin_guest);
+      toast(r.ok ? "Build saved" : r.error, true);
+      build.page = null; renderBuilds();
+    }, "primary"),
+    button("Clear", async () => { await api.clear_build(build.card); toast("Build cleared", true); build.page = null; renderBuilds(); }));
+  c.appendChild(actions);
+  box.appendChild(c);
+  if (build.error) { box.appendChild(el("p", "muted", build.error)); return; }
+  if (!build.sparks.length) return;
+  box.appendChild(el("div", "muted small section-gap", "Stars: the legacy's own, then its two parents'. The chosen pair is highlighted; click a row to pin it to its slot (Save keeps it)."));
+  const table = el("table", "build-table");
+  const hr = el("tr");
+  for (const h of ["Legacy", "Kind", ...build.sparks.map((s) => SPARK_LABEL[s]), "Rank score", ""]) hr.appendChild(el("th", "", h));
+  table.appendChild(hr);
+  for (const r of build.rows) {
+    const pinned = r.key === (r.own ? build.pin_own : build.pin_guest);
+    const tr = el("tr", r.chosen ? "chosen" : "");
+    tr.append(el("td", "", r.name), el("td", "", r.own ? "Own" : "Guest"),
+      ...build.sparks.map((s) => el("td", "", r.stars[s] || "")), el("td", "", num(r.rank_score)),
+      el("td", "", pinned ? "pinned" : r.chosen ? "chosen" : ""));
+    tr.addEventListener("click", () => {
+      if (r.own) build.pin_own = pinned ? null : r.key; else build.pin_guest = pinned ? null : r.key;
+      drawBuilds();
+    });
+    table.appendChild(tr);
+  }
+  box.appendChild(table);
 }
 
 /* ---------- Settings ---------- */
@@ -1043,13 +1136,15 @@ function botGroups() {
   };
   if (!Object.keys(botCache).length) return [{ header: "Bot", rows: [settingsRow({ icon: "bot", title: "Bot settings appear in the app", sub: "Open Umabot from its shortcut to change them" })] }];
   return [
-    { header: "Speed-ups (off by default)", rows: keysIn(["career.packet_facilities", "career.skip_empty_lessons", "career.skill_visit_points", "nav.reuse_obs_s", "nav.still_s"]).map(rowFor) },
-    { header: "Career", rows: keysIn(["career.guest_legacy", "career.buy_skills", "career.use_alarm_clocks"]).map(rowFor) },
+    { header: "Speed-ups (off by default)", rows: keysIn(["career.packet_facilities", "career.skip_empty_lessons", "career.skill_visit_points", "nav.reuse_obs_s", "nav.still_s", "nav.poll_s"]).map(rowFor) },
+    { header: "Career", rows: keysIn(["career.select_deck", "career.guest_legacy", "career.buy_skills", "career.use_alarm_clocks"]).map(rowFor) },
     { header: "Packets", rows: keysIn(["packets.enabled", "packets.read_state"]).map(rowFor) },
+    { header: "Measuring", rows: keysIn(["telemetry.timing"]).map(rowFor) },
   ];
 }
 const BOT_ICONS = { "career.packet_facilities": "bolt", "career.skip_empty_lessons": "lesson", "career.skill_visit_points": "skill", "nav.reuse_obs_s": "refresh",
-  "nav.still_s": "clock", "career.guest_legacy": "users", "packets.enabled": "database", "packets.read_state": "list", "career.buy_skills": "coins", "career.use_alarm_clocks": "bell" };
+  "nav.still_s": "clock", "career.guest_legacy": "users", "packets.enabled": "database", "packets.read_state": "list", "career.buy_skills": "coins", "career.use_alarm_clocks": "bell",
+  "telemetry.timing": "clock", "nav.poll_s": "refresh", "career.select_deck": "layers" };
 
 function renderSettings(page) {
   const body = clear($("#settingsBody"));
@@ -1263,7 +1358,10 @@ function mockApi() {
     "career.skill_visit_points": ["Skill points that open the skill list", "int", 1000, 600], "nav.reuse_obs_s": ["Reuse a screen read for this long (s)", "float", 1.5, 0],
     "nav.still_s": ["Seconds before a screen counts as still", "float", 0.3, 0.4], "career.guest_legacy": ["Borrow a followed trainer's legacy", "bool", true, false],
     "packets.enabled": ["Record the game's packets", "bool", true, false], "packets.read_state": ["Log the turn state from the packets", "bool", true, false],
-    "career.buy_skills": ["Buy skills", "bool", true, true], "career.use_alarm_clocks": ["Use alarm clocks on a failed goal race", "bool", true, true] };
+    "career.buy_skills": ["Buy skills", "bool", true, true], "career.use_alarm_clocks": ["Use alarm clocks on a failed goal race", "bool", true, true],
+    "telemetry.timing": ["Time every step (for the speed report)", "bool", true, false],
+    "nav.poll_s": ["Seconds between looks at the screen", "float", 0.05, 0.1],
+    "career.select_deck": ["Use each trainee's own deck (named decks in the game)", "bool", true, false] };
   const botSettings = () => Object.fromEntries(Object.entries(bot).map(([k, [label, type, on, def]]) => [k, { label, type, on, default: def, value: k in s.bot ? s.bot[k] : def }]));
   const roster = [
     { card: KITA, card_id: 106801, chara_id: 1068, name: "Kitasan Black", outfit: "[Gilded Shrine to Glory]", distance: "Long", style: "Front", surface: "Turf", best_rank: "S+", best_rating: 16596, careers: 24 },
@@ -1283,7 +1381,14 @@ function mockApi() {
       game: { found: true, width: 1920, height: 1080, fullscreen: true }, safety: { dry_run_setting: true, live_session: false },
       changelog: [{ version: "0.2.0", date: "2026-11-18", items: ["A new look in the style of Real", "The Overview is a live Dashboard"] }, { version: "0.1.0", date: "2026-11-12", items: ["First app"] }] }),
     live: async () => states[Math.floor(Date.now() / 10000) % 3],
-    roster: async () => roster, picture: async () => null, bot_settings: async () => botSettings(),
+    roster: async () => roster, picture: async () => null,
+    build_trainees: async () => [{ id: 106801, label: KITA }, { id: 100402, label: MARU }, { id: 101401, label: "[El☆Número 1] El Condor Pasa" }],
+    build_page: async (card) => ({ card, build: null, sparks: ["turf", "dirt", "sprint", "mile", "medium", "long", "front", "pace", "late", "end"], store_age_h: 30, rows: [], error: null }),
+    build_candidates: async (card, sparks) => ({ error: null, rows: [
+      { key: "guest:9:1", name: "Kitasan Black", own: false, stars: Object.fromEntries(sparks.map((x) => [x, "3+3+3"])), rank_score: 18306, chosen: true },
+      { key: "own:1", name: "Haru Urara", own: true, stars: Object.fromEntries(sparks.map((x) => [x, "2+1+0"])), rank_score: 9000, chosen: true },
+      { key: "own:2", name: "Special Week", own: true, stars: Object.fromEntries(sparks.map((x) => [x, "1+0+0"])), rank_score: 8000, chosen: false }] }),
+    save_build: async () => ({ ok: true }), clear_build: async () => ({ ok: true }), bot_settings: async () => botSettings(),
     save_bot_settings: async (c) => { s.bot = { ...s.bot, ...c }; return { ok: true, applies: running ? "next career" : "now", settings: botSettings() }; },
     poll_events: async () => [], start_run: async () => ({ running: (running = true) }), stop_run: async () => ({ running: (running = false) }),
     save_settings: async (c) => (s = { ...s, ...c }), reset_look: async () => { s = { ...defaults, bot: s.bot }; return { ok: true }; },

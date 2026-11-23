@@ -46,6 +46,7 @@ from umabot.navigation.navigator import CaratPause, NavError, Navigator, Observa
 from umabot.perception.classify.screens import Screen
 from umabot.perception.readers.base import Unsure
 from umabot.supervisor.codes import ExitCode
+from umabot.supervisor.loopwatch import LoopWatch
 from umabot.supervisor.notify import Notifier
 from umabot.supervisor.recovery import Paused, Recovery
 from umabot.telemetry.anomaly import save_anomaly
@@ -155,6 +156,8 @@ class TourPolicy:
     back to the turn screen, then runs each dialog edge (Rest, Recreation) and cancels the dialog it opened; the bot
     reads (and, when ticked, unticks) the "Do not show again" box on arrival and logs it. Never a commit. Done after
     `rounds` rounds; 0 = until stopped."""
+
+    repeats_by_design = True  # its rounds go back and forth between the same screens on purpose: not a loop (S8)
 
     def __init__(
         self,
@@ -329,6 +332,9 @@ class Bot:
         self._next_fault: float | None = None
         self._faults = 0
         self._dialog_obs: Observation | None = None
+        self._loops = LoopWatch()  # S8: the same cycle of steps between screens, nothing changing
+        self._looped = 0  # loops caught since the last real change (the first is backed out of)
+        self._loop_turn: int | None = None  # the turn the loop watch was last reset on
 
     # --- public ------------------------------------------------------------------------------------------------------
 
@@ -425,8 +431,41 @@ class Bot:
             if isinstance(step, Done):
                 self.log("bot: the policy is done")
                 return
+            if self._loop_caught(step, obs):
+                obs = self._recover(
+                    NavError("no_effect", obs, "the same steps between screens, nothing changing"), "loop"
+                )
+                continue
             self.log(f"bot: {_describe(step)} (on {_where(obs)})")
             obs = self._step(step, obs)
+
+    def _progress(self) -> None:
+        """Something changed for real (a commit, a new turn): any cycle so far was not a loop."""
+        self._loops.reset()
+        self._looped = 0
+
+    def _loop_caught(self, step: Step, obs: Observation) -> bool:
+        """S8: True when `step` completes a loop for the first time since the last real change (recovery backs out of
+        it); the second time it pauses. A new turn, a commit or a confirm is a real change."""
+        if self.turn != self._loop_turn:
+            self._loop_turn = self.turn
+            self._progress()
+        if isinstance(step, Hold) or getattr(self.policy, "repeats_by_design", False):
+            return False
+        if isinstance(step, Confirm) or (isinstance(step, Do) and self._commits_edge(step.edge_id)):
+            self._progress()
+            return False
+        cycle = self._loops.add((_where(obs), _describe(step)))
+        if cycle is None:
+            return False
+        self._looped += 1
+        self._loops.reset()
+        what = " -> ".join(f"{screen}: {asked}" for screen, asked in cycle)
+        if self._looped == 1:
+            self.log(f"bot: loop: {what}, {self._loops.repeats} times with nothing changing; backing out once")
+            return True
+        self.log(f"bot: loop again: {what}; pausing")
+        self._pause_now(f"loop: {what} keeps repeating after backing out", obs)
 
     def _step(self, step: Go | Do | Confirm | Cancel | Hold, obs: Observation) -> Observation | None:
         if isinstance(step, Hold):
@@ -493,6 +532,13 @@ class Bot:
         self._pause_now(f"no way from {obs.screen.value} to {target.value}: {obs.screen.value} {why}", obs)
 
     # --- edges, confirm, cancel --------------------------------------------------------------------------------------
+
+    def _commits_edge(self, edge_id: str) -> bool:
+        """`_commits` by id; an edge the graph doesn't have is no commit here (the step's own handling reports it)."""
+        try:
+            return self._commits(self.nav.graph.edge(edge_id))
+        except KeyError:
+            return False
 
     def _commits(self, edge: Edge) -> bool:
         if edge.commit:

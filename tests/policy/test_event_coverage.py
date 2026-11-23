@@ -89,15 +89,18 @@ def test_owned_support_events_resolve() -> None:
                 p = pick.choose(bare(r["title"], len(r["choices"])), STATE)
                 assert p.layer == "value" and p.rules == (DATABASE_RULE,), (c["card"], r["title"])
                 n += 1
-    assert n == 31
+    assert n == 36  # the owner's cards as the game listed them on 2026-11-22 (31 on 2026-11-16's 48 cards)
 
 
 def test_owned_support_coverage() -> None:
-    """47 of the 48 owned cards have their events (105, 31 with a choice). [Fondente Smile] Hishi Akebono's three
-    are on GameTora and uma.guide with Japanese titles only, so they can't be matched to the screen."""
+    """51 of the 53 owned cards (the game's list, 2026-11-22; was 47 of 48) have their events (115, 36 with a choice).
+    [Fondente Smile] Hishi Akebono's three are on GameTora and uma.guide with Japanese titles only, so they can't be
+    matched to the screen; [Marvelous☆Chocolate Show] Marvelous Sunday (got 2026-11-22) isn't in data/events.json
+    yet."""
     have = [c["card"] for c in SUPPORTS if card_events(c["card_id"])]
-    assert len(have) == 47 and "[Fondente Smile] Hishi Akebono" not in have
-    assert sum(len(card_events(c["card_id"])) for c in SUPPORTS) == 105
+    assert len(have) == 51
+    assert "[Fondente Smile] Hishi Akebono" not in have and "[Marvelous☆Chocolate Show] Marvelous Sunday" not in have
+    assert sum(len(card_events(c["card_id"])) for c in SUPPORTS) == 115
 
 
 def test_the_uma_guide_correction_is_recorded() -> None:
@@ -109,7 +112,8 @@ def test_the_uma_guide_correction_is_recorded() -> None:
     assert len(step["choices"]) == 81  # choices whose certain outcomes were the best case of a random choice
     assert "809005005#1" in step["choices"] and "820016002#2" in step["choices"]
     owned = owned_story_ids()
-    assert len({ch.split("#")[0] for ch in step["choices"]} & owned) == 24  # of the 80 events corrected
+    # of the 80 events corrected, the owner's cards hold 26 (24 on 2026-11-16's list; 2026-11-22's game list)
+    assert len({ch.split("#")[0] for ch in step["choices"]} & owned) == 26
 
 
 def effects(title: str, owner: str) -> tuple[tuple[Effect, ...], ...]:

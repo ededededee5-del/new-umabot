@@ -6,6 +6,7 @@ tests/navigation/test_dialogs.py."""
 from __future__ import annotations
 
 import dataclasses
+import json
 from collections.abc import Callable
 from pathlib import Path
 
@@ -431,3 +432,119 @@ def test_the_careers_own_end_screens_are_handed_over_after_a_restart(tmp_path: P
     for screen in (Screen.ON_STAGE, Screen.GRAND_LIVE, Screen.SPARKS, Screen.REWARDS, Screen.RECREATION_PICKER):
         p, career = starter(tmp_path, resumed=True)
         assert p.next(obs(screen), CTX) == Hold(0.5) and career.seen == [screen], screen
+
+
+def test_a_half_cost_promotion_start_of_15_tp_is_confirmed(tmp_path: Path) -> None:
+    """Owner 2026-11-22: a 15 TP start (a half-cost promotion, live: "Spend 15 TP", TP 100 -> 85) is accepted too."""
+    half = dataclasses.replace(FINAL, tp_after=85, question="Spend 15 TP to begin training?")
+    p, _ = starter(tmp_path, final=lambda f: half)
+    assert p.next(obs(Screen.DIALOG, "career_start_confirm"), CTX) == Confirm()
+    assert p.pressed
+
+
+@pytest.mark.parametrize("tp,after", [(100, 55), (14, 0), (100, 100)])
+def test_any_other_start_cost_still_pauses(tmp_path: Path, tp: int, after: int) -> None:
+    p, _ = starter(tmp_path, final=lambda f: dataclasses.replace(FINAL, tp=tp, tp_after=after))
+    paused(p, obs(Screen.DIALOG, "career_start_confirm"), "not a 30 TP start")
+    assert not p.pressed
+
+
+# --- deck switching by name (owner 2026-11-22: a deck per trainee group) --------------------------------------------
+
+
+def test_the_named_deck_already_selected_goes_straight_to_the_borrow(tmp_path: Path) -> None:
+    p, _ = starter(tmp_path, deck_name=lambda f: "Long-K")
+    p.deck = "Long-K"
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("open_borrow")
+
+
+def test_another_deck_is_paged_past_until_the_named_one(tmp_path: Path) -> None:
+    names = iter(["Deck 3", "Speed", "Long-K"])
+    p, _ = starter(tmp_path, deck_name=lambda f: next(names))
+    p.deck = "Long-K"
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("deck_next")
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("deck_next")
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("open_borrow")
+
+
+def test_a_deck_name_not_among_the_decks_pauses_after_one_round(tmp_path: Path) -> None:
+    names = iter(["Deck 1", "Deck 2", "Deck 3", "Deck 1"])
+    p, _ = starter(tmp_path, deck_name=lambda f: next(names))
+    p.deck = "Medium-T"
+    for _ in range(3):
+        assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("deck_next")
+    paused(p, obs(Screen.SUPPORT_FORMATION), "Medium-T.*not among")
+
+
+def test_without_a_named_deck_the_selected_one_is_kept_and_not_read(tmp_path: Path) -> None:
+    def boom(f: object) -> str:
+        raise AssertionError("the deck name is read only when the plan names a deck")
+
+    p, _ = starter(tmp_path, deck_name=boom)
+    assert p.deck is None
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("open_borrow")
+
+
+def test_deck_paging_is_a_plain_tap_on_support_formation() -> None:
+    e = GRAPH.edge("deck_next")
+    assert e.src is Screen.SUPPORT_FORMATION and Screen.SUPPORT_FORMATION in e.dst and not e.commit
+
+
+def test_every_owned_trainee_has_a_deck_from_the_run_plan() -> None:
+    ROOT = Path(__file__).resolve().parents[2]
+    from umabot.policy.start import trainee_deck
+    from umabot.policy.trainees.plan import load_plans
+
+    owned = json.loads((ROOT / "data" / "owned_trainees.json").read_text(encoding="utf-8"))["trainees"]
+    names = [t if isinstance(t, str) else t.get("name") or t.get("card") for t in owned]
+    decks = {trainee_deck(n) for n in names}
+    assert decks <= {"Speed", "Speed-V", "Medium", "Medium-T", "Long", "Long-K"}
+    assert trainee_deck("[Gilded Shrine to Glory] Kitasan Black") == "Long-K"
+    assert trainee_deck("[Wild Top Gear] Vodka") == "Speed-V"
+    assert trainee_deck("[Tach-nology] Agnes Tachyon") == "Medium-T"
+    assert trainee_deck("not a card") is None
+    assert {p.card for p in load_plans()} >= set(names)
+
+
+def test_the_brute_force_never_taps_the_trainee_already_selected(tmp_path: Path) -> None:
+    """Live 2026-11-22: a tap on the selected trainee's cell changes nothing (no_effect: recovery and a game restart).
+    The starter skips the cell with the selection brackets, in its guess and in the cell-by-cell search."""
+    roster = ["[A] a", "[B] b", "[C] c", "[Gilded Shrine to Glory] Kitasan Black"]  # her guess: cell 4
+    p, _ = starter(tmp_path, trainee=lambda f: "[C] c", selected_cell=lambda f: 4, grid_ends=lambda f: (True, True))
+    p.roster = roster
+    steps = [p.next(obs(Screen.TRAINEE_SELECT), CTX) for _ in range(9)]
+    assert Do("trainee_cell_4") not in steps
+    assert steps[0] == Do("trainee_cell_1")
+
+
+def test_back_on_scenario_select_the_grid_search_starts_over(tmp_path: Path) -> None:
+    """Live 2026-11-22: after a recovery took the game back to Scenario Select, the starter went on with its old count
+    of drags down and tapped cells of a grid the game had reopened elsewhere. The search starts over from there."""
+    p, _ = starter(tmp_path, trainee=lambda f: "[C] c", grid_ends=lambda f: (True, False))
+    p.roster = ["[A] a"] * 12 + ["[Gilded Shrine to Glory] Kitasan Black"]  # row 3, col 3: one drag, then cell 8
+    first = [p.next(obs(Screen.TRAINEE_SELECT), CTX) for _ in range(3)]
+    assert first == [Do("trainee_grid_down"), Do("trainee_cell_8"), Do("trainee_cell_1")]
+    assert p.next(obs(Screen.SCENARIO_SELECT), CTX) == Do("scenario_next")
+    again = [p.next(obs(Screen.TRAINEE_SELECT), CTX) for _ in range(3)]
+    assert again == first
+
+
+def test_after_a_wrong_guess_the_search_starts_at_the_top(tmp_path: Path) -> None:
+    """Live 2026-11-22: the roster file's order no longer matched the game's grid; the guess (three rows down) missed
+    and the cell-by-cell search went on from there, downwards only, so Sakura Bakushin O in a top row was never tapped.
+    After a missed guess the grid goes back to its top and the search starts there."""
+    pos = [0]  # the grid's top shown row, as the fake game scrolls
+    p, _ = starter(tmp_path, trainee=lambda f: "[C] c", grid_ends=lambda f: (pos[0] == 0, pos[0] >= 5))
+    p.roster = ["[A] a"] * 17 + ["[Gilded Shrine to Glory] Kitasan Black"]  # row 3: the guess drags down twice
+    tapped_at_top = []
+    for _ in range(120):  # the rows below the guess are searched first, then the top
+        step = p.next(obs(Screen.TRAINEE_SELECT), CTX)
+        if step == Do("trainee_grid_down"):
+            pos[0] += 1
+        elif step == Do("trainee_grid_up"):
+            pos[0] = max(0, pos[0] - 1)
+        elif isinstance(step, Do) and step.edge_id.startswith("trainee_cell_") and pos[0] == 0:
+            tapped_at_top.append(step.edge_id)
+        if len(tapped_at_top) == 10:
+            break
+    assert tapped_at_top == [f"trainee_cell_{n}" for n in range(1, 11)]

@@ -14,6 +14,11 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 - [Soak 2026-11-18](docs/notes/soak-2026-11-18.md): 3 live careers (S, S, S+), what stopped them and the fixes
 - [Handoff 2026-11-21](docs/notes/handoff-2026-11-21.md): moving to another PC (where the code, frames and notes are)
 - [Soak 2026-11-21](docs/notes/soak-2026-11-21.md): five careers unattended, 5 of 5 finished with no help
+- [First laptop career, all speed-ups on](docs/notes/run-2026-11-22-laptop-first-career.md): 41 min, S 14,821, the timing table
+- [Speed and rank, built on the laptop](docs/notes/2026-11-22-speed-rank-offline-build.md): S0, R0, R1, S8, S18, S16; what to check live, in order
+- [Simulator calibrated (R7) and the Speed shortfall](docs/notes/sim-2026-11-22-r7-calibration-r8-speed-screen.md): the simulator fits live within 94; more Speed doesn't help, decks do
+- [Set up build: simulator A/B](docs/notes/sim-2026-11-22-builds.md): a friend's 9★ Dirt or Late legacy gets the aptitude to A in ~55-60% of simulated careers, rating unharmed
+- [First career with a Set up build](docs/notes/run-2026-11-22-first-build-career.md): El Condor Pasa Dirt; slot 1 picked and checked live, slot 2 fell back (fixed, checked live), S+ 16,260
 - [Soak 2026-11-20](docs/notes/soak-2026-11-20.md): the first overnight run from the app's Go Live, and two branches to review
 - [Runbook: playing careers](docs/runbooks/careers.md)
 
@@ -86,6 +91,8 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
   [simulators](docs/research/logic-survey/05-simulators.md)
 - Other bots (blueprints): [Umaplay](docs/research/blueprints/01-umaplay.md), [UAT](docs/research/blueprints/02-uat-samsulpanjul.md),
   [AutoDerby](docs/research/blueprints/03-steve1316-autoderby.md), [MAA sim data](docs/research/blueprints/04-maa-sim-data.md)
+- [A run plan for each owned trainee](docs/reference/trainee-runs.md): the decks to set up, each trainee's deck, readiness and fixes (2026-11-22)
+- [Guide pile per owned trainee](docs/reference/trainee-guides/README.md) (29 notes, 2026-11-22) and [Grand Concert guides](docs/reference/grand-concert-guides.md)
 - [Trainee guides](docs/research/trainee-guides.md), [weak trainees](docs/research/weak-trainees.md),
   [CM22 advice](docs/research/cm22-advice.md), [Real app style](docs/research/real-app-style.md)
 

@@ -1,0 +1,33 @@
+[Blossom in Learning] Sakura Bakushin O: pool of 14 cards, 33 candidate decks, 200 careers per finalist
+ successive halving:
+  33 decks on 25 careers: best 17812, 17 go on
+  17 decks on 50 careers: best 17726, 9 go on
+  9 decks on 100 careers: best 17626, 5 go on
+ swap round 1: 45 one-card swaps
+  45 decks on 10 careers: best 17667, 23 go on
+  23 decks on 20 careers: best 17715, 12 go on
+  12 decks on 40 careers: best 17445, 6 go on
+  6 decks on 80 careers: best 17362, 3 go on
+  3 decks on 160 careers: best 17300, 2 go on
+  best swap -353 +- 104: [Fire at My Heels] Kitasan Black LB0@30 -> [Even the Littlest Bud] Nishino Flower LB0@30
+ verifying 6 decks on 200 fresh seeds
+[Blossom in Learning] Sakura Bakushin O: 200 careers per deck on fresh seeds 100001..100200 (4340 careers played in all)
+      #1 rating 17429 +- 81  completed 100%  goal failures 0%  vs live +1857 +- 102
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Fire at My Heels] Kitasan Black LB0@30; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1431 sta 360 pow 741 gut 441 wit 1200
+      #2 rating 17385 +- 81  completed 100%  goal failures 0%  vs live +1812 +- 109
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Even the Littlest Bud] Nishino Flower LB0@30; [Double Carrot Punch!] Biko Pegasus LB1@35; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1424 sta 359 pow 710 gut 450 wit 1216
+      #3 rating 17096 +- 75  completed 100%  goal failures 0%  vs live +1524 +- 102
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Run(my)way] Gold City LB0@30; [Double Carrot Punch!] Biko Pegasus LB1@35; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1432 sta 395 pow 675 gut 446 wit 1174
+      #4 rating 17044 +- 72  completed 100%  goal failures 0%  vs live +1472 +- 93
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Digital's Recharge Station] Agnes Digital LB1@25; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1368 sta 374 pow 763 gut 447 wit 1212
+      #5 rating 17024 +- 88  completed 100%  goal failures 0%  vs live +1452 +- 108
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Experimental Studies on Subject A] Agnes Tachyon LB2@35; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Peachy Silhouette] Narita Top Road LB2@40; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1429 sta 387 pow 700 gut 445 wit 1165
+ #6 LIVE rating 15573 +- 69  completed 100%  goal failures 0%
+          [Nothing Hard Work Can't Solve!] Daiwa Scarlet LB2@35; [Cute + Cute = ?] Mayano Top Gun LB1@30; [An Annoying Supervisor] Vodka LB3@40; [Double Carrot Punch!] Biko Pegasus LB1@35; [Planned Perfection] Riko Kashimoto LB1@35; borrow [From the Ground Up] Light Hello LB4@50
+          mean stats spe 1374 sta 497 pow 657 gut 478 wit 1015
+wrote C:\Users\viuny\AppData\Local\Temp\claude\5f32def62d0faa1c\f7f12658-407a-4bf9-aa94-0c7aeb64b527\scratchpad\decks\sprint.json

@@ -477,3 +477,68 @@ def test_a_packet_that_disagrees_or_is_stale_falls_back_to_the_scan(tmp_path: Pa
     p, career = _packet_policy(tmp_path, db, _packet_turn(7))  # last turn's packet
     p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8))
     assert all(r.inputs.get("source") != "packets" for r in db.decisions(career))
+
+
+# --- an unreadable selected facility with this turn's packets (live 2026-11-22, Maruzensky turn 77) ---------------
+
+
+def _unreadable_speed_policy(
+    tmp_path: Path, db: RunDb, pt: object, selected: Callable[[Frame], tuple[str, int]]
+) -> tuple[CareerPolicy, str, list[str]]:
+    """Speed's gains can't be read (an "8" under the glyph margin); every other facility reads as the packet has it."""
+    career = db.open_career()
+    seen: list[str] = []
+
+    def facility(f: Frame, expect: str | None) -> FacilityRead:
+        seen.append(expect or "?")
+        if expect in (None, "speed"):
+            raise Unsure("speed", "digit 2 after '+1': 8 0.90 vs 3 0.80")
+        return read(expect, **{expect: 40 if expect == "stamina" else {"power": 9, "guts": 8, "wit": 7}[expect]})
+
+    readers = CareerReaders(
+        turn_state=lambda f: turn_state(),
+        facility=facility,
+        has=lambda f, name: False,
+        packet_turn=lambda: pt,  # type: ignore[arg-type,return-value]
+        selected=selected,
+    )
+    p = CareerPolicy(
+        load_scenario("grand_concert"),
+        PLAN,
+        readers,
+        db,
+        CareerConfig(packet_facilities=True),
+        GRAPH,
+        tmp_path / "run",
+        log=lambda s: None,
+    )
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, turn_state(turn=8))) == Do("open_training")
+    return p, career, seen
+
+
+def test_an_unreadable_facility_is_crossed_by_another_that_matches_the_packets(tmp_path: Path, db: RunDb) -> None:
+    """Speed is refused three times; the bot reads Stamina instead, which matches this turn's packet, so the packet
+    gives all five, Speed included. Picking Speed, it checks the banner says Speed before Train: no gains needed."""
+    p, career, _ = _unreadable_speed_policy(tmp_path, db, _packet_turn(8, speed_gain=60), lambda f: ("speed", 1))
+    steps = [p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8)) for _ in range(3)]
+    assert steps[-1] == Do("select_stamina")  # two holds, then another facility instead of a pause
+    assert p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8)) == Do("select_speed")  # decided from the packets
+    last = db.decisions(career)[-1]
+    assert last.chosen == "train:speed" and last.inputs["source"] == "packets"
+    assert p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8)) == Do("train")  # the banner says Speed
+
+
+def test_the_banner_must_name_the_pick_before_train(tmp_path: Path, db: RunDb) -> None:
+    banner = iter([("speed", 1), ("power", 1)])  # the first look: on Speed; after select_speed the banner says Power
+    p, career, _ = _unreadable_speed_policy(tmp_path, db, _packet_turn(8, speed_gain=60), lambda f: next(banner))
+    for _ in range(4):
+        p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8))
+    assert p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8)) == Do("select_speed")  # not Train
+
+
+def test_an_unreadable_facility_without_this_turns_packet_still_pauses(tmp_path: Path, db: RunDb) -> None:
+    p, career, _ = _unreadable_speed_policy(tmp_path, db, _packet_turn(7), lambda f: ("speed", 1))  # a stale packet
+    p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8))
+    p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8))
+    with pytest.raises(PauseRequested, match="unreadable 3 times"):
+        p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8))

@@ -58,6 +58,7 @@ class Screen(StrEnum):
     SCENARIO_SELECT = "scenario_select"
     TRAINEE_SELECT = "trainee_select"
     LEGACY_SELECT = "legacy_select"
+    LEGACY_LIST = "legacy_list"  # a slot's legacy list (Set up build)
     SUPPORT_FORMATION = "support_formation"
     BORROW_CARD = "borrow_card"
     # M7 dailies (live 2026-11-21, datasets/dailies-20261121; plan docs/superpowers/plans/2026-11-21-m7-dailies.md)

@@ -62,8 +62,12 @@ MIN_SCORE = 0.85  # OCR score for a title or an effect line
 CONFIRM_NUMBER_SCORE = 0.6
 # A card's cost numbers must equal the costs of master.mdb's lesson with that title (match_known), and the Learn confirm
 # checks them again, so a misread can't buy anything either; after the last concert the cards are tinted and read lower
-# (live 2026-11-17: Da '14' at 0.88, the run paused).
-CARD_COST_SCORE = 0.8
+# (live 2026-11-17: Da '14' at 0.88, the run paused; 2026-11-22, laptop: Vo '25' on its pink tile at 0.74, read right).
+CARD_COST_SCORE = 0.7
+# The five point totals are checked the same way: every card's Learnable! tag must agree with them (affordable exactly
+# when every cost is within the totals, else Unsure) and the Learn confirm's Points Left Over must equal them minus the
+# cost, so a misread total can't buy anything (live 2026-11-22, laptop: Da '23' at 0.88, read right, paused 3 looks).
+POINTS_SCORE = 0.8
 MIN_NAME_RATIO = 0.85  # difflib ratio of the title read to a known name (letters and digits only)
 NAME_MARGIN = 0.03  # the best known name must beat any other by this
 INK = 130  # grey level below which an effect box pixel is text (the brown letters are ~60, the box ~250)
@@ -167,7 +171,7 @@ def read_lessons(frame: Frame, ocr: Ocr, lib: TemplateLibrary, catalogue: Sequen
         boxes += [(cx, ya + COST_Y, cw, COST_H) for cx, cw in COSTS]
         boxes += lines
     reads = iter(ocr.read_texts_scored(img, boxes))
-    points = {t: number_from(*next(reads), 0, MAX_POINTS, f"points {t}").value for t in PERF}
+    points = {t: number_from(*next(reads), 0, MAX_POINTS, f"points {t}", POINTS_SCORE).value for t in PERF}
     cards: list[LessonCard] = []
     for n, (ya, lines) in enumerate(zip(anchors, effects, strict=True), start=1):
         where = f"card {n}"

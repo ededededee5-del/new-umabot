@@ -38,6 +38,9 @@ Box = tuple[int, int, int, int]  # reference px x, y, w, h
 
 MIN_SCORE = 0.9  # RapidOCR's score below which a read is refused
 TP_COST = 30  # a career costs 30 TP ("Spend 30 TP to begin training?"; 60 with Event Boost, which stays unticked)
+# The starts the bot confirms: 30, or 15 under a half-cost promotion (owner 2026-11-22; live 1.35.5, "Spend 15 TP",
+# TP 100 -> 85). Anything else (Event Boost doubling it, an unknown price) pauses. Never carats: this dialog spends TP.
+TP_COSTS = (TP_COST, 15)
 TP_MAX = 999  # items can take TP over 100; more than this is a misread
 
 TP_BOX: Box = (472, 24, 84, 30)  # "100/100" on the top bar of Home and every setup page
@@ -66,6 +69,7 @@ ROW_LEVEL = (322, 0, 45, 18)
 ROW_TAG = (300, -112, 60, 16)
 TAG_RED = 0.3
 MAX_ROW_Y = 850  # a row's label lower than this sits under the list's filter bar (graph: borrow rows 1-4 only)
+MAX_ROWS = 4  # the graph's borrow_row_1..4: a fifth row above the bar (live 2026-11-22, laptop) is never offered
 
 # Words each scenario's Scenario Select blurb uses (old UmaBot SCENARIO_WORDS; only Grand Concert's was seen here).
 SCENARIO_WORDS: dict[str, tuple[str, ...]] = {
@@ -175,6 +179,24 @@ def read_scenario(frame: Frame, ocr: Ocr) -> str | None:
     return scenario_from_text(" ".join(t for t, s in reads if s >= MIN_SCORE))
 
 
+# Support Formation's deck title: the white name in the green bar over the six cards, left of the pencil (golden-d
+# 19cfa3adc5bc "Deck 2", 6f3b6e95c01b and the laptop's 2026-11-22 frame "Deck 3"). A renamed deck shows its name here.
+DECK_TITLE: Box = (288, 188, 370, 34)
+
+
+def read_deck_name(frame: Frame, ocr: Ocr) -> str:
+    """The selected deck's name on Support Formation ("Deck 3", or the owner's own name for it). Unsure, never a
+    guess."""
+    return _line(ocr, to_reference(frame.image), DECK_TITLE, "deck")
+
+
+def same_deck(read: str, want: str) -> bool:
+    """A deck name read against the plan's: case, spaces and dashes don't count, every other letter and digit does
+    (so "Long" is not "Long-K", "Deck 3" is not "Deck 2")."""
+    a, b = letters(read).replace(" ", ""), letters(want).replace(" ", "")
+    return bool(a) and a == b
+
+
 def read_trainee(frame: Frame, ocr: Ocr) -> str:
     """The selected trainee on Trainee Select, "[Gilded Shrine to Glory] Kitasan Black"."""
     img = to_reference(frame.image)
@@ -222,6 +244,41 @@ def grid_ends(frame: Frame) -> tuple[bool, bool]:
     return top <= GRID_THUMB_TOP + GRID_SLACK, end >= GRID_THUMB_END - GRID_SLACK
 
 
+# Trainee Select's portrait cells (config/graph.yaml trainee_cell_1..10) and the selected cell's green brackets: both
+# top corners of the selected cell are green (measured 0.52-0.66 on four fixtures); a neighbour shows one corner at most
+# (0.38), the bracket of the selected cell next to it.
+GRID_CELL_X = (324, 437, 551, 665, 779)
+GRID_CELL_Y = (600, 733)
+BRACKET_LEFT = (-62, -52, 22, 22)  # dx, dy, w, h from the cell's centre
+BRACKET_RIGHT = (40, -52, 22, 22)
+BRACKET_HUE = (35, 75)
+BRACKET_SAT = 150
+BRACKET_VAL = 120
+BRACKET_MIN = 0.45
+
+
+def _bracket(img: np.ndarray, cx: int, cy: int, corner: Box) -> float:
+    dx, dy, w, h = corner
+    hsv = _hsv(img, (cx + dx, cy + dy, w, h))
+    lo, hi = BRACKET_HUE
+    return float(
+        ((hsv[..., 0] >= lo) & (hsv[..., 0] <= hi) & (hsv[..., 1] > BRACKET_SAT) & (hsv[..., 2] > BRACKET_VAL)).mean()
+    )
+
+
+def selected_cell(frame: Frame) -> int | None:
+    """The Trainee Select cell (1-10, rows of five) wearing the selection brackets, or None when no cell or more than
+    one does. Tapping the selected cell changes nothing (live 2026-11-22: no_effect, recovery, a game restart)."""
+    img = to_reference(frame.image)
+    hits = [
+        row * len(GRID_CELL_X) + col + 1
+        for row, cy in enumerate(GRID_CELL_Y)
+        for col, cx in enumerate(GRID_CELL_X)
+        if min(_bracket(img, cx, cy, BRACKET_LEFT), _bracket(img, cx, cy, BRACKET_RIGHT)) >= BRACKET_MIN
+    ]
+    return hits[0] if len(hits) == 1 else None
+
+
 def legacy_empty(frame: Frame) -> bool:
     """True when either legacy slot is empty (its green '+')."""
     img = to_reference(frame.image)
@@ -258,7 +315,7 @@ def read_borrow_rows(frame: Frame, ocr: Ocr, lib: TemplateLibrary) -> list[Borro
     rows: list[BorrowRow] = []
     for i, m in enumerate(labels, start=1):
         top = m.box[1]
-        if top > MAX_ROW_Y:
+        if top > MAX_ROW_Y or i > MAX_ROWS:
             break
         boxes: Sequence[Box] = [(x, top + dy, w, h) for x, dy, w, h in (ROW_TITLE, ROW_NAME, ROW_LEVEL)]
         (title, ts), (name, ns), (lv, _) = ocr.read_texts_scored(img, list(boxes))

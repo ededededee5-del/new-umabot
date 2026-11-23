@@ -173,3 +173,67 @@ def test_unreadable_tp_is_unsure() -> None:
 
     with pytest.raises(Unsure, match="tp"):
         read_tp(fx(SCENARIO), Blank())  # type: ignore[arg-type]
+
+
+def test_borrow_rows_stop_at_the_four_the_graph_can_tap() -> None:
+    """Live 2026-11-22 (laptop): five "Last Login" labels sat above the filter bar after a scroll, and the starter asked
+    for borrow_row_5, an edge the graph doesn't have (config/graph.yaml: rows 1-4). Rows past 4 are never offered."""
+    from types import SimpleNamespace
+
+    class Lib:
+        def find_all(self, img: object, name: str) -> list[SimpleNamespace]:
+            return [SimpleNamespace(box=(300, top, 80, 20)) for top in (180, 310, 440, 570, 700, 830)]
+
+    class Ocr5:
+        def read_texts_scored(self, img: object, boxes: list[object]) -> list[tuple[str, float]]:
+            return [("[From the Ground Up]", 0.99), ("Light Hello", 0.99), ("Lvl 50", 0.99)]
+
+    frame = Frame(np.zeros((1080, 1920, 3), np.uint8), 0.0, VP)
+    rows = read_borrow_rows(frame, Ocr5(), Lib())  # type: ignore[arg-type]
+    assert [r.index for r in rows] == [1, 2, 3, 4]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize(
+    ("rel", "name"),
+    [
+        ("screens/support_formation/golden-d-19cfa3adc5bc.png", "Deck 2"),
+        ("screens/support_formation/golden-d-6f3b6e95c01b.png", "Deck 3"),
+        ("screens/support_formation/laptop-20261122-045113.png", "Deck 3"),
+    ],
+)
+def test_reads_the_selected_decks_name(ocr: Ocr, rel: str, name: str) -> None:
+    """Deck switching (owner 2026-11-22): the green title bar over the six cards names the deck."""
+    from umabot.perception.readers.career_start import read_deck_name
+
+    assert read_deck_name(fx(rel), ocr) == name
+
+
+def test_deck_names_match_loosely() -> None:
+    from umabot.perception.readers.career_start import same_deck
+
+    assert same_deck("Deck 3", "deck 3") and same_deck(" Long-K ", "Long-K") and same_deck("Speed V", "Speed-V")
+    assert not same_deck("Long", "Long-K") and not same_deck("Speed", "Speed-V") and not same_deck("Deck 3", "Deck 2")
+
+
+@pytest.mark.parametrize(
+    ("rel", "cell"),
+    [
+        ("screens/trainee_select/golden-d-2ca73a7ec2bd.png", 1),
+        ("screens/trainee_select/laptop-20261122-064933.png", 3),
+        ("screens/trainee_select/live-20261117-004723-bottom.png", 5),
+        ("screens/trainee_select/live-20261117-125013-top-selected.png", 5),
+    ],
+)
+def test_the_selected_trainee_cell_is_the_one_with_both_green_corners(rel: str, cell: int) -> None:
+    """Live 2026-11-22: the starter tapped the cell of the trainee already selected (no change: no_effect, recovery,
+    a game restart). The selected cell wears green brackets on both top corners; a neighbour shows one at most."""
+    from umabot.perception.readers.career_start import selected_cell
+
+    assert selected_cell(fx(rel)) == cell
+
+
+def test_no_selected_cell_on_another_screen() -> None:
+    from umabot.perception.readers.career_start import selected_cell
+
+    assert selected_cell(fx("screens/support_formation/laptop-20261122-045113.png")) is None

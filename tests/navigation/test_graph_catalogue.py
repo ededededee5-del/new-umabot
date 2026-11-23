@@ -372,6 +372,8 @@ def test_no_escape_after_a_race_screen_the_bot_has_not_seen() -> None:
         "tap_placing",
         "start_race",
         "race_skip",
+        "start_race_land",  # the same two in landscape (live 2026-11-22, the laptop)
+        "race_skip_land",
     }
 
 
@@ -380,7 +382,8 @@ def test_a_locked_view_results_is_refused_and_the_race_is_watched() -> None:
     view = GRAPH.edge("view_results")
     assert (view.guard, view.arg) == ("unlocked", "lock_view_results")
     watch = GRAPH.edge("watch_race")
-    assert (watch.src, watch.dst, watch.opens) == (Screen.PADDOCK, (Screen.DIALOG,), "race_playback")
+    # the laptop shows no Race Playback dialog: the landscape runner list comes straight after (live 2026-11-22)
+    assert (watch.src, watch.dst, watch.opens) == (Screen.PADDOCK, (Screen.DIALOG, Screen.RACE_LINEUP), "race_playback")
     assert watch.action == Tap(template="paddock_race") and not watch.commit and not watch.confirm
     playback = REG.get("race_playback")
     assert set(playback.then) == {Screen.LOADING, Screen.RACE_LINEUP}
@@ -471,3 +474,47 @@ def test_an_event_may_end_on_the_race_list_lessons_or_the_recreation_picker() ->
     for e in edges:
         dst = set(GRAPH.edge(e).dst)
         assert {"race_list", "lessons", "recreation_picker"} <= {s.value for s in dst}, e
+
+
+def test_a_trainee_cell_tap_is_seen_on_the_name_plate() -> None:
+    """Live 2026-11-22 (laptop, night run): picking another trainee moved the whole frame by 1.36-1.43, under still_diff
+    1.5, so taps that worked were called no_effect (Tosen Jordan, Meisho Doto: recovery, a restart, the loop stopped).
+    The name plate moves 49-58 for another trainee; the same trainee, re-tapped, moves it 3 at most (its shimmer)."""
+    from umabot.navigation.watch import diff, region_thumb, thumb
+
+    folder = FIXTURES / "screens" / "trainee_select"
+    img = {n: cv2.imread(str(folder / f"laptop-20261122-selected-{n}.png")) for n in ("2", "3", "4-a", "4-b")}
+    for cell in range(1, 11):
+        edge = GRAPH.edge(f"trainee_cell_{cell}")
+        assert edge.change and edge.change_region is not None and edge.change_diff is not None
+        box, bar = edge.change_region, edge.change_diff
+        for a, b in (("2", "3"), ("3", "4-a"), ("2", "4-b")):  # another trainee: a change
+            assert diff(thumb(img[a]), thumb(img[b])) < 1.5  # why the whole frame can't tell
+            assert diff(region_thumb(img[a], box), region_thumb(img[b], box)) > bar
+        assert diff(region_thumb(img["4-a"], box), region_thumb(img["4-b"], box)) < bar  # the same trainee: none
+
+
+def test_the_landscape_runner_list_and_race_view() -> None:
+    """Live 2026-11-22 (the laptop, Tosen Jordan, Hopeful Stakes with View Results locked): no Race Playback dialog, the
+    runner list and the race in landscape; recovery restarts reopened the same screen until the restart budget ran
+    out. After the race the game is portrait again (the result, TROPHY WON!)."""
+    start = GRAPH.edge("start_race_land")
+    assert (start.src, start.dst, start.action, start.on_unknown) == (
+        Screen.RACE_LINEUP,
+        (Screen.RACE_VIEW,),
+        Tap(template="lineup_race_land"),
+        "pause",
+    )
+    skip = GRAPH.edge("race_skip_land")
+    assert skip.src is Screen.RACE_VIEW and skip.action == Tap(template="race_skip_land") and skip.change
+    assert set(skip.dst) == {Screen.RACE_VIEW, Screen.RACE_PLACING, Screen.RESULT} and skip.on_unknown == "pause"
+    path = GRAPH.path(Screen.RACE_LINEUP, Screen.CAREER_TURN)  # a route through the graph keeps the portrait taps
+    assert path is not None and [e.id for e in path][:2] == ["start_race", "race_skip"]
+
+
+def test_a_training_or_an_event_can_end_on_a_goal_banner_or_a_paddock() -> None:
+    """Live 2026-11-22 (laptop, Manhattan Cafe): a training that met the fan goal ended on GOAL COMPLETE! (a result
+    screen with Next), and an event's last page went straight to a race's paddock. Neither was a listed arrival: the
+    edges timed out and recovery restarted the game."""
+    assert Screen.RESULT in GRAPH.edge("train").dst
+    assert Screen.PADDOCK in GRAPH.edge("advance_event").dst

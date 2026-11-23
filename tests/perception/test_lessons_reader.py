@@ -132,6 +132,25 @@ CASES: dict[str, tuple[dict[str, int], tuple[Card, Card, Card]]] = {
             ("Ring Ring Diary", "song", (0, 21, 0, 21, 0), True, ("Stamina",)),
         ),
     ),
+    # Live 2026-11-22 (laptop, Kitasan turn 11): every total plain, but Da '23' read at 0.88, under the number bar three
+    # looks running; the run paused. The totals are checked by every card's Learnable! and by the Learn confirm.
+    "laptop-20261122-045343.png": (
+        pts(23, 30, 10, 21, 10),
+        (
+            ("Getaway! Fallin' Love", "song", (21, 0, 0, 21, 0), True, ("Guts",)),
+            ("Full Speed Ahead! Umadol Power☆", "song", (32, 0, 0, 12, 0), False, ("Speed",)),
+            ("Go This Way", "song", (0, 0, 21, 0, 21), False, ("Power",)),
+        ),
+    ),
+    # live 2026-11-22 (laptop, Meisho Doto): card 3's Vo '25' on its pink tile read at 0.74, under the cut 0.8: paused
+    "laptop-20261122-121930.png": (
+        pts(34, 14, 7, 12, 21),
+        (
+            ("Vocal Training Intermediate Class", "stat", (0, 0, 16, 0, 0), False, ("Power",)),
+            ("Makeup Intermediate Class", "stat", (0, 0, 0, 16, 0), False, ("Guts",)),
+            ("Group Lesson Intermediate", "hint", (0, 0, 25, 0, 0), False, ("Skill Hint",)),
+        ),
+    ),
 }
 # Frames the reader must refuse: cards fading in, cards dimmed under an incoming dialog, a confirm fading out
 REFUSED = ["dev-a-adf16619b1a8.png", "golden-c-9b9c5feb83ad.png", "golden-c-49ad37f2e61d.png"]

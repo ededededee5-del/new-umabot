@@ -93,3 +93,16 @@ def test_a_misread_fans_word_is_still_the_fans_goal(text: str, fans: int) -> Non
 def test_an_earn_line_that_isnt_about_fans_is_still_unsure(text: str) -> None:
     with pytest.raises(Unsure, match="goal"):
         parse_goal(text)
+
+
+@pytest.mark.parametrize(("text", "fans"), [("Ear 12000 fans", 12000), ("Eam 4,000 fans", 4000)])
+def test_a_damaged_earn_still_reads_as_the_fan_goal(text: str, fans: int) -> None:
+    """Live 2026-11-22 (laptop, Haru Urara turn 46): OCR dropped the n of "Earn" ("Ear 12000 fans") and the career
+    paused. "Earn N fans" is the only goal that starts so; "rn" read as "m" is the other usual confusion."""
+    g = parse_goal(text)
+    assert (g.kind, g.fans) == ("fans", fans)
+
+
+def test_other_words_before_a_number_are_still_refused() -> None:
+    with pytest.raises(Unsure):
+        parse_goal("Win 12000 fans")

@@ -195,7 +195,8 @@ edges:
   - id: train
     from: training_preview
     tap: {facility: selected}
-    to: [event_dialogue, event_choice, career_turn, race_day, concert]
+    # result: GOAL COMPLETE! when the training meets a fan goal (live 2026-11-22, Manhattan Cafe)
+    to: [event_dialogue, event_choice, career_turn, race_day, concert, result]
     timeout_s: 30
     commit: true
     confirm: true  # a Train click goes through Actor.confirm (full carat check)
@@ -357,7 +358,7 @@ edges:
   - id: watch_race
     from: paddock
     tap: {template: paddock_race}
-    to: [dialog]
+    to: [dialog, race_lineup]  # the laptop shows no Race Playback dialog: the landscape runner list (live 2026-11-22)
     timeout_s: 15
     opens: race_playback
   - id: start_race  # the runner list's Race!
@@ -376,6 +377,21 @@ edges:
     timeout_s: 30
     change: true
     on_unknown: pause  # after the race, like view_results: a lost goal race's screen has no frame yet
+  # The same two in landscape (Race Playback on Landscape and no dialog: the laptop, live 2026-11-22, Hopeful Stakes).
+  # After the race the game is portrait again: the result, then TROPHY WON! for a first win.
+  - id: start_race_land
+    from: race_lineup
+    tap: {template: lineup_race_land}
+    to: [race_view]
+    timeout_s: 30
+    on_unknown: pause
+  - id: race_skip_land
+    from: race_view
+    tap: {template: race_skip_land}
+    to: [race_view, race_placing, result]
+    timeout_s: 30
+    change: true
+    on_unknown: pause
   - id: tap_placing
     from: race_placing
     tap: {template: tap_prompt}
@@ -409,7 +425,8 @@ edges:
   - id: advance_event
     from: event_dialogue
     tap: {at: [555, 905]}
-    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker]
+    # paddock: an event's last page can lead straight into a race (live 2026-11-22, Manhattan Cafe)
+    to: [event_dialogue, event_choice, career_turn, result, race_day, concert, career_complete, loading, race_list, lessons, recreation_picker, paddock]
     timeout_s: 15
     change: true
     change_region: [264, 790, 580, 160]  # the text box: a new page can move the whole frame by < still_diff
@@ -500,7 +517,7 @@ edges:
     tap: {template: grand_concert_button}
     to: [dialog]
     timeout_s: 15
-    opens: concert_start
+    opens: grand_concert_confirm  # the finale's own confirm: ticks the cutscene skip (unverified: pauses for a frame)
   - id: concert_ff  # skip to the end: the SUCCESS result
     from: concert_live
     tap: {template: concert_ff}
@@ -593,16 +610,18 @@ edges:
     timeout_s: 15
   # The portrait grid (golden-d 2ca73a7ec2bd): five columns, two rows shown above the filter bar. A tap only selects
   # (the big portrait and name change); StartPolicy reads the name after each one. 2026-11-16.
-  - {id: trainee_cell_1, from: trainee_select, tap: {at: [324, 600]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_2, from: trainee_select, tap: {at: [437, 600]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_3, from: trainee_select, tap: {at: [551, 600]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_4, from: trainee_select, tap: {at: [665, 600]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_5, from: trainee_select, tap: {at: [779, 600]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_6, from: trainee_select, tap: {at: [324, 733]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_7, from: trainee_select, tap: {at: [437, 733]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_8, from: trainee_select, tap: {at: [551, 733]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_9, from: trainee_select, tap: {at: [665, 733]}, to: [trainee_select], timeout_s: 10, change: true}
-  - {id: trainee_cell_10, from: trainee_select, tap: {at: [779, 733]}, to: [trainee_select], timeout_s: 10, change: true}
+  # The name plate shows the change (live 2026-11-22: another trainee moved the whole frame 1.36-1.43, under
+  # still_diff; the plate 49-58, its shimmer 3 at most).
+  - {id: trainee_cell_1, from: trainee_select, tap: {at: [324, 600]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_2, from: trainee_select, tap: {at: [437, 600]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_3, from: trainee_select, tap: {at: [551, 600]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_4, from: trainee_select, tap: {at: [665, 600]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_5, from: trainee_select, tap: {at: [779, 600]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_6, from: trainee_select, tap: {at: [324, 733]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_7, from: trainee_select, tap: {at: [437, 733]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_8, from: trainee_select, tap: {at: [551, 733]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_9, from: trainee_select, tap: {at: [665, 733]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
+  - {id: trainee_cell_10, from: trainee_select, tap: {at: [779, 733]}, to: [trainee_select], timeout_s: 10, change: true, change_region: [282, 326, 330, 48], change_diff: 12}
   - id: trainee_grid_down  # one row (133 px) down; the policy re-reads the name after every tap, so a drag that
     from: trainee_select  # moves more or less than a row only costs taps
     drag: {from: [551, 770], to: [551, 637]}
@@ -631,11 +650,51 @@ edges:
     tap: {template: next_button}
     to: [support_formation]
     timeout_s: 15
+  # Set up build's picker (laptop, live 2026-11-22; tests/fixtures/screens/legacy_list/). A slot's card (filled or its
+  # "+") opens that slot's list; Reset empties both slots at once (no dialog). The list: tabs, a 5-column grid whose
+  # top row is the only one read and tapped (the second row's badges sit under the bar), one row a drag (measured:
+  # exactly one row), the order button (Asc <-> Desc; Desc jumps to the top), Confirm puts the selected legacy in the
+  # slot. A cell tap only selects (green arcs); tapping the selected cell changes nothing, so the picker never does.
+  - {id: legacy_open_1, from: legacy_select, tap: {at: [350, 670]}, to: [legacy_list], timeout_s: 15}
+  - {id: legacy_open_2, from: legacy_select, tap: {at: [625, 670]}, to: [legacy_list], timeout_s: 15}
+  - {id: legacy_reset, from: legacy_select, tap: {at: [420, 820]}, to: [legacy_select], timeout_s: 10, change: true, change_region: [270, 545, 560, 240], change_diff: 12}
+  - {id: legacy_tab_veteran, from: legacy_list, tap: {at: [400, 555]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [262, 540, 580, 30], change_diff: 12}
+  - {id: legacy_tab_guests, from: legacy_list, tap: {at: [695, 555]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [262, 540, 580, 30], change_diff: 12}
+  - {id: legacy_list_col_0, from: legacy_list, tap: {at: [323, 650]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [260, 590, 590, 130], change_diff: 8}
+  - {id: legacy_list_col_1, from: legacy_list, tap: {at: [437, 650]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [260, 590, 590, 130], change_diff: 8}
+  - {id: legacy_list_col_2, from: legacy_list, tap: {at: [551, 650]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [260, 590, 590, 130], change_diff: 8}
+  - {id: legacy_list_col_3, from: legacy_list, tap: {at: [665, 650]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [260, 590, 590, 130], change_diff: 8}
+  - {id: legacy_list_col_4, from: legacy_list, tap: {at: [779, 650]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [260, 590, 590, 130], change_diff: 8}
+  - id: legacy_list_down  # one row (130 px) down the list
+    from: legacy_list
+    drag: {from: [550, 780], to: [550, 650]}
+    to: [legacy_list]
+    timeout_s: 10
+    change: true
+  - id: legacy_list_up
+    from: legacy_list
+    drag: {from: [550, 650], to: [550, 780]}
+    to: [legacy_list]
+    timeout_s: 10
+    change: true
+  - {id: legacy_list_order, from: legacy_list, tap: {at: [780, 839]}, to: [legacy_list], timeout_s: 10, change: true, change_region: [758, 826, 40, 26], change_diff: 12}
+  - {id: legacy_list_confirm, from: legacy_list, tap: {at: [552, 908]}, to: [legacy_select], timeout_s: 15}  # a plain tap like legacy_auto_select (its carat-icon check); a guest's monies are paid at Start Career
+  - {id: legacy_list_back, from: legacy_list, tap: {template: setup_back}, to: [legacy_select], timeout_s: 15}
   - id: back_formation
     from: support_formation
     tap: {template: setup_back}
     to: [legacy_select]
     timeout_s: 15
+  # The deck title's right arrow pages to the next saved deck (the laptop's 2026-11-22 frame: arrows at x 278 / 830,
+  # y 483, either side of the six cards; dots under them count the decks). The policy pages to the deck the run plan
+  # names (data/trainee_decks.json) before it borrows; the title (change_region) is what changes.
+  - id: deck_next
+    from: support_formation
+    tap: {at: [830, 483]}
+    to: [support_formation]
+    timeout_s: 15
+    change: true
+    change_region: [288, 188, 370, 34]
   - id: open_borrow  # the Friends slot (sixth card): the Borrow Card list, empty slot or not
     from: support_formation
     tap: {at: [730, 575]}

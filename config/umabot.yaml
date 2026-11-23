@@ -82,3 +82,6 @@ career:                   # `umabot run --trainee CARD`: the career policy (the 
 packets:                  # CarrotBlender packet recording (owner-approved); account ids are redacted before anything is written
   enabled: false          # true = `umabot run` also records <run>/packets.jsonl
   port: 17229             # UDP port on 127.0.0.1 that the plugin sends to
+
+telemetry:                # what a run records about itself
+  timing: false           # true = per-step phase times in <run>/timing.jsonl for `umabot timing` (speed roadmap S0); reads and decides nothing. The app: Settings > Bot > Measuring

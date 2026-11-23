@@ -405,3 +405,10 @@ def test_memory_keeps_the_final_result_and_loads_an_older_row(tmp_path: Path, db
     assert again.great_successes == 2 and again.final is not None and again.final.residual == 2
     old = CareerMemory(career_id="c", trainee="t", scenario="s").model_dump(exclude={"final", "great_successes"})
     assert CareerMemory.model_validate(old).final is None  # a row saved before this task still loads
+
+
+def test_the_grand_concert_finale_confirm_is_confirmed(tmp_path: Path, db: RunDb) -> None:
+    """Its box ("Skip the Grand Concert cutscene") is ticked by the navigator's confirm (checkbox: tick)."""
+    s = Setup(tmp_path, db)
+    got = s.step(obs(Screen.DIALOG, dialog("grand_concert_confirm")), opened="grand_concert_confirm")
+    assert got == Confirm()

@@ -145,3 +145,12 @@ def test_closed_window_is_game_unavailable():
     api.frame_bounds = gone
     with pytest.raises(GameUnavailable):
         w.client_offset_in_frame()
+
+
+def test_find_ignores_the_titles_case_but_never_the_exe():
+    """Full screen with Hachimi's target_fps the game's window is titled "umamusume" (live 2026-11-22, laptop)."""
+    full = ("umamusume", "UmamusumePrettyDerby.exe", (1920, 1080), (0, 0), False)
+    api = FakeWin32Api({1: ("umamusume", "chrome.exe", (100, 100), (0, 0), False), 2: full})
+    w = GameWindow.find(CFG, api=api)
+    assert w is not None and w.hwnd == 2
+    assert GameWindow.find(CFG, api=FakeWin32Api({1: ("UMAMUSUME", "notepad.exe", (1, 1), (0, 0), False)})) is None

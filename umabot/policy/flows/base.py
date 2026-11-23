@@ -43,6 +43,7 @@ class TurnScratch:
     no_recreation: bool = False
     expect: str | None = None  # the facility just selected (the reader checks the banner says so)
     unsure: int = 0  # facility reads refused in a row
+    unreadable: set[str] = field(default_factory=set)  # facilities whose screen read failed; packets crossed them
     effects_shown: bool = False  # the event's Effects button was tapped this turn (Task 10)
     skip_taps: int = 0  # Skip taps this turn (off -> x1 -> x2; two at most)
     quick_tapped: bool = False

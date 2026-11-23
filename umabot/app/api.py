@@ -1,6 +1,7 @@
 """The Python side of the app, called from JavaScript (pywebview js_api). Every method returns JSON-safe data."""
 from __future__ import annotations
 
+import json
 import re
 import sys
 import time
@@ -12,6 +13,7 @@ from typing import Callable
 
 from umabot.app import assets, history as _history, live as _live, roster as _roster
 from umabot.app import botcfg as _botcfg
+from umabot.app.builds import BuildsPage
 from umabot.app.pictures import PictureCache
 from umabot.app.profiles import get_profile
 from umabot.app.settings_store import SettingsStore
@@ -104,6 +106,9 @@ class AppApi:
         self._now: Callable[[], float] = time.time
         self._owned = ROOT / "data" / "owned_trainees.json"
         self._plans = ROOT / "data" / "trainee_plans.json"
+        # Set up build (docs/superpowers/specs/2026-11-22-set-up-build-design.md): reads the legacy store, writes builds
+        self._builds = BuildsPage(ROOT / "data" / "legacies.local.json", ROOT / "config" / "builds.json",
+                                  ROOT / "data" / "roster.json", self._owned)
         self._pictures = PictureCache(assets.user_web_dir() / "pictures")
         self._open: Callable[[Path], None] = _open_in_explorer
         self.on_icon_changed: Callable[[Path], None] | None = None
@@ -290,10 +295,50 @@ class AppApi:
 
     def roster(self) -> list[dict]:
         rows = _roster.roster(self._run_db, self._owned, self._plans)
+        builds = self._builds.builds.all()
+        for r in rows:  # the trainee's Set up build, shown on her card
+            b = builds.get(r["card"])
+            r["build"] = list(b.sparks) if b else None
         if self._store.load().hide_names:
             for r in rows:
                 r.update(card="Trainee hidden", name="Trainee hidden", outfit="", card_id=None, chara_id=None)
         return rows
+
+    # --- Set up build ------------------------------------------------------
+    # The page names a trainee by her card id: with hide_names on, the roster's cards are masked, so the page never
+    # holds the card text (umabot/app/builds.py keys builds by the card; this maps the id back).
+    def _owned_cards(self) -> dict[int, str]:
+        try:
+            data = json.loads(self._owned.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        rows = data.get("trainees") if isinstance(data, dict) else data
+        return {int(r["card_id"]): str(r["card"]) for r in rows or []
+                if isinstance(r, dict) and isinstance(r.get("card_id"), int) and r.get("card")}
+
+    def _card(self, trainee) -> str:
+        if isinstance(trainee, int) and not isinstance(trainee, bool):
+            return self._owned_cards().get(trainee, f"card {trainee}")
+        return str(trainee)
+
+    def build_trainees(self) -> list[dict]:
+        hide = self._store.load().hide_names
+        return [{"id": cid, "label": "Trainee hidden" if hide else card} for cid, card in self._owned_cards().items()]
+
+    def build_page(self, trainee) -> dict:
+        page = self._builds.page(self._card(trainee), hide=self._store.load().hide_names)
+        page["card"] = trainee
+        return page
+
+    def build_candidates(self, trainee, sparks: list) -> dict:
+        return self._builds.candidates(self._card(trainee), [str(s) for s in sparks or []],
+                                       hide=self._store.load().hide_names)
+
+    def save_build(self, trainee, sparks: list, pin_own: str | None = None, pin_guest: str | None = None) -> dict:
+        return self._builds.save(self._card(trainee), [str(s) for s in sparks or []], pin_own, pin_guest)
+
+    def clear_build(self, trainee) -> dict:
+        return self._builds.clear(self._card(trainee))
 
     def picture(self, card_id) -> str | None:
         """The trainee picture's page path, or None while it downloads (or when GameTora has none)."""

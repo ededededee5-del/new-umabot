@@ -229,6 +229,22 @@ dialogs:
     then: [loading, concert_live, concert, result]  # result: the live can pass unseen (live 2026-11-16, 6 restarts)
     opens: concert_playback
     verified: true
+  # The Grand Concert finale's own confirm (turn 72): the same "Ready to start the concert?" with a "Skip the Grand
+  # Concert cutscene" box, which only it has: named by that box (the checkbox template), so the other concerts still
+  # match concert_start. The box is always ticked before Start (owner 2026-11-22: "select the box so we always skip
+  # it"). Its Start opens Confirm Playback as before. Verified on its live frame (laptop 2026-11-22, Kitasan turn 72:
+  # the box unticked; the first meeting paused, never clicked, to record it).
+  - id: grand_concert_confirm
+    kind: commit
+    screens: [dialog]
+    template: checkbox
+    text: ["Ready to start the concert?"]
+    action: back
+    verified: true
+    button: start_button
+    checkbox: tick
+    then: [loading, concert_live, concert, result, on_stage, grand_live]
+    opens: concert_playback
   # The Grand Concert finale's Confirm Playback (live 2026-11-14: unregistered, the run paused; dev-m4a 34ce90a9f2c6
   # Landscape selected, 1dd386743fbe Portrait; golden-c cfb520457362). Song name, Screen Settings Landscape / Portrait,
   # Cancel / OK; no "Do not show again". Its title band sits under the dimmed Confirmation's, so it is named by its

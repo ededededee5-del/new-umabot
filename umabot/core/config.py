@@ -184,6 +184,9 @@ class CareerConfig(_Section):
     skill_visit_points: int = Field(600, ge=100, le=9999)  # skill points that open the list after the last Inspiration
     # the other four facilities from the packets when they agree with the one on screen (needs packets.read_state)
     packet_facilities: bool = False
+    # each trainee's own deck (data/trainee_decks.json, docs/reference/trainee-runs.md): the career starter pages to it
+    # by name on Support Formation. Off until the owner has set the decks up and named them (owner 2026-11-22)
+    select_deck: bool = False
 
 
 class PacketsConfig(_Section):
@@ -192,6 +195,14 @@ class PacketsConfig(_Section):
     enabled: bool = False  # true = `umabot run` records packets.jsonl in the run folder alongside the bot
     port: int = Field(17229, ge=1, le=65535)  # UDP port on 127.0.0.1 the plugin sends to
     read_state: bool = False  # true = also log each turn state read from the packets (decides nothing yet)
+
+
+class TelemetryConfig(_Section):
+    """What a run records about itself."""
+
+    # speed roadmap S0: per-step phase times (capture, classify, read, decide, guard, input, wait) in the run folder's
+    # timing.jsonl; `umabot timing` reports them. It reads and decides nothing (proved on the replay set)
+    timing: bool = False
 
 
 class UmabotConfig(_Section):
@@ -206,6 +217,7 @@ class UmabotConfig(_Section):
     recovery: RecoveryConfig = RecoveryConfig()
     career: CareerConfig = CareerConfig()
     packets: PacketsConfig = PacketsConfig()
+    telemetry: TelemetryConfig = TelemetryConfig()
 
 
 def load_config(path: Path = DEFAULT_PATH) -> UmabotConfig:

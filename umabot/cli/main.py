@@ -330,13 +330,16 @@ def _bot_command(
     """Run one bot command and exit with its `ExitCode` (call 6: the watchdog restarts none of OK, PAUSED, OWNER,
     STOPPED). Refusals happen before this (exit 1, nothing opened). Everything is logged to `<run>/log.jsonl`.
     `new_career`: the career starter (umabot/policy/start.py) walks Home to Start Career! first."""
+    from umabot.platform.checkup import raise_own_priority
+
     run = new_run(_runs_dir(cfg))
     log = _run_log(run)
     live_ok = live and not cfg.safety.dry_run
     log(f"umabot {note}: run {run.run_id} ({'LIVE' if live_ok else 'dry run'}{', resuming' if resume else ''})")
+    log(f"umabot {note}: bot priority {raise_own_priority() or 'unchanged'}")  # the fix prompt's Windows tuning
     hb = Heartbeat(heartbeat if heartbeat is not None else run.dir / "heartbeat.json", log=log)
     hb.start(cfg.watchdog.beat_s)
-    packets = _start_packets(cfg, run, log)
+    packets = _start_packets(cfg, run, log, resume=resume)
     try:
         launched = _ensure_game(cfg, live_ok, hb, log)
         session = _session(cfg, live)
@@ -377,7 +380,35 @@ def _packet_turn() -> Any:
     return None if reader is None else reader.latest
 
 
-def _start_packets(cfg: UmabotConfig, run: RunContext, log: Callable[[str], None]) -> PacketCapture | None:
+def _with_legacy_store(
+    on_record: Callable[[dict[str, Any]], None] | None, path: Path, log: Callable[[str], None]
+) -> Callable[[dict[str, Any]], None]:
+    """`on_record`, and every record that carries legacies (own veterans, followed trainers' shared ones) into the
+    local legacy store (Set up build); a store failure never reaches the capture."""
+    from umabot.legacy.store import LegacyStore, legacies_from_record
+
+    stores: list[LegacyStore] = []
+
+    def both(rec: dict[str, Any]) -> None:
+        if on_record is not None:
+            on_record(rec)
+        try:
+            if not stores:
+                stores.append(LegacyStore(path))
+            store = stores[0]
+            legs = legacies_from_record(rec)
+            if legs:
+                store.update(legs)
+                log(f"packets: legacy store: {len(legs)} {'own' if legs[0].own else 'guest'} legacies")
+        except Exception as e:  # the capture must go on, whatever the store does
+            log(f"packets: legacy store update failed ({e})")
+
+    return both
+
+
+def _start_packets(
+    cfg: UmabotConfig, run: RunContext, log: Callable[[str], None], resume: bool = False
+) -> PacketCapture | None:
     """With `packets.enabled`, record the plugin's packets to `<run>/packets.jsonl` beside the bot. Never fatal: a
     taken port only means no recording. With `packets.read_state` each turn state read is logged too; no decision
     uses the packets yet (the screen readers stay the source)."""
@@ -390,13 +421,20 @@ def _start_packets(cfg: UmabotConfig, run: RunContext, log: Callable[[str], None
     if cfg.packets.read_state:
         reader = PacketTurnReader(log=lambda s: log(f"packets: {s}"))
         _PACKET_TURNS[0] = reader  # the career policy reads `latest` (career.packet_facilities)
+        if resume:  # in the middle of a turn the game sends nothing until its next server call (live 2026-11-22)
+            from umabot.device.packets.turn import seed_from_previous
+
+            seeded = seed_from_previous(reader, run.dir.parent, run.dir)
+            if seeded is not None and reader.latest is not None:
+                log(f"packets: seeded from {seeded.parent.name}: turn {reader.latest.turn}")
 
         def on_record(rec: dict[str, Any]) -> None:
             pt = reader.feed(rec)
             if pt is not None:
                 log(f"packets: {describe(pt)}")
 
-    cap = PacketCapture(run.dir / FILE_NAME, cfg.packets.port, on_record=on_record, log=lambda s: log(f"packets: {s}"))
+    feed = _with_legacy_store(on_record, ROOT / "data" / "legacies.local.json", log)
+    cap = PacketCapture(run.dir / FILE_NAME, cfg.packets.port, on_record=feed, log=lambda s: log(f"packets: {s}"))
     try:
         cap.start()
     except OSError as e:
@@ -426,9 +464,12 @@ def _career_policy_for(
         career = _career(db)
         if not new_career:
             return career
-        from umabot.policy.start import StartPolicy, real_start_readers
+        from umabot.legacy.builds import build_plan_for
+        from umabot.policy.start import StartPolicy, real_start_readers, trainee_deck
+        from umabot.supervisor.notify import build_notifiers
 
         readers = real_start_readers(session.actor.lib, ocr)
+        notifier = build_notifiers(cfg.notify, run.dir, log=log)
         return StartPolicy(
             career,
             trainee,
@@ -439,6 +480,10 @@ def _career_policy_for(
             use_tp_items=cfg.career.use_tp_items,
             guest_legacy=cfg.career.guest_legacy,
             log=log,
+            deck=trainee_deck(trainee.card) if cfg.career.select_deck else None,
+            # Set up build (config/builds.json, written by the app): ranked from the legacy store at Legacy Select
+            build_targets=lambda: build_plan_for(trainee.card),
+            notify=lambda text: notifier.notify("Umabot", text, "warning"),
         )
 
     def _career(db: RunDb) -> Policy:
@@ -650,10 +695,16 @@ def loop_cmd(
     log = _run_log(run, "loop.jsonl", echo_prefix="")
     notifier = build_notifiers(cfg.notify, run.dir, log=log)
 
-    from umabot.supervisor.career_loop import Rotation, choose_start, in_progress_trainee, last_trainee
+    from umabot.supervisor.career_loop import (
+        Rotation,
+        career_in_progress,
+        choose_start,
+        in_progress_trainee,
+        last_trainee,
+    )
     from umabot.telemetry.rundb import RunDb
 
-    def from_db(read: Callable[[RunDb], str | None]) -> str | None:
+    def from_db[T](read: Callable[[RunDb], T]) -> T:
         db = RunDb(_run_db(cfg))
         try:
             return read(db)
@@ -667,12 +718,16 @@ def loop_cmd(
         """(card, new?): a resume plays the career in progress's trainee, a new career the next in the rotation, and a
         resume with no career open in the run DB starts a new one (career_loop.choose_start)."""
         in_progress = None if new else from_db(in_progress_trainee)
-        open_career = False if new else from_db(lambda db: db.current_career()) is not None
+        open_career = False if new else bool(from_db(career_in_progress))
         card, new = choose_start(rotation, played[0], new=new, in_progress=in_progress, open_career=open_career)
         if card is not None:
             played[0] = card
         return card, new
 
+    from umabot.platform import checkup as ck
+
+    for finding in ck.findings(ck.probe(cfg.game.window_title)):  # S18: read-only; the owner changes it
+        log(f"loop: checkup: {finding}")
     runs_done = [0]  # bot runs this loop started (their outputs are kept as run-NN.out)
 
     def one(new: bool) -> RunResult:
@@ -732,6 +787,7 @@ def loop_cmd(
         cap_hours=cfg.safety.daily_cap_hours,
         owner_idle_s=cfg.safety.owner_idle_resume_min * 60.0,
         idle_seconds=idle_seconds,
+        summary=lambda: _last_summary(_run_db(cfg)),
         notify=lambda text: notifier.notify("Umabot", text, "warning"),
         log=log,
         careers=careers,
@@ -739,6 +795,14 @@ def loop_cmd(
     ).run()
     typer.echo(f"loop: {out.finished} careers finished" + (f"; stopped: {out.stopped}" if out.stopped else ""))
     raise typer.Exit(0 if out.stopped is None else 3)
+
+
+def _last_summary(db: Path) -> str | None:
+    """The newest finished career's summary line (roadmap R0), for the loop's log."""
+    from umabot.telemetry.career_report import career_summary, finished_careers, summary_line
+
+    ids = finished_careers(db)
+    return summary_line(career_summary(db, ids[0])) if ids else None
 
 
 @app.command("run")
@@ -1160,6 +1224,77 @@ def _sim_deck(deck: str, lb: int, card: str) -> list[tuple[int | str, int]]:
             key = f"{key}@{level}"
         out.append((int(key) if key.isdigit() else key, int(tail)))
     return out
+
+
+@app.command()
+def timing(
+    run: Annotated[
+        list[str], typer.Option(help="Run folder(s); a glob is expanded, e.g. 'runs/20261121-*' (repeat for more)")
+    ],
+    db: Annotated[Path | None, typer.Option(help="Run DB (default: the config's); read-only")] = None,
+    out: Annotated[Path | None, typer.Option(help="Also write the Markdown report here")] = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Speed roadmap S0: minutes per career and seconds per step, by screen kind and by phase (timing.jsonl; older
+    runs fall back to the gaps between input lines in log.jsonl). Sends nothing to the game."""
+    import glob
+
+    from umabot.telemetry.timing_report import career_times, edge_screens, load_steps, render, summarize
+
+    folders: list[Path] = []
+    for pattern in run:
+        hits = sorted(glob.glob(pattern)) if any(c in pattern for c in "*?[") else [pattern]
+        folders += [Path(h) for h in hits if Path(h).is_dir()]
+    if not folders:
+        typer.echo(f"no run folders match {', '.join(run)}")
+        raise typer.Exit(1)
+    steps, sources = [], set()
+    for f in folders:
+        s, source = load_steps(f)
+        steps += s
+        if source != "none":
+            sources.add(source)
+    summary = summarize(steps, edge_screens(wiring.GRAPH_YAML))
+    careers = []
+    db_path = db if db is not None else _run_db(_load(config))
+    if steps and db_path.exists():
+        since = min(st.ts for st in steps).timestamp() - 60.0  # the run folder exists before its first input
+        careers = career_times(db_path, since, max(st.ts for st in steps).timestamp())
+    text = render(summary, careers, [f.name for f in folders], " + ".join(sorted(sources)) or "nothing")
+    typer.echo(text)
+    if out is not None:
+        out.write_text(text, encoding="utf-8")
+
+
+@app.command()
+def checkup(config: ConfigOpt = DEFAULT_CONFIG) -> None:
+    """Roadmap S18: what on this PC slows the game down (battery, power plan, Game Mode, the game's priority). Reads
+    only: it changes no setting."""
+    from umabot.platform import checkup as ck
+
+    found = ck.findings(ck.probe(_load(config).game.window_title))
+    for line in [f"checkup: {f}" for f in found] or ["checkup: nothing to change"]:
+        typer.echo(line)
+
+
+@app.command("career-report")
+def career_report(
+    career: Annotated[str | None, typer.Option(help="One career id (default: the last finished ones)")] = None,
+    last: Annotated[int, typer.Option(help="How many finished careers, newest first")] = 1,
+    db: Annotated[Path | None, typer.Option(help="Run DB (default: the config's); read-only")] = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """Roadmap R0: each career's rating split, SP left at Finish, turns by action, and the first Grand Concert
+    checkpoint a stat fell short of. Reads the run DB only."""
+    from umabot.telemetry.career_report import career_summary, finished_careers, render
+
+    path = db if db is not None else _run_db(_load(config))
+    ids = [career] if career is not None else finished_careers(path)[:last]
+    if not ids:
+        typer.echo("no finished careers")
+        return
+    for cid in ids:
+        typer.echo(render(career_summary(path, cid)))
 
 
 @app.command("event-report")

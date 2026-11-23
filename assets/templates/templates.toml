@@ -489,6 +489,23 @@ box = [806, 1016, 38, 36]  # and dimmed while a skip plays (0.35-0.46); being pr
 threshold = 0.85  # dev-m4a: shown 0.99-1.0; every other frame <= 0.63 (the concert's own skip sits at x 870)
 search = [780, 990, 90, 85]
 
+[lineup_race_land]  # "Race!" on the landscape runner list (Race Playback on Landscape and no dialog: the laptop,
+# live 2026-11-22, Hopeful Stakes), from laptop-20261122-101932-landscape
+box = [890, 972, 136, 56]
+threshold = 0.85  # laptop: the landscape runner list 1.0; the landscape race view <= 0.45; every fixture <= 0.26
+search = [850, 935, 220, 130]
+
+[race_skip_land]  # the skip button of the landscape race view (bottom right), from laptop-20261122-landscape-race
+box = [1658, 960, 56, 56]
+threshold = 0.85  # laptop: 61 of 64 race frames 1.0 (hidden while the gate opens: 0.30); runner list 0.49; fixtures <= 0.47
+search = [1620, 920, 135, 135]
+
+[race_menu_land]  # the menu button beside it, there through the whole landscape race, from laptop-20261122-landscape-race
+box = [1790, 960, 56, 56]
+threshold = 0.85  # laptop: all 64 race frames 1.0; runner list 0.40; the title screen's own menu 0.96 (forbidden by
+# title_criware in config/screens.yaml); every other fixture <= 0.61
+search = [1750, 920, 135, 135]
+
 [trophy_won]  # the "TROPHY WON!" lettering of the first-win popup (a reward: carats GIVEN), from dev-m4a cbaa83e63e45
 box = [470, 236, 210, 52]
 threshold = 0.8  # dev-m4a: 1.0, 0.958 (Close being pressed; sparkles cross the letters); every other frame <= 0.37
@@ -644,7 +661,8 @@ search = [250, 345, 565, 130]
 
 [tp_header]  # the orange "TP" logo of the header (Home, menus), live 2026-11-15 225851; the TP "+" is 167 px right of it
 box = [386, 27, 32, 24]
-threshold = 0.85  # Home, setup pages and continue_career 1.0; elsewhere below the threshold (test_templates EXPECTED)
+threshold = 0.8  # Home, setup pages and continue_career 1.0, a Team Rank A Home 0.825 (live 2026-11-22: the bigger
+# wreath crowds the logo); elsewhere below it (test_templates EXPECTED)
 search = [366, 7, 72, 64]
 
 [tp_item_row]  # "Toughness 30" on its row of the Recover TP list (the Carats row sits above it), live 225917
@@ -809,3 +827,8 @@ search = [300, 660, 260, 70]
 box = [638, 736, 90, 30]
 threshold = 0.85  # settled frames 0.92-1.0 (Team Trials and daily races); fading in 0.80, pressed 0.85; elsewhere <= 0.72
 search = [560, 700, 260, 120]
+
+[legacy_view_sparks]  # the "View Sparks" pill of Legacy Select's legacy list (opened by a slot), laptop 2026-11-22
+box = [270, 824, 100, 26]  # cut from tests/fixtures/screens/legacy_list/laptop-20261122-211905-top-asc.png
+threshold = 0.85  # the 6 legacy_list fixtures 1.0; every other fixture <= 0.49 (381 frames)
+search = [245, 800, 160, 75]

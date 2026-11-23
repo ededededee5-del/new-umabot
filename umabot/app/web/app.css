@@ -359,3 +359,11 @@ dialog[open] { animation: pop var(--t) var(--ease); }
 #resizers [data-edge="ne"], #resizers [data-edge="nw"], #resizers [data-edge="se"], #resizers [data-edge="sw"] { width: 14px; height: 14px; }
 #resizers [data-edge="ne"] { top: 0; right: 0; cursor: nesw-resize; } #resizers [data-edge="sw"] { bottom: 0; left: 0; cursor: nesw-resize; }
 #resizers [data-edge="nw"] { top: 0; left: 0; cursor: nwse-resize; } #resizers [data-edge="se"] { bottom: 0; right: 0; cursor: nwse-resize; }
+
+/* Set up build */
+.build-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+.build-table th, .build-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--surface2); }
+.build-table tr:not(:first-child) { cursor: pointer; }
+.build-table tr:not(:first-child):hover { background: var(--surface2); }
+.build-table tr.chosen { background: color-mix(in srgb, var(--success) 14%, transparent); }
+.row.wrap { flex-wrap: wrap; }

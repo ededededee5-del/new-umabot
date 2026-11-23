@@ -11,6 +11,7 @@ cache/
 .claude/skills/umabot-dev-workspace/
 umabot/app/web/icon.ico
 config/app_settings.json
+config/builds.json
 umabot/app/web/user/
 *.egg-info/
 datasets/
@@ -31,3 +32,5 @@ docs/notes/claude-memory
 # Obsidian Copilot plugin: its model cache and skills folder (owner's, 2026-11-19), not project files
 .copilot/
 copilot/
+# local game data the bot collects (Set up build): never committed
+data/*.local.json

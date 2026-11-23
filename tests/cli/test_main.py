@@ -891,3 +891,59 @@ def test_run_without_a_trainee_says_it_only_holds(bot_session: dict[str, object]
     # shortcuts audit: `umabot run` with no --trainee held on the turn screen forever with no word of why
     result = CliRunner().invoke(app, ["run", "--config", bot_cfg(tmp_path, dry_run=True)])
     assert "no --trainee" in result.output and "won't play" in result.output
+
+
+def test_timing_reports_a_run_folder_and_writes_the_table(tmp_path: Path) -> None:
+    import json as _json
+
+    run = tmp_path / "20261121-002018-5a72c43d"
+    run.mkdir()
+    lines = [
+        {"ts": "2026-11-21T00:20:18.000", "run_id": "5a72c43d", "msg": "bot: start"},
+        {"ts": "2026-11-21T00:20:20.000", "run_id": "5a72c43d", "msg": "nav: open_training: tap"},
+        {"ts": "2026-11-21T00:20:23.000", "run_id": "5a72c43d", "msg": "nav: back_training: Escape"},
+    ]
+    (run / "log.jsonl").write_text("".join(_json.dumps(x) + "\n" for x in lines), encoding="utf-8")
+    out = tmp_path / "timing.md"
+    db = tmp_path / "none.sqlite"
+    result = CliRunner().invoke(app, ["timing", "--run", str(run), "--db", str(db), "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    text = out.read_text(encoding="utf-8")
+    assert "| career_turn | 1 |" in text and "log.jsonl" in text
+    assert "No careers" in text
+
+
+def test_timing_without_runs_says_so(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["timing", "--run", str(tmp_path / "nope-*")])
+    assert result.exit_code == 1 and "no run folders" in result.output
+
+
+def test_career_report_prints_the_last_finished_career(tmp_path: Path) -> None:
+    from tests.telemetry.test_career_report import _career
+
+    db, cid = _career(tmp_path)
+    result = CliRunner().invoke(app, ["career-report", "--db", str(db)])
+    assert result.exit_code == 0, result.output
+    assert f"career {cid}: S+ 16,149" in result.output and "| end of Junior (24) |" in result.output
+
+
+def test_career_report_without_careers_says_so(tmp_path: Path) -> None:
+    from umabot.telemetry.rundb import RunDb
+
+    RunDb(tmp_path / "db.sqlite").close()
+    result = CliRunner().invoke(app, ["career-report", "--db", str(tmp_path / "db.sqlite")])
+    assert result.exit_code == 0 and "no finished careers" in result.output
+
+
+def test_checkup_prints_findings_and_never_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    from umabot.platform import checkup
+
+    monkeypatch.setattr(checkup, "probe", lambda window_title="": checkup.MachineStatus(True, False, "Power saver",
+                                                                                       True, "normal"))  # fmt: skip
+    result = CliRunner().invoke(app, ["checkup"])
+    assert result.exit_code == 0 and "on battery" in result.output and "Power saver" in result.output
+    monkeypatch.setattr(
+        checkup, "probe", lambda window_title="": checkup.MachineStatus(False, False, "High", True, None)
+    )
+    result = CliRunner().invoke(app, ["checkup"])
+    assert result.exit_code == 0 and "nothing to change" in result.output

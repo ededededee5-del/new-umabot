@@ -19,7 +19,8 @@ _FIRST = re.compile(rf"^place\s+{_FIRST_WORD}\s+in\s+(?P<race>.+)$", re.IGNORECA
 _TOP = re.compile(r"^place\s+top\s*(?P<n>\d{1,2})\s+in\s+(?P<race>.+)$", re.IGNORECASE)
 # "Earn N fans" is the only goal that starts "Earn". OCR drops the f (live 2026-11-15), reads it t (live 2026-11-17),
 # and so on: one short word close to "fans" is it (audit 2026-11-18; "wins" or a longer line stays unsure).
-_FANS = re.compile(r"^earn\s+(?P<n>\d[\d,]*)\s+(?P<word>[^\s]{2,6})$", re.IGNORECASE)
+# "Earn" itself: its n dropped ("Ear 12000 fans", live 2026-11-22) or "rn" read as "m" ("Eam").
+_FANS = re.compile(r"^(?:earn|ear|eam)\s+(?P<n>\d[\d,]*)\s+(?P<word>[^\s]{2,6})$", re.IGNORECASE)
 FANS_LIKE = 0.7  # difflib ratio against "fans": ans/fan .86, tans/fars/fan5/fams .75, wins .5
 
 # OCR confusions seen in race names on the dev frames, each as (misread, right): golden-c baa61e72e858 "ORA Finale

@@ -29,8 +29,11 @@ import random
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from umabot.data.skills import apt_mult
+from umabot.legacy.factors import APT_KEY
+from umabot.legacy.store import Legacy
 from umabot.policy.planner.retry import MAX_RETRIES_PER_RACE as ALARM_PER_RACE
 from umabot.policy.trainees.goals import goal_turn, parse_goal
 from umabot.sim import mechanics as M
@@ -47,6 +50,10 @@ from umabot.sim.data import (
 from umabot.sim.deck import Card
 from umabot.sim.grand_concert import GrandConcert
 from umabot.sim.mechanics import STATS
+
+if TYPE_CHECKING:
+    from umabot.core.state import Effect
+    from umabot.policy.events.database import DbEvent
 
 NONCARDS = ("director", "reporter")
 FIXED_EVENTS: dict[int, tuple[str, tuple[tuple[str, dict[str, int]], ...]]] = {
@@ -109,6 +116,19 @@ class CareerConfig:
     # M6: the trainee's potential level (1-5): her own skills with need_rank <= it are on the skill list (rank 0
     # always). ASSUMPTION: 1 (the live Kitasan list showed her rank-0 skills, none of rank 2-5)
     potential: int = 1
+    # Roadmap R6/R7 (off: the generic UmaAi event, as before): a support event is one of that card's own events from
+    # data/events.json (certain outcomes; stats and skill points x the card's event bonus), its choice picked by the
+    # policy's event chooser like a live event. Same rate (EVENT_PROB), so only what an event gives changes.
+    choice_events: bool = False
+    # with choice_events: the trainee's own events (her outfit's and her character's, data/events.json), each at most
+    # once a career, this likely a turn before the finale. ASSUMPTION: 0.15 (~11 a career; live careers showed ~21
+    # events with choices, the card events give ~14); R7 fits it against the live run DB
+    trainee_event_prob: float = 0.15
+    # Set up build: the career's two legacies (umabot/legacy), whose pink sparks may raise aptitudes at each
+    # inheritance; empty = no pink inheritance (as before). ASSUMPTION: affinity 100 (a middling one) until master.mdb's
+    # succession_relation tables are read
+    legacies: tuple[Legacy, ...] = ()
+    affinity: int = 100
 
 
 @dataclass
@@ -138,6 +158,8 @@ class Goal:
 class PendingEvent:
     title: str
     choices: list[tuple[str, dict[str, int]]]
+    card: int | None = None  # the deck card whose event it is (choice events); its hints and bond go to that card
+    trainee: bool = False  # one of the trainee's own events (choice events)
 
 
 EventChooser = Callable[["Career", PendingEvent], int]
@@ -156,6 +178,9 @@ class Career:
         self.plan = tr.plan
         self.rng = random.Random(seed)
         self.seed = seed
+        self._card_events: dict[int, list[DbEvent]] = {}  # deck card -> its own events (choice_events)
+        self._trainee_events: list[DbEvent] | None = None
+        self._trainee_seen: set[str] = set()  # titles of her events already played this career
         self.apt = dict(tr.plan.aptitudes)
         self.style = tr.plan.style.lower()
         self.growth = {s: tr.growth.get(s, 0) for s in STATS}
@@ -167,6 +192,8 @@ class Career:
         }
         for s, v in cfg.inherit_start.items():
             self._add(s, int(v))
+        self.pink_procs: list[tuple[int, str]] = []  # (turn, spark) of each pink spark that raised an aptitude
+        self._pink_inheritance(0)
         self.hint_levels: dict[int, int] = {}  # skill id -> hint level (the skill list's discount)
         self._legacy_hints()
         self.bond = [min(100, int(c.get("init_bond"))) for c in self.deck]
@@ -430,6 +457,23 @@ class Career:
         self.begin_turn()
         return {s: self.preview(s) for s in STATS}
 
+    def _pink_inheritance(self, turn: int) -> None:
+        """Each pink spark of the legacies (their own, and their parents' at M.PARENT_FACTOR) may raise its aptitude a
+        grade (up to A at the start, S at an Inspiration). Draws from the career's rng only when there are legacies,
+        so careers without keep their seeds' sequences."""
+        boost = 1 + self.cfg.affinity / 100
+        cap = "S" if turn in M.INHERIT_TURNS else "A"  # the start inheritance stops short of S
+        for leg in self.cfg.legacies:
+            sources = [(leg.pinks, 1.0), *((p, M.PARENT_FACTOR) for p in leg.parents)]
+            for pinks, factor in sources:
+                for spark, stars in pinks.items():
+                    if self.rng.random() < M.PINK_CHANCE[min(3, stars)] * boost * factor:
+                        key = APT_KEY[spark]
+                        cur = self.apt.get(key, "G")
+                        if cur in M.APT_ORDER and M.APT_ORDER.index(cur) < M.APT_ORDER.index(cap):
+                            self.apt[key] = M.APT_ORDER[M.APT_ORDER.index(cur) + 1]
+                        self.pink_procs.append((turn, spark))
+
     def _legacy_hints(self) -> None:
         """An inheritance: each legacy spark skill gets a hint level with `legacy_hint_prob` (M6 calibration)."""
         # an inherited unique shares its name with the unique: the buyable id (it has a cost) is the one hinted
@@ -499,7 +543,7 @@ class Career:
         self.log.append((self.turn, f"train {stat} lv{p.level} +{p.raw} energy {p.energy:+d} rainbow {p.rainbow}"))
 
     # ------------------------------------------------------------ events
-    def apply_effects(self, eff: dict[str, int]) -> None:
+    def apply_effects(self, eff: dict[str, int], card: int | None = None) -> None:
         for k, v in eff.items():
             if k in STATS:
                 if v >= 0:
@@ -515,8 +559,84 @@ class Career:
                 self._energy(v)
             elif k == "mood":
                 self._mood(v)
+            elif k == "hint" and v > 0:
+                for _ in range(int(v)):
+                    self.hint_random_skill(card)
+            elif k == "bond" and card is not None:
+                self.bond[card] = max(0, min(100, self.bond[card] + int(v)))
 
-    def _support_event(self) -> None:
+    def card_events(self, i: int) -> list[DbEvent]:
+        """Deck card `i`'s own events with outcomes (data/events.json via the event database; sim/data.py's matching
+        of a card to its events: its own title or its character's shared events)."""
+        if i not in self._card_events:
+            from umabot.policy.events.database import EventDatabase, norm
+
+            card = self.deck[i]
+            own, shared = norm(card.name), norm(card.char_name)
+            self._card_events[i] = [
+                e
+                for e in EventDatabase.load().events
+                if e.owner_type.startswith("support") and norm(e.owner) in (own, shared) and any(e.choices)
+            ]
+        return self._card_events[i]
+
+    def trainee_events(self) -> list[DbEvent]:
+        """The trainee's own events with outcomes: her outfit's (the card she is) and her character's."""
+        if self._trainee_events is None:
+            from umabot.policy.events.database import EventDatabase, norm
+
+            outfit, character = norm(self.plan.card), norm(self.plan.character)
+            self._trainee_events = [
+                e
+                for e in EventDatabase.load().events
+                if any(e.choices)
+                and (
+                    (e.owner_type == "uma_outfit" and norm(e.owner) == outfit)
+                    or (e.owner_type == "uma" and norm(e.owner) == character)
+                )
+            ]
+        return self._trainee_events
+
+    def _trainee_event(self, choose_event: EventChooser | None) -> None:
+        left = [e for e in self.trainee_events() if e.title not in self._trainee_seen]
+        if not left:
+            return
+        e = self.rng.choice(left)
+        self._trainee_seen.add(e.title)
+        self.stat["events"] += 1
+        choices = [(f"choice {n}", _effects_dict(effects)) for n, effects in enumerate(e.choices, start=1)]
+        self.play_choice_event(PendingEvent(e.title, choices, trainee=True), choose_event)
+
+    def choice_event_from(self, i: int, title: str, choices: list[tuple[str, dict[str, int]]]) -> PendingEvent:
+        """An event of deck card `i` with its choices' effects (stats, skill_pts, energy, mood, hint, bond); stats and
+        skill points x the card's event bonus (Event Effectiveness)."""
+        mult = 1 + self.deck[i].get("event_eff") / 100.0
+        out = []
+        for label, eff in choices:
+            out.append(
+                (label, {k: (int(v * mult) if k in (*STATS, "skill_pts") and v > 0 else v) for k, v in eff.items()})
+            )
+        return PendingEvent(title, out, card=i)
+
+    def play_choice_event(self, ev: PendingEvent, choose_event: EventChooser | None) -> None:
+        k = choose_event(self, ev) if choose_event else 0
+        k = k if 0 <= k < len(ev.choices) else 0
+        self.apply_effects(ev.choices[k][1], card=ev.card)
+        self.log.append((self.turn, f"event '{ev.title}' -> choice {k}: {ev.choices[k][1]}"))
+
+    def _db_event(self, i: int, choose_event: EventChooser | None) -> bool:
+        """A choice event of card `i` (CareerConfig.choice_events); False when the card has none in the database."""
+        events = self.card_events(i)
+        if not events:
+            return False
+        e = self.rng.choice(events)
+        choices = [(f"choice {n}", _effects_dict(effects)) for n, effects in enumerate(e.choices, start=1)]
+        self.stat["events"] += 1
+        self.bond[i] = min(100, self.bond[i] + 5)
+        self.play_choice_event(self.choice_event_from(i, e.title, choices), choose_event)
+        return True
+
+    def _support_event(self, choose_event: EventChooser | None = None) -> None:
         """UmaAi's generic support event (its strength, skill points, bond, mood and energy), on a stat drawn from the
         card's own events (Card.event_stats, data/events.json) rather than UmaAi's uniformly random one: the game's
         card events raise the card's own stats. Uniform only for a card with no event data. M6 Power gap: with the
@@ -525,6 +645,8 @@ class Career:
         if not self.deck:
             return
         i = self.rng.randrange(len(self.deck))
+        if self.cfg.choice_events and self._db_event(i, choose_event):
+            return
         self.stat["events"] += 1
         self.bond[i] = min(100, self.bond[i] + 5)
         card = self.deck[i]
@@ -542,11 +664,13 @@ class Career:
         elif self.rng.random() < 0.03:
             self._energy(-10)
 
-    def _random_events(self) -> None:
+    def _random_events(self, choose_event: EventChooser | None = None) -> None:
         if self.turn >= 72:  # UmaAi: no random events in the finale
             return
         if self.rng.random() < M.EVENT_PROB:
-            self._support_event()
+            self._support_event(choose_event)
+        if self.cfg.choice_events and self.rng.random() < self.cfg.trainee_event_prob:
+            self._trainee_event(choose_event)
         for p, eff, from_turn in M.RANDOM_EVENTS:
             if self.turn >= from_turn and self.rng.random() < p:
                 self.apply_effects(eff)
@@ -614,7 +738,7 @@ class Career:
             raise ValueError(f"unknown action '{action}'")
         if not action.startswith(("race", "train:")):
             self.log.append((t, action))
-        self._random_events()
+        self._random_events(choose_event)
         if self._mood_branches:
             self._mood_branch()
         if goal is not None and goal.status == "pending" and goal.kind == "fans":
@@ -623,6 +747,7 @@ class Career:
                 return
             goal.status = "met"
         if t in M.INHERIT_TURNS:
+            self._pink_inheritance(t)
             self._legacy_hints()
             for s, v in self.cfg.inherit_stats.items():
                 self._add(s, int(v))
@@ -721,6 +846,7 @@ class Career:
             "fans": self.fans,
             "rating": rating,
             "rank": rating_tables().rank(rating),
+            "aptitudes": dict(self.apt),  # at the career's end (pink inheritance may have raised some)
             "stat_score": stat_score,
             "unique_score": self.unique_score(),
             "skill_score": self.skill_score(),
@@ -784,3 +910,14 @@ def _goals(tr: Trainee) -> list[Goal]:
 def _buyable_id(sid: int) -> bool:
     info = skills_by_id().get(sid)
     return info is not None and info.base_cost is not None
+
+
+def _effects_dict(effects: tuple[Effect, ...]) -> dict[str, int]:
+    """A database choice's certain effects as the simulator's dict (stats, skill_pts, energy, mood, hint, bond)."""
+    out: dict[str, int] = {}
+    keys = {"energy": "energy", "sp": "skill_pts", "mood": "mood", "hint": "hint", "bond": "bond"}
+    for e in effects:
+        key = e.key if e.kind == "stat" else keys.get(e.kind)
+        if key is not None:
+            out[key] = out.get(key, 0) + e.amount
+    return out

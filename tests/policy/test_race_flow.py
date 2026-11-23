@@ -644,3 +644,13 @@ def test_the_three_consecutive_races_warning_is_declined_and_the_turn_trains(tmp
         Cancel()
     )
     assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, s)) == Do("open_training")
+
+
+def test_the_landscape_watched_race_screens(tmp_path: Path, db: RunDb) -> None:
+    """Live 2026-11-22 (the laptop): no Race Playback dialog; the runner list and the race come in landscape, with
+    their own Race! and skip."""
+    career = db.open_career()
+    land = policy(tmp_path, db, has=lambda f, n: n == "lineup_race_land")
+    assert land.next(obs(Screen.RACE_LINEUP), ctx(career)) == Do("start_race_land")
+    skip = policy(tmp_path, db, has=lambda f, n: n == "race_skip_land")
+    assert skip.next(obs(Screen.RACE_VIEW), ctx(career)) == Do("race_skip_land")

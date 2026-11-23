@@ -323,6 +323,8 @@ class Navigator:
             raise self._fail(
                 "guard", obs, f"confirm refused: {what} is not a commit dialog this run opened", save=False
             )
+        if not spec.verified:  # call 8 at the click: a dialog with no real frame yet is never confirmed
+            raise self._pause(f"{spec.id} is unverified (no real frame yet): never clicked; frame saved for one", obs)
         cur = self.observe()
         if cur.dialog is None or cur.dialog.id != spec.id:
             self.opened = None
@@ -330,13 +332,14 @@ class Navigator:
         if tick and spec.checkbox is None:
             self.cancel(cur)
             raise self._fail("guard", cur, f"confirm refused: {spec.id} has no checkbox to tick", save=False)
-        if spec.checkbox == "untick":
+        want = tick or spec.checkbox == "tick"  # `tick` boxes are always ticked (the Grand Concert's cutscene skip)
+        if spec.checkbox is not None:
             try:
-                ok = ensure_checkbox(self.actor, self._settled_frame, self.lib, tick, f"{spec.id}:checkbox")
+                ok = ensure_checkbox(self.actor, self._settled_frame, self.lib, want, f"{spec.id}:checkbox")
             except CaratBlocked:
                 self._carat(None)
             if not ok:
-                state = "unticked" if tick else "ticked"
+                state = "unticked" if want else "ticked"
                 self._checkbox_pause(cur, f"still {state} or unreadable after 2 taps on {spec.id}")
         if spec.option is not None:
             try:
@@ -353,7 +356,7 @@ class Navigator:
         if now.dialog is None or now.dialog.id != spec.id:
             self.opened = None
             raise self._fail("guard", now, f"confirm refused: {spec.id} is no longer on screen")
-        if spec.checkbox == "untick" and checkbox_ticked(f, self.lib) is not tick:
+        if spec.checkbox is not None and checkbox_ticked(f, self.lib) is not want:
             # Read again on the frame the button is tapped on: a late tap can flip it again after it read right.
             self._checkbox_pause(now, f"checkbox flipped (or unreadable) on {spec.id} just before its button")
         if spec.option is not None and option_selected(f, self.lib, spec.option) is not True:

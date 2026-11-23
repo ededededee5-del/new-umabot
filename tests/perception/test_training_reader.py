@@ -802,6 +802,7 @@ def test_a_pink_stat_panel_is_settled() -> None:
         "live-20261117-010042-urara-panel.png",  # rose, hue 168
         "live-20261117-023128-doto-panel.png",  # blue, hue 117 (Meisho Doto, live 2026-11-17)
         "live-20261116-214852-pink-panel.png",  # pink, hue ~159
+        "laptop-20261122-090456-tosen-jordan.png",  # teal, hue 88, value 200 (Tosen Jordan, live 2026-11-22)
     ],
 )
 def test_any_trainees_header_colour_is_settled_and_a_sliding_one_is_not(name: str) -> None:
@@ -848,3 +849,68 @@ def test_a_gold_boosted_five_is_read(ocr: Ocr) -> None:
     r = read_facility(frame(load("live-20261118-193045-gold-5.png")), ocr, LIB)
     assert (r.facility, r.level) == ("wit", 5)
     assert r.gains == gains(speed=5, wit=23, sp=10)
+
+
+@pytest.mark.slow
+def test_a_plain_gain_under_a_song_bubble_is_not_a_chevron(ocr: Ocr) -> None:
+    """Live 2026-11-22 (laptop, Grass Wonder turn 41, Wit Lvl 4): "+10" Wit under a "+1" song bubble, no chevron. The
+    chevron template scored 0.39 before its '+', above the cut prefix_absent 0.379, so the read was refused three times
+    and the career loop stopped. Values by eye off the frame."""
+    r = read_facility(frame(load("laptop-20261122-070423.png")), ocr, LIB)
+    assert (r.facility, r.level) == ("wit", 4)
+    assert r.gains == gains(speed=4, wit=10, sp=5)
+    assert r.failure == 0
+    assert r.performance_gain == {"pa": 9}
+
+
+@pytest.mark.slow
+def test_a_teal_stat_header_counts_as_in_place(ocr: Ocr) -> None:
+    """Live 2026-11-22 (laptop, Tosen Jordan turn 1, Speed Lvl 1): her stat header strip is teal (hue 88, value 200),
+    darker than the value-220 cut set on orange, pink and blue headers, so a settled panel read as still sliding in
+    three times and the career stopped. Values by eye off the frame."""
+    r = read_facility(frame(load("laptop-20261122-090456-tosen-jordan.png")), ocr, LIB)
+    assert (r.facility, r.level) == ("speed", 1)
+    assert r.gains == gains(speed=13, power=5, sp=5)
+    assert r.failure == 0
+
+
+MARUZENSKY_77 = "laptop-20261122-133049-maruzensky.png"
+
+
+@pytest.mark.slow
+def test_an_ambiguous_digit_counts_when_ocr_reads_the_same(ocr: Ocr) -> None:
+    """Live 2026-11-22 (laptop, Maruzensky turn 77, Speed Lvl 5): the "8" of a boosted "+18" under a song bubble scored
+    0.90 against a "3" at 0.80, a lead under the font's margin 0.112, so the read was refused three times and the
+    career stopped. A digit that passes its accept score but not the margin is read as ambiguous and counts only when
+    OCR reads the same number. Values by eye off the frame."""
+    r = read_facility(frame(load(MARUZENSKY_77)), ocr, LIB)
+    assert (r.facility, r.level) == ("speed", 5)
+    assert r.gains == gains(speed=18, power=14, sp=9)
+    assert r.failure == 0
+    assert r.performance_gain == {"da": 23, "vo": 23}
+
+
+class _OcrSays:
+    """The real OCR, but the gains line reads as `line` (a disagreeing OCR)."""
+
+    def __init__(self, real: Ocr, line: str) -> None:
+        self.real, self.line = real, line
+
+    def read_lines_scored(self, crops: Sequence[np.ndarray]) -> list[tuple[str, float]]:
+        out = self.real.read_lines_scored(crops)
+        return [(self.line, 0.99) if t.replace(" ", "").startswith("+") else (t, s) for t, s in out]
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.real, name)
+
+
+@pytest.mark.slow
+def test_an_ambiguous_digit_is_refused_when_ocr_reads_another_number(ocr: Ocr) -> None:
+    with pytest.raises(Unsure, match="speed"):
+        read_facility(frame(load(MARUZENSKY_77)), _OcrSays(ocr, "+13"), LIB)  # type: ignore[arg-type]
+
+
+@pytest.mark.slow
+def test_an_ambiguous_digit_is_refused_when_ocr_reads_nothing_clean(ocr: Ocr) -> None:
+    with pytest.raises(Unsure, match="speed"):
+        read_facility(frame(load(MARUZENSKY_77)), _OcrSays(ocr, "+1?"), LIB)  # type: ignore[arg-type]

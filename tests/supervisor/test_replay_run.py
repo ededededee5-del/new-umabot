@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 
 import pytest
@@ -317,3 +318,46 @@ def test_fault_plan_spans_the_clean_run(tmp_path: Path) -> None:
 def test_sim_clock_is_what_the_runner_uses(tmp_path: Path) -> None:
     r = run_fixture_replay(tmp_path)
     assert 0 < r.sim_s < 3600 and r.wall_s < r.sim_s and isinstance(SimClock().now(), float)
+
+
+@pytest.mark.parametrize("kinds", [(), ("unknown", "popup")])
+def test_step_timing_changes_no_read_and_no_decision(tmp_path: Path, kinds: tuple[FaultKind, ...]) -> None:
+    """Speed standard (CLAUDE.md): timing every step must leave every read, decision and input as it was. The same
+    seed with timing off and on gives the same bot log line for line and the same result (but the wall time)."""
+    from umabot.supervisor.replay_run import draw_faults, play
+
+    script = fixture_script()
+    faults = draw_faults(script, seed=5, kinds=kinds, count=len(kinds), cfg=CFG, tmp=tmp_path / "draw")
+    off = play(script, seed=5, faults=faults, perception="oracle", cfg=CFG, tmp=tmp_path / "off")
+    on = play(script, seed=5, faults=faults, perception="oracle", cfg=CFG, tmp=tmp_path / "on", timing=True)
+
+    def bot_log(run: str) -> str:
+        """The log with what differs between any two runs masked: career ids (uuid4) and saved frames' folder and
+        wall-clock file names. Nothing else may differ."""
+        text = (tmp_path / run / "bot.log").read_text(encoding="utf-8")
+        text = re.sub(r"career [0-9a-f]{12}", "career <id>", text)
+        return re.sub(r"\(frame [^)]*[\\/]anomalies[\\/]\d{6}-\d{3}-", "(frame <run>/anomalies/", text)
+
+    assert bot_log("on") == bot_log("off")
+    assert on.model_dump(exclude={"wall_s"}) == off.model_dump(exclude={"wall_s"})
+    rows = [json.loads(x) for x in (tmp_path / "on" / "timing.jsonl").read_text(encoding="utf-8").splitlines()]
+    taps = [x for x in (tmp_path / "on" / "bot.log").read_text(encoding="utf-8").splitlines() if ": tap" in x]
+    assert len(rows) >= len(taps) > 0
+    assert not (tmp_path / "off" / "timing.jsonl").exists()
+
+
+@pytest.mark.parametrize("kinds", [(), ("unknown", "popup"), ("slow",)])
+def test_faster_polling_passes_the_replay_gate(tmp_path: Path, kinds: tuple[FaultKind, ...]) -> None:
+    """Speed roadmap S10: nav.poll_s 0.05 (with still_s 0.3, the live switch) plays the fixture session through the
+    whole bot with every safety rule of the gate: finished, no unsafe input, no divergence, the same turns seen."""
+    from umabot.core.config import NavConfig
+
+    fast = CFG.model_copy(update={"nav": NavConfig(poll_s=0.05, still_s=0.3)})
+    base = CFG.model_copy(update={"nav": NavConfig(still_s=0.3)})
+    a = run_script(fixture_script(), seed=5, kinds=kinds, count=len(kinds), perception="oracle", cfg=base,
+                   tmp=tmp_path / "a")  # fmt: skip
+    b = run_script(fixture_script(), seed=5, kinds=kinds, count=len(kinds), perception="oracle", cfg=fast,
+                   tmp=tmp_path / "b")  # fmt: skip
+    assert gate(b) == [], gate(b)
+    assert b.unsafe_inputs == 0 and b.divergences == 0
+    assert b.turns_seen == a.turns_seen and b.finished == a.finished

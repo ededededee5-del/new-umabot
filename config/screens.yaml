@@ -30,6 +30,7 @@ rules:
   - {screen: scenario_select, need: [scenario_record, setup_back]}
   - {screen: trainee_select, need: [career_info_button, setup_back]}
   - {screen: legacy_select, need: [legacy_tab, setup_back]}
+  - {screen: legacy_list, need: [legacy_view_sparks, setup_back]}  # a slot's list (Set up build picker)
   - {screen: support_formation, need: [perks_button, setup_back]}
   # The new career's opening scene: the skip button (the concert live's icon too) and the rule under the speaker's name
   - {screen: opening, need: [scene_nameplate, scene_skip], forbid: [concert_title]}
@@ -71,6 +72,10 @@ rules:
   - {screen: paddock, need: [view_results]}  # locked (padlock) or not: the race flow reads lock_view_results
   - {screen: race_lineup, need: [lineup_race]}  # the runner list before a watched race
   - {screen: race_view, need: [race_photo]}  # the portrait race: Photo stays while skip hides (the gate opening)
+  # The landscape runner list and race (Race Playback on Landscape with no dialog: the laptop, live 2026-11-22). The
+  # menu button stays while skip hides; the title screen has the same button (title_criware).
+  - {screen: race_lineup, need: [lineup_race_land]}
+  - {screen: race_view, need: [race_menu_land], forbid: [title_criware]}
   - {screen: race_placing, need: [tap_prompt, placing_tabs]}  # TAP over the dimmed race result (not the Uma Outing)
   - {screen: result, need: [next_button], forbid: [setup_back], overlaps: [rewards]}  # career setup: Back + Next
   - {screen: result, need: [next_chibi], forbid: [setup_back]}  # after a race: Next with the trainee's chibi

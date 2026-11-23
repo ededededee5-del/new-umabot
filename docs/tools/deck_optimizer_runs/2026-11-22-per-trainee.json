@@ -1,0 +1,612 @@
+[
+ {
+  "trainee": "[Gilded Shrine to Glory] Kitasan Black",
+  "group": "Long",
+  "deck": [
+   "daiwa",
+   "digital",
+   "vodka",
+   "biko",
+   "topRoad"
+  ],
+  "live_mean": 15825.16,
+  "new_mean": 16358.58,
+  "diff": 533.42,
+  "se": 132.86085770877406,
+  "live_complete": 1.0,
+  "new_complete": 1.0,
+  "p_ss_new": 0.12,
+  "fails": []
+ },
+ {
+  "trainee": "[Beyond the Horizon] Tokai Teio",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "tachyon",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": 13369.14,
+  "new_mean": 14559.38,
+  "diff": 1190.24,
+  "se": 299.9277654180868,
+  "live_complete": 0.93,
+  "new_complete": 0.97,
+  "p_ss_new": 0.0,
+  "fails": [
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 5)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 8)",
+   "Senior Late Apr: Tenno Sho (Spring) (top 3) (place"
+  ]
+ },
+ {
+  "trainee": "[Hot☆Summer Night] Maruzensky",
+  "group": "Speed",
+  "deck": [
+   "daiwa",
+   "tachyon",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 16881.2,
+  "new_mean": 17985.92,
+  "diff": 1104.72,
+  "se": 168.70222770409177,
+  "live_complete": 1.0,
+  "new_complete": 1.0,
+  "p_ss_new": 0.63,
+  "fails": []
+ },
+ {
+  "trainee": "[Stone-Piercing Blue] Grass Wonder",
+  "group": "Speed",
+  "deck": [
+   "daiwa",
+   "tachyon",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 15097.77,
+  "new_mean": 16054.4,
+  "diff": 956.63,
+  "se": 266.6271136026507,
+  "live_complete": 1.0,
+  "new_complete": 0.98,
+  "p_ss_new": 0.17,
+  "fails": [
+   "Classic Late May: Tokyo Yushun (Japanese Derby) (t"
+  ]
+ },
+ {
+  "trainee": "[El☆Número 1] El Condor Pasa",
+  "group": "Speed",
+  "deck": [
+   "daiwa",
+   "tachyon",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 15007.89,
+  "new_mean": 16244.52,
+  "diff": 1236.63,
+  "se": 170.5075493189304,
+  "live_complete": 1.0,
+  "new_complete": 1.0,
+  "p_ss_new": 0.15,
+  "fails": []
+ },
+ {
+  "trainee": "[Maverick] Narita Brian",
+  "group": "Long",
+  "deck": [
+   "daiwa",
+   "digital",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 14044.05,
+  "new_mean": 15869.93,
+  "diff": 1825.88,
+  "se": 322.18990174094284,
+  "live_complete": 0.95,
+  "new_complete": 0.99,
+  "p_ss_new": 0.09,
+  "fails": [
+   "Junior Early Dec: Asahi Hai Futurity Stakes (top 5"
+  ]
+ },
+ {
+  "trainee": "[Emperor's Path] Symboli Rudolf",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "tachyon",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": 14081.94,
+  "new_mean": 15415.22,
+  "diff": 1333.28,
+  "se": 167.20688333421992,
+  "live_complete": 0.97,
+  "new_complete": 1.0,
+  "p_ss_new": 0.03,
+  "fails": []
+ },
+ {
+  "trainee": "[Creeping Shadow] Manhattan Cafe",
+  "group": "Long",
+  "deck": [
+   "daiwa",
+   "digital",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 13307.36,
+  "new_mean": 14628.4,
+  "diff": 1321.04,
+  "se": 306.6431403755739,
+  "live_complete": 0.92,
+  "new_complete": 0.98,
+  "p_ss_new": 0.0,
+  "fails": [
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 7)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 8)"
+  ]
+ },
+ {
+  "trainee": "[MB-19890425] Mihono Bourbon",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "tachyon",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": 14945.94,
+  "new_mean": 15156.84,
+  "diff": 210.9,
+  "se": 264.3395579915952,
+  "live_complete": 0.96,
+  "new_complete": 1.0,
+  "p_ss_new": 0.0,
+  "fails": []
+ },
+ {
+  "trainee": "[Rosy Dreams] Rice Shower",
+  "group": "Long",
+  "deck": [
+   "daiwa",
+   "digital",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 14124.34,
+  "new_mean": 15068.25,
+  "diff": 943.91,
+  "se": 284.2717561283977,
+  "live_complete": 0.97,
+  "new_complete": 0.97,
+  "p_ss_new": 0.04,
+  "fails": [
+   "Classic Late May: Tokyo Yushun (Japanese Derby) (t",
+   "Senior Late Apr: Tenno Sho (Spring) (win) (placed "
+  ]
+ },
+ {
+  "trainee": "[Tach-nology] Agnes Tachyon",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "daiwa",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": 13429.05,
+  "new_mean": 14400.47,
+  "diff": 971.42,
+  "se": 327.7303536183798,
+  "live_complete": 0.95,
+  "new_complete": 0.96,
+  "p_ss_new": 0.0,
+  "fails": [
+   "Classic Late May: Tokyo Yushun (Japanese Derby) (t",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 6)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 8)"
+  ]
+ },
+ {
+  "trainee": "[Murmuring Stream] Super Creek",
+  "group": "Long",
+  "deck": [
+   "daiwa",
+   "digital",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 13453.96,
+  "new_mean": 14417.12,
+  "diff": 963.16,
+  "se": 295.4467679137937,
+  "live_complete": 0.96,
+  "new_complete": 0.96,
+  "p_ss_new": 0.01,
+  "fails": [
+   "Classic Late Dec: Arima Kinen (top 3) (placed 6)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 4)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 6)"
+  ]
+ },
+ {
+  "trainee": "[Chiffon-Wrapped Mummy] Super Creek",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "tachyon",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": 13654.09,
+  "new_mean": 14161.26,
+  "diff": 507.17,
+  "se": 231.5584766142652,
+  "live_complete": 0.97,
+  "new_complete": 0.98,
+  "p_ss_new": 0.01,
+  "fails": [
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 18)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 5)"
+  ]
+ },
+ {
+  "trainee": "[Jokester ☆ Vibes] Tosen Jordan",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "tachyon",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": 14708.51,
+  "new_mean": 15737.62,
+  "diff": 1029.11,
+  "se": 164.7096054278621,
+  "live_complete": 1.0,
+  "new_complete": 1.0,
+  "p_ss_new": 0.06,
+  "fails": []
+ },
+ {
+  "trainee": "[Lucky Tidings] Matikanefukukitaru",
+  "group": "Long",
+  "deck": [
+   "daiwa",
+   "digital",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 14134.41,
+  "new_mean": 15301.55,
+  "diff": 1167.14,
+  "se": 241.94313758034596,
+  "live_complete": 0.98,
+  "new_complete": 0.97,
+  "p_ss_new": 0.08,
+  "fails": [
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 4)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 7)"
+  ]
+ },
+ {
+  "trainee": "[Dot-o'-Lantern] Meisho Doto",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "tachyon",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": 14803.76,
+  "new_mean": 15608.79,
+  "diff": 805.03,
+  "se": 156.54378446797418,
+  "live_complete": 0.99,
+  "new_complete": 1.0,
+  "p_ss_new": 0.06,
+  "fails": []
+ },
+ {
+  "trainee": "[Clippety-Tippety-Clop] Matikanetannhauser",
+  "group": "Long",
+  "deck": [
+   "daiwa",
+   "digital",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 13253.74,
+  "new_mean": 14948.17,
+  "diff": 1694.43,
+  "se": 297.08482557489987,
+  "live_complete": 0.93,
+  "new_complete": 0.99,
+  "p_ss_new": 0.02,
+  "fails": [
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 6)"
+  ]
+ },
+ {
+  "trainee": "[Red Strife] Gold Ship",
+  "group": "Long",
+  "deck": [
+   "daiwa",
+   "digital",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 13372.1,
+  "new_mean": 15446.87,
+  "diff": 2074.77,
+  "se": 377.82238381027776,
+  "live_complete": 0.9,
+  "new_complete": 0.98,
+  "p_ss_new": 0.03,
+  "fails": [
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 7)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 8)"
+  ]
+ },
+ {
+  "trainee": "[Wild Top Gear] Vodka",
+  "group": "Speed",
+  "deck": [
+   "daiwa",
+   "tachyon",
+   "goldcity",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": null,
+  "new_mean": 15656.23,
+  "diff": 0.0,
+  "se": 0.0,
+  "live_complete": null,
+  "new_complete": 1.0,
+  "p_ss_new": 0.03,
+  "fails": []
+ },
+ {
+  "trainee": "[Peak Blue] Daiwa Scarlet",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "tachyon",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": null,
+  "new_mean": 16157.37,
+  "diff": 0.0,
+  "se": 0.0,
+  "live_complete": null,
+  "new_complete": 1.0,
+  "p_ss_new": 0.06,
+  "fails": []
+ },
+ {
+  "trainee": "[Empress Road] Air Groove",
+  "group": "Speed",
+  "deck": [
+   "daiwa",
+   "tachyon",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 13828.65,
+  "new_mean": 15325.87,
+  "diff": 1497.22,
+  "se": 379.81793048668976,
+  "live_complete": 0.95,
+  "new_complete": 0.97,
+  "p_ss_new": 0.04,
+  "fails": [
+   "Classic Early Apr: Oka Sho (top 5) (placed 6)",
+   "Classic Early Apr: Oka Sho (top 5) (placed 8)",
+   "Junior Early Dec: Hanshin Juvenile Fillies (top 5)"
+  ]
+ },
+ {
+  "trainee": "[Scramble☆Zone] Mayano Top Gun",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "tachyon",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": null,
+  "new_mean": 14339.24,
+  "diff": 0.0,
+  "se": 0.0,
+  "live_complete": null,
+  "new_complete": 0.99,
+  "p_ss_new": 0.0,
+  "fails": [
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 4)"
+  ]
+ },
+ {
+  "trainee": "[Down the Line] Mejiro Ryan",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "tachyon",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": 13341.97,
+  "new_mean": 14053.53,
+  "diff": 711.56,
+  "se": 426.56018352121964,
+  "live_complete": 0.88,
+  "new_complete": 0.92,
+  "p_ss_new": 0.0,
+  "fails": [
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 14)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 4)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 6)"
+  ]
+ },
+ {
+  "trainee": "[Get to Winning!] Winning Ticket",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "tachyon",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": 12948.37,
+  "new_mean": 14151.67,
+  "diff": 1203.3,
+  "se": 436.4099568112996,
+  "live_complete": 0.88,
+  "new_complete": 0.94,
+  "p_ss_new": 0.01,
+  "fails": [
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 16)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 4)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 5)"
+  ]
+ },
+ {
+  "trainee": "[Blossom in Learning] Sakura Bakushin O",
+  "group": "Speed",
+  "deck": [
+   "daiwa",
+   "tachyon",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 15482.32,
+  "new_mean": 17370.44,
+  "diff": 1888.12,
+  "se": 161.79424536844144,
+  "live_complete": 1.0,
+  "new_complete": 1.0,
+  "p_ss_new": 0.44,
+  "fails": []
+ },
+ {
+  "trainee": "[Bestest Prize ♪] Haru Urara",
+  "group": "Speed",
+  "deck": [
+   "daiwa",
+   "tachyon",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 14518.29,
+  "new_mean": 16349.66,
+  "diff": 1831.37,
+  "se": 185.28502131101214,
+  "live_complete": 0.98,
+  "new_complete": 1.0,
+  "p_ss_new": 0.13,
+  "fails": []
+ },
+ {
+  "trainee": "[Rising☆Fortune] Matikanefukukitaru",
+  "group": "Long",
+  "deck": [
+   "daiwa",
+   "digital",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 13693.75,
+  "new_mean": 14137.41,
+  "diff": 443.66,
+  "se": 363.17684069913105,
+  "live_complete": 0.98,
+  "new_complete": 0.93,
+  "p_ss_new": 0.01,
+  "fails": [
+   "Classic Late May: Tokyo Yushun (Japanese Derby) (t",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 4)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 6)"
+  ]
+ },
+ {
+  "trainee": "[Poinsettia Ribbon] Nice Nature",
+  "group": "Medium",
+  "deck": [
+   "digital",
+   "tachyon",
+   "vodka",
+   "goldcity",
+   "biko"
+  ],
+  "live_mean": 13555.16,
+  "new_mean": 14438.65,
+  "diff": 883.49,
+  "se": 322.9112541857251,
+  "live_complete": 0.97,
+  "new_complete": 0.95,
+  "p_ss_new": 0.01,
+  "fails": [
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 13)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 6)",
+   "Classic Late Oct: Kikuka Sho (top 3) (placed 7)"
+  ]
+ },
+ {
+  "trainee": "[King of Emeralds] King Halo",
+  "group": "Speed",
+  "deck": [
+   "daiwa",
+   "tachyon",
+   "vodka",
+   "biko",
+   "kitasan"
+  ],
+  "live_mean": 13007.63,
+  "new_mean": 14451.23,
+  "diff": 1443.6,
+  "se": 550.7158722237738,
+  "live_complete": 0.91,
+  "new_complete": 0.92,
+  "p_ss_new": 0.05,
+  "fails": [
+   "Classic Late May: Tokyo Yushun (Japanese Derby) (t",
+   "Junior Late Dec: Hopeful Stakes (top 5) (placed 14",
+   "Junior Late Dec: Hopeful Stakes (top 5) (placed 16"
+  ]
+ }
+]

@@ -231,4 +231,4 @@ def test_load_owned_takes_the_newer_level() -> None:
     owned = opt.load_owned(newer={30036: (1, 35)})  # Riko: level 31 in the card list, 35 in the live deck file
     riko = next(s for s in owned if s.card_id == 30036)
     assert (riko.lb, riko.level) == (1, 35)
-    assert len(owned) == 48
+    assert len(owned) == 53  # the owner's SR/SSR cards (game list 2026-11-22; was 48 on 2026-11-16)
