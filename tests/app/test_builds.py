@@ -162,7 +162,7 @@ def test_page_hides_pictures(page) -> None:
     shown = page.page(CONDOR)
     assert shown["gif"] == "user/gifs/x.gif"
     got = page.page(CONDOR, hide=True)
-    assert got["photo"] is None and got["gif"] is None
+    assert got["photo"] is None and got["gif"] is None and got["choice"]["gif_url"] is None
     assert all(c["picture"] is None for c in got["preset"]["cards"]) and got["preset"]["friend"]["picture"] is None
 
 
@@ -172,3 +172,23 @@ def test_save_with_bad_gif_keeps_build(page) -> None:
     assert page.builds.get(CONDOR).gif_url is None
     ok = page.save(CONDOR, "rank", "pace", None, None, "https://x.test/a.gif", None, None)
     assert ok["gif_error"] is None and page.builds.get(CONDOR).gif_url == "https://x.test/a.gif"
+
+
+def test_save_without_gif_keeps_stored_link(page) -> None:
+    page.save(CONDOR, "rank", "pace", None, None, "https://x.test/a.gif", None, None)
+    assert page.save(CONDOR, "rank", "pace", None, None, None, None, None)["ok"] is True
+    assert page.builds.get(CONDOR).gif_url == "https://x.test/a.gif"
+
+
+def test_save_empty_gif_clears_link(page) -> None:
+    page.save(CONDOR, "rank", "pace", None, None, "https://x.test/a.gif", None, None)
+    assert page.save(CONDOR, "rank", "pace", None, None, "", None, None)["ok"] is True
+    assert page.builds.get(CONDOR).gif_url is None
+
+
+def test_save_rejects_wrong_style_or_distance(page) -> None:
+    for kw in ({"style": "mile"}, {"distance": "fast"}):
+        args = {"style": None, "distance": None, "surface": None, **kw}
+        out = page.save(CONDOR, "rank", args["style"], args["distance"], args["surface"], None, None, None)
+        assert out["ok"] is False and out["error"]
+        assert page.builds.get(CONDOR) is None

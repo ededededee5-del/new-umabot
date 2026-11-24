@@ -143,6 +143,8 @@ class BuildsPage:
         row = self._owned_row(card)
         photo = None if hide or self.pictures is None or row is None else self.pictures.url_for(int(row["card_id"]))
         gif = None if hide or self.gifs is None or not choice["gif_url"] else self.gifs.url_for(choice["gif_url"])
+        if hide:
+            choice["gif_url"] = None  # no picture address while names are hidden
         return {
             "card": card,
             "build": None if build is None else {"sparks": list(build.sparks), "pin_own": build.pin_own,
@@ -160,18 +162,21 @@ class BuildsPage:
     def save(self, card: str, purpose: str, style: str | None, distance: str | None, surface: str | None,
              gif_url: str | None, pin_own: str | None, pin_guest: str | None) -> dict:
         """Store the build; the sparks are derived from the style, distance and surface. A bad GIF link is reported
-        in `gif_error` and left out; the rest is still saved."""
+        in `gif_error` and not stored (the stored link stays); the rest is still saved. gif_url None keeps the stored
+        link, "" clears it."""
         if self._trainee_chara(card) is None:
             return {"ok": False, "error": f"{card} is not an owned trainee", "gif_error": None}
         style, distance, surface = style or None, distance or None, surface or None
         sparks = derive_sparks(style, distance, surface)
         if not sparks:
             return {"ok": False, "error": "pick at least one of style, distance and surface", "gif_error": None}
-        gif_url = (gif_url or "").strip()
-        gif_error = GifCache.check_url(gif_url) if gif_url else None
+        old = self.builds.get(card)
+        kept = old.gif_url if old else None
+        gif_url = kept if gif_url is None else gif_url.strip()
+        gif_error = GifCache.check_url(gif_url) if gif_url and gif_url != kept else None
         try:
             build = Build(sparks, pin_own or None, pin_guest or None, datetime.now().isoformat(timespec="seconds"),
-                          purpose, style, distance, surface, gif_url if gif_url and gif_error is None else None)
+                          purpose, style, distance, surface, (gif_url or None) if gif_error is None else kept)
         except ValueError as e:
             return {"ok": False, "error": str(e), "gif_error": None}
         self.builds.put(card, build)
