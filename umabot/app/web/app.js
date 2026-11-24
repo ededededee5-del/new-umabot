@@ -817,9 +817,10 @@ const SPARK_LABEL = { turf: "Turf", dirt: "Dirt", sprint: "Sprint", mile: "Mile"
 const BUILD_STYLES = ["front", "pace", "late", "end"], BUILD_DISTANCES = ["sprint", "mile", "medium", "long"], BUILD_SURFACES = ["turf", "dirt"];
 const BUILD_PURPOSES = [["rank", "Rank"], ["sparks", "Sparks"], ["cm", "Champions Meeting"]];
 const build = { card: null, trainees: [], choice: { purpose: "rank", style: null, distance: null, surface: null }, gifText: "",
-  sparks: [], pin_own: null, pin_guest: null, page: null, rows: [], error: null, retry: 0, legaciesOpen: false };
+  sparks: [], pin_own: null, pin_guest: null, page: null, rows: [], error: null, retry: 0, legaciesOpen: false, loadedHide: false };
 function buildSparks() { return [build.choice.style, build.choice.distance, build.choice.surface].filter(Boolean); }
 async function loadBuild(keepChoice) {
+  build.loadedHide = !!(state && state.settings.hide_names);
   try { build.page = await api.build_page(build.card); } catch (e) {
     build.page = { card: build.card, build: null, choice: build.choice, playable: true, preset: null, photo: null, gif: null,
       sparks: Object.keys(SPARK_LABEL), store_age_h: null, rows: [], error: String(e) };
@@ -867,6 +868,7 @@ async function renderBuilds() {
   // trainees by card id: with hide_names on the labels are masked, the ids still work
   try { build.trainees = await api.build_trainees(); } catch (e) { build.trainees = []; }
   if (!build.trainees.some((t) => t.id === build.card)) { build.card = build.trainees.length ? build.trainees[0].id : null; build.page = null; }
+  if (build.card && build.page && build.loadedHide !== !!(state && state.settings.hide_names)) build.page = null;  // Hide names flipped: reload the masked/unmasked data
   if (build.card && (!build.page || build.page.card !== build.card)) { build.retry = 3; await loadBuild(false); }
   drawBuilds();
   if (build.card) retryBuildPictures(build.card);
@@ -878,10 +880,10 @@ function buildPick(label, options, key) {
   }));
   return l;
 }
-function buildTile(item) {
+function buildTile(item, hide) {
   const t = el("div", "build-tile" + (item ? "" : " empty"));
-  if (item && item.picture) { const img = el("img"); img.alt = ""; img.src = item.picture; img.title = item.name; t.appendChild(img); }
-  else if (item) { t.title = item.name; t.appendChild(el("span", "small muted", initials(item.name))); }
+  if (item && item.picture && !hide) { const img = el("img"); img.alt = ""; img.src = item.picture; img.title = item.name; t.appendChild(img); }
+  else if (item) { if (!hide) t.title = item.name; t.appendChild(el("span", "small muted", hide ? "?" : initials(item.name))); }
   return t;
 }
 function drawBuilds() {
@@ -917,11 +919,11 @@ function drawBuilds() {
   const bottom = el("div", "build-bottom");
   const left = el("div", "build-preset");
   const preset = page.preset;
-  left.appendChild(el("div", "label-up", preset ? preset.name : "No preset for her"));
+  left.appendChild(el("div", "label-up", preset ? (hide ? "Deck hidden" : preset.name) : "No preset for her"));
   const tiles = el("div", "row gap wrap");
   if (preset) {
-    for (const p of preset.cards) tiles.appendChild(buildTile(p));
-    tiles.appendChild(buildTile(preset.friend));
+    for (const p of preset.cards) tiles.appendChild(buildTile(p, hide));
+    tiles.appendChild(buildTile(preset.friend, hide));
   }
   left.appendChild(tiles);
   const right = el("div", "build-gif");
