@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
@@ -22,9 +23,21 @@ USER_AGENT = "Umabot/0.2"
 _PNG = b"\x89PNG\r\n\x1a\n"
 
 
+class _HttpsOnlyRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuses a redirect to anything but https, so "https only" holds for every request."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        if not newurl.lower().startswith("https://"):
+            raise urllib.error.URLError(f"refused a redirect to a non-https address: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_HttpsOnlyRedirect)
+
+
 def _urlopen_bytes(url: str) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=10) as r:  # noqa: S310 (https only, checked by the callers)
+    with _OPENER.open(req, timeout=10) as r:  # https only: the callers check the link, the handler checks redirects
         return r.read(GIF_MAX_BYTES + 1)
 
 
@@ -117,7 +130,7 @@ class GifCache:
         if (host.endswith("tenor.com") and parts.path.startswith("/view/")) or (
             host.endswith("giphy.com") and parts.path.startswith("/gifs/")
         ):
-            return "that is a web page, not the picture. Right-click the GIF and choose Copy image address."
+            return "that is a web page, not the picture. Use Copy image address on the GIF"
         return None
 
     @staticmethod
