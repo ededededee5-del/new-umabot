@@ -30,5 +30,67 @@
     "[Rising☆Fortune] Matikanefukukitaru": "Long",
     "[Poinsettia Ribbon] Nice Nature": "Medium",
     "[King of Emeralds] King Halo": "Speed"
+  },
+  "presets": {
+    "Speed": {
+      "cards": [
+        20002,
+        20012,
+        20039,
+        30020,
+        30028
+      ],
+      "friend": 30052
+    },
+    "Speed-V": {
+      "cards": [
+        20002,
+        20012,
+        30014,
+        30020,
+        30028
+      ],
+      "friend": 30052
+    },
+    "Medium": {
+      "cards": [
+        20005,
+        20012,
+        20039,
+        30014,
+        30020
+      ],
+      "friend": 30052
+    },
+    "Medium-T": {
+      "cards": [
+        20005,
+        20002,
+        20039,
+        30014,
+        30020
+      ],
+      "friend": 30052
+    },
+    "Long": {
+      "cards": [
+        20002,
+        20005,
+        20039,
+        30020,
+        30028
+      ],
+      "friend": 30052
+    },
+    "Long-K": {
+      "cards": [
+        20002,
+        20005,
+        20039,
+        30020,
+        30086
+      ],
+      "friend": 30052
+    }
   }
 }
