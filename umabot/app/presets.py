@@ -20,6 +20,7 @@ class Preset:
     name: str
     cards: tuple[int, ...]
     friend: int | None
+    friend_name: str | None = None
 
 
 def _load(path: Path) -> dict:
@@ -37,7 +38,9 @@ def preset_for(card: str, path: Path = DECKS) -> Preset | None:
         name = data["decks"][card]
         p = data["presets"][name]
         friend = p.get("friend")
-        return Preset(name, tuple(int(c) for c in p["cards"]), int(friend) if friend is not None else None)
+        fname = p.get("friend_name")
+        return Preset(name, tuple(int(c) for c in p["cards"]), int(friend) if friend is not None else None,
+                      str(fname) if fname else None)
     except (KeyError, TypeError, ValueError, AttributeError):
         return None
 

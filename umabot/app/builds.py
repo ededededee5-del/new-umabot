@@ -27,6 +27,7 @@ from umabot.legacy.store import Legacy, LegacyStore
 
 TOP = 20
 HIDDEN = "Legacy hidden"
+HIDDEN_CARD = "Hidden"
 
 
 def _json(path: Path) -> object:
@@ -70,8 +71,18 @@ class BuildsPage:
 
     def _choice(self, card: str, build: Build | None) -> dict:
         if build is not None:
-            return {"purpose": build.purpose, "style": build.style, "distance": build.distance,
-                    "surface": build.surface, "gif_url": build.gif_url}
+            style, distance, surface = build.style, build.distance, build.surface
+            if not (style or distance or surface):
+                # an old spark-only build: put each stored spark in its slot (the first of each kind)
+                slots: dict[str, str | None] = {"style": None, "distance": None, "surface": None}
+                for sp in build.sparks:
+                    for kind, allowed in (("style", STYLES), ("distance", DISTANCES), ("surface", SURFACES)):
+                        if sp in allowed and slots[kind] is None:
+                            slots[kind] = sp
+                            break
+                style, distance, surface = slots["style"], slots["distance"], slots["surface"]
+            return {"purpose": build.purpose, "style": style, "distance": distance, "surface": surface,
+                    "gif_url": build.gif_url}
         r = self._owned_row(card) or {}
 
         def low(key: str, allowed: tuple[str, ...]) -> str | None:
@@ -86,12 +97,15 @@ class BuildsPage:
         if p is None:
             return None
         names = card_names(self.support_names)
+        if p.friend is not None and p.friend_name:
+            names.setdefault(p.friend, p.friend_name)
 
         def one(cid: int) -> dict:
             pic = None if hide or self.supports is None else self.supports.url_for(cid)
-            return {"id": cid, "name": names.get(cid, f"card {cid}"), "picture": pic}
+            name = HIDDEN_CARD if hide else names.get(cid, f"card {cid}")
+            return {"id": cid, "name": name, "picture": pic}
 
-        return {"name": p.name, "cards": [one(c) for c in p.cards],
+        return {"name": HIDDEN_CARD if hide else p.name, "cards": [one(c) for c in p.cards],
                 "friend": None if p.friend is None else one(p.friend)}
 
     def _age_h(self) -> float | None:
@@ -145,7 +159,13 @@ class BuildsPage:
         gif = None if hide or self.gifs is None or not choice["gif_url"] else self.gifs.url_for(choice["gif_url"])
         if hide:
             choice["gif_url"] = None  # no picture address while names are hidden
+        legacy = None
+        if build is not None and not (build.style or build.distance or build.surface):
+            shown = [s for s in (choice["style"], choice["distance"], choice["surface"]) if s]
+            if sorted(shown) != sorted(build.sparks):
+                legacy = list(build.sparks)  # two sparks of one kind don't fit the three dropdowns
         return {
+            "legacy_sparks": legacy,
             "card": card,
             "build": None if build is None else {"sparks": list(build.sparks), "pin_own": build.pin_own,
                                                  "pin_guest": build.pin_guest, "updated": build.updated},
@@ -174,6 +194,8 @@ class BuildsPage:
         kept = old.gif_url if old else None
         gif_url = kept if gif_url is None else gif_url.strip()
         gif_error = GifCache.check_url(gif_url) if gif_url and gif_url != kept else None
+        if gif_url and gif_url != kept and gif_error is None and self.gifs is not None and not self.gifs.ensure(gif_url):
+            gif_error = "That link is not an image under 10 MB, or it couldn't be reached"
         try:
             build = Build(sparks, pin_own or None, pin_guest or None, datetime.now().isoformat(timespec="seconds"),
                           purpose, style, distance, surface, (gif_url or None) if gif_error is None else kept)

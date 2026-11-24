@@ -40,7 +40,8 @@
         30020,
         30028
       ],
-      "friend": 30052
+      "friend": 30052,
+      "friend_name": "[From the Ground Up] Light Hello"
     },
     "Speed-V": {
       "cards": [
@@ -50,7 +51,8 @@
         30020,
         30028
       ],
-      "friend": 30052
+      "friend": 30052,
+      "friend_name": "[From the Ground Up] Light Hello"
     },
     "Medium": {
       "cards": [
@@ -60,7 +62,8 @@
         30014,
         30020
       ],
-      "friend": 30052
+      "friend": 30052,
+      "friend_name": "[From the Ground Up] Light Hello"
     },
     "Medium-T": {
       "cards": [
@@ -70,7 +73,8 @@
         30014,
         30020
       ],
-      "friend": 30052
+      "friend": 30052,
+      "friend_name": "[From the Ground Up] Light Hello"
     },
     "Long": {
       "cards": [
@@ -80,7 +84,8 @@
         30020,
         30028
       ],
-      "friend": 30052
+      "friend": 30052,
+      "friend_name": "[From the Ground Up] Light Hello"
     },
     "Long-K": {
       "cards": [
@@ -90,7 +95,8 @@
         30020,
         30086
       ],
-      "friend": 30052
+      "friend": 30052,
+      "friend_name": "[From the Ground Up] Light Hello"
     }
   }
 }

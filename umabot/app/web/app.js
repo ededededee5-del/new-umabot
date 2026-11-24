@@ -836,6 +836,9 @@ async function loadBuild(keepChoice) {
     build.error = build.page.error || null;
   }
   build.sparks = buildSparks();
+  // an older build the three dropdowns cannot show whole: list its stored sparks until the owner changes a dropdown
+  if (!keepChoice && build.page.legacy_sparks && build.page.legacy_sparks.length) build.sparks = build.page.legacy_sparks.slice();
+  else if (!build.sparks.length && b && b.sparks) build.sparks = b.sparks.slice();
 }
 /* pictures still downloading come back null: ask the page again a few times, keeping what is typed */
 function pendingBuildPictures() {
@@ -914,6 +917,9 @@ function drawBuilds() {
   forBox.appendChild(segmented(BUILD_PURPOSES, build.choice.purpose, (v) => { build.choice.purpose = v; drawBuilds(); }));
   row.appendChild(forBox);
   c.appendChild(row);
+  if (page.legacy_sparks && page.legacy_sparks.length) {
+    c.appendChild(el("p", "muted small", `Older build: sparks ${page.legacy_sparks.map((s) => SPARK_LABEL[s] || s).join(", ")}; saving replaces them with the row above.`));
+  }
   if (build.choice.purpose !== "rank") c.appendChild(el("p", "muted small", "Not playable yet: careers play for rank"));
   // bottom: preset left, GIF right
   const bottom = el("div", "build-bottom");
@@ -950,7 +956,7 @@ function drawBuilds() {
       toast(r.ok ? "Build saved" : r.error, true);
       if (!r.ok) return;
       build.retry = 3; await loadBuild(false);
-      if (r.gif_error) { build.page.gif_error = r.gif_error; toast(r.gif_error, true); }
+      if (r.gif_error) { build.page.gif_error = r.gif_error; build.gifText = gif || ""; toast(r.gif_error, true); }
       drawBuilds(); retryBuildPictures(build.card);
     }, "primary"),
     button("Clear", async () => { await api.clear_build(build.card); toast("Build cleared", true); build.page = null; renderBuilds(); }));

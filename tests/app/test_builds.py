@@ -51,8 +51,13 @@ class FakeSupports:
 
 
 class FakeGifs:
+    ok = True
+
     def url_for(self, url):
         return "user/gifs/x.gif"
+
+    def ensure(self, url):
+        return self.ok
 
 
 def test_candidates_rows_and_chosen(page) -> None:
@@ -140,7 +145,8 @@ def test_page_shows_old_build(page) -> None:
 
     page.builds.put(CONDOR, Build(("dirt", "late")))
     got = page.page(CONDOR)
-    assert got["choice"]["style"] is None and got["choice"]["distance"] is None
+    assert got["choice"]["style"] == "late" and got["choice"]["distance"] is None  # sparks map into their slots
+    assert got["choice"]["surface"] == "dirt"
     assert got["build"]["sparks"] == ["dirt", "late"] and got["playable"] is True
     assert got["choice"].get("prefilled") is not True
 
@@ -192,3 +198,43 @@ def test_save_rejects_wrong_style_or_distance(page) -> None:
         out = page.save(CONDOR, "rank", args["style"], args["distance"], args["surface"], None, None, None)
         assert out["ok"] is False and out["error"]
         assert page.builds.get(CONDOR) is None
+
+
+def test_old_spark_only_build_fills_slots(page) -> None:
+    from umabot.legacy.builds import Build
+
+    page.builds.put(CONDOR, Build(("dirt",)))
+    got = page.page(CONDOR)
+    assert got["choice"]["surface"] == "dirt" and got["choice"]["style"] is None
+    assert got.get("legacy_sparks") is None
+
+
+def test_old_build_two_of_one_kind_keeps_both_visible(page) -> None:
+    from umabot.legacy.builds import Build
+
+    page.builds.put(CONDOR, Build(("mile", "long")))
+    got = page.page(CONDOR)
+    assert got["choice"]["distance"] == "mile"
+    assert got["legacy_sparks"] == ["mile", "long"]
+
+
+def test_save_refuses_gif_that_cannot_be_fetched(page) -> None:
+    page.save(CONDOR, "rank", "pace", None, None, "https://x.test/a.gif", None, None)
+    page.gifs.ok = False
+    out = page.save(CONDOR, "rank", "pace", None, None, "https://x.test/b.gif", None, None)
+    assert out["ok"] is True and "10 MB" in out["gif_error"]
+    assert page.builds.get(CONDOR).gif_url == "https://x.test/a.gif"
+
+
+def test_hide_blanks_support_and_preset_names(page) -> None:
+    got = page.page(CONDOR, hide=True)
+    names = [c["name"] for c in got["preset"]["cards"]] + [got["preset"]["friend"]["name"], got["preset"]["name"]]
+    assert not any(n in ("[A] One", "[B] Two", "[C] Three", "Speed") for n in names)
+
+
+def test_friend_name_from_preset(page, tmp_path: Path) -> None:
+    d = json.loads(page.decks.read_text(encoding="utf-8"))
+    d["presets"]["Speed"]["friend"] = 30052
+    d["presets"]["Speed"]["friend_name"] = "[Light] Hello"
+    page.decks.write_text(json.dumps(d), encoding="utf-8")
+    assert page.page(CONDOR)["preset"]["friend"]["name"] == "[Light] Hello"

@@ -127,8 +127,11 @@ class GifCache:
         host = (parts.hostname or "").lower()
         if not host:
             return "that does not look like a link"
-        if (host.endswith("tenor.com") and parts.path.startswith("/view/")) or (
-            host.endswith("giphy.com") and parts.path.startswith("/gifs/")
+        def on(domain: str) -> bool:
+            return host == domain or host.endswith("." + domain)
+
+        if (on("tenor.com") and parts.path.startswith("/view/")) or (
+            on("giphy.com") and parts.path.startswith("/gifs/")
         ):
             return "that is a web page, not the picture. Use Copy image address on the GIF"
         return None
@@ -138,12 +141,15 @@ class GifCache:
         return hashlib.sha1(url.strip().encode("utf-8")).hexdigest()  # noqa: S324 (a file name, not security)
 
     def _find(self, url: str) -> Path | None:
-        return next(iter(self._dir.glob(self._stem(url) + ".*")), None) if self._dir.is_dir() else None
+        if not self._dir.is_dir():
+            return None
+        return next((p for p in self._dir.glob(self._stem(url) + ".*") if p.suffix != ".tmp"), None)
 
     def url_for(self, url: str) -> str | None:
         """The page's path to the cached GIF, or None (a download starts in the background)."""
+        url = (url or "").strip()
         found = self._find(url)
-        if found is not None and found.suffix != ".tmp":
+        if found is not None:
             return f"user/gifs/{found.name}"
         if self.check_url(url) is not None:
             return None
@@ -155,10 +161,12 @@ class GifCache:
         return None
 
     def ensure(self, url: str) -> bool:
-        """Download the GIF now. True when it is on disk."""
+        """Download the GIF now. True when it is on disk. A link that fetched but is not an image (or is too big) is
+        not tried again this session; a network error is, since the owner may simply have been offline."""
+        url = (url or "").strip()
         try:
             found = self._find(url)
-            if found is not None and found.suffix != ".tmp":
+            if found is not None:
                 return True
             if self.check_url(url) is not None:
                 return False
@@ -166,9 +174,9 @@ class GifCache:
                 if url in self._failed:
                     return False
             try:
-                data = self._fetch(url.strip())
-            except Exception:  # noqa: BLE001 (404, offline, timeout)
-                data = b""
+                data = self._fetch(url)
+            except Exception:  # noqa: BLE001 (404, offline, timeout): not remembered, so the next try can succeed
+                return False
             ext = _image_ext(data) if len(data) <= GIF_MAX_BYTES else None
             if ext is not None:
                 _save(self._dir / f"{self._stem(url)}.{ext}", data)
