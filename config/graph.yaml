@@ -824,7 +824,7 @@ edges:
     timeout_s: 15
   - id: matchup_next  # opens Items Selected, which spends 1 RP: the flow confirms it (both item slots empty)
     from: tt_matchup
-    tap: {template: tt_matchup_next}
+    tap: {template: next_button}
     to: [dialog]
     timeout_s: 15
     opens: items_selected
@@ -845,7 +845,7 @@ edges:
     timeout_s: 30
   - id: tt_finished_next
     from: tt_finished
-    tap: {template: tt_matchup_next}
+    tap: {template: next_button}
     to: [tt_high_score, tt_result, tt_finished, loading]
     timeout_s: 25
   - id: tt_high_score_tap

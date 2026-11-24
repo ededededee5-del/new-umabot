@@ -758,11 +758,6 @@ box = [478, 165, 150, 24]
 threshold = 0.85  # Select Opponent (banner picker): own 1.0; elsewhere <= 0.53
 search = [400, 140, 400, 60]
 
-[tt_matchup_next]  # from datasets/dailies-20261121 c4b53e03a5f8 (live 2026-11-21, Global 1.35.5)
-box = [528, 902, 58, 26]
-threshold = 0.85  # the generic green Next (matchup, Race Finished, career results): only beside hdr_tt_top
-search = [430, 860, 250, 120]
-
 [tt_quick_mode]  # from datasets/dailies-20261121 022e25efafae (live 2026-11-21, Global 1.35.5)
 box = [486, 884, 140, 26]
 threshold = 0.85  # Quick Mode pill under the team race list: own 1.0; elsewhere <= 0.63
@@ -810,7 +805,7 @@ search = [400, 200, 320, 120]
 
 [item_slot_empty]  # from datasets/dailies-20261121 09a48c5e6518 (live 2026-11-21, Global 1.35.5)
 box = [452, 598, 86, 86]
-threshold = 0.85  # an empty slot of Items Selected (two when no item is picked): >= 0.97; only read on that dialog
+threshold = 0.93  # an empty slot of Items Selected: >= 0.975 there; the career menu popup scores 0.858
 search = [400, 560, 300, 160]
 
 [rp_restore_text]  # from datasets/dailies-20261121 9c4a8a25de50 (live 2026-11-21, Global 1.35.5)

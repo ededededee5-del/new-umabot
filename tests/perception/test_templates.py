@@ -13,6 +13,9 @@ FIXTURES = ROOT / "tests" / "fixtures" / "screens"
 LIB = ROOT / "assets" / "templates"
 
 SETUP_PAGES = ("scenario_select", "trainee_select", "legacy_select", "legacy_list", "support_formation")
+# M7 dailies (live 2026-11-21): the Race tab and the Team Trials pages that carry the header bar (TP, team rank, the
+# tab bar) and Back; the dailies rules sit above home/result in config/screens.yaml
+TT_BARS = ("race_menu", "tt_top", "tt_opponents")
 # template name -> the fixture folders it may match (it must match at least one frame of each, and nothing elsewhere).
 # The `transition` folder holds frames caught mid-animation: any anchor may show there half-drawn, so a match in it is
 # never a failure; list `transition` only for an anchor that exists to recognise one (a splash used as a forbid).
@@ -37,7 +40,7 @@ EXPECTED = {
     "finish_button": set(),  # only on the Complete Career confirm (tests/fixtures/dialogs)
     # Recover TP (live 2026-11-15): the header's TP logo (Home and the setup pages; continue_career opens over Home);
     # the list's Toughness 30 row (the 2026-11-12 Recover TP captures in carat_dialog); the item confirm (dialogs only)
-    "tp_header": {"home", "continue_career", *SETUP_PAGES},
+    "tp_header": {"home", "continue_career", *SETUP_PAGES, *TT_BARS},
     "tp_item_row": {"carat_dialog"},
     "tp_item_confirm": set(),
     "tp_list_title": {"carat_dialog"},  # the list's own title and its Toughness row's Use (security review anchors)
@@ -66,9 +69,9 @@ EXPECTED = {
     "infirmary_off_summer": {"career_turn"},  # summer-camp turn screen only
     # The Home screen's team-rank badge and bottom tab bar; the Continue Career dialog opens over Home, lightly dimmed;
     # the career-setup pages carry them too (home forbids their Back button, setup_back).
-    "home_team_rank": {"home", "continue_career", *SETUP_PAGES},
+    "home_team_rank": {"home", "continue_career", *SETUP_PAGES, "tt_top"},
     "home_tab": {"home", "continue_career", *SETUP_PAGES},
-    "scout_tab": {"home", "continue_career", *SETUP_PAGES},
+    "scout_tab": {"home", "continue_career", *SETUP_PAGES, *TT_BARS, "tt_matchup"},
     "menu_button": {
         "career_turn",
         "concert",
@@ -84,8 +87,21 @@ EXPECTED = {
     },
     # the career-setup pages' Next too (result forbids setup_back); Trainee Select's one frame has it under a sparkle,
     # an empty Legacy Select greys it
-    "next_button": {"result", "scenario_select", "legacy_select", "trainee_select"},
-    "next_chibi": {"result"},  # the after-race Next with the trainee's chibi (alone, or beside Watch Concert)
+    # dailies: Team Trials matchup, Race Finished, Winnings and Class Promotion use the same green Next
+    "next_button": {
+        "result",
+        "scenario_select",
+        "legacy_select",
+        "trainee_select",
+        "tt_matchup",
+        "tt_finished",
+        "tt_winnings",
+        "tt_class_promotion",
+    },
+    "next_chibi": {
+        "result",
+        "tt_result",
+    },  # the after-race Next with the trainee's chibi (alone, or beside Watch Concert)
     "now_loading": {"loading"},
     "now_loading_wide": {"loading"},  # the loading screen filling the whole window (landscape)
     "predictions": {"race_list"},
@@ -95,7 +111,7 @@ EXPECTED = {
     "skill_reset": {"skill_list"},  # the Reset button under the skill list
     "skill_plus": {"skill_list"},  # a row's bright '+' (M4.3)
     "skill_obtained": {"skill_list"},  # a learned or ticked row's "Obtained" tag (M4.3)
-    "tap_prompt": {"race_placing", "unknown"},  # unknown: the Uma Outing bonus shows TAP in the same place
+    "tap_prompt": {"race_placing", "unknown", "tt_cutin"},  # unknown: the Uma Outing bonus shows TAP in the same place
     "title_criware": {"title"},
     "trainee_event": {"event_choice", "event_dialogue"},
     "view_results": {"paddock"},
@@ -137,7 +153,7 @@ EXPECTED = {
     "lesson_learnable": {"lessons"},  # the gold "Learnable!" over a lesson card (M4.2, R2)
     # Golden round 3 (golden-d, now dev). The career-setup pages have their own Back button, bottom left; it keeps them
     # from being called home or result.
-    "setup_back": set(SETUP_PAGES),
+    "setup_back": {*SETUP_PAGES, "tt_top", "tt_opponents", "tt_matchup"},  # dailies: the same Back
     "legacy_view_sparks": {"legacy_list"},
     # Career start (umabot run --new-career, golden-d): each setup page's own label, the Borrow Card list, the opening
     # scene; the confirm buttons only on their tests/fixtures/dialogs/ frames.
@@ -217,6 +233,25 @@ EXPECTED = {
         "unknown",
         "on_stage",
     },
+    # --- M7 dailies (live 2026-11-21, datasets/dailies-20261121) ---
+    "race_tab_tag": {"race_menu"},
+    "hdr_team_trials": {"tt_top", "tt_opponents"},
+    "hdr_tt_top": {"tt_matchup", "tt_races", "tt_result"},
+    "tt_edit_team": {"tt_top"},
+    "tt_select_opponent": {"tt_opponents"},
+    "tt_quick_mode": {"tt_races"},
+    "tt_cutin_skip": {"tt_cutin"},
+    "tt_finished_title": {"tt_finished"},
+    "tt_high_score": {"tt_high_score"},
+    "race_again": {"tt_result"},
+    "tt_winnings_title": {"tt_winnings"},
+    "tt_class_promotion": {"tt_class_promotion"},
+    "tt_class_up_text": set(),  # dialogs only (tests/fixtures/dialogs/tt_class_up)
+    "items_selected_title": set(),  # dialogs only
+    "item_slot_empty": set(),  # dialogs only
+    "items_race_button": set(),  # dialogs only
+    "rp_restore_text": set(),  # dialogs only
+    "no_button": set(),  # dialogs only
 }
 TRANSITION = "transition"
 
@@ -414,6 +449,7 @@ OUTSIDE_ITS_USE = {
         "golden-c-2ea49810e686.png",
         "golden-b-a87b16389025.png",
         "golden-b-4d3589c67416.png",
+        "live-20261121-b39d555c8c2a.png",  # a Team Trials matchup with the badge up
     },
 }
 
