@@ -1893,3 +1893,57 @@ def test_confirm_never_clicks_an_unverified_dialog(tmp_path: Path) -> None:
     with pytest.raises(PauseRequested, match="unverified"):
         r.nav.confirm(obs)
     assert r.dev.labels == ["rest"]
+
+
+def _home_moved() -> np.ndarray:
+    """Home with its top band changed: the same screen after an input that worked (a change edge's arrival)."""
+    img = image("screens/home/golden-c-5e5d4b1b3318.png").copy()
+    img[:120] = 255 - img[:120]
+    return img
+
+
+def _home_fading() -> list[np.ndarray]:
+    """Home with a transition playing over it: every frame different, never still, never frozen."""
+    base = image("screens/home/golden-c-5e5d4b1b3318.png")
+    return [np.clip(base.astype(np.int16) + d, 0, 255).astype(np.uint8) for d in (-40, -20, 0, 20, 40, 20, 0, -20)]
+
+
+def test_a_dropped_input_on_a_long_edge_is_resent_before_the_frozen_check(tmp_path: Path) -> None:
+    # Replay golden-b since 588cb1b (11-20, result_next 15 -> 25 s): the recorded game took the race result's Next
+    # only on the second tap. With the edge waiting its whole timeout, the unchanged screen was declared frozen at
+    # frozen_after_s (20 s) and the game restarted. An input that changed nothing for no_effect_s is sent again.
+    assert CFG.no_effect_s < CFG.frozen_after_s
+    r = rig(
+        tmp_path,
+        "home",
+        {("home", "open_recover_tp"): "home_moved"},
+        screens={"home_moved": Screen.HOME},
+        extra={"home_moved": _home_moved()},
+        ignore={"open_recover_tp": 1},
+    )
+    obs = r.nav.run("open_recover_tp")  # timeout_s 30, longer than frozen_after_s
+    assert r.dev.labels == ["open_recover_tp", "open_recover_tp"] and obs.screen is Screen.HOME
+    assert r.dev.input_times["open_recover_tp"] < CFG.frozen_after_s
+
+
+def test_a_screen_still_moving_after_the_input_is_not_resent(tmp_path: Path) -> None:
+    # Live 11-20 (why result_next waits 25 s): ~13 s of transition frames before the next screen. Frames that keep
+    # changing show the input worked; the edge waits its timeout and sends nothing more.
+    r = rig(
+        tmp_path,
+        "home",
+        {("home", "open_recover_tp"): "fading"},
+        screens={"fading": Screen.HOME, "home_moved": Screen.HOME},
+        extra={"fading": _home_fading(), "home_moved": _home_moved()},  # type: ignore[dict-item]
+        after={"fading": (24.0, "home_moved")},
+    )
+    obs = r.nav.run("open_recover_tp")
+    assert r.dev.labels == ["open_recover_tp"] and obs.screen is Screen.HOME
+
+
+def test_a_commit_edge_is_never_resent_early(tmp_path: Path) -> None:
+    # The early re-send (no_effect_s) leaves commit edges alone: Train sent once, a game that never takes it is frozen.
+    r = rig(tmp_path, "training", selected=lambda f: "speed", ignore={"train": 99})
+    with pytest.raises(NavError, match="frozen"):
+        r.nav.run("train")
+    assert r.dev.labels == ["train"]

@@ -467,13 +467,17 @@ class Navigator:
         keep_max_s: float = 0.0,
         frozen: Frozen | None = None,
         pause_unknown: str | None = None,
+        unmoved: tuple[Screen, np.ndarray] | None = None,
     ) -> Observation:
         """Poll until a still observation satisfies `arrived`, handling interrupts; `_TimedOut` at `timeout_s`.
         `ours` marks extra dialogs (besides the one this run opened) that are arrivals, not interrupts. `sent` is a
         dialog input the caller just sent (cancel), so the same dialog isn't hit again too soon. A frame `keep` accepts
         starts the timeout again from that frame, up to `keep_max_s` after the wait began. `frozen` carries the frozen
         check over from an earlier wait (an edge's re-send). `pause_unknown` names an edge whose `on_unknown` is
-        "pause": an unknown or unnamed dialog frame then raises `PauseRequested` (frame saved, nothing sent)."""
+        "pause": an unknown or unnamed dialog frame then raises `PauseRequested` (frame saved, nothing sent).
+        `unmoved` is an edge's source screen and its frame before the input: that screen unchanged since the input
+        for `no_effect_s` ends the wait (`_TimedOut`), so the edge can re-send before the frozen check calls the game
+        frozen (replay golden-b since 588cb1b: a dropped Next waited out result_next's 25 s and was restarted)."""
         cfg = self.cfg
         begun = self.clock()
         deadline = begun + timeout_s
@@ -484,6 +488,7 @@ class Navigator:
         inputs: dict[str, int] = {} if sent is None else {sent.dialog: 1}
         last: Observation | None = None
         carat_since: float | None = None  # when the carat dialog was first seen in this wait
+        unmoved_since: float | None = None  # since when the source screen has shown its pre-input frame (`unmoved`)
         while True:
             f = self.device.frame()
             if self._before_settle(f):  # captured before the last input could show: never decide on it
@@ -491,6 +496,7 @@ class Navigator:
             elif self.perception.busy(f):  # "Connecting": not still, not unknown, not frozen; the timeout bounds it
                 self._id_cache = None
                 last = None  # nothing to judge the edge by (not a still source: no re-send)
+                unmoved_since = None
                 settle.reset()
                 stuck.reset()
                 frozen.reset()
@@ -554,6 +560,12 @@ class Navigator:
                         raise self._pause(f"{pause_unknown}: uncatalogued screen (never Escape here)", obs)
                     what: NavErrorKind = "black" if black else "unknown"
                     raise self._fail(what, obs, f"{what} screen, still for {cfg.unknown_still_s:g} s")
+                if unmoved is not None and guess.screen is unmoved[0] and diff(th, unmoved[1]) <= cfg.still_diff:
+                    unmoved_since = self.clock() if unmoved_since is None else unmoved_since
+                    if self.clock() - unmoved_since >= cfg.no_effect_s:
+                        raise _TimedOut(obs)
+                else:
+                    unmoved_since = None
                 if frozen.update(f, th):
                     raise self._fail("frozen", obs, f"pixels unchanged for {cfg.frozen_after_s:g} s")
             if self.clock() >= deadline:
@@ -710,7 +722,7 @@ class Navigator:
                 )
                 if same and not isinstance(edge.action, Wait) and sent <= edge.retries:
                     assert last is not None
-                    self.log(f"nav: {edge.id} had no effect in {edge.timeout_s:g} s; sending it again")
+                    self.log(f"nav: {edge.id} had no effect; sending it again")
                     obs = last
                     continue
                 kind: NavErrorKind = "no_effect" if same and not isinstance(edge.action, Wait) else "timeout"
@@ -739,6 +751,8 @@ class Navigator:
             keep_max_s=LOADING_WAIT_S,
             frozen=frozen,
             pause_unknown=edge.id if edge.on_unknown == "pause" else None,
+            # never for a commit edge: a commit is sent once, and a game that doesn't take it is a frozen game
+            unmoved=None if isinstance(edge.action, Wait) or edge.commit else (edge.src, pre),
         )
 
     def _arrived(self, edge: Edge, pre: np.ndarray, pre_region: np.ndarray | None, o: Observation) -> bool:

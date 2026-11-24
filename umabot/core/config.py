@@ -135,6 +135,10 @@ class NavConfig(_Section):
     stuck_after_s: float = Field(30.0, gt=0)  # longest wait for a still known screen when nothing else is set, s
     frozen_after_s: float = Field(20.0, gt=0)  # pixels unchanged this long while waiting = frozen game, seconds
     frozen_diff: float = Field(0.5, ge=0)  # thumbnails this close count as unchanged for the frozen check (0..255)
+    # A non-commit edge's input whose screen hasn't changed at all for this long is sent again (if the edge allows it),
+    # without waiting out a longer timeout: below frozen_after_s, or a dropped tap is taken for a frozen game and the
+    # game restarted (replay golden-b since 588cb1b raised result_next to 25 s). A screen still moving keeps waiting.
+    no_effect_s: float = Field(15.0, gt=0)
     max_edges_per_go: int = Field(12, ge=1)  # edges one go() may run before giving up
     dialog_timeout_s: float = Field(10.0, gt=0)  # a dialog unchanged this long after its input gets it once more, s
 
@@ -144,6 +148,8 @@ class NavConfig(_Section):
             raise ValueError("poll_s must be shorter than still_s (a still screen needs two frames)")
         if not self.still_s < self.unknown_still_s <= self.stuck_after_s:
             raise ValueError("need still_s < unknown_still_s <= stuck_after_s")
+        if not self.no_effect_s < self.frozen_after_s:
+            raise ValueError("no_effect_s must be shorter than frozen_after_s (a dropped input is re-sent first)")
         return self
 
 
