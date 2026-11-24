@@ -217,6 +217,7 @@ EXPECTED = {
         "unknown",
         "on_stage",
     },
+    "normal_career_selected": set(),  # Final Confirmation's green Normal Career tab: dialogs only (live 2026-11-23)
 }
 TRANSITION = "transition"
 

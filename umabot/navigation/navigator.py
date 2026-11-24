@@ -64,6 +64,7 @@ from umabot.navigation.dialogs import (
     ensure_unticked,
     is_item,
     item_target,
+    no_checkbox_ok,
     option_selected,
     reward_area,
 )
@@ -333,7 +334,9 @@ class Navigator:
             self.cancel(cur)
             raise self._fail("guard", cur, f"confirm refused: {spec.id} has no checkbox to tick", save=False)
         want = tick or spec.checkbox == "tick"  # `tick` boxes are always ticked (the Grand Concert's cutscene skip)
-        if spec.checkbox is not None:
+        # no box at all, and its stand-in found (Final Confirmation's selected Normal Career tab, live 2026-11-23)
+        no_box = spec.checkbox is not None and no_checkbox_ok(cur.frame, self.lib, spec)
+        if spec.checkbox is not None and not no_box:
             try:
                 ok = ensure_checkbox(self.actor, self._settled_frame, self.lib, want, f"{spec.id}:checkbox")
             except CaratBlocked:
@@ -356,7 +359,8 @@ class Navigator:
         if now.dialog is None or now.dialog.id != spec.id:
             self.opened = None
             raise self._fail("guard", now, f"confirm refused: {spec.id} is no longer on screen")
-        if spec.checkbox is not None and checkbox_ticked(f, self.lib) is not want:
+        box_ok = no_checkbox_ok(f, self.lib, spec) if no_box else checkbox_ticked(f, self.lib) is want
+        if spec.checkbox is not None and not box_ok:
             # Read again on the frame the button is tapped on: a late tap can flip it again after it read right.
             self._checkbox_pause(now, f"checkbox flipped (or unreadable) on {spec.id} just before its button")
         if spec.option is not None and option_selected(f, self.lib, spec.option) is not True:

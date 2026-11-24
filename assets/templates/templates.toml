@@ -736,3 +736,9 @@ search = [250, 0, 590, 1080]
 box = [270, 824, 100, 26]  # cut from tests/fixtures/screens/legacy_list/laptop-20261122-211905-top-asc.png
 threshold = 0.85  # the 6 legacy_list fixtures 1.0; every other fixture <= 0.49 (381 frames)
 search = [245, 800, 160, 75]
+
+[normal_career_selected]  # the green "Normal Career" tab of Final Confirmation (live 2026-11-23, runs/20261123-234654-0e882549
+box = [280, 168, 250, 26]  # 234905-575; tests/fixtures/dialogs/career_start_confirm/live-20261123-normal-career-tab.png).
+threshold = 0.85  # Selected = green (box mean grey 172); unselected = white (the Independent Training tab's box: 224).
+max_mean = 200  # matching is brightness-normalised: the box's brightness tells selected from not
+search = [250, 100, 620, 260]

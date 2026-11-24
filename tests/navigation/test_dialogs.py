@@ -19,6 +19,7 @@ from umabot.navigation.dialogs import (
     ensure_option,
     ensure_unticked,
     item_target,
+    no_checkbox_ok,
     option_selected,
     prompt_box,
     reward_area,
@@ -1082,3 +1083,27 @@ def test_the_finale_confirms_box_reads_unticked_on_its_live_frame() -> None:
     f = fx("grand_concert_confirm/laptop-20261122-053107.png")
     assert checkbox_ticked(f, LIB) is False
     assert checkbox_ticked(fx("concert_start/dev-a-4904f274ba18.png"), LIB) is None  # the other concerts: no box
+
+
+# Final Confirmation without the "TP Usage x2" checkbox (live 2026-11-23, runs/20261123-234654-0e882549): Normal Career
+# / Independent Training tabs instead; the bot confirms only with Normal Career selected (Independent costs double TP).
+TABS = DLG / "career_start_confirm" / "live-20261123-normal-career-tab.png"
+
+
+def test_no_checkbox_but_normal_career_selected_is_ok() -> None:
+    f = frame(TABS)
+    spec = REG.get("career_start_confirm")
+    assert checkbox_ticked(f, LIB) is None
+    assert spec.no_checkbox_needs == "normal_career_selected"
+    assert no_checkbox_ok(f, LIB, spec) is True
+
+
+def test_unselected_normal_career_tab_is_not_ok() -> None:
+    img = cv2.imread(str(TABS))
+    tab = img[168:194, 280:530].astype("int16") + 60  # the white (unselected) tab is ~50 grey levels brighter
+    img[168:194, 280:530] = tab.clip(0, 255).astype("uint8")
+    assert no_checkbox_ok(Frame(image=img, t=1.0, viewport=VP), LIB, REG.get("career_start_confirm")) is False
+
+
+def test_a_dialog_without_the_alternative_needs_its_checkbox() -> None:
+    assert no_checkbox_ok(frame(TABS), LIB, REG.get("rest_confirm")) is False
