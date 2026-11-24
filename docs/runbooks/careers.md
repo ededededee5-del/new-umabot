@@ -32,6 +32,15 @@ umabot loop --trainee "[Gilded Shrine to Glory] Kitasan Black" --config config/a
 
 Add `--resume` when a career is already in progress, `--careers N` to stop after N.
 
+## Setting a build
+
+Desktop app, Set up build: pick the trainee, then Style, Distance and Surface (the sparks her next careers want; any
+mix, at least one) and For: Rank, Sparks or Champions Meeting. Save keeps it per trainee, Clear drops it. The page also
+shows her photo, the preset's five support cards and Friend, and an optional GIF: paste a direct image link (ending in
+`.gif`, not a page that shows one), and a bad link is reported and not stored. Only Rank careers play today: Sparks and
+Champions Meeting builds are kept, but those careers play for rank until their modes exist. The legacies the build picks
+are under "Legacies this build picks". Design: [set up build revamp](../superpowers/specs/2026-11-23-set-up-build-revamp-design.md).
+
 ## What the loop does by itself
 
 | The bot stopped on | The loop |

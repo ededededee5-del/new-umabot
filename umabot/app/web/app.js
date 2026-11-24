@@ -811,22 +811,52 @@ async function loadRoster() {
   }
 }
 
-/* ---------- Set up build (docs/superpowers/specs/2026-11-22-set-up-build-design.md) ---------- */
+/* ---------- Set up build (docs/superpowers/specs/2026-11-23-set-up-build-revamp-design.md) ---------- */
 const SPARK_LABEL = { turf: "Turf", dirt: "Dirt", sprint: "Sprint", mile: "Mile", medium: "Medium", long: "Long",
   front: "Front Runner", pace: "Pace Chaser", late: "Late Surger", end: "End Closer" };
-const build = { card: null, trainees: [], sparks: [], pin_own: null, pin_guest: null, page: null, rows: [], error: null };
-async function loadBuild() {
+const BUILD_STYLES = ["front", "pace", "late", "end"], BUILD_DISTANCES = ["sprint", "mile", "medium", "long"], BUILD_SURFACES = ["turf", "dirt"];
+const BUILD_PURPOSES = [["rank", "Rank"], ["sparks", "Sparks"], ["cm", "Champions Meeting"]];
+const build = { card: null, trainees: [], choice: { purpose: "rank", style: null, distance: null, surface: null }, gifText: "",
+  sparks: [], pin_own: null, pin_guest: null, page: null, rows: [], error: null, retry: 0, legaciesOpen: false };
+function buildSparks() { return [build.choice.style, build.choice.distance, build.choice.surface].filter(Boolean); }
+async function loadBuild(keepChoice) {
   try { build.page = await api.build_page(build.card); } catch (e) {
-    build.page = { card: build.card, build: null, sparks: Object.keys(SPARK_LABEL), store_age_h: null, rows: [], error: String(e) };
+    build.page = { card: build.card, build: null, choice: build.choice, playable: true, preset: null, photo: null, gif: null,
+      sparks: Object.keys(SPARK_LABEL), store_age_h: null, rows: [], error: String(e) };
   }
   const b = build.page.build;
-  build.sparks = b ? b.sparks.slice() : [];
-  build.pin_own = b ? b.pin_own : null;
-  build.pin_guest = b ? b.pin_guest : null;
-  build.rows = build.page.rows || [];
-  build.error = build.page.error || null;
+  if (!keepChoice) {
+    const c = build.page.choice || {};
+    build.choice = { purpose: c.purpose || "rank", style: c.style || null, distance: c.distance || null, surface: c.surface || null };
+    build.gifText = c.gif_url || "";
+    build.pin_own = b ? b.pin_own : null;
+    build.pin_guest = b ? b.pin_guest : null;
+    build.rows = build.page.rows || [];
+    build.error = build.page.error || null;
+  }
+  build.sparks = buildSparks();
+}
+/* pictures still downloading come back null: ask the page again a few times, keeping what is typed */
+function pendingBuildPictures() {
+  const p = build.page;
+  if (!p || (state && state.settings.hide_names)) return false;
+  const cards = p.preset ? p.preset.cards.concat(p.preset.friend ? [p.preset.friend] : []) : [];
+  return !p.photo || !!(p.choice && p.choice.gif_url && !p.gif) || cards.some((c) => !c.picture);
+}
+function retryBuildPictures(card) {
+  if (build.retry <= 0 || !pendingBuildPictures()) return;
+  build.retry -= 1;
+  setTimeout(async () => {
+    if (build.card !== card || $("#buildsPage").hidden) return;
+    const keep = build.page && build.page.gif_error;
+    await loadBuild(true);
+    if (keep) build.page.gif_error = keep;
+    drawBuilds();
+    retryBuildPictures(card);
+  }, 2000);
 }
 async function refreshCandidates() {
+  build.sparks = buildSparks();
   if (!build.sparks.length) { build.rows = []; build.error = null; return; }
   try {
     const r = await api.build_candidates(build.card, build.sparks);
@@ -837,67 +867,121 @@ async function renderBuilds() {
   // trainees by card id: with hide_names on the labels are masked, the ids still work
   try { build.trainees = await api.build_trainees(); } catch (e) { build.trainees = []; }
   if (!build.trainees.some((t) => t.id === build.card)) { build.card = build.trainees.length ? build.trainees[0].id : null; build.page = null; }
-  if (build.card && (!build.page || build.page.card !== build.card)) await loadBuild();
+  if (build.card && (!build.page || build.page.card !== build.card)) { build.retry = 3; await loadBuild(false); }
   drawBuilds();
+  if (build.card) retryBuildPictures(build.card);
+}
+function buildPick(label, options, key) {
+  const l = el("label", "inline-label", label + " ");
+  l.appendChild(dropdown([["", "—"]].concat(options.map((o) => [o, SPARK_LABEL[o]])), build.choice[key] || "", async (v) => {
+    build.choice[key] = v || null; await refreshCandidates(); drawBuilds();
+  }));
+  return l;
+}
+function buildTile(item) {
+  const t = el("div", "build-tile" + (item ? "" : " empty"));
+  if (item && item.picture) { const img = el("img"); img.alt = ""; img.src = item.picture; img.title = item.name; t.appendChild(img); }
+  else if (item) { t.title = item.name; t.appendChild(el("span", "small muted", initials(item.name))); }
+  return t;
 }
 function drawBuilds() {
   const box = clear($("#buildsPage"));
+  const hide = !!(state && state.settings.hide_names);
   const head = el("div", "page-head");
   const t = el("div");
-  t.append(el("h2", "", "Set up build"), el("p", "muted", "Pick a trainee and up to three sparks: her next careers use the legacies with the most stars for them."));
-  const pick = el("label", "inline-label", "Trainee ");
-  pick.appendChild(dropdown(build.trainees.map((t) => [String(t.id), t.label]), String(build.card), (v) => { build.card = Number(v); build.page = null; renderBuilds(); }));
-  head.append(t, pick);
+  t.append(el("h2", "", "Set up build"), el("p", "muted", "Pick a trainee and what her next careers are for: they use the legacies with the most stars for it."));
+  head.appendChild(t);
   box.appendChild(head);
   if (!build.card) { box.appendChild(emptyState("users", "No trainees found")); return; }
-  const c = card();
-  c.appendChild(el("div", "label-up", build.page.build ? "Saved build" : "No build saved: careers use Auto-Select"));
-  const chips = el("div", "row gap wrap");
-  for (const s of build.page.sparks) {
-    const i = build.sparks.indexOf(s);
-    const label = (i >= 0 ? `${i + 1}. ` : "") + SPARK_LABEL[s] + (i >= 0 ? " ✕" : "");
-    chips.appendChild(button(label, async () => {
-      if (i >= 0) build.sparks.splice(i, 1);
-      else if (build.sparks.length < 3) build.sparks.push(s);
-      else { toast("Three sparks at most"); return; }
-      await refreshCandidates();
-      drawBuilds();
-    }, i >= 0 ? "primary" : ""));
+  const page = build.page;
+  const label = (build.trainees.find((x) => x.id === build.card) || {}).label || "";
+  const c = card("build-card");
+  // top: trainee picker left, photo right
+  const top = el("div", "build-top");
+  const pick = el("label", "inline-label", "Trainee ");
+  pick.appendChild(dropdown(build.trainees.map((x) => [String(x.id), x.label]), String(build.card), (v) => { build.card = Number(v); build.page = null; renderBuilds(); }));
+  const photo = el("div", "build-photo");
+  if (page.photo && !hide) { const img = el("img"); img.alt = ""; img.src = page.photo; img.onerror = () => { clear(photo).appendChild(initialsTile(label)); }; photo.appendChild(img); }
+  else photo.appendChild(initialsTile(label));
+  top.append(pick, photo);
+  c.appendChild(top);
+  // the row: Style, Distance, Surface, For
+  const row = el("div", "row gap wrap build-row");
+  row.append(buildPick("Style", BUILD_STYLES, "style"), buildPick("Distance", BUILD_DISTANCES, "distance"), buildPick("Surface", BUILD_SURFACES, "surface"));
+  const forBox = el("label", "inline-label", "For ");
+  forBox.appendChild(segmented(BUILD_PURPOSES, build.choice.purpose, (v) => { build.choice.purpose = v; drawBuilds(); }));
+  row.appendChild(forBox);
+  c.appendChild(row);
+  if (build.choice.purpose !== "rank") c.appendChild(el("p", "muted small", "Not playable yet: careers play for rank"));
+  // bottom: preset left, GIF right
+  const bottom = el("div", "build-bottom");
+  const left = el("div", "build-preset");
+  const preset = page.preset;
+  left.appendChild(el("div", "label-up", preset ? preset.name : "No preset for her"));
+  const tiles = el("div", "row gap wrap");
+  if (preset) {
+    for (const p of preset.cards) tiles.appendChild(buildTile(p));
+    tiles.appendChild(buildTile(preset.friend));
   }
-  c.appendChild(chips);
-  if (build.page.store_age_h != null && build.page.store_age_h > 24) {
-    c.appendChild(el("p", "muted small", `The legacy list is ${Math.round(build.page.store_age_h)} h old: run the bot through the game's Home to refresh it.`));
+  left.appendChild(tiles);
+  const right = el("div", "build-gif");
+  const gifBox = el("div", "build-gifbox");
+  if (page.gif && !hide) { const img = el("img"); img.alt = ""; img.src = page.gif; gifBox.appendChild(img); }
+  else gifBox.appendChild(el("span", "small muted", "No GIF"));
+  const link = el("input", "build-link"); link.type = "text"; link.placeholder = "Paste GIF link"; link.value = hide ? "" : build.gifText;
+  link.disabled = hide;
+  link.addEventListener("input", () => { build.gifText = link.value.trim(); });
+  right.append(gifBox, link);
+  if (page.gif_error) right.appendChild(el("p", "small build-gif-error", page.gif_error));
+  bottom.append(left, right);
+  c.appendChild(bottom);
+  if (page.store_age_h != null && page.store_age_h > 24) {
+    c.appendChild(el("p", "muted small", `The legacy list is ${Math.round(page.store_age_h)} h old: run the bot through the game's Home to refresh it.`));
   }
   const actions = el("div", "row gap");
   actions.append(
     button("Save", async () => {
-      const r = await api.save_build(build.card, build.sparks, build.pin_own, build.pin_guest);
+      const ch = build.choice;
+      // gif_url null keeps the stored link; "" clears it. With names hidden the box is empty and the stored link stays.
+      const gif = hide ? null : build.gifText;
+      const r = await api.save_build(build.card, ch.purpose, ch.style, ch.distance, ch.surface, gif, build.pin_own, build.pin_guest);
       toast(r.ok ? "Build saved" : r.error, true);
-      build.page = null; renderBuilds();
+      if (!r.ok) return;
+      build.retry = 3; await loadBuild(false);
+      if (r.gif_error) { build.page.gif_error = r.gif_error; toast(r.gif_error, true); }
+      drawBuilds(); retryBuildPictures(build.card);
     }, "primary"),
     button("Clear", async () => { await api.clear_build(build.card); toast("Build cleared", true); build.page = null; renderBuilds(); }));
   c.appendChild(actions);
   box.appendChild(c);
-  if (build.error) { box.appendChild(el("p", "muted", build.error)); return; }
-  if (!build.sparks.length) return;
-  box.appendChild(el("div", "muted small section-gap", "Stars: the legacy's own, then its two parents'. The chosen pair is highlighted; click a row to pin it to its slot (Save keeps it)."));
-  const table = el("table", "build-table");
-  const hr = el("tr");
-  for (const h of ["Legacy", "Kind", ...build.sparks.map((s) => SPARK_LABEL[s]), "Rank score", ""]) hr.appendChild(el("th", "", h));
-  table.appendChild(hr);
-  for (const r of build.rows) {
-    const pinned = r.key === (r.own ? build.pin_own : build.pin_guest);
-    const tr = el("tr", r.chosen ? "chosen" : "");
-    tr.append(el("td", "", r.name), el("td", "", r.own ? "Own" : "Guest"),
-      ...build.sparks.map((s) => el("td", "", r.stars[s] || "")), el("td", "", num(r.rank_score)),
-      el("td", "", pinned ? "pinned" : r.chosen ? "chosen" : ""));
-    tr.addEventListener("click", () => {
-      if (r.own) build.pin_own = pinned ? null : r.key; else build.pin_guest = pinned ? null : r.key;
-      drawBuilds();
-    });
-    table.appendChild(tr);
+  // the legacy list, collapsed
+  const det = el("details", "build-legacies");
+  det.appendChild(el("summary", "", "Legacies this build picks"));
+  if (build.error) det.appendChild(el("p", "muted", build.error));
+  else if (!build.sparks.length) det.appendChild(el("p", "muted small", "Pick a style, distance or surface to see the legacies."));
+  else {
+    det.appendChild(el("div", "muted small section-gap", "Stars: the legacy's own, then its two parents'. The chosen pair is highlighted; click a row to pin it to its slot (Save keeps it)."));
+    const table = el("table", "build-table");
+    const hr = el("tr");
+    for (const h of ["Legacy", "Kind", ...build.sparks.map((s) => SPARK_LABEL[s]), "Rank score", ""]) hr.appendChild(el("th", "", h));
+    table.appendChild(hr);
+    for (const r of build.rows) {
+      const pinned = r.key === (r.own ? build.pin_own : build.pin_guest);
+      const tr = el("tr", r.chosen ? "chosen" : "");
+      tr.append(el("td", "", r.name), el("td", "", r.own ? "Own" : "Guest"),
+        ...build.sparks.map((s) => el("td", "", r.stars[s] || "")), el("td", "", num(r.rank_score)),
+        el("td", "", pinned ? "pinned" : r.chosen ? "chosen" : ""));
+      tr.addEventListener("click", () => {
+        if (r.own) build.pin_own = pinned ? null : r.key; else build.pin_guest = pinned ? null : r.key;
+        build.legaciesOpen = true; drawBuilds();
+      });
+      table.appendChild(tr);
+    }
+    det.appendChild(table);
   }
-  box.appendChild(table);
+  det.open = build.legaciesOpen;
+  det.addEventListener("toggle", () => { build.legaciesOpen = det.open; });
+  box.appendChild(det);
 }
 
 /* ---------- Settings ---------- */
