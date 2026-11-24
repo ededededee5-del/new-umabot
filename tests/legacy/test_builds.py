@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from umabot.legacy.builds import Build, BuildFile, Target, choose, targets
+from umabot.legacy.builds import Build, BuildFile, Target, choose, derive_sparks, targets
 from umabot.legacy.order import list_position
 from umabot.legacy.store import Legacy
 
@@ -10,8 +10,7 @@ T = "2026-01-01 00:00:0"
 
 
 def leg(key: str, card: int, dirt: int = 0, n: int = 0, score: int = 0) -> Legacy:
-    return Legacy(key, key.startswith("own:"), card, score, {"dirt": dirt} if dirt else {}, ({}, {}),
-                  created=f"{T}{n}")
+    return Legacy(key, key.startswith("own:"), card, score, {"dirt": dirt} if dirt else {}, ({}, {}), created=f"{T}{n}")
 
 
 URARA = leg("own:1", 105201, dirt=3, n=1)  # chara 1052
@@ -27,6 +26,35 @@ def test_build_validates_sparks() -> None:
         with pytest.raises(ValueError):
             Build(bad)
     assert Build(("dirt", "mile")).sparks == ("dirt", "mile")
+
+
+def test_derive_sparks_order() -> None:
+    assert derive_sparks("pace", "mile", "dirt") == ("pace", "mile", "dirt")
+    assert derive_sparks(None, "long", None) == ("long",)
+    assert derive_sparks(None, None, None) == ()
+
+
+def test_build_rejects_unknown_purpose_or_style() -> None:
+    with pytest.raises(ValueError):
+        Build(("mile",), purpose="fun")
+    with pytest.raises(ValueError):
+        Build(("mile",), style="fast")
+
+
+def test_new_fields_round_trip(tmp_path: Path) -> None:
+    f = BuildFile(tmp_path / "builds.json")
+    f.put("X", Build(("pace", "mile"), purpose="sparks", style="pace", distance="mile", gif_url="https://a/b.gif"))
+    b = f.get("X")
+    assert b is not None
+    assert (b.purpose, b.style, b.distance, b.surface, b.gif_url) == ("sparks", "pace", "mile", None, "https://a/b.gif")
+
+
+def test_old_spark_only_build_loads(tmp_path: Path) -> None:
+    p = tmp_path / "builds.json"
+    p.write_text('{"X": {"sparks": ["dirt"], "pin_own": null, "pin_guest": null, "updated": "2026-11-22T21:00:00"}}')
+    b = BuildFile(p).get("X")
+    assert b is not None
+    assert b.sparks == ("dirt",) and b.purpose == "rank" and b.style is None
 
 
 def test_build_file_round_trip(tmp_path: Path) -> None:
