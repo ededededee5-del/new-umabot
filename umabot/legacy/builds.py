@@ -19,6 +19,15 @@ from umabot.legacy.store import Legacy
 DEFAULT_BUILDS = ROOT / "config" / "builds.json"
 SPARKS = tuple(PINK_GROUPS.values())
 MAX_SPARKS = 3
+PURPOSES = ("rank", "sparks", "cm")
+STYLES = ("front", "pace", "late", "end")
+DISTANCES = ("sprint", "mile", "medium", "long")
+SURFACES = ("turf", "dirt")
+
+
+def derive_sparks(style: str | None, distance: str | None, surface: str | None) -> tuple[str, ...]:
+    """The pink sparks a set style, distance and surface stand for, in that order (unset ones left out)."""
+    return tuple(x for x in (style, distance, surface) if x)
 
 
 @dataclass(frozen=True)
@@ -27,12 +36,26 @@ class Build:
     pin_own: str | None = None
     pin_guest: str | None = None
     updated: str = ""
+    purpose: str = "rank"
+    style: str | None = None
+    distance: str | None = None
+    surface: str | None = None
+    gif_url: str | None = None
 
     def __post_init__(self) -> None:
         s = tuple(self.sparks)
         if not 1 <= len(s) <= MAX_SPARKS or len(set(s)) != len(s) or any(x not in SPARKS for x in s):
             raise ValueError(f"a build takes 1-{MAX_SPARKS} different pink sparks, got {list(s)}")
         object.__setattr__(self, "sparks", s)
+        if self.purpose not in PURPOSES:
+            raise ValueError(f"purpose must be one of {list(PURPOSES)}, got {self.purpose!r}")
+        for name, value, allowed in (
+            ("style", self.style, STYLES),
+            ("distance", self.distance, DISTANCES),
+            ("surface", self.surface, SURFACES),
+        ):
+            if value is not None and value not in allowed:
+                raise ValueError(f"{name} must be one of {list(allowed)} or unset, got {value!r}")
 
 
 def _build(d: object) -> Build:
@@ -43,6 +66,11 @@ def _build(d: object) -> Build:
         str(d["pin_own"]) if d.get("pin_own") else None,
         str(d["pin_guest"]) if d.get("pin_guest") else None,
         str(d.get("updated") or ""),
+        str(d.get("purpose") or "rank"),
+        str(d["style"]) if d.get("style") else None,
+        str(d["distance"]) if d.get("distance") else None,
+        str(d["surface"]) if d.get("surface") else None,
+        str(d["gif_url"]) if d.get("gif_url") else None,
     )
 
 
@@ -127,7 +155,9 @@ class BuildPlan:
         own = tab == "veteran"
         return sorted((leg for leg in self.legs if leg.own == own), key=lambda leg: (leg.created, leg.card_id))
 
-    def row_legacies(self, tab: Literal["veteran", "guests"], row: int, descending: bool = False) -> list[Legacy | None]:
+    def row_legacies(
+        self, tab: Literal["veteran", "guests"], row: int, descending: bool = False
+    ) -> list[Legacy | None]:
         """The five legacies the store puts on list row `row` of `tab` (None: the Remove cell or past the end). Desc
         is the reverse order (live frame 2026-11-22: the newest veterans first, Remove still cell 0)."""
         side = self.side(tab)

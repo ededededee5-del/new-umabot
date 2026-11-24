@@ -305,7 +305,7 @@ def test_build_calls_go_to_the_builds_page(api, tmp_path):
     roster.write_text(_json.dumps([{"card_id": 100101, "character": "Special Week"}]), encoding="utf-8")
     a = api()
     a._builds = BuildsPage(store, tmp_path / "builds.json", roster, owned)
-    assert a.save_build("C", ["dirt"], None, None) == {"ok": True}
+    assert a.save_build("C", "rank", surface="dirt")["ok"] is True
     assert a.build_page("C")["build"]["sparks"] == ["dirt"]
     assert a.build_candidates("C", ["dirt"])["rows"][0]["name"] == "Special Week"
     a.save_settings({"hide_names": True})
@@ -343,7 +343,7 @@ def test_build_page_works_with_names_hidden(api, tmp_path):
     a.save_settings({"hide_names": True})
     trainees = a.build_trainees()
     assert trainees == [{"id": 104001, "label": "Trainee hidden"}]
-    assert a.save_build(104001, ["dirt"], None, None) == {"ok": True}
+    assert a.save_build(104001, "rank", surface="dirt")["ok"] is True
     page = a.build_page(104001)
     assert page["build"]["sparks"] == ["dirt"] and "Condor" not in str(page)
     assert a.clear_build(104001) == {"ok": True}

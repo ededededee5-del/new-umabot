@@ -14,6 +14,7 @@ from typing import Callable
 from umabot.app import assets, history as _history, live as _live, roster as _roster
 from umabot.app import botcfg as _botcfg
 from umabot.app.builds import BuildsPage
+from umabot.app.media import GifCache, SupportPictures
 from umabot.app.pictures import PictureCache
 from umabot.app.profiles import get_profile
 from umabot.app.settings_store import SettingsStore
@@ -110,6 +111,9 @@ class AppApi:
         self._builds = BuildsPage(ROOT / "data" / "legacies.local.json", ROOT / "config" / "builds.json",
                                   ROOT / "data" / "roster.json", self._owned)
         self._pictures = PictureCache(assets.user_web_dir() / "pictures")
+        self._supports = SupportPictures(assets.user_web_dir() / "supports")
+        self._gifs = GifCache(assets.user_web_dir() / "gifs")
+        self._builds.pictures, self._builds.supports, self._builds.gifs = self._pictures, self._supports, self._gifs
         self._open: Callable[[Path], None] = _open_in_explorer
         self.on_icon_changed: Callable[[Path], None] | None = None
         self._beep: Callable[[], None] = _beep
@@ -334,8 +338,10 @@ class AppApi:
         return self._builds.candidates(self._card(trainee), [str(s) for s in sparks or []],
                                        hide=self._store.load().hide_names)
 
-    def save_build(self, trainee, sparks: list, pin_own: str | None = None, pin_guest: str | None = None) -> dict:
-        return self._builds.save(self._card(trainee), [str(s) for s in sparks or []], pin_own, pin_guest)
+    def save_build(self, trainee, purpose: str, style: str | None = None, distance: str | None = None,
+                   surface: str | None = None, gif_url: str | None = None, pin_own: str | None = None,
+                   pin_guest: str | None = None) -> dict:
+        return self._builds.save(self._card(trainee), purpose, style, distance, surface, gif_url, pin_own, pin_guest)
 
     def clear_build(self, trainee) -> dict:
         return self._builds.clear(self._card(trainee))
