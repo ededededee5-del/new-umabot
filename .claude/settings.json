@@ -17,7 +17,20 @@
       "Bash(git commit *)",
       "PowerShell(.venv\\Scripts\\python -m pytest *)",
       "PowerShell(.venv\\Scripts\\python -m umabot run --dry-run *)",
-      "PowerShell(.venv\\Scripts\\python -m umabot capture *)"
+      "PowerShell(.venv\\Scripts\\python -m umabot capture *)",
+      "Bash(.venv/Scripts/python -m ruff *)",
+      "Bash(.venv/Scripts/python -m mypy *)",
+      "Bash(.venv/Scripts/python tools/check.py)",
+      "Bash(.venv/Scripts/python tools/check.py *)",
+      "Bash(.venv/Scripts/python tools/sim_ab.py *)",
+      "Bash(.venv/Scripts/python -m umabot sim *)",
+      "Bash(.venv/Scripts/umabot sim *)",
+      "Bash(git worktree list*)",
+      "Bash(git show *)",
+      "PowerShell(.venv\\Scripts\\python -m ruff *)",
+      "PowerShell(.venv\\Scripts\\python -m mypy *)",
+      "PowerShell(.venv\\Scripts\\python tools\\check.py *)",
+      "PowerShell(.venv\\Scripts\\python tools\\sim_ab.py *)"
     ]
   },
   "hooks": {
@@ -30,6 +43,53 @@
             "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_uma_ref.py\"",
             "timeout": 10,
             "statusMessage": "Checking command against the uma_ref guard"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrails.py\" pre",
+            "timeout": 10,
+            "statusMessage": "Checking against the UmaBot guardrails"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrails.py\" post",
+            "timeout": 30,
+            "statusMessage": "LF endings, ruff format and ruff --fix"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrails.py\" stop",
+            "timeout": 60,
+            "statusMessage": "Quick gate: ruff on changed files"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrails.py\" notify",
+            "timeout": 15
           }
         ]
       }
