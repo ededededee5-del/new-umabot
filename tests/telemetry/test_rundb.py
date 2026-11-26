@@ -380,3 +380,18 @@ def test_a_read_only_uri_keeps_mode_ro_whatever_the_folder_is_called(tmp_path):
     with pytest.raises(sqlite3.OperationalError, match="readonly"):
         con.execute("INSERT INTO t VALUES (1)")
     con.close()
+
+
+# --- M7 dailies: the day record (plan Task 5) ---------------------------------------------------------------------
+
+
+def test_dailies_done_after_mark(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "r.sqlite")
+    assert not db.dailies_done("2026-11-21")
+    db.mark_dailies("2026-11-21", {"team_trials_runs": 5, "daily_races": 3})
+    assert db.dailies_done("2026-11-21") and not db.dailies_done("2026-11-22")
+    db.mark_dailies("2026-11-21", {"again": True})  # marking twice keeps one row, the latest summary
+    db.close()
+    again = RunDb(tmp_path / "r.sqlite")  # on disk, for the next run
+    assert again.dailies_done("2026-11-21")
+    again.close()

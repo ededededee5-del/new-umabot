@@ -211,6 +211,21 @@ class TelemetryConfig(_Section):
     timing: bool = False
 
 
+class DailiesConfig(_Section):
+    """Between careers, once a game day (M7 dailies, plan 2026-11-21-m7-dailies): every switch off until the owner
+    turns it on. Nothing is ever bought: RP restore, ticket purchase and the post-race sale are always declined."""
+
+    team_trials: bool = (
+        False  # play the day's Team Trials runs until the RP is gone (Race Again, then "restore RP?" No)
+    )
+    banner: int = Field(2, ge=1, le=3)  # which of the three opponent banners (owner 2026-11-21: the middle one)
+    daily_races: bool = False  # spend the free daily race tickets on Moonlight Sho (Monies), the topmost unlocked row
+    # the veteran the game has selected for the daily race must be this one (the bot never changes the pick; a
+    # different name pauses). None = the daily races pause at Runner Selection until it is set
+    runner: str | None = None
+    collect: bool = False  # the gift box's Collect All, then every mission tab's (receive only; carats included)
+
+
 class UmabotConfig(_Section):
     safety: SafetyConfig = SafetyConfig()
     input: InputConfig = InputConfig()
@@ -224,6 +239,7 @@ class UmabotConfig(_Section):
     career: CareerConfig = CareerConfig()
     packets: PacketsConfig = PacketsConfig()
     telemetry: TelemetryConfig = TelemetryConfig()
+    dailies: DailiesConfig = DailiesConfig()
 
 
 def load_config(path: Path = DEFAULT_PATH) -> UmabotConfig:

@@ -85,3 +85,10 @@ packets:                  # CarrotBlender packet recording (owner-approved); acc
 
 telemetry:                # what a run records about itself
   timing: false           # true = per-step phase times in <run>/timing.jsonl for `umabot timing` (speed roadmap S0); reads and decides nothing. The app: Settings > Bot > Measuring
+
+dailies:                  # between careers, once a game day (10:00 local reset); `umabot dailies`, and `umabot loop` after a finished career
+  team_trials: false      # play the day's Team Trials runs until the RP is gone; "restore RP?" is always No, the sale always Cancel
+  banner: 2               # which opponent banner, 1-3 (owner 2026-11-21: the middle one)
+  daily_races: false      # spend the free daily race tickets on Moonlight Sho (Monies); "purchase tickets?" is always Cancel
+  runner:                 # the veteran the game has selected for the daily race (e.g. Kitasan Black); another name pauses
+  collect: false          # the gift box's Collect All, then every mission tab's (receive only)

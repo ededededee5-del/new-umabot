@@ -113,3 +113,25 @@ def test_unsafe_values_rejected(tmp_path: Path, body: str) -> None:
     p.write_text(body, encoding="utf-8")
     with pytest.raises(ConfigError):
         load_config(p)
+
+
+# --- M7 dailies (plan 2026-11-21-m7-dailies, Task 5) -----------------------------------------------------------------
+
+
+def test_dailies_are_off_by_default(tmp_path: Path) -> None:
+    d = load_config(tmp_path / "missing.yaml").dailies
+    assert (d.team_trials, d.daily_races, d.collect) == (False, False, False)
+    assert d.banner == 2 and d.runner is None  # the owner's banner (decision log 2026-11-21); no runner until set
+
+
+@pytest.mark.parametrize("banner", [0, 4])
+def test_banner_must_be_1_to_3(tmp_path: Path, banner: int) -> None:
+    p = tmp_path / "c.yaml"
+    p.write_text(f"dailies:\n  banner: {banner}\n", encoding="utf-8")
+    with pytest.raises(ConfigError):
+        load_config(p)
+
+
+def test_shipped_config_keeps_the_dailies_off() -> None:
+    d = load_config(Path(__file__).resolve().parents[2] / "config" / "umabot.yaml").dailies
+    assert not (d.team_trials or d.daily_races or d.collect)

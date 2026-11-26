@@ -4,6 +4,7 @@
 - `turns`: append-only, per career turn: `seen` (the turn screen was read), `intended` (written before a commit input),
   `done` (the input landed). A restart resumes from these rows; `reconcile` decides how.
 - `events`: anything a later run must count (game restarts for the hourly budget, recoveries, pauses).
+- `dailies`: one row per game day whose dailies finished (M7), so `umabot loop` runs them once a day.
 WAL mode, so the desktop app (M10) can read while the bot writes.
 """
 
@@ -72,6 +73,11 @@ CREATE TABLE IF NOT EXISTS memory (
     t REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS memory_by_career ON memory(career_id);
+CREATE TABLE IF NOT EXISTS dailies (
+    day TEXT PRIMARY KEY,
+    summary_json TEXT NOT NULL,
+    t REAL NOT NULL
+);
 CREATE VIEW IF NOT EXISTS outcomes AS
 SELECT d.*,
     (SELECT s.state_json FROM turns s
@@ -297,6 +303,17 @@ class RunDb:
             "SELECT data_json FROM memory WHERE career_id = ? ORDER BY rowid DESC LIMIT 1", (career_id,)
         ).fetchone()
         return None if row is None else str(row[0])
+
+    # dailies (M7): one row per game day the dailies finished (umabot/supervisor/dailies_day.py names the day)
+
+    def dailies_done(self, day: str) -> bool:
+        return self._db.execute("SELECT 1 FROM dailies WHERE day = ?", (day,)).fetchone() is not None
+
+    def mark_dailies(self, day: str, summary: Mapping[str, object]) -> None:
+        self._db.execute(
+            "INSERT OR REPLACE INTO dailies VALUES (?, ?, ?)",
+            (day, json.dumps(dict(summary), default=str), self.clock()),
+        )
 
     # events
 
