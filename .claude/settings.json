@@ -69,6 +69,17 @@
             "statusMessage": "LF endings, ruff format and ruff --fix"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/tools/vault_log.py\" post",
+            "timeout": 10,
+            "statusMessage": "Logging the change to the vault"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -81,6 +92,16 @@
             "statusMessage": "Quick gate: ruff on changed files"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/tools/vault_log.py\" stop",
+            "timeout": 10,
+            "statusMessage": "Checking for a change note"
+          }
+        ]
       }
     ],
     "Notification": [
@@ -90,6 +111,18 @@
             "type": "command",
             "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardrails.py\" notify",
             "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/tools/vault_log.py\" session",
+            "timeout": 10,
+            "statusMessage": "Loading the vault's latest change notes"
           }
         ]
       }

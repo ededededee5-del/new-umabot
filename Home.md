@@ -6,6 +6,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 ## Where things stand
 
 - [Inbox for Claude](docs/notes/inbox.md) and [owner decisions](docs/notes/decisions.md)
+- [Changes](docs/notes/changes/README.md): every change Claude makes, a log per day and a note per task
 - [Claude's memory](docs/notes/claude-memory/MEMORY.md) (on this PC only; edit freely)
 - [Progress](docs/PROGRESS.md): milestone checklist, M0 onwards
 - [Changelog](CHANGELOG.md)
