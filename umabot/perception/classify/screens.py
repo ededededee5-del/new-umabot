@@ -79,6 +79,12 @@ class Screen(StrEnum):
     RUNNER_SELECT = "runner_select"  # Runner Selection: the veteran grid, Confirm (the bot never changes the pick)
     DAILY_LINEUP = "daily_lineup"  # the daily race's runner list with Next (Items Selected comes next)
     DAILY_REWARDS = "daily_rewards"  # after a daily race: rewards, Race Again / Next (with the chibi)
+    GIFT_BOX = "gift_box"  # Presents (Home's gift icon): Collect per row, Close / Collect All (greyed when empty)
+    MISSIONS = "missions"  # Missions: Daily / Main / Titles / Special tabs, Back / Collect All / Event Missions
+    EVENT_MISSIONS = "event_missions"  # the Story Event's missions: Daily / Titles / Limited-Time, Collect All
+    # Event Exclusive Missions: one row per event (Story Event) and Close. A screen, not a dialog: the flow taps the row
+    # on the way in and Close on the way out (Back from the event's missions returns here), like recreation_picker.
+    EVENT_MISSIONS_LIST = "event_missions_list"
     OPENING = "opening"  # the new career's opening scene: a story line over the stage, a skip button bottom right
     TITLE = "title"
     LOADING = "loading"

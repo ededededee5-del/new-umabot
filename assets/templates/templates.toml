@@ -870,3 +870,28 @@ search = [560, 940, 260, 100]
 box = [470, 330, 330, 30]
 threshold = 0.85  # Purchase Daily Race Ticket (title band): own >= 0.99; elsewhere <= 0.53
 search = [300, 250, 600, 200]
+
+[hdr_missions]  # from datasets/dailies-20261121 e80636248919 (live 2026-11-21, Global 1.35.5)
+box = [160, 10, 72, 24]
+threshold = 0.85  # the Missions label at the very top: own 1.0, fading 0.97; under Rewards Collected 0.68; else lower
+search = [150, 0, 100, 45]  # narrow: "Event Missions" has the same word further right
+
+[hdr_event_missions]  # from datasets/dailies-20261121 2766f8def1b0 (live 2026-11-21, Global 1.35.5)
+box = [160, 10, 118, 24]
+threshold = 0.85  # the Event Missions label at the very top (the Story Event's missions): own 0.97-1.0; else <= 0.65
+search = [150, 0, 200, 45]
+
+[gift_box_note]  # from datasets/dailies-20261121 168d066e04ee (live 2026-11-21, Global 1.35.5)
+box = [384, 935, 336, 24]
+threshold = 0.85  # "Up to 100 gifts can be collected at once." under the Presents list (full or empty): 1.0; else <= 0.47
+search = [330, 880, 450, 110]
+
+[presents_collected_text]  # from datasets/dailies-20261121 046eebf1bdb5 (live 2026-11-21, Global 1.35.5)
+box = [410, 926, 290, 26]
+threshold = 0.85  # "You collected the above presents!" (after the gift box's Collect All): 0.94-1.0; Rewards Collected's own line 0.66; else lower
+search = [330, 600, 450, 420]
+
+[story_event_row]  # from datasets/dailies-20261121 ea26a90edda9 (live 2026-11-21, Global 1.35.5)
+box = [398, 356, 130, 30]
+threshold = 0.85  # "Story Event", the first row of Event Exclusive Missions (the registry taps it): own 1.0; else <= 0.56
+search = [300, 300, 400, 200]

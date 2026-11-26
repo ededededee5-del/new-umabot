@@ -13,11 +13,18 @@ rules:
   # at its own place makes it a popup; the registry names it (trophy_won, kind reward) only with its Close and no other
   # button, and the Actor's carat check still looks at all of the frame but that reward row (umabot/navigation/dialogs.py).
   # Rewards Collected giving carats (live 2026-11-17, an event's 300) is the second, on the same terms (rewards_collected).
-  - {screen: carat_dialog, need: [carat_icon], forbid: [trophy_won, rewards_collected_title], overlaps: [popup, dialog]}
+  # The gift box's "You collected the above presents!" is the third (M7 dailies, live 2026-11-21: Carats 530 first).
+  - {screen: carat_dialog, need: [carat_icon], forbid: [trophy_won, rewards_collected_title, presents_collected_text], overlaps: [popup, dialog]}
   - {screen: continue_career, need: [continue_career_title], overlaps: [popup, dialog, home]}  # opens over Home
   - {screen: career_complete, need: [complete_career_button], overlaps: [popup, dialog]}  # M4 Task 12: the end of the career
   # Career start (umabot run --new-career; golden-d). Borrow Card is a full-height list with a Close button: before popup.
   - {screen: borrow_card, need: [borrow_card_title, close_button], overlaps: [popup]}
+  # M7 dailies: the gift box is a full-height list with a Close button; its note under the list names it, before popup.
+  # A Carats present in its list shows the carat icon: carat_dialog then wins and the bot pauses (never a tap).
+  - {screen: gift_box, need: [gift_box_note, close_button], overlaps: [popup]}
+  # Missions' Event Missions list: a row per event and Close. The collect flow taps its Story Event row going in and Close
+  # coming back (Back from the event's missions lands here again), so it is a screen, like recreation_picker.
+  - {screen: event_missions_list, need: [story_event_row, close_button], overlaps: [popup]}
   - {screen: popup, need: [close_button], overlaps: [rewards]}  # Rewards Collected opens over a REWARDS page
   # Recreation with a friend card in the deck opens a partner list first: friend rows, the trainee's row, Cancel. Its
   # Recreation title band is the confirm's too, so it is a screen of its own (the flow picks a row), never a dialog.
@@ -75,6 +82,8 @@ rules:
   - {screen: runner_select, need: [hdr_runner_select]}
   - {screen: daily_lineup, need: [ex_tag_entry, next_button], forbid: [lineup_race]}
   - {screen: daily_rewards, need: [race_again, next_chibi], forbid: [hdr_tt_top]}  # the daily race's rewards; the TT result has the same buttons
+  - {screen: event_missions, need: [hdr_event_missions]}
+  - {screen: missions, need: [hdr_missions]}  # its label's search stops short of "Event Missions"
   - {screen: paddock, need: [view_results]}  # locked (padlock) or not: the race flow reads lock_view_results
   - {screen: race_lineup, need: [lineup_race]}  # the runner list before a watched race
   - {screen: race_view, need: [race_photo]}  # the portrait race: Photo stays while skip hides (the gate opening)

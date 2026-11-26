@@ -30,7 +30,8 @@ EXPECTED = {
     "carat_icon": {"carat_dialog"},
     "career_rank_header": {"result"},  # the Career Rank screen (M4 Task 12)
     "choices_title": {"event_choice"},
-    "close_button": {"carat_dialog", "popup", "borrow_card"},
+    # dailies: the gift box's Close and the Event Missions list's
+    "close_button": {"carat_dialog", "popup", "borrow_card", "gift_box", "event_missions_list"},
     "complete_career_button": {"career_complete"},
     "concert_ff": {"concert_live", "unknown"},  # unknown: the Login Bonus pages (same fast-forward button)
     "concert_success": {"result"},  # a concert result banner (plain SUCCESS)
@@ -73,8 +74,17 @@ EXPECTED = {
     # The Home screen's team-rank badge and bottom tab bar; the Continue Career dialog opens over Home, lightly dimmed;
     # the career-setup pages carry them too (home forbids their Back button, setup_back).
     "home_team_rank": {"home", "continue_career", *SETUP_PAGES, "tt_top"},
-    "home_tab": {"home", "continue_career", *SETUP_PAGES},
-    "scout_tab": {"home", "continue_career", *SETUP_PAGES, *TT_BARS, "tt_matchup", *DAILY_BARS},
+    "home_tab": {"home", "continue_career", *SETUP_PAGES, "missions"},  # Missions opens from Home with its tab lit
+    "scout_tab": {
+        "home",
+        "continue_career",
+        *SETUP_PAGES,
+        *TT_BARS,
+        "tt_matchup",
+        *DAILY_BARS,
+        "missions",
+        "event_missions",
+    },
     "menu_button": {
         "career_turn",
         "concert",
@@ -167,6 +177,8 @@ EXPECTED = {
         "daily_races",
         "daily_difficulty",
         "runner_select",
+        "missions",  # M7 Task 3: the mission lists' Back
+        "event_missions",
     },
     "legacy_view_sparks": {"legacy_list"},
     # Career start (umabot run --new-career, golden-d): each setup page's own label, the Borrow Card list, the opening
@@ -276,6 +288,12 @@ EXPECTED = {
     "ex_tag_entry": {"daily_lineup", "race_lineup", "runner_select"},
     "details_race_button": set(),  # dialogs only (tests/fixtures/dialogs/race_details)
     "purchase_ticket_title": set(),  # dialogs only (tests/fixtures/dialogs/ticket_purchase)
+    # --- M7 Task 3, gift box and missions (live 2026-11-21) ---
+    "gift_box_note": {"gift_box"},
+    "hdr_missions": {"missions"},
+    "hdr_event_missions": {"event_missions"},
+    "presents_collected_text": set(),  # dialogs only (tests/fixtures/dialogs/presents_collected)
+    "story_event_row": {"event_missions_list"},
 }
 TRANSITION = "transition"
 
@@ -477,6 +495,7 @@ OUTSIDE_ITS_USE = {
         "golden-b-a87b16389025.png",
         "golden-b-4d3589c67416.png",
         "live-20261121-b39d555c8c2a.png",  # a Team Trials matchup with the badge up
+        "live-20261121-281bbaff98e5.png",  # the Story Event's Limited-Time missions with the badge up
     },
 }
 
