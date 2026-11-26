@@ -10,7 +10,7 @@
 # start a race, a concert or a turn 30 s, waits 120 s. Template taps hit the template's centre (templates.toml).
 # Commit edges spend a turn or a choice: path-finding never uses them, only a policy's explicit request (call 7).
 
-needs_policy: [event_choice, concert, career_complete, race_day, opening, sparks, race_menu, tt_top, tt_opponents, tt_matchup, tt_races, tt_cutin, tt_finished, tt_high_score, tt_result, tt_winnings, tt_class_promotion, daily_programs, daily_races, daily_difficulty, runner_select, daily_lineup, daily_rewards]  # left only by a commit (or by Lessons, whose Back returns to
+needs_policy: [event_choice, concert, career_complete, race_day, opening, sparks, race_menu, tt_top, tt_opponents, tt_matchup, tt_races, tt_cutin, tt_finished, tt_high_score, tt_result, tt_winnings, tt_class_promotion, daily_programs, daily_races, daily_difficulty, runner_select, daily_lineup, daily_rewards, gift_box, missions, event_missions_list, event_missions]  # left only by a commit (or by Lessons, whose Back returns to
 # the concert; Career complete, by Complete Career, Skills or Lessons; a race day, by its race: the race list's Back and
 # Skills' Back return to it, though back_races also lists career_turn, for the list opened from the turn screen; the
 # Sparks screen after the career, by keeping them). The
@@ -948,3 +948,112 @@ edges:
     tap: {template: next_chibi}
     to: [daily_difficulty, daily_rewards, loading, dialog, popup]
     timeout_s: 25
+
+  # --- M7 dailies: gift box and missions (live 2026-11-21, datasets/dailies-20261121 frames 200-242; plan Task 3) -------
+  # Home's side icons (frame 200): Missions (the clipboard, a "Special Missions!" ribbon under it) and the gift box.
+  # Collect All is tapped only while the reader sees it green (readers/missions.py), and a tab only while another tab
+  # is selected. Each mission's own Collect and Attempt, and each gift's own Collect, are never tapped.
+  - id: open_gift_box
+    from: home
+    tap: {at: [800, 770]}
+    to: [gift_box, loading]
+    timeout_s: 15
+  - id: gift_collect_all  # opens "You collected the above presents!" (presents_collected), closed by the registry
+    from: gift_box
+    tap: {at: [686, 996]}
+    to: [popup, gift_box, loading]
+    timeout_s: 15
+  - id: gift_box_close
+    from: gift_box
+    tap: {template: close_button}
+    to: [home, loading]
+    timeout_s: 15
+  - id: open_missions
+    from: home
+    tap: {at: [800, 680]}
+    to: [missions, loading]
+    timeout_s: 15
+  - id: missions_back
+    from: missions
+    back: {}
+    to: [home, loading]
+    timeout_s: 15
+  - id: mission_tab_daily
+    from: missions
+    tap: {at: [335, 410]}
+    to: [missions]
+    timeout_s: 10
+    change: true
+    change_region: [263, 396, 580, 32]  # the tab bar: only the tabs' greens change when the list is short
+  - id: mission_tab_main
+    from: missions
+    tap: {at: [480, 410]}
+    to: [missions]
+    timeout_s: 10
+    change: true
+    change_region: [263, 396, 580, 32]  # the tab bar: only the tabs' greens change when the list is short
+  - id: mission_tab_titles
+    from: missions
+    tap: {at: [625, 410]}
+    to: [missions]
+    timeout_s: 10
+    change: true
+    change_region: [263, 396, 580, 32]  # the tab bar: only the tabs' greens change when the list is short
+  - id: mission_tab_special
+    from: missions
+    tap: {at: [770, 410]}
+    to: [missions]
+    timeout_s: 10
+    change: true
+    change_region: [263, 396, 580, 32]  # the tab bar: only the tabs' greens change when the list is short
+  - id: missions_collect_all  # only that tab's; Rewards Collected (rewards_collected) follows, closed by the registry
+    from: missions
+    tap: {at: [553, 912]}
+    to: [popup, missions, loading]
+    timeout_s: 15
+  - id: open_event_missions
+    from: missions
+    tap: {at: [790, 905]}  # the Event Missions button right of Collect All
+    to: [event_missions_list, loading]
+    timeout_s: 15
+  - id: open_story_event_missions
+    from: event_missions_list
+    tap: {template: story_event_row}
+    to: [event_missions, loading]
+    timeout_s: 15
+  - id: event_missions_list_close
+    from: event_missions_list
+    tap: {template: close_button}
+    to: [missions, loading]
+    timeout_s: 15
+  - id: event_mission_tab_daily
+    from: event_missions
+    tap: {at: [360, 410]}
+    to: [event_missions]
+    timeout_s: 10
+    change: true
+    change_region: [263, 396, 580, 32]  # the tab bar: only the tabs' greens change when the list is short
+  - id: event_mission_tab_titles
+    from: event_missions
+    tap: {at: [553, 410]}
+    to: [event_missions]
+    timeout_s: 10
+    change: true
+    change_region: [263, 396, 580, 32]  # the tab bar: only the tabs' greens change when the list is short
+  - id: event_mission_tab_limited
+    from: event_missions
+    tap: {at: [746, 410]}
+    to: [event_missions]
+    timeout_s: 10
+    change: true
+    change_region: [263, 396, 580, 32]  # the tab bar: only the tabs' greens change when the list is short
+  - id: event_missions_collect_all
+    from: event_missions
+    tap: {at: [553, 912]}
+    to: [popup, event_missions, loading]
+    timeout_s: 15
+  - id: event_missions_back  # back to the Event Missions list (frame 238), not to Missions
+    from: event_missions
+    back: {}
+    to: [event_missions_list, loading]
+    timeout_s: 15

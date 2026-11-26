@@ -72,6 +72,7 @@ def test_needs_policy_and_commit_edges() -> None:
         Screen.DAILY_LINEUP,
         Screen.DAILY_REWARDS,
     }
+    dailies |= {Screen.GIFT_BOX, Screen.MISSIONS, Screen.EVENT_MISSIONS_LIST, Screen.EVENT_MISSIONS}  # Task 3
     assert GRAPH.needs_policy == frozenset(career | dailies)
     # The graph's own commits; the rest (rest, race entry, lessons, skills, concerts) commit in the registry's confirm.
     choices = {f"choose_{n}" for n in range(2, 6)} | {"choose_last"}
@@ -428,6 +429,7 @@ def test_the_owner_tapped_points_lie_on_the_watched_race_buttons() -> None:
 # Fixture frames that show the "Connecting" badge (found by the template, then checked by eye: 2026-11-14).
 CONNECTING_FRAMES = {
     "screens/tt_matchup/live-20261121-b39d555c8c2a.png",  # M7 dailies: the badge over a matchup
+    "screens/event_missions/live-20261121-281bbaff98e5.png",  # M7 dailies: the badge over the event's missions
     "overlays/connecting/golden-c-038486924a92.png",
     "readers/training/golden-b-2bd1364e28d2.png",
     "readers/race_list/golden-d-3782439cfc25.png",  # row 2 selected, the badge up (Task 11)
