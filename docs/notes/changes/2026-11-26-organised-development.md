@@ -21,8 +21,9 @@ Part of the [changes for 2026-11-26](2026-11-26.md). Back to [Changes](README.md
 ## What changed
 
 - **One trunk:** `m7-dailies` (24 commits: M7 dailies Tasks 1-9, the review fixes, the nav/tour career-row fix) is
-  merged into `restart`, with three conflicts. Each was both sides adding lines, and both were kept. The worktree is
-  retired.
+  merged into `restart`, with three conflicts. Each was both sides adding lines, and both were kept. `restart` was
+  fast-forwarded to it and pushed (29 commits). The local `m7-dailies` branch is deleted. Its worktree folder is
+  detached and goes when that Claude session is archived.
 - **One status page:** [STATUS](../../STATUS.md).
   - Sections: Now (one line per writer: Claude session or Studio mission), Next, Waiting on the owner, Known gaps,
     Latest numbers.
@@ -37,7 +38,9 @@ Part of the [changes for 2026-11-26](2026-11-26.md). Back to [Changes](README.md
 - **Studio:** its Umabot playbook (`~/.studio/playbooks/umabot`) now starts with a "Start here" that points at
   CLAUDE.md, STATUS, the decision log and the change notes. Its decisions and architecture pages point at the repo.
   The original is backed up in that session's scratchpad.
-- **GitHub branches:** see [STATUS](../../STATUS.md) for what was deleted and what waits on the owner.
+- **GitHub branches:** 44 fully merged branches deleted, `m7-dailies` among them. Left on GitHub: `restart`,
+  `app-desktop` (still GitHub's default branch) and the three unmerged `prewipe/*` snapshots. See
+  [STATUS](../../STATUS.md) for what waits on the owner.
 - **Vault hook fix:**
   - A change note written inside a worktree (`.claude/worktrees/<name>/docs/notes/changes/`) now counts as a change
     note. Before, the Stop hook kept asking for one that was already written.
@@ -58,9 +61,16 @@ Part of the [changes for 2026-11-26](2026-11-26.md). Back to [Changes](README.md
 
 ## Checked
 
-- The full suite on the merged trunk-to-be (results below), ruff and mypy through pre-commit on every commit.
-- Every GitHub branch tested against the merged trunk: 46 fully merged, 3 `prewipe/*` snapshots with one unmerged
-  commit each (kept).
+- The full suite on the merged trunk: 4,690 passed, 1 failed, 660 deselected (65 min).
+  - The one failure is `test_the_mid_career_goal_splash_is_named_too`: `FileNotFoundError`, because the dev-m4a image
+    was lost in the wipe. It is a known gap, not a regression.
+- ruff and mypy ran through pre-commit on every commit.
+- Every GitHub branch was checked against the pushed `origin/restart` with `git merge-base --is-ancestor` before it was
+  deleted.
+  - 44 were fully merged.
+  - The three `prewipe/*` snapshots each have one unmerged commit and were kept.
+- The fast-forward touched none of the Studio mission's uncommitted files (`tools/sim_ab.py`, its test, its note, the
+  day log). It ran no pre-commit stash.
 
 ## Related notes
 

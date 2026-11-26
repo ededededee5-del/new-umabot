@@ -46,7 +46,6 @@ Back to [Home](../Home.md).
 - The three `prewipe/*` branches on GitHub are snapshots of uncommitted work from before the 2026-11-24 wipe, one
   commit each, not on the trunk. Look at them, or say they can go. Every other old branch was fully merged and has
   been deleted (2026-11-26).
-
 - GitHub's default branch is still `app-desktop` (from 2026-11-12), so GitHub can't delete it. Set the default to
   `restart` in the repository's Settings > General > Default branch, and it can go too.
 
