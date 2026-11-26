@@ -998,7 +998,9 @@ def nav(
         _refuse(f"can't go to {screen!r}; screens: {', '.join(s.value for s in NAVIGABLE)}")
     cfg, _ = _bot_options(config, live, None)
     go = GoPolicy(target)
-    _bot_command(lambda log: go, cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=None, note="nav")
+    _bot_command(
+        lambda log: go, cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=None, note="nav", career_run=False
+    )
 
 
 @app.command()
@@ -1096,6 +1098,7 @@ def tour(
         heartbeat=heartbeat,
         fault=lf,
         note="tour",
+        career_run=False,
     )
 
 

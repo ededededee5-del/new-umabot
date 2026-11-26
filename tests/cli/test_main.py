@@ -638,6 +638,25 @@ def test_nav_goes_to_screen(bot_session: dict[str, object], tmp_path: Path) -> N
     assert any("open_training" in s for s in logs) and any("exit OK" in s for s in logs)
 
 
+def test_nav_leaves_an_open_career_alone(bot_session: dict[str, object], tmp_path: Path) -> None:
+    # live 2026-11-26: a dry `umabot nav home` between runs ended the owner's career in progress (42 turns) as a
+    # "stale open career", and left its own row open for `--resume` to find. nav is no career.
+    from umabot.telemetry.rundb import RunDb
+
+    (tmp_path / "runs").mkdir(parents=True, exist_ok=True)
+    db = RunDb(tmp_path / "runs" / "umabot.sqlite")
+    career = db.open_career("run")
+    db.close()
+    bot_session["stop_after"] = 30.0
+    result = CliRunner().invoke(app, ["nav", "training_preview", "--config", bot_cfg(tmp_path, dry_run=True)])
+    assert result.exit_code == 0, result.output
+    db = RunDb(tmp_path / "runs" / "umabot.sqlite")
+    try:
+        assert db.current_career() == career
+    finally:
+        db.close()
+
+
 @pytest.mark.parametrize("screen", ["nowhere", "dialog", "unknown"])
 def test_nav_refuses_a_screen_it_cannot_go_to(bot_session: dict[str, object], tmp_path: Path, screen: str) -> None:
     result = CliRunner().invoke(app, ["nav", screen, "--config", bot_cfg(tmp_path, dry_run=True)])

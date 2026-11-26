@@ -150,9 +150,11 @@ class RunDb:
 
     def current_career(self) -> str | None:
         # a shadow run's row is never resumed (the app's Stop kills it before it can end its row, live 2026-11-17), nor
-        # a dailies run's (no career; a run killed mid-way leaves its row open, M7 review S1)
+        # a dailies, nav or tour run's (no career; one killed mid-way leaves its row open: M7 review S1,
+        # live 2026-11-26)
         row = self._db.execute(
-            "SELECT career_id FROM careers WHERE ended IS NULL AND IFNULL(note, '') NOT IN ('shadow', 'dailies') "
+            "SELECT career_id FROM careers WHERE ended IS NULL"
+            " AND IFNULL(note, '') NOT IN ('shadow', 'dailies', 'nav', 'tour') "
             "ORDER BY started DESC, rowid DESC LIMIT 1"
         ).fetchone()
         return None if row is None else str(row[0])
