@@ -294,6 +294,8 @@ EXPECTED = {
     "hdr_event_missions": {"event_missions"},
     "presents_collected_text": set(),  # dialogs only (tests/fixtures/dialogs/presents_collected)
     "story_event_row": {"event_missions_list"},
+    # M7 Task 8: the Event Missions button, tapped only when it is there (none on a day with no story event)
+    "event_missions_button": {"missions"},
 }
 TRANSITION = "transition"
 

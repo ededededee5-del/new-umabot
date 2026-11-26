@@ -895,3 +895,9 @@ search = [330, 600, 450, 420]
 box = [398, 356, 130, 30]
 threshold = 0.85  # "Story Event", the first row of Event Exclusive Missions (the registry taps it): own 1.0; else <= 0.56
 search = [300, 300, 400, 200]
+
+[event_missions_button]  # from tests/fixtures/screens/missions 0498d0f535ec (live 2026-11-21, Global 1.35.5)
+box = [762, 922, 62, 27]  # the "Event Missions" lettering on the blue ribbon, right of Collect All (not the art above it)
+threshold = 0.85  # own 1.0 on all 7 missions frames; every other fixture <= 0.49. Absent on a day with no story event
+search = [722, 882, 142, 107]
+
