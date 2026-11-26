@@ -490,10 +490,17 @@ def test_no_dailies_edge_lists_the_loading_screen() -> None:
 
 def test_race_again_edges_are_commits() -> None:
     # Race Again starts the next paid run: only the dailies policy asks for it (path-finding never takes a commit, and
-    # the navigator never swaps a missing button for one), it is sent once, and it goes through Actor.confirm
-    for eid in RACE_AGAIN:
+    # the navigator never swaps a missing button for one), it is sent once, and it goes through Actor.confirm. With
+    # nothing left it opens the out-of-RP / out-of-tickets prompt, named so it reaches the flow (the day's done signal)
+    for eid, prompt in zip(RACE_AGAIN, ("rp_restore", "ticket_purchase"), strict=True):
         e = GRAPH.edge(eid)
-        assert e.commit and e.confirm and e.opens is None, eid
+        assert e.commit and e.confirm and e.opens == prompt, eid
+        spec = REG.get(prompt)  # answered by Navigator.cancel's tap on its safe button, never its OK / Restore
+        assert (spec.kind, spec.action, spec.button) == (
+            "info",
+            "tap",
+            "no_button" if prompt == "rp_restore" else "cancel_button",
+        )
 
 
 def test_race_and_lesson_buttons_check_for_their_padlock() -> None:

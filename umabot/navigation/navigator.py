@@ -411,7 +411,12 @@ class Navigator:
         raise PauseRequested(reason, path)
 
     def cancel(self, obs: Observation) -> Observation:
-        """Escape the dialog and wait until it is gone. Forgets the dialog this run opened."""
+        """Escape the dialog and wait until it is gone. Forgets the dialog this run opened.
+
+        An info dialog whose registry answer is a tap (M7 dailies: "Not enough RP" -> No, "Purchase tickets?" ->
+        Cancel, opened by Race Again so the flow sees the day's runs are spent) gets that tap instead, through the
+        Actor's carat check: Escape was never verified on those, and the registry names the safe button. Commit
+        dialogs and info dialogs answered by Escape (`action: back`) get Escape as before."""
         spec = obs.dialog
         self.opened = None
         if spec is None:
@@ -419,7 +424,14 @@ class Navigator:
         th = self._thumb(obs.frame.image)
         if not self._unchanged(th):  # it moved since: whatever is there now is handled by observe
             return self.observe()
-        self._key(f"cancel {spec.id}")
+        if spec.kind == "info" and spec.action == "tap" and spec.button is not None:
+            m = self.lib.find(obs.frame.image, spec.button)
+            if m is None:
+                raise self._fail("no_target", obs, f"{spec.id}: no {spec.button} to answer it with")
+            self.log(f"nav: cancel {spec.id} (info): tap {spec.button}")
+            self._tap(ref_to_norm(*m.center), f"{spec.id}:{spec.button}")
+        else:
+            self._key(f"cancel {spec.id}")
         sent = _Sent(spec.id, th, self.clock())
         try:
             return self._wait(lambda o: o.dialog is None or o.dialog.id != spec.id, self.cfg.stuck_after_s, sent=sent)

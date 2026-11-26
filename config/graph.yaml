@@ -865,6 +865,8 @@ edges:
   # the next paid run, so only the dailies policy asks for it. As a plain edge, path-finding could take it, and the
   # navigator swaps a hidden button for any other edge that leads on (navigator._shown): a trip home with the chibi Next
   # hidden for a frame could have pressed Race Again. A commit is also sent once, through Actor.confirm.
+  # With the RP spent it opens "Not enough RP. Do you want to restore RP?" (the day's done signal): named here, it
+  # reaches the dailies flow, whose Cancel taps the registry's No (Navigator.cancel), never Restore.
   - id: race_again_tt
     from: tt_result
     tap: {template: race_again}
@@ -872,6 +874,7 @@ edges:
     timeout_s: 15
     commit: true
     confirm: true
+    opens: rp_restore
   - id: tt_winnings_next
     from: tt_winnings
     tap: {at: [550, 978]}
@@ -945,13 +948,14 @@ edges:
     timeout_s: 15
   # A commit like race_again_tt: the ticket is spent by Items Selected (the no-ticket prompt is Cancelled), but Race
   # Again starts the next run, so only the dailies policy asks for it.
-  - id: race_again_daily
+  - id: race_again_daily  # no ticket left: "Purchase Daily Race Ticket" (the done signal), the flow's Cancel taps Cancel
     from: daily_rewards
     tap: {template: race_again}
     to: [daily_lineup, dialog]
     timeout_s: 15
     commit: true
     confirm: true
+    opens: ticket_purchase
   - id: daily_rewards_next
     from: daily_rewards
     tap: {template: next_chibi}

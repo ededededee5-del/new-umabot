@@ -159,6 +159,13 @@ EXTRA_EDGES = """
     to: [career_turn]
     timeout_s: 10
     commit: true
+  - id: open_rp_restore
+    from: career_turn
+    tap: {at: [555, 500]}
+    to: [dialog]
+    timeout_s: 10
+    commit: true
+    opens: rp_restore
 """
 GRAPH_SCREENS = (
     Screen.CAREER_TURN,
@@ -210,6 +217,7 @@ def states() -> dict[str, np.ndarray | Sequence[np.ndarray]]:
         "conn": image("dialogs/connection_error/live-20261118-153035-career.png"),
         "loading": image("screens/loading/dev-a-46e9ab28d5f6.png"),
         "paddock": image("screens/paddock/dev-a-44f31707739c.png"),
+        "rp": image("dialogs/rp_restore/live-20261121-9c4a8a25de50.png"),  # Not enough RP: No / Restore (M7 dailies)
         "badge": image("screens/career_turn/fs-20261112-195119-792.png").copy(),  # a turn screen that is "Connecting"
         "badge_odd": image("screens/transition/dev-a-c758cb3c6bb2.png").copy(),  # an unknown one
         "odd": image("screens/transition/dev-a-c758cb3c6bb2.png"),
@@ -235,6 +243,7 @@ SCREENS = {
     "choice": Screen.EVENT_CHOICE,
     "loading": Screen.LOADING,
     "paddock": Screen.PADDOCK,
+    "rp": Screen.DIALOG,
     "badge": Screen.CAREER_TURN,
 }
 DIALOGS: dict[str, str | None] = {
@@ -245,6 +254,7 @@ DIALOGS: dict[str, str | None] = {
     "carat": "carat",
     "session": "session_error",
     "conn": "connection_error",
+    "rp": "rp_restore",
 }
 PLACED = {  # buttons with no template yet (Task 6), placed on the states that show them
     "training_button": {"turn": (552, 840)},
@@ -1201,6 +1211,19 @@ def test_cancel_escapes_and_forgets_the_dialog(tmp_path: Path) -> None:
     obs = r.nav.cancel(r.nav.run("rest"))
     assert obs.screen is Screen.CAREER_TURN and r.nav.opened is None
     assert r.dev.keys == [("escape", "cancel rest_confirm")]
+
+
+def test_cancel_of_our_own_info_dialog_taps_its_registry_answer(tmp_path: Path) -> None:
+    # M7 dailies: Race Again opens "Not enough RP. Restore RP?" (No / Restore) when the RP is spent: the done signal the
+    # flow must see, then No. Escape on it was never verified, so Cancel taps the registry's own answer (No).
+    r = rig(tmp_path, "turn", {("turn", "open_rp_restore"): "rp", ("rp", "rp_restore:no_button"): "turn"})
+    opened = r.nav.run("open_rp_restore")
+    assert opened.dialog is not None and opened.dialog.id == "rp_restore" and r.nav.opened == "rp_restore"
+    obs = r.nav.cancel(opened)
+    assert r.dev.labels == ["open_rp_restore", "rp_restore:no_button"] and r.dev.keys == []
+    no = TemplateLibrary(TEMPLATES).find(states()["rp"], "no_button")  # type: ignore[arg-type]
+    assert no is not None and r.dev.clicks[1] == (ref_to_norm(*no.center), "rp_restore:no_button")
+    assert obs.screen is Screen.CAREER_TURN and r.nav.opened is None
 
 
 def test_opened_is_forgotten_once_the_dialog_is_gone(tmp_path: Path) -> None:
