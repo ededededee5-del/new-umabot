@@ -313,7 +313,27 @@ dialogs:
     template: items_selected_title
     action: back
     button: items_race_button
-    then: [tt_races, paddock, loading]
+    then: [tt_races, paddock, loading]  # the daily race: Race! Consumes 1 (a ticket) -> its paddock
+    verified: true
+  # The daily race's Race Details (live 2026-11-21): Cancel / Race! (Multi-Race: Off, never tapped). Race! only opens
+  # Runner Selection; the ticket is spent later, by Items Selected.
+  - id: race_details
+    kind: commit
+    screens: [dialog]
+    template: details_race_button
+    title: ["Race Details"]
+    action: back
+    button: details_race_button
+    then: [runner_select, daily_difficulty, loading]  # frame 134: the rows show for a moment as the dialog fades
+    verified: true
+  # Race Again with no ticket left: "Not enough Daily Race Ticket. Purchase tickets?" (Cancel / OK). Never OK: Cancel.
+  - id: ticket_purchase
+    kind: info
+    screens: [dialog]
+    template: purchase_ticket_title
+    action: tap
+    button: cancel_button
+    then: [daily_rewards, result]  # frame 192: the dialog fading off the rewards classifies as result for a moment
     verified: true
   # Team Trials after a run: a sale in the post-race shop (Cancel / Shop). Never the shop: Cancel.
   - id: daily_sale

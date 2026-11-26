@@ -10,7 +10,7 @@
 # start a race, a concert or a turn 30 s, waits 120 s. Template taps hit the template's centre (templates.toml).
 # Commit edges spend a turn or a choice: path-finding never uses them, only a policy's explicit request (call 7).
 
-needs_policy: [event_choice, concert, career_complete, race_day, opening, sparks, race_menu, tt_top, tt_opponents, tt_matchup, tt_races, tt_cutin, tt_finished, tt_high_score, tt_result, tt_winnings, tt_class_promotion]  # left only by a commit (or by Lessons, whose Back returns to
+needs_policy: [event_choice, concert, career_complete, race_day, opening, sparks, race_menu, tt_top, tt_opponents, tt_matchup, tt_races, tt_cutin, tt_finished, tt_high_score, tt_result, tt_winnings, tt_class_promotion, daily_programs, daily_races, daily_difficulty, runner_select, daily_lineup, daily_rewards]  # left only by a commit (or by Lessons, whose Back returns to
 # the concert; Career complete, by Complete Career, Skills or Lessons; a race day, by its race: the race list's Back and
 # Skills' Back return to it, though back_races also lists career_turn, for the list opened from the turn screen; the
 # Sparks screen after the career, by keeping them). The
@@ -406,7 +406,8 @@ edges:
   - id: result_next
     from: result
     tap: {template: next_button}
-    to: [result, event_dialogue, event_choice, career_turn, race_day, concert, sparks, rewards, loading, home]
+    to: [result, event_dialogue, event_choice, career_turn, race_day, concert, sparks, rewards, loading, home,
+         daily_rewards]  # the daily race's result -> its rewards (dailies-20261121 frames 163 -> 165)
     timeout_s: 25  # live 2026-11-20: after a race or concert the next screen can take ~13 s of transition frames
     change: true
   - id: result_next_chibi
@@ -870,3 +871,80 @@ edges:
     tap: {at: [550, 978]}
     to: [tt_result, dialog, popup, tt_winnings]
     timeout_s: 15
+  # --- M7 dailies: daily races (live 2026-11-21, datasets/dailies-20261121 frames 125-196; plan Task 2) ---------------
+  # Race menu -> Daily Program -> Daily Races -> the Moonlight Sho (Monies) row -> its difficulty rows -> Race Details
+  # (registry: race_details) -> Runner Selection -> the line-up -> Items Selected (spends the ticket) -> the career's
+  # paddock, race and result -> the rewards (Race Again / Next). Race Again keeps the race and the runner (frame 167:
+  # straight back to the line-up); with no ticket it opens "Purchase Daily Race Ticket" (registry: ticket_purchase,
+  # Cancel). Next returns to the difficulty rows (frame 195). Daily Legend Races, Multi-Race, Filters and the runner grid
+  # are never tapped: the bot confirms the game's own runner pick only after the flow has read its name.
+  - id: open_daily_program
+    from: race_menu
+    tap: {at: [428, 880]}  # the Daily Program card under Team Trials (frame 125)
+    to: [daily_programs, loading]
+    timeout_s: 15
+  - id: open_daily_races
+    from: daily_programs
+    tap: {at: [426, 780]}  # the Daily Races card; Daily Legend Races beside it is never tapped (frame 127)
+    to: [daily_races, loading]
+    timeout_s: 15
+  - id: daily_programs_back
+    from: daily_programs
+    back: {}
+    to: [race_menu, loading]
+    timeout_s: 15
+  - id: open_monies
+    from: daily_races
+    tap: {template: monies_row_label}  # the owner's race: Moonlight Sho (Monies), never Jupiter Cup
+    to: [daily_difficulty, loading]
+    timeout_s: 15
+  - id: daily_races_back
+    from: daily_races
+    back: {}
+    to: [daily_programs, loading]
+    timeout_s: 15
+  # A locked row draws its requirement over the card, hiding daily_row_card: match 1 is the hardest unlocked row
+  # (frame 131: Easy under a locked Normal; frame 195: Normal over Easy under a locked Hard). Plan ruling, Task 2.
+  - id: pick_difficulty
+    from: daily_difficulty
+    tap: {template: daily_row_card, index: 1}
+    to: [dialog]
+    timeout_s: 15
+    opens: race_details
+  - id: daily_difficulty_back
+    from: daily_difficulty
+    back: {}
+    to: [daily_races, loading]
+    timeout_s: 15
+  - id: runner_confirm  # the flow reads the selected runner's name first (readers/runner.py) and pauses on a mismatch
+    from: runner_select
+    tap: {at: [552, 910]}  # Confirm under the grid (frame 137)
+    to: [daily_lineup, loading]
+    timeout_s: 15
+  - id: runner_back
+    from: runner_select
+    back: {}
+    to: [daily_difficulty, loading]
+    timeout_s: 15
+  - id: daily_lineup_next  # opens Items Selected, which spends 1 ticket: the flow confirms it (both item slots empty)
+    from: daily_lineup
+    tap: {template: next_button}
+    to: [dialog]
+    timeout_s: 15
+    opens: items_selected
+  - id: daily_lineup_back
+    from: daily_lineup
+    back: {}
+    to: [runner_select, loading]
+    timeout_s: 15
+  # Not a commit, like race_again_tt: the ticket is spent by Items Selected, and the no-ticket prompt is Cancelled.
+  - id: race_again_daily
+    from: daily_rewards
+    tap: {template: race_again}
+    to: [daily_lineup, dialog, loading]
+    timeout_s: 15
+  - id: daily_rewards_next
+    from: daily_rewards
+    tap: {template: next_chibi}
+    to: [daily_difficulty, daily_rewards, loading, dialog, popup]
+    timeout_s: 25

@@ -827,3 +827,46 @@ search = [560, 700, 260, 120]
 box = [270, 824, 100, 26]  # cut from tests/fixtures/screens/legacy_list/laptop-20261122-211905-top-asc.png
 threshold = 0.85  # the 6 legacy_list fixtures 1.0; every other fixture <= 0.49 (381 frames)
 search = [245, 800, 160, 75]
+
+# --- M7 dailies (plan docs/superpowers/plans/2026-11-21-m7-dailies.md) ---
+[daily_programs_label]  # from datasets/dailies-20261121 1d6ed10b0daf (live 2026-11-21, Global 1.35.5)
+box = [520, 644, 150, 26]
+threshold = 0.85  # Daily Programs (Daily Races / Daily Legend Races): own 1.0; elsewhere <= 0.43
+search = [450, 600, 300, 100]
+
+[hdr_daily_races]  # from datasets/dailies-20261121 a49eef0b14c6 (live 2026-11-21, Global 1.35.5)
+box = [164, 10, 100, 22]
+threshold = 0.85  # the Daily Races label at the very top (rows and difficulty lists): own 1.0; transitions into it 0.98-1.0; else <= 0.60
+search = [150, 0, 300, 50]
+
+[monies_row_label]  # from datasets/dailies-20261121 a49eef0b14c6 (live 2026-11-21, Global 1.35.5)
+box = [470, 540, 250, 28]
+threshold = 0.85  # the Moonlight Sho (Monies) row: own 1.0; elsewhere <= 0.51
+search = [400, 500, 400, 120]
+
+[daily_row_card]  # from datasets/dailies-20261121 41121baa5ec2 (live 2026-11-21, Global 1.35.5)
+box = [292, 688, 130, 26]
+threshold = 0.85  # a difficulty row's race card (locked rows are dimmed under their lock overlay and don't match): own 0.97-1.0; else <= 0.83
+search = [250, 500, 250, 450]
+
+[hdr_runner_select]  # from datasets/dailies-20261121 08bd79ad0826 (live 2026-11-21, Global 1.35.5)
+box = [164, 10, 110, 22]
+threshold = 0.85  # the Runner Selection label at the top: own 1.0; elsewhere <= 0.57
+search = [150, 0, 300, 50]
+
+[ex_tag_entry]  # from datasets/dailies-20261121 e89b1cc5e78a (live 2026-11-21, Global 1.35.5)
+# Only the "EX" letters: the whole pill (268, 62, 62, 26) scored 0.883 on a career line-up's green G3 pill (matching
+# is grey and brightness-normalised, so the pill's shape dominated); the letters alone give G3 0.61.
+box = [280, 65, 38, 20]
+threshold = 0.85  # the EX tag of the daily race's header (line-up with Next, line-up with Race!, Runner Selection): 0.95-1.0; else <= 0.61
+search = [240, 40, 140, 70]
+
+[details_race_button]  # from datasets/dailies-20261121 76682be6de68 (live 2026-11-21, Global 1.35.5)
+box = [650, 982, 70, 28]
+threshold = 0.85  # Race! on the daily race's Race Details: own 1.0; fading 0.91; elsewhere <= 0.82
+search = [560, 940, 260, 100]
+
+[purchase_ticket_title]  # from datasets/dailies-20261121 b7c8832be301 (live 2026-11-21, Global 1.35.5)
+box = [470, 330, 330, 30]
+threshold = 0.85  # Purchase Daily Race Ticket (title band): own >= 0.99; elsewhere <= 0.53
+search = [300, 250, 600, 200]

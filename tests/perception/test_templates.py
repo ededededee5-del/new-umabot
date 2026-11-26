@@ -16,12 +16,15 @@ SETUP_PAGES = ("scenario_select", "trainee_select", "legacy_select", "legacy_lis
 # M7 dailies (live 2026-11-21): the Race tab and the Team Trials pages that carry the header bar (TP, team rank, the
 # tab bar) and Back; the dailies rules sit above home/result in config/screens.yaml
 TT_BARS = ("race_menu", "tt_top", "tt_opponents")
+# M7 Task 2, daily races: the pages under the same header bar and tab bar (Daily Programs also shows the TP logo)
+DAILY_BARS = ("daily_programs", "daily_races", "daily_difficulty", "runner_select")
 # template name -> the fixture folders it may match (it must match at least one frame of each, and nothing elsewhere).
 # The `transition` folder holds frames caught mid-animation: any anchor may show there half-drawn, so a match in it is
 # never a failure; list `transition` only for an anchor that exists to recognise one (a splash used as a forbid).
 EXPECTED = {
     # on_stage: the Grand Concert's ON STAGE! scene has the same Back (never tapped: it returns to the dialog)
-    "back_button": {"lessons", "race_list", "skill_list", "training_preview", "on_stage"},
+    # dailies: the daily race's line-up (with Next) and its paddock show the same Back
+    "back_button": {"lessons", "race_list", "skill_list", "training_preview", "on_stage", "daily_lineup", "paddock"},
     "bond_max": {"training_preview"},  # only frames with a maxed card in the first slot
     "cancel_button": {"continue_career", "dialog", "recreation_picker"},
     "carat_icon": {"carat_dialog"},
@@ -40,7 +43,7 @@ EXPECTED = {
     "finish_button": set(),  # only on the Complete Career confirm (tests/fixtures/dialogs)
     # Recover TP (live 2026-11-15): the header's TP logo (Home and the setup pages; continue_career opens over Home);
     # the list's Toughness 30 row (the 2026-11-12 Recover TP captures in carat_dialog); the item confirm (dialogs only)
-    "tp_header": {"home", "continue_career", *SETUP_PAGES, *TT_BARS},
+    "tp_header": {"home", "continue_career", *SETUP_PAGES, *TT_BARS, "daily_programs"},
     "tp_item_row": {"carat_dialog"},
     "tp_item_confirm": set(),
     "tp_list_title": {"carat_dialog"},  # the list's own title and its Toughness row's Use (security review anchors)
@@ -71,7 +74,7 @@ EXPECTED = {
     # the career-setup pages carry them too (home forbids their Back button, setup_back).
     "home_team_rank": {"home", "continue_career", *SETUP_PAGES, "tt_top"},
     "home_tab": {"home", "continue_career", *SETUP_PAGES},
-    "scout_tab": {"home", "continue_career", *SETUP_PAGES, *TT_BARS, "tt_matchup"},
+    "scout_tab": {"home", "continue_career", *SETUP_PAGES, *TT_BARS, "tt_matchup", *DAILY_BARS},
     "menu_button": {
         "career_turn",
         "concert",
@@ -97,10 +100,12 @@ EXPECTED = {
         "tt_finished",
         "tt_winnings",
         "tt_class_promotion",
+        "daily_lineup",  # the daily race's runner list (Next opens Items Selected)
     },
     "next_chibi": {
         "result",
         "tt_result",
+        "daily_rewards",
     },  # the after-race Next with the trainee's chibi (alone, or beside Watch Concert)
     "now_loading": {"loading"},
     "now_loading_wide": {"loading"},  # the loading screen filling the whole window (landscape)
@@ -153,7 +158,16 @@ EXPECTED = {
     "lesson_learnable": {"lessons"},  # the gold "Learnable!" over a lesson card (M4.2, R2)
     # Golden round 3 (golden-d, now dev). The career-setup pages have their own Back button, bottom left; it keeps them
     # from being called home or result.
-    "setup_back": {*SETUP_PAGES, "tt_top", "tt_opponents", "tt_matchup"},  # dailies: the same Back
+    # dailies: the same Back (Team Trials; Daily Races, its difficulty rows, Runner Selection)
+    "setup_back": {
+        *SETUP_PAGES,
+        "tt_top",
+        "tt_opponents",
+        "tt_matchup",
+        "daily_races",
+        "daily_difficulty",
+        "runner_select",
+    },
     "legacy_view_sparks": {"legacy_list"},
     # Career start (umabot run --new-career, golden-d): each setup page's own label, the Borrow Card list, the opening
     # scene; the confirm buttons only on their tests/fixtures/dialogs/ frames.
@@ -243,7 +257,7 @@ EXPECTED = {
     "tt_cutin_skip": {"tt_cutin"},
     "tt_finished_title": {"tt_finished"},
     "tt_high_score": {"tt_high_score"},
-    "race_again": {"tt_result"},
+    "race_again": {"tt_result", "daily_rewards"},
     "tt_winnings_title": {"tt_winnings"},
     "tt_class_promotion": {"tt_class_promotion"},
     "tt_class_up_text": set(),  # dialogs only (tests/fixtures/dialogs/tt_class_up)
@@ -252,6 +266,16 @@ EXPECTED = {
     "items_race_button": set(),  # dialogs only
     "rp_restore_text": set(),  # dialogs only
     "no_button": set(),  # dialogs only
+    # --- M7 Task 2, daily races (live 2026-11-21) ---
+    "daily_programs_label": {"daily_programs"},
+    "hdr_daily_races": {"daily_races", "daily_difficulty"},
+    "monies_row_label": {"daily_races"},
+    "daily_row_card": {"daily_difficulty"},
+    "hdr_runner_select": {"runner_select"},
+    # the EX tag over the daily line-up (Next), its line-up with Race! (a race_lineup fixture) and Runner Selection
+    "ex_tag_entry": {"daily_lineup", "race_lineup", "runner_select"},
+    "details_race_button": set(),  # dialogs only (tests/fixtures/dialogs/race_details)
+    "purchase_ticket_title": set(),  # dialogs only (tests/fixtures/dialogs/ticket_purchase)
 }
 TRANSITION = "transition"
 
@@ -437,6 +461,9 @@ OUTSIDE_ITS_USE = {
         "laptop-20261122-211807-desc.png",
         "laptop-20261122-210344-guests.png",
         "laptop-20261122-210355-guest-selected-redacted.png",
+        # Runner Selection's Confirm under the grid (0.99), same case; the daily flow taps it by point (graph.yaml)
+        "live-20261121-08bd79ad0826.png",
+        "live-20261121-550c0cf9b93c.png",
     },
     # the title screen's menu button is the landscape race's (0.96); the race_view rule forbids title_criware
     "race_menu_land": {"dev-a-7b20a2f6ec16.png", "dev-a-b87ddb7f7fb5.png"},

@@ -73,6 +73,12 @@ class Screen(StrEnum):
     TT_RESULT = "tt_result"  # the team result: Next (with a chibi), and Race Again once the rewards are shown
     TT_WINNINGS = "tt_winnings"  # WINNINGS: the run's rewards, Next
     TT_CLASS_PROMOTION = "tt_class_promotion"  # CLASS PROMOTION Lvl n > m (weekly): Next
+    DAILY_PROGRAMS = "daily_programs"  # Daily Programs: Daily Races n/3, Daily Legend Races (never tapped)
+    DAILY_RACES = "daily_races"  # Daily Races: Moonlight Sho (Monies), Jupiter Cup (Support Points)
+    DAILY_DIFFICULTY = "daily_difficulty"  # one race's difficulty rows; a locked row shows its requirement over it
+    RUNNER_SELECT = "runner_select"  # Runner Selection: the veteran grid, Confirm (the bot never changes the pick)
+    DAILY_LINEUP = "daily_lineup"  # the daily race's runner list with Next (Items Selected comes next)
+    DAILY_REWARDS = "daily_rewards"  # after a daily race: rewards, Race Again / Next (with the chibi)
     OPENING = "opening"  # the new career's opening scene: a story line over the stage, a skip button bottom right
     TITLE = "title"
     LOADING = "loading"

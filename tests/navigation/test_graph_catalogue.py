@@ -64,6 +64,14 @@ def test_needs_policy_and_commit_edges() -> None:
         Screen.TT_WINNINGS,
         Screen.TT_CLASS_PROMOTION,
     }
+    dailies |= {
+        Screen.DAILY_PROGRAMS,
+        Screen.DAILY_RACES,
+        Screen.DAILY_DIFFICULTY,
+        Screen.RUNNER_SELECT,
+        Screen.DAILY_LINEUP,
+        Screen.DAILY_REWARDS,
+    }
     assert GRAPH.needs_policy == frozenset(career | dailies)
     # The graph's own commits; the rest (rest, race entry, lessons, skills, concerts) commit in the registry's confirm.
     choices = {f"choose_{n}" for n in range(2, 6)} | {"choose_last"}
