@@ -978,6 +978,8 @@ def test_dailies_marks_the_game_day_only_after_a_live_run_that_ends_ok(
     from umabot.telemetry.rundb import RunDb
 
     def fake_bot(make_policy: object, *, cfg: UmabotConfig, make_policy_for: Callable[..., object], **kw: object):  # type: ignore[no-untyped-def]
+        # dailies run outside a career: recovery's home is Home, whatever the config says (app_live: career_turn)
+        assert cfg.recovery.home == "home" and kw["career_run"] is False
         session = cli.open_session(cfg, live)
         policy = make_policy_for(cli.new_run(tmp_path / "runs"), session, lambda s: None)
         assert isinstance(policy, DailyPolicy) and [f.name for f in policy.flows] == ["collect"]

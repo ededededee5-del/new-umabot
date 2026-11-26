@@ -1014,6 +1014,8 @@ def dailies(
     from umabot.supervisor.dailies_day import game_day
 
     cfg, _ = _bot_options(config, live, None)
+    # outside a career: recovery goes Home and a game restart boots back to Home, never to the career turn screen
+    cfg = cfg.model_copy(update={"recovery": cfg.recovery.model_copy(update={"home": "home"})})
     d = cfg.dailies
     if not (d.team_trials or d.daily_races or d.collect):
         typer.echo("dailies: every switch is off (dailies.team_trials, daily_races, collect): nothing to do")
