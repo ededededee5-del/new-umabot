@@ -388,6 +388,8 @@ dialogs:
     action: back
     button: start_career_button
     checkbox: untick
+    # live 2026-11-23: the box became Normal Career / Independent Training tabs; confirm only with Normal Career selected
+    no_checkbox_needs: normal_career_selected
     then: [loading, opening, event_dialogue]
     verified: true
   # Legacy Select's Auto-Select: "Automatically assign two Legacies?", "Include guests" (the `checkbox`; kept unticked:

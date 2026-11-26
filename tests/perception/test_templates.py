@@ -296,6 +296,7 @@ EXPECTED = {
     "story_event_row": {"event_missions_list"},
     # M7 Task 8: the Event Missions button, tapped only when it is there (none on a day with no story event)
     "event_missions_button": {"missions"},
+    "normal_career_selected": set(),  # Final Confirmation's green Normal Career tab: dialogs only (live 2026-11-23)
 }
 TRANSITION = "transition"
 

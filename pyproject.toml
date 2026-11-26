@@ -44,7 +44,11 @@ build-backend = "setuptools.build_meta"
 include = ["umabot*"]
 
 [tool.setuptools.package-data]
-"umabot.policy.scenarios.*" = ["data/*", "config.yaml"]
+# One key per scenario: setuptools 84 rejects wildcard package names here ("umabot.policy.scenarios.*").
+"umabot.policy.scenarios.grand_concert" = ["data/*", "config.yaml"]
+"umabot.policy.scenarios.trackblazer" = ["data/*", "config.yaml"]
+"umabot.policy.scenarios.unity" = ["data/*", "config.yaml"]
+"umabot.policy.scenarios.ura" = ["data/*", "config.yaml"]
 
 [tool.uv]
 package = true

@@ -158,6 +158,10 @@ class DialogSpec(BaseModel):
     # before the confirm (the Grand Concert's "Skip the Grand Concert cutscene", owner 2026-11-22)
     checkbox: Literal["untick", "tick"] | None = None
     option: str | None = None  # a commit dialog's radio option (template) that must be selected before its confirm
+    # A template that stands in for the checkbox when the dialog shows none: Final Confirmation's green "Normal Career"
+    # tab (live 2026-11-23: the "TP Usage x2" box became Normal Career / Independent Training tabs). Without the box,
+    # the confirm goes on only when this template is found; otherwise it is unsure and pauses as before.
+    no_checkbox_needs: str | None = None
     then: tuple[Screen, ...] = ()  # screens the action may lead to; empty = whatever was under the dialog
     # A commit dialog whose confirm opens another commit dialog over it (the Grand Concert's Start opens Confirm
     # Playback): that one is then this run's own, confirmed by the policy like any dialog an edge opened.
@@ -259,7 +263,9 @@ def _check(spec: DialogSpec, first: bool, templates: Collection[str]) -> None:
         raise fail("a stop dialog (update, data download, session) pauses")
     if Screen.CARAT_DIALOG in spec.then or Screen.TRANSITION in spec.then:
         raise fail("`then` can't hold carat_dialog or transition")
-    needed = [n for n in (spec.template, spec.button, spec.option) if n is not None]
+    if spec.no_checkbox_needs is not None and spec.checkbox is None:
+        raise fail("no_checkbox_needs stands in for a checkbox: name the checkbox too")
+    needed = [n for n in (spec.template, spec.button, spec.option, spec.no_checkbox_needs) if n is not None]
     if spec.checkbox is not None:
         needed.append("checkbox")
     if spec.kind in ("reward", "item"):
@@ -579,6 +585,13 @@ def checkbox_ticked(frame: Frame, lib: TemplateLibrary) -> bool | None:
     x, y, w, h = m.box
     hsv = cv2.cvtColor(to_reference(frame.image)[y : y + h, x : x + w], cv2.COLOR_BGR2HSV)
     return bool(_green(hsv, TICK_SAT_MIN).mean() >= TICK_GREEN)
+
+
+def no_checkbox_ok(frame: Frame, lib: TemplateLibrary, spec: DialogSpec) -> bool:
+    """True when the dialog shows no checkbox and its `no_checkbox_needs` template is found (the box isn't needed)."""
+    if spec.no_checkbox_needs is None or checkbox_ticked(frame, lib) is not None:
+        return False
+    return lib.find(frame.image, spec.no_checkbox_needs) is not None
 
 
 def ensure_unticked(

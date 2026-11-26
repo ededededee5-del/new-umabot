@@ -83,6 +83,13 @@ The owner opens the whole repo as an Obsidian vault; [Home.md](Home.md) is its s
   `obsidian:json-canvas` skills.
 - Community plugins (Tasks, Advanced Tables) are the owner's to install in Obsidian; their code in `.obsidian/plugins/`
   stays out of git.
+- **Every change goes into the vault (owner, 2026-11-26).** The vault hook (`tools/vault_log.py`) logs every file
+  Claude edits or writes, and every commit, to a day log in `docs/notes/changes/`. After each task, write a change note
+  `docs/notes/changes/YYYY-MM-DD-<slug>.md` from `docs/templates/Change.md`: what changed, why, how it was checked, and
+  relative links to the notes it touches (spec, milestone, decision, run, memory). The Stop hook asks for it.
+- **The vault is Claude's second brain.** Before a task, search it for the topic (Grep over `docs/` and Home.md; the
+  latest change notes come first) and read what's there; write what you learn back into notes, not only memory.
+  [Changes hub](docs/notes/changes/README.md).
 - `docs/notes/claude-memory/` is a junction to Claude's memory folder on the owner's PC (not in git). The owner may
   edit those notes; their edits win.
 
