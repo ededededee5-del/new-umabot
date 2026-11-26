@@ -556,11 +556,22 @@ dialogs:
     template: rewards_collected_title
     action: tap
     button: close_button
-    then: [result, rewards]
+    then: [result, rewards, missions, event_missions]  # M7 dailies: a mission tab's Collect All (tall form, live 2026-11-21)
     verified: true
   # After a story event's last Event Point reward (live 2026-11-20 143840, after Kitasan Black's S+): "ALL REWARDS
   # EARNED!", "You've earned all the Event Point rewards! ...", one Close. OCR read neither its title nor its prompt
   # (confetti), so its lettering names it. Unregistered, recovery pressed back to get past it.
+  # The gift box's Collect All (M7 dailies, live 2026-11-21 046eebf1bdb5): "You collected the above presents!" over the
+  # list of what came in, Carats first when a gift had them (530), one Close. Receive only (owner ruling 2026-11-21):
+  # a reward like rewards_collected, every carat icon inside its first row's icon (REWARD_ICONS).
+  - id: presents_collected
+    kind: reward
+    screens: [popup, unknown]
+    template: presents_collected_text
+    action: tap
+    button: close_button
+    then: [gift_box]
+    verified: true
   - id: all_rewards_earned
     kind: info
     screens: [popup, unknown]
@@ -609,6 +620,7 @@ dialogs:
     button: close_button
     then: [loading, home, tt_result]  # M7 dailies: also after a Team Trials run (live 2026-11-21)
     verified: true
+
 
   # Full-screen splash pages with no buttons, named by their lettering and closed by a tap on it (the whole page
   # takes the tap; nothing under it spends anything). live 2026-11-15: after the career start's inheritance scene, "11

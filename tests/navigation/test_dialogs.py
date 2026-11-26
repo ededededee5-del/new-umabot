@@ -594,6 +594,39 @@ def test_without_its_lettering_the_trophy_popup_is_a_carat_dialog() -> None:
     assert spec is not None and spec.id == "carat"
 
 
+# M7 dailies Task 3: the gift box's "You collected the above presents!" lists Carats 530 first (live 2026-11-21)
+PRESENTS = ["presents_collected/live-20261121-046eebf1bdb5.png", "presents_collected/live-20261121-e82dda8ec034.png"]
+
+
+@pytest.mark.parametrize("rel", PRESENTS)
+def test_presents_collected_with_carats_is_a_reward_not_carat_dialog(rel: str) -> None:
+    f = fx(rel)
+    assert carat_visible(f, LIB)  # its Carats row shows the icon ...
+    g = guess(f)
+    assert g.screen is Screen.POPUP  # ... the classifier's carat_dialog rule doesn't win on it ...
+    ocr = FakeOcr(title="Use 50 Carats?", prompt="Purchase Carats")
+    spec = REG.identify(f, g, ocr, LIB)
+    assert spec is not None and spec.id == "presents_collected"  # ... and its lettering names it, no OCR read
+    assert (spec.kind, spec.action, spec.button) == ("reward", "tap", "close_button") and ocr.boxes == []
+    area = reward_area(f.image, spec, LIB)
+    icon, close = LIB.find(f.image, "carat_icon"), LIB.find(f.image, "close_button")
+    assert area is not None and icon is not None and close is not None
+    ax, ay, aw, ah = area
+    x, y, w, h = icon.box
+    assert ax <= x and ay <= y and x + w <= ax + aw and y + h <= ay + ah
+    assert not inside(*close.center, area)
+
+
+@pytest.mark.parametrize(
+    ("x", "y"),
+    [(293, 230), (600, 400), (293, 900), (560, 600)],  # the second row's icon, the list, over the lettering, mid-list
+)
+def test_a_carat_anywhere_else_on_presents_collected_makes_it_a_carat_dialog(x: int, y: int) -> None:
+    f = Frame(image=paste_carat(fx(PRESENTS[0]).image, x, y), t=1.0, viewport=VP)
+    spec = REG.identify(f, guess(f), FakeOcr(), LIB)
+    assert spec is not None and spec.id == "carat"
+
+
 def test_a_carat_dialog_guess_is_never_a_reward() -> None:
     f = fx(TROPHY)
     spec = REG.identify(f, ScreenGuess(Screen.CARAT_DIALOG, 1.0), FakeOcr(), LIB)

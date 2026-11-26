@@ -126,7 +126,17 @@ OTHER_BUTTONS = ("cancel_button", "ok_button")  # a reward popup has neither: wi
 REWARD_ICON = (-220, 340, 200, 120)
 # Rewards Collected (live 2026-11-17, an event's 300 carats): lettering at (452, 334), the carat icon's match at
 # (294, 450), so dx -158, dy 116; 30 px either way, ending left of "Carats Amount 300".
-REWARD_ICONS = {"trophy_won": REWARD_ICON, "rewards_collected_title": (-188, 86, 132, 132)}
+# The gift box's "You collected the above presents!" (M7 dailies, live 2026-11-21 046eebf1bdb5, e82dda8ec034): lettering
+# at (410, 924-926) under a full-height list whose first row is Carats 530; the icon's match at (293-294, 112-118), so
+# dx -117..-116, dy -814..-806 (the list settles by 8 px); 30 px either way, ending above the second row's icon (y 230).
+# Its tall form (Missions' Collect All, live 2026-11-21 4ce65425cbeb, 9f85abeafb9c: Carats 75 / 100 first): lettering
+# at (452, 40), the icon at (294, 118), so dy 78. One area covers both: dy 48-218, so the icon's top 48-146; the second
+# row's icon starts at dy 234 (short) and 195 (tall), outside it either way.
+REWARD_ICONS = {
+    "trophy_won": REWARD_ICON,
+    "rewards_collected_title": (-188, 48, 132, 170),
+    "presents_collected_text": (-147, -844, 132, 140),
+}
 
 
 class RegistryError(ValueError):
