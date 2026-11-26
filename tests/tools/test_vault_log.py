@@ -110,6 +110,18 @@ def test_session_scratch_files_are_not_changes(tmp_path):
     assert vl.stop_reason("s1", state) is None
 
 
+def test_a_change_note_written_in_a_worktree_counts(tmp_path):
+    # 2026-11-26: a change note written in .claude/worktrees/<name>/docs/notes/changes/ (the branch that becomes the
+    # trunk) was taken for a code edit, so the Stop hook kept asking for a change note that was already there
+    vault, state = _vault(tmp_path), tmp_path / "state"
+    wt = vault / ".claude" / "worktrees" / "m7" / "docs"
+    vl.log_edit(vault, wt.parent / "CLAUDE.md", "s1", NOW, state)
+    assert vl.stop_reason("s1", state) is not None
+    vl.log_edit(vault, wt / "notes" / "changes" / "2026-11-26-tidy.md", "s1", NOW, state)
+    assert vl.stop_reason("s1", state) is None
+    assert "change note `worktree m7: docs/notes/changes/2026-11-26-tidy.md`" in _log(vault)
+
+
 def test_writing_the_day_log_itself_is_not_logged(tmp_path):
     vault, state = _vault(tmp_path), tmp_path / "state"
     vl.log_edit(vault, vault / "tools" / "x.py", "s1", NOW, state)

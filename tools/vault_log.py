@@ -167,16 +167,28 @@ def _append(vault: Path, now: datetime, session: str, text: str) -> None:
         f.write(("\n" if cut else "") + f"- {now:%H:%M} · `{(session or 'unknown')[:8]}` · {text}\n")
 
 
+def _in_tree(rel: Path | None) -> Path | None:
+    """A vault path as its checkout sees it: `.claude/worktrees/<name>/x` is `x` (a worktree's change note is a change
+    note: that branch becomes the trunk), any other path is itself."""
+    if rel is None:
+        return None
+    parts = rel.parts
+    if len(parts) > 3 and parts[0] == ".claude" and parts[1] == "worktrees":
+        return Path(*parts[3:])
+    return rel
+
+
 def log_edit(vault: Path, path: Path, session: str, now: datetime, state: Path) -> None:
     path = Path(path)
     if SCRATCH.search(path.as_posix()):
         return  # session scratchpads and Claude's temp files are working files, not changes
     rel = _vault_rel(vault, path)
-    if rel is not None and _inside(rel, CHANGES) is not None and not CHANGE_NOTE.match(rel.name):
+    inner = _in_tree(rel)  # where the file sits in its checkout: the main folder's or a worktree's
+    if inner is not None and _inside(inner, CHANGES) is not None and not CHANGE_NOTE.match(inner.name):
         return  # the day logs and the hub themselves
     key, link, is_note = _entry(vault, path)
     data = _load(state, session)
-    is_change_note = rel is not None and _inside(rel, CHANGES) is not None and CHANGE_NOTE.match(rel.name)
+    is_change_note = inner is not None and _inside(inner, CHANGES) is not None and CHANGE_NOTE.match(inner.name)
     if is_change_note:
         data["pending"] = []
     elif not is_note:
