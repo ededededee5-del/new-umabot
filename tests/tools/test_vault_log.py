@@ -80,6 +80,27 @@ def test_files_outside_the_vault_and_in_worktrees_are_named_not_linked(tmp_path)
     assert "register.tsx](" not in text and "a.py](" not in text
 
 
+def test_a_day_log_edited_by_hand_without_a_final_newline_keeps_one_entry_per_line(tmp_path):
+    vault, state = _vault(tmp_path), tmp_path / "state"
+    vl.log_edit(vault, vault / "tools" / "x.py", "s1", NOW, state)
+    day = vault / "docs" / "notes" / "changes" / "2026-11-26.md"
+    day.write_text(day.read_text(encoding="utf-8").rstrip("\n"), encoding="utf-8")
+    vl.log_edit(vault, vault / "tools" / "y.py", "s1", NOW, state)
+
+    lines = _log(vault).split("## Log\n\n")[1].splitlines()
+    assert len(lines) == 2
+    assert lines[0].endswith("(../../../tools/x.py)")
+    assert lines[1].startswith("- 14:03") and lines[1].endswith("(../../../tools/y.py)")
+
+
+def test_entries_in_a_normal_day_log_have_no_blank_lines_between_them(tmp_path):
+    vault, state = _vault(tmp_path), tmp_path / "state"
+    vl.log_edit(vault, vault / "tools" / "x.py", "s1", NOW, state)
+    vl.log_edit(vault, vault / "tools" / "y.py", "s1", NOW, state)
+
+    assert _log(vault).split("## Log\n\n")[1].count("\n\n") == 0
+
+
 def test_session_scratch_files_are_not_changes(tmp_path):
     vault, state = _vault(tmp_path), tmp_path / "state"
     scratch = Path.home() / "AppData" / "Local" / "Temp" / "claude" / "abc" / "sess" / "scratchpad" / "msg.txt"

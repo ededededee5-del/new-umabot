@@ -156,8 +156,15 @@ def _day_note(vault: Path, now: datetime) -> Path:
 
 def _append(vault: Path, now: datetime, session: str, text: str) -> None:
     note = _day_note(vault, now)
+    with note.open("rb") as f:
+        size = f.seek(0, 2)
+        last = b"\n"
+        if size:
+            f.seek(-1, 2)
+            last = f.read(1)
+    cut = last != b"\n"  # edited by hand, no final newline
     with note.open("a", encoding="utf-8", newline="\n") as f:
-        f.write(f"- {now:%H:%M} · `{(session or 'unknown')[:8]}` · {text}\n")
+        f.write(("\n" if cut else "") + f"- {now:%H:%M} · `{(session or 'unknown')[:8]}` · {text}\n")
 
 
 def log_edit(vault: Path, path: Path, session: str, now: datetime, state: Path) -> None:

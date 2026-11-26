@@ -61,8 +61,8 @@ Part of the [changes for 2026-11-26](2026-11-26.md). Back to [Changes](README.md
   manual call), and it logged the session's commits.
 - Bug found live and fixed: two commits made in one shell command logged only the newer one, because the hook read
   just `HEAD`. Now it logs every commit of the last 5 minutes that isn't logged yet, oldest first; there's a test for
-  it. Session scratch files (Claude's temp folder) are skipped as well; they're working files, not changes (18
-  tests). An amended commit stays in the log under its old hash; the 2026-11-26 log marks the one case by hand.
+  it. Session scratch files (Claude's temp folder) are skipped as well; they're working files, not changes. And a day log edited by hand
+  without a final newline no longer gets the next entry glued onto its last line (20 tests). An amended commit stays in the log under its old hash; the 2026-11-26 log marks the one case by hand.
 
 ## Related notes
 
