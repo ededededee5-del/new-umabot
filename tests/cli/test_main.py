@@ -947,3 +947,48 @@ def test_checkup_prints_findings_and_never_fails(monkeypatch: pytest.MonkeyPatch
     )
     result = CliRunner().invoke(app, ["checkup"])
     assert result.exit_code == 0 and "nothing to change" in result.output
+
+
+# --- M7 dailies (plan Task 9): `umabot dailies` ----------------------------------------------------------------------
+
+
+def dailies_cfg(tmp_path: Path, dry_run: bool, on: bool = True) -> str:
+    p = tmp_path / "umabot.yaml"
+    switches = "dailies:\n  collect: true\n" if on else ""
+    p.write_text(f"safety:\n  dry_run: {'true' if dry_run else 'false'}\n{switches}", encoding="utf-8")
+    return str(p)
+
+
+def test_dailies_with_every_switch_off_does_nothing(tmp_path: Path) -> None:
+    result = CliRunner().invoke(app, ["dailies", "--config", dailies_cfg(tmp_path, dry_run=True, on=False)])
+    assert result.exit_code == 0 and "every switch is off" in result.output  # no session: the autouse fixture
+
+
+@pytest.mark.parametrize(
+    ("live", "code", "marked"),
+    [(True, 0, True), (True, 3, False), (False, 0, False)],  # only a live run that ended OK marks the game day
+)
+def test_dailies_marks_the_game_day_only_after_a_live_run_that_ends_ok(
+    fake: dict[str, object], monkeypatch: pytest.MonkeyPatch, tmp_path: Path, live: bool, code: int, marked: bool
+) -> None:
+    import typer
+
+    from umabot.meta.dailies.policy import DailyPolicy
+    from umabot.supervisor.dailies_day import game_day
+    from umabot.telemetry.rundb import RunDb
+
+    def fake_bot(make_policy: object, *, cfg: UmabotConfig, make_policy_for: Callable[..., object], **kw: object):  # type: ignore[no-untyped-def]
+        session = cli.open_session(cfg, live)
+        policy = make_policy_for(cli.new_run(tmp_path / "runs"), session, lambda s: None)
+        assert isinstance(policy, DailyPolicy) and [f.name for f in policy.flows] == ["collect"]
+        raise typer.Exit(code)
+
+    monkeypatch.setattr(cli, "_bot_command", fake_bot)
+    args = ["dailies", "--config", dailies_cfg(tmp_path, dry_run=not live)] + (["--live"] if live else [])
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == code, result.output
+    db = RunDb(tmp_path / "runs" / "umabot.sqlite")
+    try:
+        assert db.dailies_done(game_day(time.time())) is marked
+    finally:
+        db.close()

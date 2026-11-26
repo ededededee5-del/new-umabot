@@ -111,6 +111,7 @@ def build_bot(
     log: Callable[[str], None] = print,
     note: str = "",
     policy_for: Callable[[RunDb], Policy] | None = None,
+    career_run: bool = True,
 ) -> Bot:
     """The bot for one command run. A live fault is not injected again on `--resume`: the watchdog restarts a bot with
     its original options plus `--resume`, and the fault that made it restart must not fire a second time. The caller
@@ -171,6 +172,7 @@ def build_bot(
         paused=session.paused,
         note=note,
         sleep=sleep,
+        career_run=career_run,
     )
     nav.on_tick = bot.on_tick
     recovery.beat = bot.recovery_beat  # the stop key works through a backoff too

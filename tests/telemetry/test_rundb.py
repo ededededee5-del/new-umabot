@@ -343,6 +343,17 @@ def test_a_shadow_career_left_open_is_never_resumed(tmp_path: Path) -> None:
     db.close()
 
 
+def test_a_dailies_row_left_open_is_never_resumed(tmp_path: Path) -> None:
+    # M7 review S1: a dailies run killed mid-way leaves its row open; `run --resume` must find the career, not it
+    db = RunDb(tmp_path / "u.sqlite", clock=Clock().now)
+    real = db.open_career("run")
+    db.open_career("dailies")
+    assert db.current_career() == real
+    db.end_career(real)
+    assert db.current_career() is None
+    db.close()
+
+
 def test_play_time_counts_each_run_from_start_to_exit_within_the_day(tmp_path: Path) -> None:
     # safety.daily_cap_hours (audit 2026-11-18 §5): the loop needs the day's play time, whoever started the runs
     t = [0.0]

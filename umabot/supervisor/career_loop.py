@@ -19,6 +19,9 @@ is set: then the loop waits until the PC has had no keyboard or mouse input for 
 2026-11-20). The stop key (exit 5) always stops.
 No new career starts once the day's play time reaches the cap (`played_hours` against `cap_hours`, config
 safety.daily_cap_hours); a career in progress is still finished (audit 2026-11-18 §5).
+With any `dailies:` switch on, a finished career is followed once a game day by `umabot dailies --live` (M7): not when
+the run DB records that day as done, and not twice the same day in one loop even if it failed (notified; careers go
+on).
 The loop never edits a config: live play needs `safety.dry_run: false` in the config it is given, as `umabot run` does.
 """
 
@@ -42,6 +45,7 @@ POPUP_POLL_S = 30.0
 GAME_WAIT_S = 60.0
 IDLE_POLL_S = 60.0  # how often an owner stop checks whether the PC has gone idle
 OWNER_EXIT = 4  # ExitCode.OWNER (umabot/supervisor/codes.py)
+STOP_EXIT = 5  # ExitCode.STOPPED: the stop key, never resumed
 NEW_CAREER_WAIT_S = 30.0  # a breath between careers (the game's end screens settle)
 
 # stops a resume must not paper over: misreads (the owner decides whether to retry those), carats, and safety stops
@@ -94,8 +98,16 @@ class CareerLoop:
         owner_idle_s: float = 0.0,  # after an owner stop, resume once the PC is idle this long; 0 = stop instead
         idle_seconds: Callable[[], float] = lambda: 0.0,  # seconds since the last keyboard or mouse input
         summary: Callable[[], str | None] = lambda: None,  # the last finished career's summary line (R0)
+        # M7 dailies: `umabot dailies --live` (its exit code), run once a game day after a finished career; None = off
+        dailies: Callable[[], int] | None = None,
+        dailies_done: Callable[[str], bool] = lambda day: False,  # the run DB's day record
+        game_day: Callable[[], str] = lambda: "",  # the game day now (supervisor/dailies_day.py)
     ) -> None:
         self.summary = summary
+        self.dailies = dailies
+        self.dailies_done = dailies_done
+        self.game_day = game_day
+        self._dailies_tried: set[str] = set()  # game days the dailies ran this loop, failed or not
         self.owner_idle_s = owner_idle_s
         self.idle_seconds = idle_seconds
         self.played_hours = played_hours
@@ -136,6 +148,13 @@ class CareerLoop:
                 self._log_summary()
             if res.code == 0:
                 new = True
+                code = self._run_dailies() if over else None
+                if code == STOP_EXIT:
+                    return self._stop(finished, "the stop key during the dailies")
+                if code == OWNER_EXIT:
+                    if self.owner_idle_s <= 0:
+                        return self._stop(finished, "you used the PC during the dailies")
+                    self._wait_idle()
                 if finished < self.careers:
                     self.sleep(NEW_CAREER_WAIT_S)
                 continue
@@ -169,6 +188,26 @@ class CareerLoop:
             else:
                 return self._stop(finished, why or _tail(res.text))
         return self._stop(finished, f"{self.max_rounds} rounds")
+
+    def _run_dailies(self) -> int | None:
+        """The day's dailies after a finished career, once a game day: not when the run DB says they finished today,
+        and not twice the same day in this loop even if they failed (a failure would come back after every career).
+        Returns their exit code, None when they didn't run. A failure is logged and notified and the careers go on
+        (plan Task 9); the stop key and the owner's input are the caller's, as for a career (review M1)."""
+        if self.dailies is None:
+            return None
+        day = self.game_day()
+        if day in self._dailies_tried or self.dailies_done(day):
+            return None
+        self._dailies_tried.add(day)
+        self.log(f"loop: dailies for game day {day}")
+        code = self.dailies()
+        if code == 0:
+            self.log(f"loop: dailies for {day} done")
+        elif code not in (OWNER_EXIT, STOP_EXIT):
+            self.log(f"loop: dailies exited {code}; careers go on, the dailies wait for the next game day")
+            self.notify(f"The dailies stopped (exit {code}); careers go on. The run's log has why.")
+        return code
 
     def _log_summary(self) -> None:
         """The finished career's summary line (roadmap R0). Only a report: a failure is logged, never fatal."""

@@ -295,6 +295,7 @@ class Bot:
         stopped: Callable[[], bool] = lambda: False,
         paused: Callable[[], bool] = lambda: False,
         note: str = "",
+        career_run: bool = True,
     ) -> None:
         self.nav = nav
         self.recovery = recovery
@@ -313,6 +314,9 @@ class Bot:
         self.stopped = stopped  # the stop key (F9)
         self.paused = paused  # the pause key (F8)
         self.note = note  # written on a new career row (which command started it)
+        # False for a run that is no career (the dailies): it keeps a row of its own for its events, never resumes or
+        # ends a career, and ends its own row on exit, so `run --resume` never takes it for one (M7 review S1)
+        self.career_run = career_run
         self.career = ""
         self.turn: int | None = None
         self.resume: ResumeKind | None = None
@@ -342,8 +346,11 @@ class Bot:
         """Play the policy until it is done or the bot must stop; the exit code says why (call 6)."""
         self._t0 = self.clock()
         self._next_fault = None if self.fault is None else self._t0 + self.fault.at_s
-        career = self.db.current_career() if resume else None
-        if career is None:
+        career = self.db.current_career() if resume and self.career_run else None
+        if not self.career_run:
+            career = self.db.open_career(self.note)
+            self.log(f"bot: {self.note or 'this'} run is no career: row {career} (open careers left as they are)")
+        elif career is None:
             career = self.db.open_career(self.note)
             self.log(f"bot: career {career}: new" + (" (nothing to resume)" if resume else ""))
             stale = self.db.close_other_careers(career)
@@ -355,7 +362,11 @@ class Bot:
         policy = type(self.policy).__name__
         fault = None if self.fault is None else f"{self.fault.kind}@{self.fault.at_s:g}"
         self.db.event(self.run_id, "start", {"career": career, "resume": resume, "policy": policy, "fault": fault})
-        code = self._exits()
+        try:
+            code = self._exits()
+        finally:
+            if not self.career_run:
+                self.db.end_career(career)
         self.db.event(self.run_id, "exit", {"code": code.name, "reason": self.pause_reason})
         self.log(f"bot: exit {code.name} ({int(code)})" + (f": {self.pause_reason}" if self.pause_reason else ""))
         return code

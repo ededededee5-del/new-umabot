@@ -357,3 +357,113 @@ def test_a_start_that_paused_before_turn_1_is_not_a_career_in_progress(tmp_path)
         assert career_in_progress(db) is True  # a turn was read
     finally:
         db.close()
+
+
+# --- M7 dailies (plan Task 9): once a game day, after a finished career --------------------------------------------
+
+
+class Dailies:
+    """The dailies run (`umabot dailies --live`) and the run DB's day record, faked."""
+
+    def __init__(self, codes: Sequence[int] = (0,), day: str = "2026-11-26") -> None:
+        self.codes = list(codes)
+        self.calls = 0
+        self.day = day
+        self.done: set[str] = set()
+
+    def run(self) -> int:
+        self.calls += 1
+        code = self.codes.pop(0) if len(self.codes) > 1 else self.codes[0]
+        if code == 0:
+            self.done.add(self.day)  # `umabot dailies` marks the day on a clean exit
+        return code
+
+    def loop(self, r: Rig, careers: int) -> CareerLoop:
+        return CareerLoop(
+            r.run,
+            sleep=r.slept.append,
+            notify=r.notes.append,
+            log=r.logs.append,
+            careers=careers,
+            dailies=self.run,
+            dailies_done=lambda day: day in self.done,
+            game_day=lambda: self.day,
+        )
+
+
+def test_loop_runs_dailies_once_a_day() -> None:
+    r, d = Rig([OK, OK, OK]), Dailies()
+    out = d.loop(r, careers=3).run()
+    assert out.finished == 3 and d.calls == 1  # after the first finished career only
+    assert any("dailies" in s for s in r.logs)
+
+
+def test_a_new_game_day_runs_the_dailies_again() -> None:
+    r, d = Rig([OK, OK]), Dailies()
+    loop = d.loop(r, careers=2)
+    original = r.run
+
+    def run_and_roll_the_day(new: bool) -> RunResult:
+        res = original(new)
+        d.day = "2026-11-27" if len(r.calls) == 2 else d.day  # the second career ends after the 10:00 reset
+        return res
+
+    loop.run_one = run_and_roll_the_day
+    loop.run()
+    assert d.calls == 2
+
+
+def test_loop_keeps_going_when_dailies_fail() -> None:
+    r, d = Rig([OK, OK, OK]), Dailies(codes=(3,))
+    out = d.loop(r, careers=3).run()
+    assert out.finished == 3 and out.stopped is None  # the careers go on
+    assert d.calls == 1  # not retried after every career the same day
+    assert any("dailies" in n for n in r.notes)  # the owner hears about it
+
+
+def test_no_dailies_without_a_finished_career() -> None:
+    r, d = Rig([paused("restart budget: 3 game restarts in the last 3600 s"), OK]), Dailies()
+    d.loop(r, careers=1).run()
+    assert d.calls == 1 and r.calls == [True, False]  # after the resumed career finished, not after the pause
+
+
+def test_dailies_off_never_run() -> None:
+    r = Rig([OK, OK])
+    out = r.loop(careers=2).run()  # no dailies callable: the loop as before
+    assert out.finished == 2 and not any("dailies" in s for s in r.logs)
+
+
+def test_the_stop_key_during_the_dailies_stops_the_loop() -> None:  # review M1: exit 5 always stops
+    r, d = Rig([OK, OK]), Dailies(codes=(5,))
+    out = d.loop(r, careers=2).run()
+    assert out.stopped is not None and "stop key" in out.stopped and r.calls == [True]
+
+
+def test_the_owner_during_the_dailies_stops_the_loop_when_idle_resume_is_off() -> None:  # review M1: exit 4
+    r, d = Rig([OK, OK]), Dailies(codes=(4,))
+    out = d.loop(r, careers=2).run()
+    assert out.stopped is not None and r.calls == [True]
+
+
+def test_the_owner_during_the_dailies_waits_for_idle_then_careers_go_on() -> None:
+    r, d = Rig([OK, OK]), Dailies(codes=(4,))
+    loop = d.loop(r, careers=2)
+    loop.owner_idle_s = 600.0
+    idle = iter([0.0, 700.0])
+    loop.idle_seconds = lambda: next(idle)
+    out = loop.run()
+    assert out.finished == 2 and out.stopped is None and r.calls == [True, True]
+    assert any("idle" in n for n in r.notes)
+
+
+def test_a_day_the_run_db_already_records_never_runs_the_dailies() -> None:  # review S2: Review Focus 5
+    r, d = Rig([OK, OK]), Dailies()
+    d.done.add(d.day)  # an earlier loop (or `umabot dailies` by hand) did them today
+    d.loop(r, careers=2).run()
+    assert d.calls == 0
+
+
+def test_a_clean_exit_without_a_finished_career_runs_no_dailies() -> None:  # review S2: the `over` condition
+    r, d = Rig([RunResult(0, "bot: exit OK (0)"), OK]), Dailies()
+    d.loop(r, careers=1).run()
+    assert d.calls == 1 and len(r.calls) == 2  # only after the run that printed "career over"

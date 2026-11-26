@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import statistics
 import sys
 import time
@@ -326,10 +327,13 @@ def _bot_command(
     trainee: TraineePlan | None = None,
     config_file: Path | None = None,
     new_career: bool = False,
+    make_policy_for: Callable[[RunContext, Session, Callable[[str], None]], Policy] | None = None,
+    career_run: bool = True,
 ) -> NoReturn:
     """Run one bot command and exit with its `ExitCode` (call 6: the watchdog restarts none of OK, PAUSED, OWNER,
     STOPPED). Refusals happen before this (exit 1, nothing opened). Everything is logged to `<run>/log.jsonl`.
-    `new_career`: the career starter (umabot/policy/start.py) walks Home to Start Career! first."""
+    `new_career`: the career starter (umabot/policy/start.py) walks Home to Start Career! first.
+    `make_policy_for`: a policy that needs this run's folder and the session's templates and OCR (the dailies)."""
     from umabot.platform.checkup import raise_own_priority
 
     run = new_run(_runs_dir(cfg))
@@ -348,6 +352,8 @@ def _bot_command(
             _wait_until_drawing(session, cfg, hb, log)
         try:
             policy = make_policy(log) if make_policy is not None else None
+            if make_policy_for is not None:
+                policy = make_policy_for(run, session, log)
             policy_for = (
                 None
                 if trainee is None
@@ -356,7 +362,7 @@ def _bot_command(
 
             bot = wiring.build_bot(
                 cfg, session, policy, run, resume, fault, heartbeat=hb, db_path=_run_db(cfg), log=log, note=note,
-                policy_for=policy_for,
+                policy_for=policy_for, career_run=career_run,
             )  # fmt: skip
             try:
                 code = bot.run(resume)
@@ -780,8 +786,24 @@ def loop_cmd(
         s = SendInputSender()
         return ((s.now_ms() - s.last_input_ms()) & 0xFFFFFFFF) / 1000.0
 
+    def run_dailies() -> int:
+        """`umabot dailies --live` as a child, like a career's `run` (M7 dailies, plan Task 9)."""
+        argv = [sys.executable, "-m", "umabot.cli", "dailies", "--live", "--config", str(config)]
+        p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        runs_done[0] += 1
+        kept = keep_output(run.dir, (p.stdout or "") + (p.stderr or ""), runs_done[0])
+        log(f"loop: dailies exited {p.returncode}: {exit_line(p.stdout or '', p.stderr or '')} (output: {kept.name})")
+        return p.returncode
+
+    from umabot.supervisor.dailies_day import game_day
+
+    d = cfg.dailies
+    dailies_on = d.team_trials or d.daily_races or d.collect
     out = CareerLoop(
         one,
+        dailies=run_dailies if dailies_on else None,
+        dailies_done=lambda day: from_db(lambda db: db.dailies_done(day)),
+        game_day=lambda: game_day(time.time()),
         carat_popup=carat_popup,
         played_hours=played_hours,
         cap_hours=cfg.safety.daily_cap_hours,
@@ -977,6 +999,79 @@ def nav(
     cfg, _ = _bot_options(config, live, None)
     go = GoPolicy(target)
     _bot_command(lambda log: go, cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=None, note="nav")
+
+
+@app.command()
+def dailies(
+    live: LiveOpt = False,
+    resume: ResumeOpt = False,
+    heartbeat: HeartbeatOpt = None,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """The day's dailies (M7): Team Trials until the RP is spent, the free daily-race tickets on the monies race, then
+    the gift box and every mission tab, each only when its `dailies:` switch is on. Nothing is ever bought. Exit codes
+    as for `run`; a live run that ends OK marks the game day in the run DB, so `umabot loop` doesn't run it again."""
+    from umabot.supervisor.dailies_day import game_day
+
+    cfg, _ = _bot_options(config, live, None)
+    d = cfg.dailies
+    if not (d.team_trials or d.daily_races or d.collect):
+        typer.echo("dailies: every switch is off (dailies.team_trials, daily_races, collect): nothing to do")
+        raise typer.Exit(0)
+    day = game_day(time.time())  # the day they started on: a run across the 10:00 reset still counts for it
+    built: list[Any] = []
+
+    def make(run: RunContext, session: Session, log: Callable[[str], None]) -> Policy:
+        p = _daily_policy(cfg, run, session, log)
+        built.append(p)
+        return p
+
+    try:
+        _bot_command(
+            None, cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=None, note="dailies",
+            make_policy_for=make, career_run=False,
+        )  # fmt: skip
+    except typer.Exit as e:
+        if e.exit_code == 0 and built and live and not cfg.safety.dry_run:
+            try:
+                _mark_dailies(_run_db(cfg), day, built[0].summary())
+            except (OSError, sqlite3.Error) as err:  # the dailies did finish: the exit stays OK (review nit)
+                typer.echo(
+                    f"dailies: game day {day} finished but couldn't be recorded ({err}); the loop may run them again"
+                )
+        raise
+
+
+def _daily_policy(cfg: UmabotConfig, run: RunContext, session: Session, log: Callable[[str], None]) -> Policy:
+    """The dailies policy on this session's templates and OCR, saving its pauses' frames in this run's folder."""
+    from umabot.meta.dailies.base import DailyContext
+    from umabot.meta.dailies.policy import DailyPolicy, flows_for
+    from umabot.perception.readers.missions import collect_all_enabled, mission_tab
+    from umabot.perception.readers.runner import read_runner_name
+
+    lib = session.actor.lib
+    ocr = session.actor.ocr if isinstance(session.actor.ocr, Ocr) else Ocr()
+    dx = DailyContext(
+        cfg=cfg.dailies,
+        has=lambda f, name: lib.find(f.image, name) is not None,
+        count=lambda f, name: len(lib.find_all(f.image, name)),
+        runner_name=lambda f: read_runner_name(f, ocr, lib),
+        mission_tab=lambda f: mission_tab(f, lib),
+        collect_enabled=lambda f: collect_all_enabled(f, lib),
+        run_dir=run.dir,
+        log=log,
+    )
+    return DailyPolicy(flows_for(cfg.dailies), dx)
+
+
+def _mark_dailies(db_path: Path, day: str, summary: dict[str, object]) -> None:
+    """Record that the dailies of `day` finished (umabot loop reads it). Only after a live run that ended OK."""
+    db = RunDb(db_path)
+    try:
+        db.mark_dailies(day, summary)
+    finally:
+        db.close()
+    typer.echo(f"dailies: game day {day} done: {json.dumps(summary)}")
 
 
 @app.command()

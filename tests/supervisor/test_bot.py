@@ -750,6 +750,25 @@ def test_tour_skips_a_dialog_that_did_not_open(tmp_path: Path) -> None:
     assert "cancel recreation_confirm" not in r.dev.labels
 
 
+def test_a_run_that_is_not_a_career_leaves_the_careers_alone(tmp_path: Path) -> None:
+    # M7 dailies (review S1): `umabot dailies` between careers must not end a career left open mid-way, and must not
+    # leave a row of its own open for `run --resume` to take for a career.
+    r = rig(tmp_path, "turn")
+    open_career = r.db.open_career("run")
+    b = r.bot(Scripted())
+    b.career_run = False
+    b.note = "dailies"
+    assert b.run(resume=True) == ExitCode.OK  # even with --resume: it never resumes a career
+    assert b.career != open_career
+    assert r.db.current_career() == open_career  # still open, still the one --resume finds
+    con = sqlite3.connect(r.db.path)
+    try:
+        ended = con.execute("SELECT ended FROM careers WHERE career_id = ?", (b.career,)).fetchone()[0]
+    finally:
+        con.close()
+    assert ended is not None  # its own row is closed on exit
+
+
 def test_go_policy_arrives_then_done(tmp_path: Path) -> None:
     r = rig(tmp_path, "turn")
     assert r.bot(GoPolicy(Screen.LESSONS)).run(resume=False) == ExitCode.OK
