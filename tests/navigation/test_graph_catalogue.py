@@ -76,9 +76,10 @@ def test_needs_policy_and_commit_edges() -> None:
     assert GRAPH.needs_policy == frozenset(career | dailies)
     # The graph's own commits; the rest (rest, race entry, lessons, skills, concerts) commit in the registry's confirm.
     choices = {f"choose_{n}" for n in range(2, 6)} | {"choose_last"}
-    assert {e.id for e in GRAPH.edges if e.commit} == {"train", "choose_top"} | choices
+    race_again = {"race_again_tt", "race_again_daily"}  # M7 dailies Task 4: the next paid run is the policy's call
+    assert {e.id for e in GRAPH.edges if e.commit} == {"train", "choose_top"} | choices | race_again
     # Every commit click goes through Actor.confirm (umabot-dev skill: the full carat check), and nothing else does.
-    assert {e.id for e in GRAPH.edges if e.confirm} == {"train", "choose_top"} | choices
+    assert {e.id for e in GRAPH.edges if e.confirm} == {"train", "choose_top"} | choices | race_again
 
 
 def test_the_end_of_the_career_is_reached_only_by_the_policy() -> None:  # M4 Task 12
@@ -456,6 +457,43 @@ def test_connecting_template_on_its_frames_only() -> None:  # Task 7 (M4.1), R17
             assert s >= threshold and LIB.find(img, "connecting") is not None, (rel, s)
         else:
             assert s <= ELSEWHERE_MAX, (rel, s)
+
+
+DAILIES = GRAPH.needs_policy - {
+    Screen.EVENT_CHOICE,
+    Screen.CONCERT,
+    Screen.CAREER_COMPLETE,
+    Screen.RACE_DAY,
+    Screen.OPENING,
+    Screen.SPARKS,
+}
+RACE_AGAIN = ("race_again_tt", "race_again_daily")
+
+
+@pytest.mark.parametrize("screen", sorted(DAILIES, key=lambda s: s.value), ids=lambda s: s.value)
+def test_every_dailies_screen_reaches_home_without_a_commit(screen: Screen) -> None:
+    # M7 dailies Task 4: recovery from any dailies screen walks home by Back / Close / Next, never by a step that opens
+    # a dialog (Items Selected spends RP or a ticket) or one that only looks like a way out through the loading screen
+    path = GRAPH.path(screen, Screen.HOME)
+    assert path, f"no way home from {screen.value}"
+    for e in path:
+        assert not e.commit and e.opens is None, (screen.value, e.id)
+        assert Screen.LOADING not in e.dst, (screen.value, e.id)
+
+
+def test_no_dailies_edge_lists_the_loading_screen() -> None:
+    # The navigator waits through a loading screen that isn't a destination; listed, it made boot_wait look like a way
+    # home from every dailies screen (tt_opponents -> pick_banner_1 -> loading -> home), though boot_wait never ends
+    # on a dailies screen
+    assert [e.id for e in GRAPH.edges if e.src in DAILIES and Screen.LOADING in e.dst] == []
+
+
+def test_race_again_edges_are_commits() -> None:
+    # Race Again starts the next paid run: only the dailies policy asks for it (path-finding never takes a commit, and
+    # the navigator never swaps a missing button for one), it is sent once, and it goes through Actor.confirm
+    for eid in RACE_AGAIN:
+        e = GRAPH.edge(eid)
+        assert e.commit and e.confirm and e.opens is None, eid
 
 
 def test_race_and_lesson_buttons_check_for_their_padlock() -> None:
