@@ -1,0 +1,65 @@
+---
+type: status
+updated: 2026-11-26
+---
+# Umabot status
+
+The one page that says what is going on. Every session (Claude here, Studio, a cloud session) reads it before it
+starts and updates it when it starts or finishes a piece of work. Milestone history is in [PROGRESS](PROGRESS.md), the
+owner's rulings in the [decision log](notes/decisions.md), what changed each day in [Changes](notes/changes/README.md).
+Back to [Home](../Home.md).
+
+## How work is organised
+
+- **One trunk: `restart`** (on GitHub: `origin/restart`). Work goes on a short branch off `restart` and is merged back
+  as soon as it is done and tested. A one-commit fix may go straight onto `restart`. No long-lived branches.
+- **One writer per area.** Before editing, look at "Now" below. If someone is already on that area (a Claude session, a
+  Studio mission), wait or pick something else. Put your own line in "Now" when you start, and take it out when you
+  finish.
+- **Where things go:**
+  - owner rulings go in the [decision log](notes/decisions.md);
+  - each finished task gets a change note in [Changes](notes/changes/README.md);
+  - live runs get a run note in [notes](notes/README.md);
+  - plans and specs go in `docs/superpowers/`.
+- **Rules:** [CLAUDE.md](../CLAUDE.md) wins over any skill or playbook that says otherwise.
+
+## Now
+
+| Who | What | Where |
+|---|---|---|
+| Studio mission (2026-11-26 13:24) | "Improve": what makes the bot slow and how smart it is; edits `tools/sim_ab.py` | main folder, in place |
+
+## Next (in order)
+
+1. **M7 dailies, live check (plan Task 10).**
+   - Tasks 1-9 are built and on the trunk.
+   - The first live run (2026-11-26 05:00) stopped: the reinstalled game had opened windowed (1291x726). It is back
+     to full screen, which is saved in the registry.
+   - Run `umabot dailies --live` again with the three switches on and `runner: Kitasan Black`, then fix every stop.
+2. **Speed and rank roadmap** ([roadmap](superpowers/specs/2026-11-21-speed-and-rank-roadmap.md)), after the dailies.
+3. **Champions Meeting (M9) live** when a league opens ([M9 questions](milestones/m9-questions.md)).
+
+## Waiting on the owner
+
+- Your career in progress (opened 11-24, 42 turns, Classic Year Early October in the game) is open in the run DB.
+  `umabot loop --resume` continues it.
+- The three `prewipe/*` branches on GitHub are snapshots of uncommitted work from before the 2026-11-24 wipe, one
+  commit each, not on the trunk. Look at them, or say they can go. Every other old branch was fully merged and has
+  been deleted (2026-11-26).
+
+- GitHub's default branch is still `app-desktop` (from 2026-11-12), so GitHub can't delete it. Set the default to
+  `restart` in the repository's Settings > General > Default branch, and it can go too.
+
+## Known gaps
+
+- The images of datasets dev-m3 and dev-m4a were lost in the 2026-11-24 wipe. Tests that load them fail with
+  `FileNotFoundError`; those are not regressions.
+- M8 scenarios (URA, Unity Cup, Trackblazer): every screen is still unverified and pauses.
+- Studio's Umabot test command is `python -m pytest -q`, which runs the system Python. That Python has none of the
+  bot's packages; `.venv\Scripts\python -m pytest -q` works. The owner decides.
+
+## Latest numbers
+
+- Soak 2026-11-21: five careers unattended, 5 of 5 finished, S to S+ 17,092 ([soak](notes/soak-2026-11-21.md)).
+- First Set up build career 2026-11-22: S+ 16,260 ([run](notes/run-2026-11-22-first-build-career.md)).
+- Laptop, all speed-ups on: 41 min a career, S 14,821 ([run](notes/run-2026-11-22-laptop-first-career.md)).

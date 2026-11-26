@@ -10,6 +10,18 @@ A screen-reading bot that plays Career mode in Umamusume: Pretty Derby (Steam, G
 - master.mdb is opened read-only, from a copy.
 - Code from any reference bot may be copied, whatever its licence (MIT, GPL, AGPL, unlicensed): the owner's decision, 2026-11-14, for this private personal project. Keep a comment naming the source repo and file on everything copied, and don't publish or share the bot without checking those licences first.
 
+## How work is organised (owner, 2026-11-26)
+
+- **Read [docs/STATUS.md](docs/STATUS.md) first.** It is the one page that says what is in flight, what is next and
+  what waits on the owner. Put a line in its "Now" table when you start a piece of work and take it out when you
+  finish. Never edit an area someone else's line names.
+- **One trunk: `restart`** (`origin/restart`). Work on a short branch off it, merged back as soon as it is tested; a
+  one-commit fix may go straight on it. No long-lived branches. Push only with the owner's yes.
+- The owner works mostly in **Studio** (a local agent-team app on their own Claude Code). Its Umabot playbook points
+  here: this file, STATUS and the decision log are the shared rules for Studio missions and Claude sessions alike.
+- This file wins over any skill, plugin or playbook that says otherwise (for example a skill naming another
+  "usual branch").
+
 ## Speed and rank standards (owner, 2026-11-21)
 
 Every change that aims at speed or rank follows these. The work list is

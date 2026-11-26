@@ -1,6 +1,6 @@
 # Progress
 
-State of each milestone in [the restart design](superpowers/specs/2026-11-12-restart-design.md) §5, as of 2026-11-19.
+State of each milestone in [the restart design](superpowers/specs/2026-11-12-restart-design.md) §5, as of 2026-11-26.
 First build: tag `pre-restart`. Branch: `restart`. Owner rulings are in [the decision log](notes/decisions.md).
 
 Legend: done, partly, not started. Each line says what exists and links to the report.
@@ -25,8 +25,9 @@ Legend: done, partly, not started. Each line says what exists and links to the r
   upgrades tested. Re-tuned on the fixed race calendar 2026-11-20: no change beat the shipped weights.
   [M6 report](milestones/r-m6-report.md), [knowledge-base report](milestones/r-kb-report.md).
 - [ ] **M7: meta loop.** partly. TP by waiting and Toughness 30 items, legacy auto-select, the deck as it is, borrowed
-  friend card, back-to-back careers with a daily cap. No dailies (Team Trials and the rest), no veteran management, no
-  48 h soak. [M7 status](milestones/r-m7-status.md).
+  friend card, back-to-back careers with a daily cap. Dailies built (2026-11-26, plan Tasks 1-9: Team Trials, daily
+  races, gifts and missions, `umabot dailies`, once a day from `umabot loop`), not yet run live through. No veteran
+  management, no 48 h soak. [M7 status](milestones/r-m7-status.md), [dailies plan](superpowers/plans/2026-11-21-m7-dailies.md).
 - [ ] **M8: other scenarios.** partly. URA Finale, Unity Cup and Trackblazer plugins built offline; every scenario
   screen is unverified and pauses. [M8 report](milestones/r-m8-report.md), [questions](milestones/m8-questions.md).
 - [ ] **M9: Champions Meeting.** partly. CM22 plan, team picker from the run DB, flow of unverified steps that pause.
@@ -49,14 +50,5 @@ Legend: done, partly, not started. Each line says what exists and links to the r
 
 ## Next
 
-- 2026-11-21: five careers unattended, 5 of 5 finished with no help (S to S+ 17,092), all taps through the plugin, the
-  login bonus passed live after the daily reset ([soak](notes/soak-2026-11-21.md)). Its two fixes (the rank screen's
-  confetti, the "eat a lot" events) are merged (39a63cc), not yet run live.
-- Still to see live: auto-resume after an owner stop, and the "All Rewards Earned!" popup.
-- After the dailies: the [speed and rank roadmap](superpowers/specs/2026-11-21-speed-and-rank-roadmap.md) (timing table
-  first, then the built speed switches, SP spending, `failure_cutoff` 10 in the simulator).
-- M7 dailies: the design needs the owner's rulings ([draft](superpowers/specs/2026-11-20-m7-dailies-design.md)).
-- Champions Meeting (M9) live when a league opens ([M9 questions](milestones/m9-questions.md)).
-- Owner questions: [inbox](notes/inbox.md). Latest soak: [2026-11-21](notes/soak-2026-11-21.md).
-
-Home: [Home.md](../Home.md).
+What's next, what is in flight and what waits on the owner: [STATUS](STATUS.md) (kept current; this page is the
+milestone history).
