@@ -76,6 +76,11 @@ extend-exclude = [
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 allowed-confusables = ["×"]  # the game's mark for a negative skill ("Corner Adept ×"), M4.3
 
+[tool.ruff.lint.isort]
+# Named, not guessed: ruff otherwise calls a module that doesn't exist yet third-party, so a test written before its
+# module (TDD) gets its import sorted into the wrong block, and the Stop gate fails once the module is written.
+known-first-party = ["umabot", "tests"]
+
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
