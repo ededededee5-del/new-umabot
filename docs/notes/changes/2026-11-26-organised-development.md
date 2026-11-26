@@ -3,7 +3,7 @@ date: 2026-11-26
 type: change
 area: process
 branch: restart
-commit:
+commit: c93f02e, a23e67c
 files:
   - docs/STATUS.md
   - CLAUDE.md
