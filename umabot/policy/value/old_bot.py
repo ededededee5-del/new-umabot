@@ -120,6 +120,12 @@ class OldBotWeights(Protocol):
     @property
     def rest_odds(self) -> tuple[tuple[int, int, int], ...]: ...
 
+    @property
+    def project_end(self) -> bool: ...
+
+    @property
+    def project_pace(self) -> float: ...
+
 
 def stat_points(stat: str, gain: int, cur: int, target: int | None, w: OldBotWeights) -> float:
     """Old `_stat_value_base` race value of `gain` points of `stat` at `cur`, in old points (gain already capped)."""
@@ -132,6 +138,14 @@ def stat_points(stat: str, gain: int, cur: int, target: int | None, w: OldBotWei
         target = min(target, w.wit_soft_cap)
     under = max(0, min(gain, target - cur))
     return (under * w.need_weight + (gain - under) * w.overflow_weight) * sw
+
+
+def projected_end(cur: int, turn: int, pace: float) -> int:
+    """Where a stat at `cur` on `turn` ends the career at `pace` times its rate so far (old training.py
+    `_rating_value`, uma_ref/own/umabot @ 68f5fb9: `cur + max(0, cur - 100) / t * (78 - t) * 0.8`; the old blend with
+    the target before turn 48 is left out: the rating share is 0 there)."""
+    t = max(1, turn)
+    return cur + int(max(0, cur - 100) / t * max(0, 78 - t) * pace)
 
 
 def rank_share(turn: int, w: OldBotWeights) -> float:

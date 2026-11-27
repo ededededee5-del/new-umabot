@@ -1,0 +1,13 @@
+{
+  "version": "1.19.0",
+  "covered": [
+    "bash",
+    "css",
+    "fastapi",
+    "python",
+    "rust",
+    "science",
+    "typescript"
+  ],
+  "updated": 1795741446.8091984
+}

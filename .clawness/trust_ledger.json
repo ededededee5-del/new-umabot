@@ -1,0 +1,10 @@
+{
+  ".claude/skills/add-perception-reader/SKILL.md": "defde07c923645bb1d45dcaa1586cde5c4fe0cb93f0b59fd180a46c398138833",
+  ".claude/skills/add-scenario-plugin/SKILL.md": "8b893e20eb4235ca82bd216c1bef9daa457b0880b7920a9c151dc6853c0af888",
+  ".claude/skills/debug-stuck-run/SKILL.md": "7c0d771e681af775973a1ebbfb0c00ee83425333648ff14189871cd5156012f2",
+  ".claude/skills/milestone-gate/SKILL.md": "3d3da3d9526f2eaad2008721602a22c0d3843d1369ab640a4622274e810c7d1a",
+  ".claude/skills/obsidian-markdown/SKILL.md": "1ea5c501e3526cae8904b2e6f18ed461360d60967f45c3ef6a5f8957a1096582",
+  ".claude/skills/train-export-model/SKILL.md": "0afa80ff4cc6d43a172c98ec4000ce9c3cf3d34a254e963b47c28078a665cac8",
+  ".claude/skills/uma-domain/SKILL.md": "9bfa0dafb8a98406307a031cea9e5f0201ae6d1d9a218acafc8f9495a02b4356",
+  ".claude/skills/umabot-dev/SKILL.md": "8e3381f15da7b2e6b52eb3e5d1b913cd81f01d1d6cc35c3559c6a35ad63f9198"
+}

@@ -69,6 +69,10 @@ class OldBotConfig(_Frozen):
     rest_mood_weight: float = Field(ge=0)
     rest_odds: tuple[tuple[int, int, int], ...]
     pre_summer_energy: int = Field(ge=0, le=100)
+    # decision review 2026-11-26 (docs/notes/sim-2026-11-26-decision-review.md): the rating share of a stat's value
+    # taken at the stat's projected end of career instead of where it is now (old `_rating_value`); off = as before
+    project_end: bool = False
+    project_pace: float = Field(default=0.8, ge=0)  # share of the pace so far expected over the turns left
 
     @field_validator("stat_weight", "facility_energy")
     @classmethod

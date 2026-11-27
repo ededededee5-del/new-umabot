@@ -19,7 +19,14 @@ from umabot.policy.trainees.goals import GoalRace, goal_races
 from umabot.policy.trainees.plan import TraineePlan
 from umabot.policy.types import Candidate, Removed, TurnDecision
 from umabot.policy.value.goal_ready import GOAL_STATS, floor_for, goal_ready_value, weight_for
-from umabot.policy.value.old_bot import FINALE_FROM, energy_points, rank_share, stat_points, support_points
+from umabot.policy.value.old_bot import (
+    FINALE_FROM,
+    energy_points,
+    projected_end,
+    rank_share,
+    stat_points,
+    support_points,
+)
 from umabot.policy.value.rating import RatingTables
 from umabot.policy.value.tokens import token_value
 
@@ -70,6 +77,8 @@ class TurnDecider:
             value = float(self.rating.sst(after) - self.rating.sst(p))
             if ob is not None:  # old goal 'rank': target value early, rating value late (value/old_bot.py)
                 share = rank_share(state.turn, ob)
+                if ob.project_end and share > 0:
+                    value = self._end_value(g, p, after - p, cap, state.turn, ob.project_pace)
                 points = stat_points(s, after - p, p, self.plan.targets.get(s), ob)
                 value = (1 - share) * points * ob.points_to_rating + share * value
             terms[f"stat:{s}"] = value
@@ -96,6 +105,14 @@ class TurnDecider:
                 terms["hint"] = hint * ob.points_to_rating
             terms["energy"] = energy_points(read.facility, read.level, state.energy, ob) * ob.points_to_rating
         return terms
+
+    def _end_value(self, gain: int, cur: int, add: int, cap: int, turn: int, pace: float) -> float:
+        """The rating `gain` adds where the stat will end the career (old `_rating_value`): projected at `pace`, kept
+        just under the cap, the gain halved past the halving line there."""
+        base = max(cur, min(projected_end(cur, turn, pace), cap - add))
+        full = max(0, min(gain, self.weights.halve_above - base))
+        add_end = max(0, min(full + (gain - full) // 2, cap - base))
+        return float(self.rating.sst(base + add_end) - self.rating.sst(base))
 
     def _goal_ready(self, stat: str, turn: int, cur: int, after: int) -> float:
         """The goal-ready push for raising `stat` from `cur` to `after`, in rating points. Ruling (the old bot counted

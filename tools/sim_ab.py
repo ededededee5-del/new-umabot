@@ -3,13 +3,15 @@
     python tools/sim_ab.py --set kb.finish_leftovers=true --seeds 0:300 --holdout 1000:1150 --jobs 6
 
 Scored on P(rating >= SS 17,500), mean rating as the tie-break, also P >= SS+ 19,200 and completion. Trainees default to
-the loop's rotation (Maruzensky, Kitasan Black) on the owner's live deck (config/sim_live_deck.txt). Write the pass
-rule down before running; this prints the numbers, it doesn't judge.
+the loop's rotation (Maruzensky, Kitasan Black) on the owner's live deck (config/sim_live_deck.txt); `--trainee five`
+is the R7/R8 evaluation set, `--deck own` each trainee's named deck (data/trainee_decks.json), `--dump` writes every
+career's result. Write the pass rule down before running; this prints the numbers, it doesn't judge.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import statistics
 import sys
 from collections.abc import Sequence
@@ -26,6 +28,46 @@ from umabot.sim.runner import build_config, run_many
 SS, SS_PLUS = 17_500, 19_200
 ROOT = Path(__file__).resolve().parents[1]
 ROTATION = ("[Hot☆Summer Night] Maruzensky", "[Gilded Shrine to Glory] Kitasan Black")
+# The R7/R8 evaluation set (docs/notes/sim-2026-11-22-r7-calibration-r8-speed-screen.md): `--trainee five`
+EVAL_FIVE = (
+    "[Gilded Shrine to Glory] Kitasan Black",
+    "[Stone-Piercing Blue] Grass Wonder",
+    "[El☆Número 1] El Condor Pasa",
+    "[Jokester ☆ Vibes] Tosen Jordan",
+    "[Dot-o'-Lantern] Meisho Doto",
+)
+# `--deck own`: each trainee's named deck (data/trainee_decks.json) as the cards docs/reference/trainee-runs.md lists
+# (the owner's limit breaks and levels, docs/tools/deck_optimizer_runs/2026-11-22-*.txt); Light Hello borrowed last.
+_C = {
+    "daiwa": "[Nothing Hard Work Can't Solve!] Daiwa Scarlet:2@35",
+    "digital": "[Digital's Recharge Station] Agnes Digital:1@25",
+    "tachyon": "[Experimental Studies on Subject A] Agnes Tachyon:2@35",
+    "vodka": "[An Annoying Supervisor] Vodka:3@40",
+    "goldcity": "[Run(my)way] Gold City:0@30",
+    "biko": "[Double Carrot Punch!] Biko Pegasus:1@35",
+    "kitasan": "[Fire at My Heels] Kitasan Black:0@30",
+    "toproad": "[Peachy Silhouette] Narita Top Road:2@40",
+    "hello": "[From the Ground Up] Light Hello:4@50",
+}
+OWN_DECKS = {
+    name: ";".join(_C[k] for k in (*cards, "hello"))
+    for name, cards in {
+        "Speed": ("daiwa", "tachyon", "vodka", "biko", "kitasan"),
+        "Speed-V": ("daiwa", "tachyon", "goldcity", "biko", "kitasan"),
+        "Medium": ("digital", "tachyon", "vodka", "goldcity", "biko"),
+        "Medium-T": ("digital", "daiwa", "vodka", "goldcity", "biko"),
+        "Long": ("daiwa", "digital", "vodka", "biko", "kitasan"),
+        "Long-K": ("daiwa", "digital", "vodka", "biko", "toproad"),
+    }.items()
+}
+
+
+def deck_for(deck: str, card: str) -> list[tuple[int | str, int]]:
+    """`own`: the trainee's named deck (data/trainee_decks.json); anything else as `umabot sim --deck`."""
+    if deck == "own":
+        names = json.loads((ROOT / "data" / "trainee_decks.json").read_text(encoding="utf-8"))["decks"]
+        deck = OWN_DECKS[names[card]]
+    return _sim_deck(deck, 4, card)
 
 
 def _span(text: str) -> range:
@@ -90,6 +132,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--deck", default="live")
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--build", default=None, help="Set up build A/B: spark[,spark] (side A Auto-Select's stand-in)")
+    ap.add_argument("--dump", default=None, help="Write every career's result (both sides) to this JSON file")
     args = ap.parse_args(argv)
     a_cfg = build_config("A", sets=args.base_set)
     b_cfg = build_config("B", sets=[*args.base_set, *args.sets])
@@ -99,12 +142,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     if sparks:
         a, b = build_sides(store, sparks)
         print(f"build {sparks}: A {[x.key for x in a]} | B {[x.key for x in b]}")
+    dump: dict[str, Any] = {}
+    trainees = EVAL_FIVE if args.trainee == ["five"] else (args.trainee or ROTATION)
     spans = [("dev", _span(args.seeds))] + ([("holdout", _span(args.holdout))] if args.holdout else [])
     for label, seeds in spans:
         all_a: list[dict[str, Any]] = []
         all_b: list[dict[str, Any]] = []
-        for card in args.trainee or ROTATION:
-            deck = _sim_deck(args.deck, 4, card)
+        for card in trainees:
+            deck = deck_for(args.deck, card)
             ca, cb = a_cfg, b_cfg
             if sparks:
                 side_a, side_b = build_sides(store, sparks)
@@ -117,9 +162,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(apt_report(f"  {label} {card}", sparks[0], a, b))
             all_a += a
             all_b += b
+            dump[f"{label}|{card}"] = {"A": [_slim(x) for x in a], "B": [_slim(x) for x in b]}
         print(report(f"{label} pooled", all_a, all_b))
         sys.stdout.flush()
+    if args.dump:
+        Path(args.dump).write_text(json.dumps(dump), encoding="utf-8")
     return 0
+
+
+def _slim(r: dict[str, Any]) -> dict[str, Any]:
+    """A result without the bulky parts, for --dump."""
+    return {k: v for k, v in r.items() if k not in ("branch_picks",)}
 
 
 if __name__ == "__main__":

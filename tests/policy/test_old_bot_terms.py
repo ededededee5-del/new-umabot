@@ -203,3 +203,52 @@ def test_multi_bond_disabled_is_unchanged() -> None:
     assert support_points(_fills(30, 40, 50), 10, OB, BondConfig(multi_bond_value=10.0)) == support_points(
         _fills(30, 40, 50), 10, OB
     )
+
+
+# --- decision review 2026-11-26: the rating value at the stat's projected end (scorer.old_bot.project_end, off) ---
+
+
+def projecting(pace: float = 0.8) -> GrandConcert:
+    cfg = GC.cfg.model_copy(deep=True)
+    ob = cfg.scorer.old_bot.model_copy(update={"project_end": True, "project_pace": pace})
+    return GrandConcert(cfg=cfg.model_copy(update={"scorer": cfg.scorer.model_copy(update={"old_bot": ob})}))
+
+
+def test_projection_is_off_by_default() -> None:
+    assert OB.project_end is False
+
+
+def test_projected_end_follows_the_pace_so_far() -> None:
+    from umabot.policy.value.old_bot import projected_end
+
+    assert projected_end(900, 72, 0.8) == 900 + int(800 / 72 * 6 * 0.8)
+    assert projected_end(900, 78, 0.8) == 900
+    assert projected_end(80, 40, 0.8) == 80  # no pace below 100
+
+
+def test_late_rating_value_is_taken_where_the_stat_will_end() -> None:
+    terms = decider(projecting()).train_terms(state(turn=72, wit=900), read("wit", wit=20))
+    end = 900 + int(800 / 72 * 6 * 0.8)
+    assert terms["stat:wit"] == RATING.sst(end + 20) - RATING.sst(end)
+    assert terms["stat:wit"] > decider().train_terms(state(turn=72, wit=900), read("wit", wit=20))["stat:wit"]
+
+
+def test_projection_counts_half_above_the_halving_line() -> None:
+    terms = decider(projecting()).train_terms(state(turn=74, speed=1180), read("speed", speed=40))
+    end = 1180 + int(1080 / 74 * 4 * 0.8)  # 1226: past 1200, a gain shows at half (finale: no reserve)
+    assert terms["stat:speed"] == RATING.sst(end + 20) - RATING.sst(end)
+
+
+def test_projection_stays_just_under_the_cap() -> None:
+    s = state(turn=74, wit=1280)  # finale: no reserve, cap 1300
+    terms = decider(projecting()).train_terms(s, read("wit", wit=30))
+    assert terms["stat:wit"] == RATING.sst(1300) - RATING.sst(1285)  # +30 shows as +15 past 1200
+
+
+def test_projection_blends_like_the_rating_value_and_leaves_early_turns_alone() -> None:
+    early = decider(projecting()).train_terms(state(turn=10), read("speed", speed=20))
+    assert early == decider().train_terms(state(turn=10), read("speed", speed=20))
+    mid = decider(projecting()).train_terms(state(turn=60), read("guts", guts=20))
+    old = 20 * OB.need_weight * OB.stat_weight["guts"] * P2R
+    end = 300 + int(200 / 60 * 18 * 0.8)
+    assert mid["stat:guts"] == pytest.approx(0.5 * old + 0.5 * (RATING.sst(end + 20) - RATING.sst(end)))
