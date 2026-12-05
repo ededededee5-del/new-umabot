@@ -258,7 +258,7 @@ class ClientWindow(Protocol):
 
 
 class StopChecks(Protocol):
-    def check(self) -> None: ...
+    def check(self) -> object: ...  # Controls.check returns whether it waited out a pause
 
 
 class ScreenMouse(Protocol):

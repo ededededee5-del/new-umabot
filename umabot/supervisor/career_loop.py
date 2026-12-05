@@ -14,6 +14,9 @@ progress) and reads what it printed:
   guessed past;
 - any other stop (a screen the career policy had no step for, say after a game restart): resume once; the same stop
   again before a career finishes stops (audit 2026-11-18 §3).
+A child that never started (a Windows start failure such as 0xC0000142, DLL init failed: an NTSTATUS exit code and
+no output at all; 2026-11-24) is started again the same way once; a second in a row stops (proposed, awaiting an owner
+ruling).
 An owner stop (exit 4: the owner moved the mouse or took focus) stops the loop, unless safety.owner_idle_resume_min
 is set: then the loop waits until the PC has had no keyboard or mouse input for that long and resumes (owner,
 2026-11-20). The stop key (exit 5) always stops.
@@ -47,6 +50,7 @@ IDLE_POLL_S = 60.0  # how often an owner stop checks whether the PC has gone idl
 OWNER_EXIT = 4  # ExitCode.OWNER (umabot/supervisor/codes.py)
 STOP_EXIT = 5  # ExitCode.STOPPED: the stop key, never resumed
 NEW_CAREER_WAIT_S = 30.0  # a breath between careers (the game's end screens settle)
+NTSTATUS_ERROR = 0xC0000000  # exit codes from here up are Windows failure statuses (0xC0000142: DLL init failed)
 
 # stops a resume must not paper over: misreads (the owner decides whether to retry those), carats, and safety stops
 NEVER_RESUME = (
@@ -72,6 +76,13 @@ _OVER = re.compile(r"career over: rank ", re.MULTILINE)
 class RunResult:
     code: int  # umabot run's exit code: 0 done, 3 paused, 1 refused or crashed, ...
     text: str  # what it printed (the bot's lines)
+
+
+def never_started(res: RunResult) -> bool:
+    """The child died before the bot ran a line: a Windows failure status (NTSTATUS, e.g. 0xC0000142 when a DLL
+    failed to initialise) and nothing printed. A bot that ran prints at least its run line, so any output is a real
+    exit, handled as usual."""
+    return res.code >= NTSTATUS_ERROR and not res.text.strip()
 
 
 @dataclass(frozen=True)
@@ -126,6 +137,7 @@ class CareerLoop:
         finished = 0
         new = self.new
         resumed: set[str] = set()  # unknown stops resumed after since the last finished career (numbers blanked)
+        start_failed = False  # the last child never started (no output, a Windows failure status)
         for _ in range(self.max_rounds):
             if finished >= self.careers:
                 return LoopResult(finished, None)
@@ -139,6 +151,13 @@ class CareerLoop:
                 continue
             self.log(f"loop: {'a new career' if new else 'resuming'} (finished {finished})")
             res = self.run_one(new)
+            if never_started(res):
+                if start_failed:
+                    return self._stop(finished, f"umabot run failed to start twice in a row (exit {res.code:#x})")
+                start_failed = True
+                self.log(f"loop: umabot run never started (exit {res.code:#x}, no output): starting it again once")
+                continue  # the same start (new or resume) again
+            start_failed = False
             over = len(_OVER.findall(res.text))
             finished += over
             m = _PAUSE.search(res.text)

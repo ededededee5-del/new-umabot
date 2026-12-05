@@ -29,6 +29,22 @@ class GameHung(GameUnavailable):
     Windows shows in front of it makes the game look covered (live 2026-11-17)."""
 
 
+class InputInterrupted(Exception):
+    """An input the bot decided on did not go out as decided: look at the screen again before anything else (overnight
+    review 2026-11-26). Not a `GameUnavailable` (recovery would restart the game) and not a `NavError` (recovery would
+    send Escape): the bot's answer is a fresh look, and the next input passes the Actor's fresh-frame checks again.
+    Never answered by sending the same input another way."""
+
+
+class InputDropped(InputInterrupted):
+    """Nothing was sent: the input waited out a pause (the pause key) and the screen may have changed meanwhile."""
+
+
+class InputUncertain(InputInterrupted):
+    """The input reached the game's input plugin but no reply came back: it may or may not have happened. Sending it
+    again (or with the mouse) could make two inputs for one decision, the second on a screen nobody looked at."""
+
+
 @dataclass(frozen=True)
 class Frame:
     """One captured game image. A dataclass, not pydantic, because it holds a numpy array."""

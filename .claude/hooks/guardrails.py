@@ -133,6 +133,16 @@ def _repo_of(path: Path) -> Path | None:
     return None
 
 
+def _ours(repo: Path) -> bool:
+    """This repo or one of its worktrees (`.claude/worktrees/*`). Another repo's files (Studio) are never touched:
+    without its own ruff config, ruff's defaults rewrote 1,700 lines of Studio's tests (2026-11-28)."""
+    try:
+        repo.resolve().relative_to(ROOT.resolve())
+        return True
+    except ValueError:
+        return False
+
+
 def _to_lf(path: Path, repo: Path) -> None:
     if path.suffix.lower() not in TEXT_EXT or not path.is_file():
         return
@@ -177,7 +187,7 @@ def post(data: dict) -> None:
     inp = data.get("tool_input") or {}
     path = Path(str(inp.get("file_path", "")))
     repo = _repo_of(path.parent) if str(path) else None
-    if repo is None or not path.exists():
+    if repo is None or not path.exists() or not _ours(repo):
         return
     _to_lf(path, repo)
     if path.suffix == ".py":

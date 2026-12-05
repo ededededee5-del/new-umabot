@@ -32,7 +32,7 @@ from umabot.policy.trainees.plan import TraineeError, TraineePlan, find_plan, lo
 from umabot.supervisor import wiring
 from umabot.supervisor.bot import GoPolicy, HoldPolicy, LiveFault, Policy, TourPolicy
 from umabot.supervisor.heartbeat import Heartbeat, rss_mb
-from umabot.supervisor.instance import AlreadyRunning, single_instance
+from umabot.supervisor.instance import LOCK_OWNER_ENV, AlreadyRunning, held_for_me, single_instance
 from umabot.telemetry.log import RunContext, new_run
 from umabot.telemetry.rundb import RunDb, read_only_uri
 
@@ -516,6 +516,20 @@ def _refuse(msg: str) -> NoReturn:
     raise typer.Exit(1)
 
 
+def _take_live_lock() -> None:
+    """One live bot at a time, for every command that sends input (live 2026-11-15: two bots on one game fought over
+    the training screen). Held until this process ends (the OS frees it then, crash or not); tests keep their own
+    beside their runs. A `run --live` / `dailies --live` child of `umabot loop` goes on without it: the loop holds it
+    for them (supervisor/instance.py held_for_me)."""
+    if held_for_me():
+        return
+    lock = single_instance(RUNS_DIR_OVERRIDE / "bot.lock" if RUNS_DIR_OVERRIDE is not None else BOT_LOCK)
+    try:
+        lock.__enter__()
+    except AlreadyRunning as e:
+        _refuse(f"{e}: one live bot at a time")
+
+
 def _bot_options(config: Path, live: bool, fault: str | None) -> tuple[UmabotConfig, LiveFault | None]:
     cfg = _load(config)
     if live and cfg.safety.dry_run:
@@ -697,6 +711,8 @@ def loop_cmd(
     cfg = _load(config)
     if cfg.safety.dry_run:
         _refuse(LIVE_REFUSED)
+    _take_live_lock()  # for the whole loop; its own children go on under it (child_env)
+    child_env = {**os.environ, LOCK_OWNER_ENV: str(os.getpid())}
     run = new_run(_runs_dir(cfg))
     log = _run_log(run, "loop.jsonl", echo_prefix="")
     notifier = build_notifiers(cfg.notify, run.dir, log=log)
@@ -748,7 +764,7 @@ def loop_cmd(
         log(f"loop: {'a new career' if new else 'resuming'} with {card}")
         argv = [sys.executable, "-m", "umabot.cli", "run", "--live", "--trainee", card, "--config", str(config)]
         argv.append("--new-career" if new else "--resume")
-        p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", env=child_env)
         text = (p.stdout or "") + (p.stderr or "")
         runs_done[0] += 1
         kept = keep_output(run.dir, text, runs_done[0])
@@ -756,12 +772,17 @@ def loop_cmd(
         return RunResult(p.returncode, text)
 
     def carat_popup() -> bool:
+        """Is the carat popup still up? Read-only (no input). Can't see the game (no window, no frame yet): keep
+        waiting, never a click and never the end of the loop."""
         from umabot.navigation.carat_guard import carat_visible
+        from umabot.perception.match.templates import TemplateLibrary
 
-        s = _session(cfg, live=False)
         try:
-            from umabot.perception.match.templates import TemplateLibrary
-
+            s = open_session(cfg, False)
+        except (GameNotFound, GameUnavailable) as e:
+            log(f"loop: can't see the game while the carat popup is up ({e}): waiting")
+            return True
+        try:
             return carat_visible(s.device.frame(), TemplateLibrary(_templates_dir(cfg)))
         except GameUnavailable:
             return True  # can't see the game: keep waiting
@@ -789,7 +810,7 @@ def loop_cmd(
     def run_dailies() -> int:
         """`umabot dailies --live` as a child, like a career's `run` (M7 dailies, plan Task 9)."""
         argv = [sys.executable, "-m", "umabot.cli", "dailies", "--live", "--config", str(config)]
-        p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", env=child_env)
         runs_done[0] += 1
         kept = keep_output(run.dir, (p.stdout or "") + (p.stderr or ""), runs_done[0])
         log(f"loop: dailies exited {p.returncode}: {exit_line(p.stdout or '', p.stderr or '')} (output: {kept.name})")
@@ -856,13 +877,8 @@ def run_cmd(
     cfg, lf = _bot_options(config, live, fault)
     if new_career and (trainee is None or not live):
         _refuse(NEW_CAREER_NEEDS)
-    if live:  # one live bot at a time (live 2026-11-15: two bots on one game fought over the training screen)
-        # held until this process ends (the OS frees it then, crash or not); tests keep their own beside their runs
-        lock = single_instance(RUNS_DIR_OVERRIDE / "bot.lock" if RUNS_DIR_OVERRIDE is not None else BOT_LOCK)
-        try:
-            lock.__enter__()
-        except AlreadyRunning as e:
-            _refuse(f"{e}: one live bot at a time")
+    if live:
+        _take_live_lock()
     if trainee is None:
         # shortcuts audit: this used to hold on the turn screen in silence, looking like a hang
         typer.echo(
@@ -997,6 +1013,8 @@ def nav(
     if target is None:
         _refuse(f"can't go to {screen!r}; screens: {', '.join(s.value for s in NAVIGABLE)}")
     cfg, _ = _bot_options(config, live, None)
+    if live:
+        _take_live_lock()
     go = GoPolicy(target)
     _bot_command(
         lambda log: go, cfg=cfg, live=live, resume=resume, heartbeat=heartbeat, fault=None, note="nav", career_run=False
@@ -1016,6 +1034,8 @@ def dailies(
     from umabot.supervisor.dailies_day import game_day
 
     cfg, _ = _bot_options(config, live, None)
+    if live:
+        _take_live_lock()
     # outside a career: recovery goes Home and a game restart boots back to Home, never to the career turn screen
     cfg = cfg.model_copy(update={"recovery": cfg.recovery.model_copy(update={"home": "home"})})
     d = cfg.dailies
@@ -1090,6 +1110,8 @@ def tour(
     """Exercise navigation without spending a turn: training, skills, races and lessons and back, then open Rest and
     Recreation (their "Do not show again" box is read and unticked) and cancel them. Exit codes as for `run`."""
     cfg, lf = _bot_options(config, live, fault)
+    if live:
+        _take_live_lock()
     _bot_command(
         lambda log: TourPolicy(rounds=rounds, log=log),
         cfg=cfg,
@@ -1193,6 +1215,8 @@ def tap(
     if live and cfg.safety.dry_run:
         typer.echo(LIVE_REFUSED)
         raise typer.Exit(1)
+    if live:
+        _take_live_lock()
     s = _session(cfg, live=live)
     try:
         s.actor.tap(ref_to_norm(*ref, cfg.game.ref_width, cfg.game.ref_height), label)

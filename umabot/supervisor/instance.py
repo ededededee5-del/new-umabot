@@ -10,9 +10,30 @@ from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 
+LOCK_OWNER_ENV = "UMABOT_LOCK_OWNER"  # `umabot loop` sets it to its pid for the bot children it starts
+
 
 class AlreadyRunning(RuntimeError):
     """Another bot holds the lock."""
+
+
+def held_for_me() -> bool:
+    """True when the process that started this one holds the lock for it: `umabot loop` keeps the lock for its whole
+    run and names itself in UMABOT_LOCK_OWNER for its `run --live` / `dailies --live` children (the lock is per file
+    handle, so a child can't share it). The value is believed only when it is this process's parent, or the parent of
+    a venv launcher in between (a venv's python.exe starts the real interpreter as its own child, so the loop's child
+    sees the launcher as its parent: checked 2026-11-26). Any other value, a stale or forged one, takes the lock."""
+    raw = os.environ.get(LOCK_OWNER_ENV, "").strip()
+    if not raw.isdigit():
+        return False
+    owner, parent = int(raw), os.getppid()
+    if owner == parent:
+        return True
+    if sys.platform != "win32" or owner <= 4:
+        return False
+    from umabot.supervisor.watchdog import direct_children
+
+    return parent in direct_children(owner)  # the launcher, started by the owner after it started
 
 
 @contextmanager

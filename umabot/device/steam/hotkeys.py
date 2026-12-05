@@ -65,11 +65,15 @@ class Controls:
             if self.key_state(self.stop_key):
                 self.stopped = True
 
-    def check(self) -> None:
-        """Raise StopRequested if stopped; block while paused."""
+    def check(self) -> bool:
+        """Raise StopRequested if stopped; block while paused. True when it had to wait for a resume: an input decided
+        before the pause must then be dropped, not sent on whatever screen is up now (overnight review 2026-11-26)."""
         self.poll()
+        waited = False
         while self.paused and not self.stopped:
+            waited = True
             self.sleep(0.1)
             self.poll()
         if self.stopped:
             raise StopRequested("stop key")
+        return waited

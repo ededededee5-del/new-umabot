@@ -55,6 +55,7 @@ Every change that aims at speed or rank follows these. The work list is
 | Reviewing changes | `/code-review`, `superpowers:requesting-code-review`, `/security-review` for input/clicking code |
 | Tuning scoring weights (milestone 3+) | `/autoresearch-agent:setup` with the scoring config as target and the run-report command as eval; then `/autoresearch-agent:ar-loop` |
 | Analysing logged runs | `engineering-skills:senior-data-scientist` |
+| Game rules and terms (training, events, races, skills, scenarios, CM, rank) | `uma-domain` (project skill) |
 | Game mechanics, CM meta research | `anthropic-skills:deep-research` |
 | Looking at or driving the game during development | `anthropic-skills:computer-use` (grant `umamusumeprettyderby.exe`) |
 | Packaging game knowledge for future sessions (after milestone 1) | `anthropic-skills:skill-creator` to make an `umabot-dev` project skill |

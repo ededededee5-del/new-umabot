@@ -39,3 +39,5 @@ Part of the [changes for 2026-11-26](2026-11-26.md). Back to [Changes](README.md
 
 - [Home](../../../Home.md)
 - [Speed and rank roadmap](../../superpowers/specs/2026-11-21-speed-and-rank-roadmap.md)
+
+- Follow-up fixes: [overnight safety fixes](2026-11-26-overnight-safety-fixes.md)

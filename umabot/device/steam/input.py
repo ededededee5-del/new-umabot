@@ -76,7 +76,7 @@ class ClickWindow(Protocol):
 
 
 class Checks(Protocol):
-    def check(self) -> None: ...
+    def check(self) -> object: ...  # Controls.check returns whether it waited out a pause
 
 
 class SendInputSender:

@@ -80,6 +80,20 @@ def test_files_outside_the_vault_and_in_worktrees_are_named_not_linked(tmp_path)
     assert "register.tsx](" not in text and "a.py](" not in text
 
 
+def test_files_outside_the_vault_are_logged_but_never_ask_for_a_change_note(tmp_path):
+    """Another repo (Studio) keeps its own log: its edits show in the day log, but the Stop hook must not stop every
+    turn of a long Studio run to ask for an umabot change note (owner, 2026-11-30)."""
+    vault, state = _vault(tmp_path), tmp_path / "state"
+    vl.log_edit(vault, tmp_path / "Studio" / "studio" / "runner.py", "s1", NOW, state)
+
+    assert "runner.py`" in _log(vault)
+    assert vl.stop_reason("s1", state) is None
+
+    vl.log_edit(vault, vault / "tools" / "x.py", "s1", NOW, state)  # an umabot file still asks
+    reason = vl.stop_reason("s1", state)
+    assert reason is not None and "tools/x.py" in reason and "runner.py" not in reason
+
+
 def test_a_day_log_edited_by_hand_without_a_final_newline_keeps_one_entry_per_line(tmp_path):
     vault, state = _vault(tmp_path), tmp_path / "state"
     vl.log_edit(vault, vault / "tools" / "x.py", "s1", NOW, state)
@@ -186,6 +200,65 @@ def test_session_context_lists_the_latest_change_notes_and_the_rules(tmp_path):
     ctx = out["hookSpecificOutput"]["additionalContext"]
     assert ctx.index("Vault log hook") < ctx.index("Fixed the stall")
     assert "second brain" in ctx.lower()
+
+
+def _studio_copy(tmp_path: Path, monkeypatch) -> Path:
+    """A Studio mission's isolated copy: `<STUDIO_HOME>/worktrees/<project>/<run>` (Studio 1.4, owner's app)."""
+    home = tmp_path / "studio-home"
+    monkeypatch.setenv("STUDIO_HOME", str(home))
+    copy = home / "worktrees" / "umabot" / "20261127-173204-c98b"
+    (copy / "tools").mkdir(parents=True)
+    return copy
+
+
+def test_edits_in_a_studio_copy_stay_out_of_the_owners_folder(tmp_path, monkeypatch):
+    vault, state = _vault(tmp_path), tmp_path / "state"
+    copy = _studio_copy(tmp_path, monkeypatch)
+    payload = {
+        "session_id": "s1",
+        "cwd": str(copy),
+        "tool_name": "Edit",
+        "tool_input": {"file_path": str(copy / "tools" / "y.py")},
+    }
+    vl.run("post", payload, vault=vault, state=state, now=NOW)
+
+    assert not (vault / "docs" / "notes" / "changes" / "2026-11-26.md").exists()
+
+
+def test_a_studio_mission_is_never_asked_for_a_change_note(tmp_path, monkeypatch):
+    vault, state = _vault(tmp_path), tmp_path / "state"
+    copy = _studio_copy(tmp_path, monkeypatch)
+    vl.log_edit(vault, vault / "tools" / "x.py", "s1", NOW, state)  # pending, as if edited before
+    out = vl.run("stop", {"session_id": "s1", "cwd": str(copy)}, vault=vault, state=state, now=NOW)
+
+    assert out is None
+
+
+def test_a_commit_in_a_studio_copy_is_not_logged(tmp_path, monkeypatch):
+    vault, state = _vault(tmp_path), tmp_path / "state"
+    copy = _studio_copy(tmp_path, monkeypatch)
+    calls = []
+    monkeypatch.setattr(vl, "log_commit", lambda *a, **k: calls.append(a))
+    payload = {"session_id": "s1", "cwd": str(copy), "tool_name": "Bash", "tool_input": {"command": "git commit -m x"}}
+    vl.run("post", payload, vault=vault, state=state, now=NOW)
+
+    assert calls == []
+
+
+def test_a_normal_session_still_logs_and_asks_with_studio_installed(tmp_path, monkeypatch):
+    vault, state = _vault(tmp_path), tmp_path / "state"
+    _studio_copy(tmp_path, monkeypatch)
+    payload = {
+        "session_id": "s1",
+        "cwd": str(vault),
+        "tool_name": "Edit",
+        "tool_input": {"file_path": str(vault / "tools" / "y.py")},
+    }
+    vl.run("post", payload, vault=vault, state=state, now=NOW)
+    out = vl.run("stop", {"session_id": "s1", "cwd": str(vault)}, vault=vault, state=state, now=NOW)
+
+    assert "[tools/y.py]" in _log(vault)
+    assert out is not None and json.loads(out)["decision"] == "block"
 
 
 def test_a_broken_payload_never_raises(tmp_path):

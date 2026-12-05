@@ -6,7 +6,8 @@ Standard library only; meant to run as a Claude Code hook (`python -I tools/vaul
              `git commit`, to today's log `docs/notes/changes/YYYY-MM-DD.md` (created with properties, linked from the
              Changes hub and to the previous day, so the days form a chain in the graph)
     stop     Stop: once per turn, ask for a change note (`docs/notes/changes/YYYY-MM-DD-<slug>.md`, from
-             `docs/templates/Change.md`) when this session changed files other than notes since its last change note
+             `docs/templates/Change.md`) when this session changed files other than notes since its last change note.
+             Only files in this repo count: another repo's files (Studio) are logged but keep their own log
     session  SessionStart: remind Claude that the vault is its second brain and list the latest change notes
 
 The log always lands in the main checkout's vault, also from a worktree session. A hook failure never stops the work:
@@ -51,6 +52,21 @@ def find_vault(cwd: str | None) -> Path:
     except (OSError, subprocess.TimeoutExpired):
         pass
     return Path(start)
+
+
+def studio_copies() -> Path:
+    """Where Studio (the owner's agent-team app) keeps a mission's isolated copy: `<STUDIO_HOME>/worktrees`."""
+    return Path(os.environ.get("STUDIO_HOME") or Path.home() / ".studio") / "worktrees"
+
+
+def in_studio_copy(path: str | Path | None) -> bool:
+    """A Studio mission works in its own copy until the owner presses Apply. Logging from there would write into the
+    owner's real folder, and the Stop block would take over the Lead's final report (seen 2026-11-27)."""
+    if not path:
+        return False
+    here = os.path.normcase(os.path.abspath(path))
+    root = os.path.normcase(os.path.abspath(studio_copies()))
+    return here == root or here.startswith(root + os.sep)
 
 
 def _inside(path: Path, root: Path) -> Path | None:
@@ -191,7 +207,7 @@ def log_edit(vault: Path, path: Path, session: str, now: datetime, state: Path) 
     is_change_note = inner is not None and _inside(inner, CHANGES) is not None and CHANGE_NOTE.match(inner.name)
     if is_change_note:
         data["pending"] = []
-    elif not is_note:
+    elif not is_note and rel is not None:  # another repo (Studio) keeps its own log: logged here, never asked for
         label = key if rel is None else rel.as_posix()
         if label not in data["pending"]:
             data["pending"].append(label)
@@ -312,18 +328,19 @@ def run(mode: str, data: dict, *, vault: Path | None = None, state: Path | None 
         state = state or STATE
         now = now or datetime.now()
         inp = data.get("tool_input") or {}
+        studio = in_studio_copy(data.get("cwd"))  # Studio missions keep their own log (mission notes, feed)
         if mode == "post":
             tool = data.get("tool_name", "")
             if tool in ("Bash", "PowerShell"):
-                if GIT_COMMIT.search(str(inp.get("command", ""))):
+                if GIT_COMMIT.search(str(inp.get("command", ""))) and not studio:
                     log_commit(vault, str(data.get("cwd") or vault), session, now, state)
                 return None
             path = inp.get("file_path") or inp.get("notebook_path")
-            if path:
+            if path and not studio and not in_studio_copy(str(path)):
                 log_edit(vault, Path(str(path)), session, now, state)
             return None
         if mode == "stop":
-            if data.get("stop_hook_active"):
+            if data.get("stop_hook_active") or studio:
                 return None  # already blocked once this turn: never loop
             reason = stop_reason(session, state)
             return json.dumps({"decision": "block", "reason": reason}) if reason else None
