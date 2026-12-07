@@ -87,3 +87,15 @@ def test_finished_careers_lists_only_ended_ones_newest_first(tmp_path: Path) -> 
     _, open_cid = _career(tmp_path, finished=False)
     assert finished_careers(db) == [cid]
     assert open_cid not in finished_careers(db)
+
+
+def test_the_deck_is_in_the_summary_when_recorded(tmp_path: Path) -> None:  # master prompt 2026-12 R-1
+    db, cid = _career(tmp_path)
+    assert career_summary(db, cid).deck is None
+    assert "deck" not in summary_line(career_summary(db, cid))  # older careers: the line as before
+    rdb = RunDb(db)
+    rdb.set_deck(cid, "Long-K")
+    rdb.close()
+    s = career_summary(db, cid)
+    assert s.deck == "Long-K"
+    assert "deck Long-K" in summary_line(s)

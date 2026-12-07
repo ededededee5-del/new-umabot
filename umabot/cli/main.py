@@ -487,6 +487,7 @@ def _career_policy_for(
             guest_legacy=cfg.career.guest_legacy,
             log=log,
             deck=trainee_deck(trainee.card) if cfg.career.select_deck else None,
+            record_deck=db.set_deck,  # careers.deck: reports and calibration split by deck (master prompt R-1)
             # Set up build (config/builds.json, written by the app): ranked from the legacy store at Legacy Select
             build_targets=lambda: build_plan_for(trainee.card),
             notify=lambda text: notifier.notify("Umabot", text, "warning"),
