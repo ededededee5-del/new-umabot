@@ -3111,6 +3111,47 @@
     "status": "released"
   },
   {
+    "card_id": 104301,
+    "name": "[Wicked Punk] Shinko Windy",
+    "character": "Shinko Windy",
+    "outfit": "[Wicked Punk]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "F",
+      "Dirt": "A"
+    },
+    "distance": {
+      "Sprint": "C",
+      "Mile": "A",
+      "Medium": "B",
+      "Long": "G"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "A",
+      "Late": "B",
+      "End": "F"
+    },
+    "best_surface": [
+      "Dirt"
+    ],
+    "best_distances": [
+      "Mile"
+    ],
+    "best_styles": [
+      "Pace"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Power": 10,
+      "Guts": 10
+    },
+    "unique_skill": "Ding Dong, Boo!",
+    "unique_skill_desc": "Moderately increase velocity when dueling. If it's a dirt race, chomp on fiercely to also increase acceleration.",
+    "first_banner": "2026-11-21",
+    "status": "released"
+  },
+  {
     "card_id": 104401,
     "name": "[Platanus Witch] Sweep Tosho",
     "character": "Sweep Tosho",
@@ -3774,6 +3815,49 @@
     "status": "released"
   },
   {
+    "card_id": 105701,
+    "name": "[Clear Bliss] Mr. C.B.",
+    "character": "Mr. C.B.",
+    "outfit": "[Clear Bliss]",
+    "base_stars": 3,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "G"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "B",
+      "Medium": "A",
+      "Long": "A"
+    },
+    "style": {
+      "Front": "G",
+      "Pace": "E",
+      "Late": "A",
+      "End": "A"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Medium",
+      "Long"
+    ],
+    "best_styles": [
+      "Late",
+      "End"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 10,
+      "Stamina": 10,
+      "Wit": 10
+    },
+    "unique_skill": "Lyrical Journey",
+    "unique_skill_desc": "Moderately increase velocity continuously when toward the back sometime upon approaching late-race. Effect increases if far from the lead and the race is medium or long.",
+    "first_banner": "2026-12-01",
+    "status": "released"
+  },
+  {
     "card_id": 105801,
     "name": "[Turbulent Blue] Meisho Doto",
     "character": "Meisho Doto",
@@ -4224,6 +4308,46 @@
     "unique_skill": "Hands in the Air Like Ya Don't Care!",
     "unique_skill_desc": "Moderately crank the velocity when vibing toward the front sometime upon approaching late-race. If it's like a sprint or mile race or smth, moderately crank the velocity CONTINUOUSLY!",
     "first_banner": "2026-11-05",
+    "status": "released"
+  },
+  {
+    "card_id": 106601,
+    "name": "[Turbo Engine! Full Throttle!] Twin Turbo",
+    "character": "Twin Turbo",
+    "outfit": "[Turbo Engine! Full Throttle!]",
+    "base_stars": 1,
+    "surface": {
+      "Turf": "A",
+      "Dirt": "F"
+    },
+    "distance": {
+      "Sprint": "G",
+      "Mile": "A",
+      "Medium": "A",
+      "Long": "E"
+    },
+    "style": {
+      "Front": "A",
+      "Pace": "G",
+      "Late": "G",
+      "End": "G"
+    },
+    "best_surface": [
+      "Turf"
+    ],
+    "best_distances": [
+      "Mile",
+      "Medium"
+    ],
+    "best_styles": [
+      "Front"
+    ],
+    "growth_bonus_pct": {
+      "Speed": 30
+    },
+    "unique_skill": "Turbo BLAST!",
+    "unique_skill_desc": "Slightly increase velocity continuously for an extremely long duration when leading by a fair margin halfway through mid-race, but very slightly lose steam at the end of late-race.",
+    "first_banner": "2026-12-01",
     "status": "released"
   },
   {

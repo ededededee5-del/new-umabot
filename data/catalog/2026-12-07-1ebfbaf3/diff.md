@@ -1,0 +1,716 @@
+# Changes since 2026-11-15-c9fb54b3
+
+## events: added (7)
+
+- 80000005 Prologue
+- 100003001 2nd Anniv. Ep. 1: Awaken
+- 100003002 2nd Anniv. Ep. 2: Act
+- 100003003 2nd Anniv. Ep. 3: Assemble
+- 801086003 A Hint for Growth
+- 801094003 A Hint for Growth
+- 801104003 A Hint for Growth
+
+## events: named (305)
+
+- 400005001 Inheritors of a Great History
+- 400005002 The Realm of the Three Goddesses
+- 400005003 Different Starting Lines
+- 400005004 Byerley Turk, Heart of Strength
+- 400005005 Godolphin Barb, Heart of Compassion
+- 400005006 Darley Arabian, Heart of Freedom
+- 400005007 The Growth Race Begins!
+- 400005008 After the Growth Race: Victory
+- 400005009 After the Growth Race: Defeat
+- 400005010 The Blessing of the Three Goddesses
+- 400005011 Shining in Their Own Way
+- 400005012 Encouragement! A Gift for Summer\nCamp
+- 400005013 Ripening Progress
+- 400005014 Invitation to the WBC
+- 400005015 Before the WBC
+- 400005016 After the WBC: Victory
+- 400005017 After the WBC: Defeat
+- 400005018 A Logical Conclusion
+- 400005019 Fickle Weather
+- 400005020 The Duty to Protect
+- 400005021 The Strength to Believe
+- 400005022 Invitation to the SWBC
+- 400005023 Before the SWBC
+- 400005024 After the SWBC: Victory
+- 400005025 After the SWBC: Defeat
+- 400005026 All Set for the Grandmasters!
+- 400005027 The Grandmasters Begins!
+- 400005028 The Grandmasters: Victory
+- 400005029 To the Runners of Tomorrow
+- 400005030 What We Leave Behind
+- 400005101 Blazing Rays of Insight
+- 400005102 Embraced in a Sea of Insight
+- 400005103 Insight Carved upon the Earth
+- 400005104 Crystals of Insight
+- 400005105 Those Who Ran Before
+- 400005400 Inheritors of a Great History
+- 400005401 The Realm of the Three Goddesses
+- 400005402 Different Starting Lines
+- 400005403 Byerley Turk, Heart of Strength
+- 400005404 Godolphin Barb, Heart of Compassion
+- 400005405 Darley Arabian, Heart of Freedom
+- 400005406 The Growth Race Begins!
+- 400005407 After the Growth Race: Victory
+- 400005408 After the Growth Race: Defeat
+- 400005409 The Blessing of the Three Goddesses
+- 400005410 Shining in Their Own Way
+- 400005411 Ripening Progress
+- 400005412 Invitation to the WBC
+- 400005413 Before the WBC
+- 400005414 After the WBC: Victory
+- 400005415 After the WBC: Defeat
+- 400005416 A Logical Conclusion
+- 400005417 Fickle Weather
+- 400005418 The Duty to Protect
+- 400005419 The Strength to Believe
+- 400005420 Invitation to the SWBC
+- 400005421 Before the SWBC
+- 400005422 After the SWBC: Victory
+- 400005423 After the SWBC: Defeat
+- 400005424 All Set for the Grandmasters!
+- 400005425 The Grandmasters Begins!
+- 400005426 The Grandmasters: Victory
+- 400005427 To the Runners of Tomorrow
+- 400005428 What We Leave Behind
+- 400005429 Crystals of Insight
+- 400005430 Those Who Ran Before
+- 501043100 Introducing Shinko Windy!
+- 501043111 Good Little Lackey
+- 501043113 Happy Dirt Friends
+- 501043114 A Big Chance from the Blue
+- 501043115 The Big Incident
+- 501043116 Darkness Switch
+- 501043117 The Big Prank
+- 501043118 Dirt Mile G1s: Conquered!
+- 501043203 Before the Tokai S.
+- 501043303 After the Debut: Look at Me!
+- 501043304 Goal Achieved: Ambition
+- 501043305 After the Unicorn S.: Windfall
+- 501043306 After the Japan Dirt Derby: A Race Well\nRun
+- 501043307 After the Tokai S.: No More Mistakes
+- 501043308 After the February S.: Howl at the Moon
+- 501043309 After the Teio Sho: Rising Sun
+- 501043310 After the Champions C.: Biggest Bad
+- 501043400 Introducing Shinko Windy!
+- 501043401 Happy Dirt Friends
+- 501043402 A Big Chance from the Blue
+- 501043403 The Big Incident
+- 501043404 Darkness Switch
+- 501043405 The Big Prank
+- 501043411 Before the Tokai S.
+- 501043415 After the Debut: Look at Me!
+- 501043416 Goal Achieved: Ambition
+- 501043417 After the Unicorn S.: Windfall
+- 501043418 After the Japan Dirt Derby: A Race Well\nRun
+- 501043419 After the Tokai S.: No More Mistakes
+- 501043420 After the February S.: Howl at the Moon
+- 501043421 After the Teio Sho: Rising Sun
+- 501043422 After the Champions C.: Biggest Bad
+- 501043510 Could It Be?!
+- 501043511 Meet My Disciple!
+- 501043513 I’ll Show You Evil!
+- 501043514 Windy's Show of Villainy!
+- 501043515 Hayahide, Surprise!
+- 501043516 Windy Devours All!
+- 501043517 That's Bananas!
+- 501043518 Dental Denial
+- 501043519 What I Normally Chews
+- 501043520 Brush Those Teeth!
+- 501043523 Prank Paradise?!
+- 501043524 Let's Take over the Academy!
+- 501043525 The Academy Is Ours!
+- 501043702 Wicked Windy Goes Where She Pleases
+- 501043703 Wicked Windy Learns a Lesson
+- 501043704 Wicked Windy on Top
+- 501043705 It's Showtime!
+- 501043706 Big Bad Wolf
+- 501043719 Pranks Galore!
+- 501043901 The Grand Concert Begins!
+- 501057100 Introducing Mr. C.B.!
+- 501057111 The Road We've Taken
+- 501057113 The World I Love
+- 501057114 Promise
+- 501057115 A New Era
+- 501057116 The Last Drop
+- 501057117 Your Dreams
+- 501057118 Exceeding Expectations
+- 501057303 After the Debut: First Ripples
+- 501057304 After the Kyodo News Hai: Fight Me!
+- 501057305 After the Satsuki Sho: Deluge of Heat
+- 501057306 After the Satsuki Sho: Deluge of Heat
+- 501057307 After the Satsuki Sho: Deluge of Heat
+- 501057308 After the Japanese Derby: She's the One
+- 501057309 After the Japanese Derby: She's the One
+- 501057310 After the Japanese Derby: She's the One
+- 501057312 After the Kikuka Sho: On to the Next\nDream
+- 501057313 After the Takarazuka Kinen: Awakening
+- 501057314 After the Takarazuka Kinen: Awakening
+- 501057315 After the Takarazuka Kinen: Awakening
+- 501057316 After the Tenno Sho (Autumn): Rumors
+- 501057317 After the Tenno Sho (Autumn): Rumors
+- 501057318 After the Tenno Sho (Autumn): Rumors
+- 501057319 After the Japan Cup: Japan's First\nChampion
+- 501057320 After the Japan Cup: Japan's First\nChampion
+- 501057321 After the Japan Cup: On to the Next\nStage
+- 501057322 After the Arima Kinen: The Freest of All
+- 501057400 Introducing Mr. C.B.!
+- 501057401 The World I Love
+- 501057402 Promise
+- 501057403 A New Era
+- 501057404 The Last Drop
+- 501057405 Your Dreams
+- 501057418 After the Debut: First Ripples
+- 501057419 After the Kyodo News Hai: Fight Me!
+- 501057420 After the Satsuki Sho: Deluge of Heat
+- 501057421 After the Satsuki Sho: Deluge of Heat
+- 501057422 After the Satsuki Sho: Deluge of Heat
+- 501057423 After the Japanese Derby: She's the One
+- 501057424 After the Japanese Derby: She's the One
+- 501057425 After the Japanese Derby: She's the One
+- 501057427 After the Kikuka Sho: On to the Next\nDream
+- 501057428 After the Takarazuka Kinen: Awakening
+- 501057429 After the Takarazuka Kinen: Awakening
+- 501057430 After the Takarazuka Kinen: Awakening
+- 501057431 After the Tenno Sho (Autumn): Rumors
+- 501057432 After the Tenno Sho (Autumn): Rumors
+- 501057433 After the Tenno Sho (Autumn): Rumors
+- 501057434 After the Japan Cup: Japan's First\nChampion
+- 501057435 After the Japan Cup: Japan's First\nChampion
+- 501057436 After the Japan Cup: On to the Next\nStage
+- 501057437 After the Arima Kinen: The Freest of All
+- 501057510 In Search of Morning Ramen
+- 501057511 On the Same Wavelength
+- 501057513 The Meaning of Racewear
+- 501057514 Looking for the Lucky Singer
+- 501057515 Bushcraft with You
+- 501057516 Mountain of Thanks
+- 501057517 Unwelcome Interruption
+- 501057518 My Croquettes!
+- 501057519 Let Me Pass!
+- 501057520 Coterie of C.B.'s
+- 501057523 Training Using Trainer!
+- 501057524 A Little Love Story
+- 501057525 Wherever I Go
+- 501057702 The Key to Gift Giving
+- 501057703 The Key to Freedom
+- 501057704 The Key to Happiness
+- 501057705 Battle of Legends
+- 501057706 Cooking Choices
+- 501057719 Heart in the Right Place...
+- 501057901 The Grand Concert Begins!
+- 501066100 Introducing Twin Turbo!
+- 501066111 Twin Turbo's Legacy
+- 501066113 Goodbye Gate Fright!
+- 501066114 I'm Not Losing to My Arch Anemone!
+- 501066115 A Breakaway Breakthrough!
+- 501066116 I Believe in You, Teio!
+- 501066117 Operation: All Comers!
+- 501066118 I'm The Star of Fukushima! ☆
+- 501066203 Before the Radio Nikkei Sho
+- 501066207 Before the Tanabata Sho
+- 501066303 After the Debut: Kicking Timidness to\nthe Curb
+- 501066304 Goal Achieved: Paths Parting East and\nWest
+- 501066305 After the Satsuki Sho: Enjoy It While It\nLasts!
+- 501066306 After the Satsuki Sho: A Fireball Finish!
+- 501066307 After the Satsuki Sho: A Wild Card in\nPlay
+- 501066308 After the Japanese Derby: The Monarch\nStumbles
+- 501066309 After the Japanese Derby: Another\nYear, Another Miracle!
+- 501066310 After the Japanese Derby: Not Quite\nWinners
+- 501066311 A Derby Umamusume in Crisis
+- 501066312 After the Radio Nikkei Sho: Take a\nDeep Breath
+- 501066313 After the St. Lite Kinen: A Wild Ride
+- 501066314 After the Kikuka Sho: A Blazing Drama
+- 501066315 After the Arima Kinen: A Surprising\nShow
+- 501066316 Surprise! A New Rival!
+- 501066317 Goal Achieved: A Growing Distance
+- 501066318 After the Tanabata Sho: Howl, Turbo\nEngines!
+- 501066319 After the All Comers: Behind the Miracle
+- 501066320 After the Arima Kinen: One More\nMiracle
+- 501066321 After the Arima Kinen: Best Supporting\nRole
+- 501066400 Introducing Twin Turbo!
+- 501066401 Goodbye Gate Fright!
+- 501066402 I'm Not Losing to My Arch Anemone!
+- 501066403 A Breakaway Breakthrough!
+- 501066404 I Believe in You, Teio!
+- 501066405 Operation: All Comers!
+- 501066411 Before the Radio Nikkei Sho
+- 501066415 Before the Tanabata Sho
+- 501066418 After the Debut: Kicking Timidness to\nthe Curb
+- 501066419 Goal Achieved: Paths Parting East and\nWest
+- 501066420 After the Satsuki Sho: Enjoy It While It\nLasts!
+- 501066421 After the Satsuki Sho: A Fireball Finish!
+- 501066422 After the Satsuki Sho: A Wild Card in\nPlay
+- 501066423 After the Japanese Derby: The Monarch\nStumbles
+- 501066424 After the Japanese Derby: Another\nYear, Another Miracle!
+- 501066425 After the Japanese Derby: Not Quite\nWinners
+- 501066426 A Derby Umamusume in Crisis
+- 501066427 After the Radio Nikkei Sho: Take a\nDeep Breath
+- 501066428 After the St. Lite Kinen: A Wild Ride
+- 501066429 After the Kikuka Sho: A Blazing Drama
+- 501066430 After the Arima Kinen: A Surprising\nShow
+- 501066431 Surprise! A New Rival!
+- 501066432 Goal Achieved: A Growing Distance
+- 501066433 After the Tanabata Sho: Howl, Turbo\nEngines!
+- 501066434 After the All Comers: Behind the Miracle
+- 501066435 After the Arima Kinen: One More\nMiracle
+- 501066436 After the Arima Kinen: Best Supporting\nRole
+- 501066510 Fun Comes First!
+- 501066511 Turbo the Main Character!
+- 501066513 Triple Turbo, My Secret Weapon!
+- 501066514 Always at Full Throttle!
+- 501066515 I Won't Ever Give Up!
+- 501066516 Turbo the Big Eater!
+- 501066517 Zoom, Zoom, Zooming Around!
+- 501066518 I Hate Lectures!
+- 501066519 Frozen Out
+- 501066520 First in Line for Carrot Hamburger\nSteaks!
+- 501066523 Moonwalk Day!
+- 501066524 Turbo Engines Know No Limits!
+- 501066702 Theme: Sunset
+- 501066703 Theme: Flowers
+- 501066704 Theme: Sea
+- 501066705 The Sleepy Whiner
+- 501066706 The Breakaway Band, Live! ☆
+- 501066719 Turbo the Doodler
+- 501066901 The Grand Concert Begins!
+- 801086001 A Single Glance
+- 801086002 To Best Serve
+- 801094001 Tokyo Hell-Raiser
+- 801094002 Just Like Magic
+- 801104001 Ace vs. Speech
+- 801104002 Ace vs. Bellyacher
+- 809040001 Running with Mother Nature
+- 809040002 Mother Nature's Teachings
+- 809041001 A Goddess's Love, Vast as the Sea
+- 809041002 A Goddess's Love, Deep Yet Stern
+- 809042001 Watch Closely, Rookie
+- 809042002 Chin Up, Rookie
+- 820056001 Spirited Racing
+- 820056002 To Chase and Be Chased
+- 820057001 A Reliable Upperclassman
+- 820057002 Together With Dober
+- 820058001 Keeping with the Trends
+- 820058002 The Emperor's Little Friend
+- 820059001 Case Study: Does a Researcher Need\nCaretakers?
+- 820059002 Conclusion: Sweet-Talking Tachyon
+- 820060001 Pro Wrestling Gets a New Fan
+- 820060002 Buono Gratitude
+- 830134001 Eyes of Tanzanite
+- 830134002 Through the Crystalline Glass
+- 830134003 Diamond-Adorned Turf
+- 830136001 A Strange Day at Tracen Academy
+- 830136002 An Unexpected Day at Tracen Academy
+- 830136003 Welcome to Tracen Academy
+- 830137001 The Goddesses Rest
+- 830137002 Goddess See, Goddess Do
+- 830137003 A Change of Pace with the Goddesses
+- 830137004 The Two I Trust
+- 830137005 A Journey with Greatness
+- 830137006 Almost like Magic
+- 830137007 The Cyclone's Strength
+- 830137020 From Goddesses to Students
+- 830137021 From Students to You
+- 830137030 An Endless Story
+- 830137031 To You Buds Yet to Bloom
+- 830137032 The Goddesses' Day Off
+
+## events: renamed (7)
+
+- 501043414 Before the Champions Cup -> Before the Champions C.
+- 501043900 Self-Intro -> Self-Introduction
+- 501057900 Self-Intro -> Self-Introduction
+- 501066900 Self-Intro -> Self-Introduction
+- 501068113 Twinned Ships, Seperate Paths -> Twinned Ships, Separate Paths
+- 501068401 Twinned Ships, Seperate Paths -> Twinned Ships, Separate Paths
+- 830135003 Through Telepathy -> Kindred Connection
+
+## skills: renamed (2)
+
+- 103901211 Rising Road Rage -> Raging Dragon
+- 106601111 1000% Output! -> 10000000% OUTPUT!
+
+## Tables
+
+The previous catalog has no tables.json; 415 tables recorded now.
+
+## Not covered by the bot's data
+
+New or newly named items the bot's data files lack.
+
+### events (312): not in data/events.json: the chooser values the side panel's listed effects, and with none it takes the top choice (EVENT-DEFAULT) and saves the frame (policy/events/chooser.py)
+
+- 80000005 Prologue
+- 100003001 2nd Anniv. Ep. 1: Awaken
+- 100003002 2nd Anniv. Ep. 2: Act
+- 100003003 2nd Anniv. Ep. 3: Assemble
+- 400005001 Inheritors of a Great History
+- 400005002 The Realm of the Three Goddesses
+- 400005003 Different Starting Lines
+- 400005004 Byerley Turk, Heart of Strength
+- 400005005 Godolphin Barb, Heart of Compassion
+- 400005006 Darley Arabian, Heart of Freedom
+- 400005007 The Growth Race Begins!
+- 400005008 After the Growth Race: Victory
+- 400005009 After the Growth Race: Defeat
+- 400005010 The Blessing of the Three Goddesses
+- 400005011 Shining in Their Own Way
+- 400005012 Encouragement! A Gift for Summer\nCamp
+- 400005013 Ripening Progress
+- 400005014 Invitation to the WBC
+- 400005015 Before the WBC
+- 400005016 After the WBC: Victory
+- 400005017 After the WBC: Defeat
+- 400005018 A Logical Conclusion
+- 400005019 Fickle Weather
+- 400005020 The Duty to Protect
+- 400005021 The Strength to Believe
+- 400005022 Invitation to the SWBC
+- 400005023 Before the SWBC
+- 400005024 After the SWBC: Victory
+- 400005025 After the SWBC: Defeat
+- 400005026 All Set for the Grandmasters!
+- 400005027 The Grandmasters Begins!
+- 400005028 The Grandmasters: Victory
+- 400005029 To the Runners of Tomorrow
+- 400005030 What We Leave Behind
+- 400005101 Blazing Rays of Insight
+- 400005102 Embraced in a Sea of Insight
+- 400005103 Insight Carved upon the Earth
+- 400005104 Crystals of Insight
+- 400005105 Those Who Ran Before
+- 400005400 Inheritors of a Great History
+- 400005401 The Realm of the Three Goddesses
+- 400005402 Different Starting Lines
+- 400005403 Byerley Turk, Heart of Strength
+- 400005404 Godolphin Barb, Heart of Compassion
+- 400005405 Darley Arabian, Heart of Freedom
+- 400005406 The Growth Race Begins!
+- 400005407 After the Growth Race: Victory
+- 400005408 After the Growth Race: Defeat
+- 400005409 The Blessing of the Three Goddesses
+- 400005410 Shining in Their Own Way
+- 400005411 Ripening Progress
+- 400005412 Invitation to the WBC
+- 400005413 Before the WBC
+- 400005414 After the WBC: Victory
+- 400005415 After the WBC: Defeat
+- 400005416 A Logical Conclusion
+- 400005417 Fickle Weather
+- 400005418 The Duty to Protect
+- 400005419 The Strength to Believe
+- 400005420 Invitation to the SWBC
+- 400005421 Before the SWBC
+- 400005422 After the SWBC: Victory
+- 400005423 After the SWBC: Defeat
+- 400005424 All Set for the Grandmasters!
+- 400005425 The Grandmasters Begins!
+- 400005426 The Grandmasters: Victory
+- 400005427 To the Runners of Tomorrow
+- 400005428 What We Leave Behind
+- 400005429 Crystals of Insight
+- 400005430 Those Who Ran Before
+- 501043100 Introducing Shinko Windy!
+- 501043111 Good Little Lackey
+- 501043113 Happy Dirt Friends
+- 501043114 A Big Chance from the Blue
+- 501043115 The Big Incident
+- 501043116 Darkness Switch
+- 501043117 The Big Prank
+- 501043118 Dirt Mile G1s: Conquered!
+- 501043203 Before the Tokai S.
+- 501043303 After the Debut: Look at Me!
+- 501043304 Goal Achieved: Ambition
+- 501043305 After the Unicorn S.: Windfall
+- 501043306 After the Japan Dirt Derby: A Race Well\nRun
+- 501043307 After the Tokai S.: No More Mistakes
+- 501043308 After the February S.: Howl at the Moon
+- 501043309 After the Teio Sho: Rising Sun
+- 501043310 After the Champions C.: Biggest Bad
+- 501043400 Introducing Shinko Windy!
+- 501043401 Happy Dirt Friends
+- 501043402 A Big Chance from the Blue
+- 501043403 The Big Incident
+- 501043404 Darkness Switch
+- 501043405 The Big Prank
+- 501043411 Before the Tokai S.
+- 501043415 After the Debut: Look at Me!
+- 501043416 Goal Achieved: Ambition
+- 501043417 After the Unicorn S.: Windfall
+- 501043418 After the Japan Dirt Derby: A Race Well\nRun
+- 501043419 After the Tokai S.: No More Mistakes
+- 501043420 After the February S.: Howl at the Moon
+- 501043421 After the Teio Sho: Rising Sun
+- 501043422 After the Champions C.: Biggest Bad
+- 501043510 Could It Be?!
+- 501043511 Meet My Disciple!
+- 501043513 I’ll Show You Evil!
+- 501043514 Windy's Show of Villainy!
+- 501043515 Hayahide, Surprise!
+- 501043516 Windy Devours All!
+- 501043517 That's Bananas!
+- 501043518 Dental Denial
+- 501043519 What I Normally Chews
+- 501043520 Brush Those Teeth!
+- 501043523 Prank Paradise?!
+- 501043524 Let's Take over the Academy!
+- 501043525 The Academy Is Ours!
+- 501043702 Wicked Windy Goes Where She Pleases
+- 501043703 Wicked Windy Learns a Lesson
+- 501043704 Wicked Windy on Top
+- 501043705 It's Showtime!
+- 501043706 Big Bad Wolf
+- 501043719 Pranks Galore!
+- 501043901 The Grand Concert Begins!
+- 501057100 Introducing Mr. C.B.!
+- 501057111 The Road We've Taken
+- 501057113 The World I Love
+- 501057114 Promise
+- 501057115 A New Era
+- 501057116 The Last Drop
+- 501057117 Your Dreams
+- 501057118 Exceeding Expectations
+- 501057303 After the Debut: First Ripples
+- 501057304 After the Kyodo News Hai: Fight Me!
+- 501057305 After the Satsuki Sho: Deluge of Heat
+- 501057306 After the Satsuki Sho: Deluge of Heat
+- 501057307 After the Satsuki Sho: Deluge of Heat
+- 501057308 After the Japanese Derby: She's the One
+- 501057309 After the Japanese Derby: She's the One
+- 501057310 After the Japanese Derby: She's the One
+- 501057312 After the Kikuka Sho: On to the Next\nDream
+- 501057313 After the Takarazuka Kinen: Awakening
+- 501057314 After the Takarazuka Kinen: Awakening
+- 501057315 After the Takarazuka Kinen: Awakening
+- 501057316 After the Tenno Sho (Autumn): Rumors
+- 501057317 After the Tenno Sho (Autumn): Rumors
+- 501057318 After the Tenno Sho (Autumn): Rumors
+- 501057319 After the Japan Cup: Japan's First\nChampion
+- 501057320 After the Japan Cup: Japan's First\nChampion
+- 501057321 After the Japan Cup: On to the Next\nStage
+- 501057322 After the Arima Kinen: The Freest of All
+- 501057400 Introducing Mr. C.B.!
+- 501057401 The World I Love
+- 501057402 Promise
+- 501057403 A New Era
+- 501057404 The Last Drop
+- 501057405 Your Dreams
+- 501057418 After the Debut: First Ripples
+- 501057419 After the Kyodo News Hai: Fight Me!
+- 501057420 After the Satsuki Sho: Deluge of Heat
+- 501057421 After the Satsuki Sho: Deluge of Heat
+- 501057422 After the Satsuki Sho: Deluge of Heat
+- 501057423 After the Japanese Derby: She's the One
+- 501057424 After the Japanese Derby: She's the One
+- 501057425 After the Japanese Derby: She's the One
+- 501057427 After the Kikuka Sho: On to the Next\nDream
+- 501057428 After the Takarazuka Kinen: Awakening
+- 501057429 After the Takarazuka Kinen: Awakening
+- 501057430 After the Takarazuka Kinen: Awakening
+- 501057431 After the Tenno Sho (Autumn): Rumors
+- 501057432 After the Tenno Sho (Autumn): Rumors
+- 501057433 After the Tenno Sho (Autumn): Rumors
+- 501057434 After the Japan Cup: Japan's First\nChampion
+- 501057435 After the Japan Cup: Japan's First\nChampion
+- 501057436 After the Japan Cup: On to the Next\nStage
+- 501057437 After the Arima Kinen: The Freest of All
+- 501057510 In Search of Morning Ramen
+- 501057511 On the Same Wavelength
+- 501057513 The Meaning of Racewear
+- 501057514 Looking for the Lucky Singer
+- 501057515 Bushcraft with You
+- 501057516 Mountain of Thanks
+- 501057517 Unwelcome Interruption
+- 501057518 My Croquettes!
+- 501057519 Let Me Pass!
+- 501057520 Coterie of C.B.'s
+- 501057523 Training Using Trainer!
+- 501057524 A Little Love Story
+- 501057525 Wherever I Go
+- 501057702 The Key to Gift Giving
+- 501057703 The Key to Freedom
+- 501057704 The Key to Happiness
+- 501057705 Battle of Legends
+- 501057706 Cooking Choices
+- 501057719 Heart in the Right Place...
+- 501057901 The Grand Concert Begins!
+- 501066100 Introducing Twin Turbo!
+- 501066111 Twin Turbo's Legacy
+- 501066113 Goodbye Gate Fright!
+- 501066114 I'm Not Losing to My Arch Anemone!
+- 501066115 A Breakaway Breakthrough!
+- 501066116 I Believe in You, Teio!
+- 501066117 Operation: All Comers!
+- 501066118 I'm The Star of Fukushima! ☆
+- 501066203 Before the Radio Nikkei Sho
+- 501066207 Before the Tanabata Sho
+- 501066303 After the Debut: Kicking Timidness to\nthe Curb
+- 501066304 Goal Achieved: Paths Parting East and\nWest
+- 501066305 After the Satsuki Sho: Enjoy It While It\nLasts!
+- 501066306 After the Satsuki Sho: A Fireball Finish!
+- 501066307 After the Satsuki Sho: A Wild Card in\nPlay
+- 501066308 After the Japanese Derby: The Monarch\nStumbles
+- 501066309 After the Japanese Derby: Another\nYear, Another Miracle!
+- 501066310 After the Japanese Derby: Not Quite\nWinners
+- 501066311 A Derby Umamusume in Crisis
+- 501066312 After the Radio Nikkei Sho: Take a\nDeep Breath
+- 501066313 After the St. Lite Kinen: A Wild Ride
+- 501066314 After the Kikuka Sho: A Blazing Drama
+- 501066315 After the Arima Kinen: A Surprising\nShow
+- 501066316 Surprise! A New Rival!
+- 501066317 Goal Achieved: A Growing Distance
+- 501066318 After the Tanabata Sho: Howl, Turbo\nEngines!
+- 501066319 After the All Comers: Behind the Miracle
+- 501066320 After the Arima Kinen: One More\nMiracle
+- 501066321 After the Arima Kinen: Best Supporting\nRole
+- 501066400 Introducing Twin Turbo!
+- 501066401 Goodbye Gate Fright!
+- 501066402 I'm Not Losing to My Arch Anemone!
+- 501066403 A Breakaway Breakthrough!
+- 501066404 I Believe in You, Teio!
+- 501066405 Operation: All Comers!
+- 501066411 Before the Radio Nikkei Sho
+- 501066415 Before the Tanabata Sho
+- 501066418 After the Debut: Kicking Timidness to\nthe Curb
+- 501066419 Goal Achieved: Paths Parting East and\nWest
+- 501066420 After the Satsuki Sho: Enjoy It While It\nLasts!
+- 501066421 After the Satsuki Sho: A Fireball Finish!
+- 501066422 After the Satsuki Sho: A Wild Card in\nPlay
+- 501066423 After the Japanese Derby: The Monarch\nStumbles
+- 501066424 After the Japanese Derby: Another\nYear, Another Miracle!
+- 501066425 After the Japanese Derby: Not Quite\nWinners
+- 501066426 A Derby Umamusume in Crisis
+- 501066427 After the Radio Nikkei Sho: Take a\nDeep Breath
+- 501066428 After the St. Lite Kinen: A Wild Ride
+- 501066429 After the Kikuka Sho: A Blazing Drama
+- 501066430 After the Arima Kinen: A Surprising\nShow
+- 501066431 Surprise! A New Rival!
+- 501066432 Goal Achieved: A Growing Distance
+- 501066433 After the Tanabata Sho: Howl, Turbo\nEngines!
+- 501066434 After the All Comers: Behind the Miracle
+- 501066435 After the Arima Kinen: One More\nMiracle
+- 501066436 After the Arima Kinen: Best Supporting\nRole
+- 501066510 Fun Comes First!
+- 501066511 Turbo the Main Character!
+- 501066513 Triple Turbo, My Secret Weapon!
+- 501066514 Always at Full Throttle!
+- 501066515 I Won't Ever Give Up!
+- 501066516 Turbo the Big Eater!
+- 501066517 Zoom, Zoom, Zooming Around!
+- 501066518 I Hate Lectures!
+- 501066519 Frozen Out
+- 501066520 First in Line for Carrot Hamburger\nSteaks!
+- 501066523 Moonwalk Day!
+- 501066524 Turbo Engines Know No Limits!
+- 501066702 Theme: Sunset
+- 501066703 Theme: Flowers
+- 501066704 Theme: Sea
+- 501066705 The Sleepy Whiner
+- 501066706 The Breakaway Band, Live! ☆
+- 501066719 Turbo the Doodler
+- 501066901 The Grand Concert Begins!
+- 801086001 A Single Glance
+- 801086002 To Best Serve
+- 801086003 A Hint for Growth
+- 801094001 Tokyo Hell-Raiser
+- 801094002 Just Like Magic
+- 801094003 A Hint for Growth
+- 801104001 Ace vs. Speech
+- 801104002 Ace vs. Bellyacher
+- 801104003 A Hint for Growth
+- 809040001 Running with Mother Nature
+- 809040002 Mother Nature's Teachings
+- 809041001 A Goddess's Love, Vast as the Sea
+- 809041002 A Goddess's Love, Deep Yet Stern
+- 809042001 Watch Closely, Rookie
+- 809042002 Chin Up, Rookie
+- 820056001 Spirited Racing
+- 820056002 To Chase and Be Chased
+- 820057001 A Reliable Upperclassman
+- 820057002 Together With Dober
+- 820058001 Keeping with the Trends
+- 820058002 The Emperor's Little Friend
+- 820059001 Case Study: Does a Researcher Need\nCaretakers?
+- 820059002 Conclusion: Sweet-Talking Tachyon
+- 820060001 Pro Wrestling Gets a New Fan
+- 820060002 Buono Gratitude
+- 830134001 Eyes of Tanzanite
+- 830134002 Through the Crystalline Glass
+- 830134003 Diamond-Adorned Turf
+- 830136001 A Strange Day at Tracen Academy
+- 830136002 An Unexpected Day at Tracen Academy
+- 830136003 Welcome to Tracen Academy
+- 830137001 The Goddesses Rest
+- 830137002 Goddess See, Goddess Do
+- 830137003 A Change of Pace with the Goddesses
+- 830137004 The Two I Trust
+- 830137005 A Journey with Greatness
+- 830137006 Almost like Magic
+- 830137007 The Cyclone's Strength
+- 830137020 From Goddesses to Students
+- 830137021 From Students to You
+- 830137030 An Endless Story
+- 830137031 To You Buds Yet to Bloom
+- 830137032 The Goddesses' Day Off
+
+## All items the bot's data lacks
+
+Includes unreleased rows the client already carries.
+
+- trainees: 22 of 139
+  - 100202 [Emerald Tidings] Silence Suzuka
+  - 101202 [Hungry Veil] Hishi Amazon
+  - 103202 [Lunatic Lab] Agnes Tachyon
+  - 104102 [Red Hot☆Leader] Sakura Bakushin O
+  - 104301 [Wicked Punk] Shinko Windy
+  - 104802 [Aurore☆Vacances] Tosen Jordan
+  - 105102 [Sweet Juneberry] Nishino Flower
+  - 105302 [Ultra☆Marine] Bamboo Memory
+  - 105501 [★Super∞Marvel∞Tastic☆] Marvelous Sunday
+  - 105701 [Clear Bliss] Mr. C.B.
+  - 106202 [Blue Turbulence] Matikanetannhauser
+  - 106601 [Turbo Engine! Full Throttle!] Twin Turbo
+  - 106902 [Fleur Enneigée] Sakura Chiyono O
+  - 107001 [Féroce] Sirius Symboli
+  - 107102 [Neige Émeraude] Mejiro Ardan
+  - 107601 [Saisir le rêve] Sakura Laurel
+  - 108301 [Onyx Soldier] Symboli Kris S
+  - 108401 [Mantle of Keravnos] Tanino Gimlet
+  - 108501 [Opulent Gem] Daiichi Ruby
+  - 110401 [Dragon Rising] Katsuragi Ace
+  - 110501 [Universe-Naut] Neo Universe
+  - 110601 [Miracle Maker] Hishi Miracle
+- cards: 27 of 310
+  - 10092 [Tracen Academy] Copano Rickey
+  - 10093 [Tracen Academy] Wonder Acute
+  - 20061 [Golshi's House Specialty] Gold Ship
+  - 20062 [One Bomb Drive ♪] Maruzensky
+  - 20063 [Summer Evening Shower] Silence Suzuka
+  - 20064 [Gods of Luck Are Early to Rise] Copano Rickey
+  - 20065 [The Splendid Aftertaste of Good Tea] Grass Wonder
+  - 30037 [The Unequivocal Emperor] Symboli Rudolf
+  - 30138 [Don't Close Your Eyes Now] Nice Nature
+  - 30139 [Heart Aflutter in the Evening Breeze] Mejiro McQueen
+  - 30140 [Soaring Waltz] Tokai Teio
+  - 30141 [Mission: Nourishing the Soul] Mihono Bourbon
+  - 30142 [Among Cherry Blossoms in Bloom] Sakura Laurel
+  - 30143 [The View at Journey's End] Ikuno Dictus
+  - 30147 [The Frontier] Jungle Pocket
+  - 30148 [Something Blue] Daiwa Scarlet
+  - 30149 [Haute Couture Memory] Aston Machan
+  - 30150 [Heart Ignition!] Vodka
+  - 30151 [Chill Chill Night] Mayano Top Gun
+  - 30152 [All'alba Vincerò!] T.M. Opera O
+  - 30153 [Gentle Moon] Gold City
+  - 30154 [As the Seagulls Soar] Mejiro Palmer
+  - 30155 [#Summer #NewMe] Daitaku Helios
+  - 30156 [Lifelong Wonder] Wonder Acute
+  - 30157 [The Bubbles We Gaze upon Together] Manhattan Cafe
+  - 30158 [Summer Splash] Jungle Pocket
+  - 30159 [Seaside Bloom] Air Groove
+- skills: 370 of 1122
+- races: 16 of 1469
+- events: 8993 of 12770

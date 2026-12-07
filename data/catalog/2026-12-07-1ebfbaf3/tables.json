@@ -1,0 +1,5988 @@
+{
+ "announce_character": {
+  "columns": [
+   "id",
+   "movie_id",
+   "can_end_second"
+  ],
+  "rows": 70
+ },
+ "announce_data": {
+  "columns": [
+   "id",
+   "announce_type",
+   "announce_id",
+   "priority",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 121
+ },
+ "announce_event": {
+  "columns": [
+   "id",
+   "cue_name",
+   "cue_sheet_name",
+   "voice_text_asset",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 21
+ },
+ "announce_support_card": {
+  "columns": [
+   "id",
+   "type",
+   "cuts_pattern",
+   "support_card_id_a",
+   "support_card_id_b",
+   "support_card_id_c"
+  ],
+  "rows": 51
+ },
+ "audience_data": {
+  "columns": [
+   "audience_id",
+   "chara_face_model",
+   "chara_skin_color",
+   "chara_hair_model",
+   "chara_hair_color",
+   "prop_id_1",
+   "prop_attach_node_name_type_1",
+   "prop_id_2",
+   "prop_attach_node_name_type_2",
+   "chara_height",
+   "shape",
+   "chara_bust_size",
+   "dress_id",
+   "dress_color_id"
+  ],
+  "rows": 78
+ },
+ "audience_dress_color_set": {
+  "columns": [
+   "id",
+   "color_r1",
+   "color_r2",
+   "color_g1",
+   "color_g2",
+   "color_b1",
+   "color_b2",
+   "toon_color_r1",
+   "toon_color_r2",
+   "toon_color_g1",
+   "toon_color_g2",
+   "toon_color_b1",
+   "toon_color_b2"
+  ],
+  "rows": 78
+ },
+ "audience_hair_color_set": {
+  "columns": [
+   "id",
+   "hair_color_r1",
+   "hair_color_r2",
+   "hair_color_g1",
+   "hair_color_g2",
+   "hair_color_b1",
+   "hair_color_b2",
+   "hair_toon_color_r1",
+   "hair_toon_color_r2",
+   "hair_toon_color_g1",
+   "hair_toon_color_g2",
+   "hair_toon_color_b1",
+   "hair_toon_color_b2",
+   "mayu_color_r1",
+   "mayu_color_r2",
+   "mayu_color_g1",
+   "mayu_color_g2",
+   "mayu_color_b1",
+   "mayu_color_b2",
+   "mayu_toon_color_r1",
+   "mayu_toon_color_r2",
+   "mayu_toon_color_g1",
+   "mayu_toon_color_g2",
+   "mayu_toon_color_b1",
+   "mayu_toon_color_b2",
+   "eye_color_r1",
+   "eye_color_r2",
+   "eye_color_g1",
+   "eye_color_g2",
+   "eye_color_b1",
+   "eye_color_b2"
+  ],
+  "rows": 78
+ },
+ "audience_impostor": {
+  "columns": [
+   "scene_type",
+   "audience_group_id",
+   "season",
+   "weather",
+   "group_id",
+   "pattern_1",
+   "pattern_2",
+   "pattern_3",
+   "pattern_4",
+   "pattern_5",
+   "pattern_6",
+   "pattern_7",
+   "pattern_8",
+   "pattern_9",
+   "pattern_10"
+  ],
+  "rows": 32
+ },
+ "audience_impostor_color_set": {
+  "columns": [
+   "color_group_id",
+   "color",
+   "odds"
+  ],
+  "rows": 0
+ },
+ "audience_impostor_lottery": {
+  "columns": [
+   "group_id",
+   "pattern",
+   "asset_id",
+   "odds"
+  ],
+  "rows": 132
+ },
+ "audio_cuesheet": {
+  "columns": [
+   "id",
+   "cue_sheet",
+   "attribute"
+  ],
+  "rows": 12
+ },
+ "audio_ignored_cue_on_highspeed": {
+  "columns": [
+   "id",
+   "cue_name",
+   "cue_sheet"
+  ],
+  "rows": 7
+ },
+ "audio_story_effect": {
+  "columns": [
+   "id",
+   "effect_name",
+   "cue_name",
+   "cue_sheet",
+   "loop_set"
+  ],
+  "rows": 18
+ },
+ "available_skill_set": {
+  "columns": [
+   "id",
+   "available_skill_set_id",
+   "skill_id",
+   "need_rank"
+  ],
+  "rows": 826
+ },
+ "background_data": {
+  "columns": [
+   "id",
+   "bg_id",
+   "bg_sub",
+   "cue_name",
+   "sheet_name",
+   "bus_param_set_name",
+   "pos_x",
+   "pos_y",
+   "width",
+   "height"
+  ],
+  "rows": 495
+ },
+ "background_offset_data": {
+  "columns": [
+   "id",
+   "bg_id",
+   "bg_sub",
+   "offset_id",
+   "pos_x",
+   "pos_y",
+   "width",
+   "height"
+  ],
+  "rows": 119
+ },
+ "banner_data": {
+  "columns": [
+   "id",
+   "banner_id",
+   "banner_image_id",
+   "type",
+   "group_id",
+   "transition",
+   "priority",
+   "condition_value",
+   "dialog_image_id",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 318
+ },
+ "campaign_chara_story_schedule": {
+  "columns": [
+   "campaign_id",
+   "chara_id",
+   "story_id"
+  ],
+  "rows": 364
+ },
+ "campaign_cutt_data": {
+  "columns": [
+   "id",
+   "chara_id",
+   "campaign_id",
+   "dress_id",
+   "color_type",
+   "cut_id",
+   "cut_sub_id",
+   "motion_type",
+   "motion_rate"
+  ],
+  "rows": 411
+ },
+ "campaign_data": {
+  "columns": [
+   "campaign_id",
+   "target_type",
+   "target_id",
+   "effect_type_1",
+   "effect_value_1",
+   "open_flag_id",
+   "user_show",
+   "disp_order",
+   "image_icon_id",
+   "transition_type",
+   "image_change",
+   "logo_type",
+   "start_time",
+   "end_time"
+  ],
+  "rows": 266
+ },
+ "campaign_n_present_bonus_data": {
+  "columns": [
+   "id",
+   "target_type",
+   "card_id",
+   "count",
+   "item_category_1",
+   "item_id_1",
+   "item_num_1"
+  ],
+  "rows": 116
+ },
+ "campaign_present_bonus_detail": {
+  "columns": [
+   "id",
+   "campaign_id",
+   "card_id",
+   "count",
+   "item_category_1",
+   "item_id_1",
+   "item_num_1",
+   "item_category_2",
+   "item_id_2",
+   "item_num_2"
+  ],
+  "rows": 68
+ },
+ "campaign_single_race_add_data": {
+  "columns": [
+   "id",
+   "race_additional_id",
+   "race_program_id",
+   "race_additional_reward_id",
+   "reward_limit"
+  ],
+  "rows": 45
+ },
+ "campaign_single_race_add_reward": {
+  "columns": [
+   "id",
+   "race_additional_reward_id",
+   "item_category",
+   "item_id",
+   "reward_type",
+   "reward_value",
+   "reward_rate"
+  ],
+  "rows": 129
+ },
+ "campaign_sp_present_bonus_data": {
+  "columns": [
+   "id",
+   "target_type",
+   "card_id",
+   "count",
+   "item_category_1",
+   "item_id_1",
+   "item_num_1",
+   "prop_id",
+   "location_id",
+   "motion_type",
+   "replace_index"
+  ],
+  "rows": 116
+ },
+ "campaign_story_data": {
+  "columns": [
+   "id",
+   "campaign_id",
+   "condition_type",
+   "condition_value",
+   "story_id"
+  ],
+  "rows": 4
+ },
+ "campaign_swap_motion_data": {
+  "columns": [
+   "id",
+   "dress_id",
+   "cut_id",
+   "cut_sub_id",
+   "replace_index"
+  ],
+  "rows": 23
+ },
+ "campaign_walking_chara": {
+  "columns": [
+   "campaign_id",
+   "chara_id",
+   "location_1",
+   "location_2",
+   "location_3"
+  ],
+  "rows": 137
+ },
+ "campaign_walking_data": {
+  "columns": [
+   "id",
+   "campaign_id",
+   "logo_id",
+   "map_id",
+   "icon_id_location_1",
+   "icon_id_location_2",
+   "icon_id_location_3",
+   "walking_limit",
+   "gauge_max",
+   "gauge_up_singlemode",
+   "gauge_up_teamstadium",
+   "gauge_up_dailyrace",
+   "gauge_up_dailylegendrace",
+   "gauge_up_login"
+  ],
+  "rows": 2
+ },
+ "campaign_walking_friend": {
+  "columns": [
+   "id",
+   "friend_list_id",
+   "chara_id"
+  ],
+  "rows": 0
+ },
+ "campaign_walking_location": {
+  "columns": [
+   "id",
+   "cut_id",
+   "cut_sub_id",
+   "material_id",
+   "background_data_id",
+   "bg_position_custom",
+   "bg_position_x",
+   "reward_set_id",
+   "love_point",
+   "friend_list_id",
+   "place_position_x",
+   "place_position_y",
+   "place_color_main",
+   "place_color_sub",
+   "bgm_cue_name",
+   "bgm_cuesheet_name",
+   "env_cue_name",
+   "env_cuesheet_name"
+  ],
+  "rows": 141
+ },
+ "campaign_walking_reward_set": {
+  "columns": [
+   "id",
+   "reward_set_id",
+   "limit_num",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 15
+ },
+ "card_data": {
+  "columns": [
+   "id",
+   "chara_id",
+   "default_rarity",
+   "limited_chara",
+   "available_skill_set_id",
+   "talent_speed",
+   "talent_stamina",
+   "talent_pow",
+   "talent_guts",
+   "talent_wiz",
+   "talent_group_id",
+   "bg_id",
+   "get_piece_id",
+   "running_style"
+  ],
+  "rows": 120
+ },
+ "card_rarity_data": {
+  "columns": [
+   "id",
+   "card_id",
+   "rarity",
+   "race_dress_id",
+   "skill_set",
+   "speed",
+   "stamina",
+   "pow",
+   "guts",
+   "wiz",
+   "max_speed",
+   "max_stamina",
+   "max_pow",
+   "max_guts",
+   "max_wiz",
+   "proper_distance_short",
+   "proper_distance_mile",
+   "proper_distance_middle",
+   "proper_distance_long",
+   "proper_running_style_nige",
+   "proper_running_style_senko",
+   "proper_running_style_sashi",
+   "proper_running_style_oikomi",
+   "proper_ground_turf",
+   "proper_ground_dirt",
+   "get_dress_id_1",
+   "get_dress_id_2"
+  ],
+  "rows": 381
+ },
+ "card_talent_hint_upgrade": {
+  "columns": [
+   "id",
+   "rarity",
+   "talent_level",
+   "item_category_1",
+   "item_id_1",
+   "item_disp_order_1",
+   "item_num_1",
+   "item_category_2",
+   "item_id_2",
+   "item_disp_order_2",
+   "item_num_2",
+   "money_num"
+  ],
+  "rows": 6
+ },
+ "card_talent_upgrade": {
+  "columns": [
+   "id",
+   "talent_group_id",
+   "talent_level",
+   "item_category_1",
+   "item_id_1",
+   "item_num_1",
+   "item_category_2",
+   "item_id_2",
+   "item_num_2",
+   "item_category_3",
+   "item_id_3",
+   "item_num_3",
+   "item_category_4",
+   "item_id_4",
+   "item_num_4",
+   "item_category_5",
+   "item_id_5",
+   "item_num_5",
+   "item_category_6",
+   "item_id_6",
+   "item_num_6"
+  ],
+  "rows": 476
+ },
+ "challenge_match_boss_npc": {
+  "columns": [
+   "id",
+   "chara_id",
+   "race_dress_id",
+   "nickname_id",
+   "card_rarity_data_id",
+   "post",
+   "speed",
+   "stamina",
+   "pow",
+   "guts",
+   "wiz",
+   "proper_distance_short",
+   "proper_distance_mile",
+   "proper_distance_middle",
+   "proper_distance_long",
+   "proper_running_style_nige",
+   "proper_running_style_senko",
+   "proper_running_style_sashi",
+   "proper_running_style_oikomi",
+   "proper_ground_turf",
+   "proper_ground_dirt",
+   "skill_set_id"
+  ],
+  "rows": 18
+ },
+ "challenge_match_data": {
+  "columns": [
+   "challenge_match_id",
+   "announce_id",
+   "bonus_skill_id",
+   "bonus_factor_id",
+   "item_exchange_top_id",
+   "challenge_match_top_bg_id",
+   "challenge_match_top_bg_sub_id",
+   "notice_date",
+   "start_date",
+   "ending_date",
+   "end_date"
+  ],
+  "rows": 3
+ },
+ "challenge_match_race": {
+  "columns": [
+   "id",
+   "challenge_match_id",
+   "disp_order",
+   "challenge_match_bg_id",
+   "challenge_match_bg_sub_id",
+   "difficulty",
+   "race_type",
+   "race_appearance_rate",
+   "race_instance_id",
+   "season",
+   "weather",
+   "ground",
+   "challenge_match_race_boss_npc_id",
+   "cost_rp",
+   "drop_reward_odds_id",
+   "victory_reward_odds_id",
+   "first_clear_item_category_1",
+   "first_clear_item_id_1",
+   "first_clear_item_num_1",
+   "first_clear_item_category_2",
+   "first_clear_item_id_2",
+   "first_clear_item_num_2",
+   "first_clear_item_category_3",
+   "first_clear_item_id_3",
+   "first_clear_item_num_3",
+   "pick_up_item_category_1",
+   "pick_up_item_id_1",
+   "pick_up_item_num_1",
+   "pick_up_item_category_2",
+   "pick_up_item_id_2",
+   "pick_up_item_num_2",
+   "pick_up_item_category_3",
+   "pick_up_item_id_3",
+   "pick_up_item_num_3",
+   "pick_up_item_category_4",
+   "pick_up_item_id_4",
+   "pick_up_item_num_4",
+   "pick_up_item_category_5",
+   "pick_up_item_id_5",
+   "pick_up_item_num_5"
+  ],
+  "rows": 18
+ },
+ "challenge_match_raw_point": {
+  "columns": [
+   "id",
+   "priority",
+   "condition_type",
+   "condition_value_1",
+   "condition_value_2",
+   "point",
+   "race_point_name_id",
+   "sort_order"
+  ],
+  "rows": 92
+ },
+ "champions_bgm": {
+  "columns": [
+   "id",
+   "round_id",
+   "scene_type",
+   "race_number",
+   "cue_name",
+   "cuesheet_name",
+   "first_bgm_pattern",
+   "second_bgm_pattern"
+  ],
+  "rows": 55
+ },
+ "champions_entry_reward": {
+  "columns": [
+   "champions_id",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 2
+ },
+ "champions_evaluation_rate": {
+  "columns": [
+   "id",
+   "proper_type",
+   "proper_rank",
+   "rate"
+  ],
+  "rows": 16
+ },
+ "champions_news_chara_comment": {
+  "columns": [
+   "id",
+   "round_id",
+   "chara_id",
+   "big_flag"
+  ],
+  "rows": 967
+ },
+ "champions_news_race": {
+  "columns": [
+   "id",
+   "round_id",
+   "win_percent_type",
+   "text_number",
+   "resource_id",
+   "race_track_id",
+   "ground",
+   "distance",
+   "weather"
+  ],
+  "rows": 211
+ },
+ "champions_news_title": {
+  "columns": [
+   "id",
+   "round_id",
+   "win_percent_type",
+   "resource_id",
+   "race_track_id",
+   "ground",
+   "distance",
+   "weather",
+   "title",
+   "sub_title"
+  ],
+  "rows": 438
+ },
+ "champions_news_win_comment": {
+  "columns": [
+   "id",
+   "round_id",
+   "chara_id",
+   "big_flag"
+  ],
+  "rows": 893
+ },
+ "champions_news_win_title": {
+  "columns": [
+   "id",
+   "round_id",
+   "win_percent_type",
+   "resource_id",
+   "bashin_min",
+   "bashin_max",
+   "running_style",
+   "race_track_id",
+   "ground",
+   "distance",
+   "weather",
+   "sub_title"
+  ],
+  "rows": 541
+ },
+ "champions_race_condition": {
+  "columns": [
+   "champions_id",
+   "round_id",
+   "race_instance_id",
+   "race_condition_id"
+  ],
+  "rows": 154
+ },
+ "champions_reward_rate": {
+  "columns": [
+   "id",
+   "champions_id",
+   "league_type",
+   "round_id",
+   "win_count",
+   "ranking",
+   "rate",
+   "reward_set_id",
+   "box_grade"
+  ],
+  "rows": 1056
+ },
+ "champions_round_detail": {
+  "columns": [
+   "id",
+   "champions_id",
+   "league_type",
+   "round_id",
+   "round",
+   "tier",
+   "round_number",
+   "breakthrough_number_1",
+   "breakthrough_number_2",
+   "entry_number",
+   "free_entry_number"
+  ],
+  "rows": 308
+ },
+ "champions_round_schedule": {
+  "columns": [
+   "id",
+   "champions_id",
+   "round",
+   "round_detail",
+   "start_date",
+   "end_date",
+   "interval_start_time",
+   "interval_end_time"
+  ],
+  "rows": 132
+ },
+ "champions_schedule": {
+  "columns": [
+   "id",
+   "resource_id",
+   "info_detail_1",
+   "info_detail_2",
+   "champions_bg_id",
+   "champions_league_select_bg_sub_id",
+   "champions_bg_sub_id",
+   "champions_finish_bg_sub_id",
+   "champions_bg_position_x",
+   "champions_chara_select_bg_id",
+   "champions_chara_select_bg_sub_id",
+   "start_date",
+   "end_date",
+   "info_detail",
+   "champions_finish_bg_id",
+   "champions_finish_bg_position_x",
+   "notice_date"
+  ],
+  "rows": 22
+ },
+ "champions_stand_motion": {
+  "columns": [
+   "chara_id",
+   "type",
+   "race_dress_id",
+   "motion_set"
+  ],
+  "rows": 18
+ },
+ "chara_category_motion": {
+  "columns": [
+   "chara_id",
+   "standby_motion_1",
+   "standby_motion_2",
+   "standby_motion_3",
+   "standby_motion_4",
+   "standby_motion_5",
+   "standby_motion_6"
+  ],
+  "rows": 74
+ },
+ "chara_data": {
+  "columns": [
+   "id",
+   "birth_year",
+   "birth_month",
+   "birth_day",
+   "last_year",
+   "sex",
+   "image_color_main",
+   "image_color_sub",
+   "ui_color_main",
+   "ui_color_sub",
+   "ui_training_color_1",
+   "ui_training_color_2",
+   "ui_border_color",
+   "ui_num_color_1",
+   "ui_num_color_2",
+   "ui_turn_color",
+   "ui_wipe_color_1",
+   "ui_wipe_color_2",
+   "ui_wipe_color_3",
+   "ui_speech_color_1",
+   "ui_speech_color_2",
+   "ui_nameplate_color_1",
+   "ui_nameplate_color_2",
+   "height",
+   "bust",
+   "scale",
+   "skin",
+   "shape",
+   "socks",
+   "personal_dress",
+   "tail_model_id",
+   "race_running_type",
+   "ear_random_time_min",
+   "ear_random_time_max",
+   "tail_random_time_min",
+   "tail_random_time_max",
+   "story_ear_random_time_min",
+   "story_ear_random_time_max",
+   "story_tail_random_time_min",
+   "story_tail_random_time_max",
+   "attachment_model_id",
+   "mini_mayu_shader_type",
+   "start_date",
+   "chara_category",
+   "love_rank_limit"
+  ],
+  "rows": 104
+ },
+ "chara_data_group": {
+  "columns": [
+   "id",
+   "group_id",
+   "chara_id"
+  ],
+  "rows": 0
+ },
+ "chara_motion_act": {
+  "columns": [
+   "id",
+   "chara_id",
+   "target_motion",
+   "command_name"
+  ],
+  "rows": 36
+ },
+ "chara_motion_set": {
+  "columns": [
+   "id",
+   "body_motion",
+   "body_motion_type",
+   "body_motion_play_type",
+   "face_type",
+   "cheek",
+   "eye_default",
+   "ear_motion",
+   "tail_motion",
+   "tail_motion_type"
+  ],
+  "rows": 5435
+ },
+ "chara_story_data": {
+  "columns": [
+   "id",
+   "chara_id",
+   "episode_index",
+   "story_id",
+   "lock_type_1",
+   "lock_value_1_1",
+   "lock_value_1_2",
+   "add_reward_category_1",
+   "add_reward_id_1",
+   "add_reward_num_1",
+   "exp_type"
+  ],
+  "rows": 518
+ },
+ "chara_type": {
+  "columns": [
+   "id",
+   "chara_id",
+   "target_scene",
+   "target_cut",
+   "target_type",
+   "value"
+  ],
+  "rows": 4386
+ },
+ "character_prop_animation": {
+  "columns": [
+   "id",
+   "prop_id",
+   "prop_anim_id",
+   "layer_index",
+   "use_state_name",
+   "scene_type"
+  ],
+  "rows": 19
+ },
+ "character_system_lottery": {
+  "columns": [
+   "id",
+   "chara_id",
+   "card_id",
+   "card_rarity_id",
+   "trigger",
+   "param1",
+   "per",
+   "priority",
+   "sys_text_id"
+  ],
+  "rows": 4906
+ },
+ "character_system_text": {
+  "columns": [
+   "character_id",
+   "voice_id",
+   "text",
+   "cue_sheet",
+   "cue_id",
+   "motion_set",
+   "scene",
+   "use_gallery",
+   "card_id",
+   "lip_sync_data",
+   "gender",
+   "motion_second_set",
+   "motion_second_start",
+   "start_date"
+  ],
+  "rows": 16486
+ },
+ "circle_rank_data": {
+  "columns": [
+   "id",
+   "need_ranking_max",
+   "need_ranking_min",
+   "reward_item_category_1",
+   "reward_item_id_1",
+   "reward_num_1",
+   "reward_item_category_2",
+   "reward_item_id_2",
+   "reward_num_2"
+  ],
+  "rows": 11
+ },
+ "circle_stamp_data": {
+  "columns": [
+   "id",
+   "type",
+   "disp_order",
+   "start_date"
+  ],
+  "rows": 69
+ },
+ "collect_event_map_bg_data": {
+  "columns": [
+   "id",
+   "bg_id",
+   "bg_sub_id",
+   "bgm_cue_name",
+   "bgm_cuesheet_name"
+  ],
+  "rows": 1
+ },
+ "collect_event_map_master": {
+  "columns": [
+   "id",
+   "bg_data_id",
+   "short_episode_id",
+   "tips_group_id",
+   "login_bonus_id",
+   "banner_id",
+   "collect_tap_max_pos_index",
+   "collect_tap_reward_set_id",
+   "collect_tap_end_date",
+   "start_date",
+   "event_end_date",
+   "end_date"
+  ],
+  "rows": 1
+ },
+ "collect_raid_all_reward": {
+  "columns": [
+   "id",
+   "all_reward_set_id",
+   "all_collect_item_num",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 7
+ },
+ "collect_raid_individual_reward": {
+  "columns": [
+   "id",
+   "individual_reward_set_id",
+   "individual_collect_item_num",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 7
+ },
+ "collect_raid_master": {
+  "columns": [
+   "id",
+   "collect_item_id",
+   "gain_collect_item_rate",
+   "gain_collect_item_min",
+   "individual_reward_set_id",
+   "all_reward_set_id",
+   "story_set_id",
+   "mission_top_chara_group_id",
+   "staging_mini_chara_group_id",
+   "story_list_bg_id",
+   "story_list_bg_sub_id",
+   "collect_event_map_master_id",
+   "notice_date",
+   "start_date",
+   "calc_start_date",
+   "calc_end_date",
+   "end_date"
+  ],
+  "rows": 1
+ },
+ "collect_raid_mission": {
+  "columns": [
+   "id",
+   "collect_raid_master_id",
+   "mission_data_id"
+  ],
+  "rows": 18
+ },
+ "collect_raid_mission_top_chara": {
+  "columns": [
+   "id",
+   "mission_top_chara_group_id",
+   "ending_flag",
+   "chara_id",
+   "dress_id",
+   "bg_id",
+   "bg_sub_id"
+  ],
+  "rows": 4
+ },
+ "collect_raid_segment_cutt": {
+  "columns": [
+   "id",
+   "cut_id",
+   "cut_sub_id"
+  ],
+  "rows": 3
+ },
+ "collect_raid_staging_mini_chara": {
+  "columns": [
+   "id",
+   "staging_mini_chara_group_id",
+   "staging_type",
+   "chara_id",
+   "dress_id",
+   "mini_motion_id"
+  ],
+  "rows": 5
+ },
+ "collect_raid_story": {
+  "columns": [
+   "id",
+   "story_set_id",
+   "story_condition_type",
+   "episode_index_id",
+   "story_type_1",
+   "story_id_1",
+   "story_type_2",
+   "story_id_2",
+   "story_type_3",
+   "story_id_3"
+  ],
+  "rows": 2
+ },
+ "collect_raid_top_data": {
+  "columns": [
+   "id",
+   "collect_raid_id",
+   "cut_id",
+   "cut_sub_id",
+   "bgm_cue_name",
+   "bgm_cuesheet_name",
+   "env_cue_name",
+   "env_cuesheet_name",
+   "segment_cutt_id",
+   "condition_type",
+   "condition_value"
+  ],
+  "rows": 5
+ },
+ "crane_game_arm_swing": {
+  "columns": [
+   "result_type",
+   "odds_1",
+   "odds_2",
+   "odds_3"
+  ],
+  "rows": 3
+ },
+ "crane_game_catch_result": {
+  "columns": [
+   "odds_id",
+   "get_num",
+   "lottery_weight_1_1",
+   "lottery_weight_1_2",
+   "lottery_weight_2_1",
+   "lottery_weight_2_2",
+   "lottery_weight_3_1",
+   "lottery_weight_3_2",
+   "lottery_weight_extra_1",
+   "lottery_weight_extra_2"
+  ],
+  "rows": 68
+ },
+ "crane_game_define_param": {
+  "columns": [
+   "id",
+   "distance1",
+   "distance2",
+   "move_speed_1",
+   "move_speed_2",
+   "move_speed_3"
+  ],
+  "rows": 1
+ },
+ "crane_game_extra_odds_condition": {
+  "columns": [
+   "credit",
+   "get_num"
+  ],
+  "rows": 1
+ },
+ "crane_game_hidden_odds": {
+  "columns": [
+   "id",
+   "animation_id",
+   "crane_animation_id",
+   "type_id",
+   "num",
+   "big",
+   "big_index",
+   "odds_1",
+   "odds_2",
+   "odds_3",
+   "odds_extra",
+   "rare_effect_odds",
+   "joint_type",
+   "lift_type",
+   "push_type"
+  ],
+  "rows": 33
+ },
+ "crane_game_prize_face": {
+  "columns": [
+   "id",
+   "face_type"
+  ],
+  "rows": 3
+ },
+ "crane_game_prize_pattern": {
+  "columns": [
+   "id",
+   "prop_pattern_id"
+  ],
+  "rows": 3
+ },
+ "crane_game_prop": {
+  "columns": [
+   "type",
+   "num"
+  ],
+  "rows": 2
+ },
+ "daily_legend_race": {
+  "columns": [
+   "id",
+   "group_id",
+   "legend_bg_id",
+   "legend_bg_sub_id",
+   "has_unique_bg_env",
+   "image_id",
+   "difficulty",
+   "race_instance_id",
+   "season",
+   "weather",
+   "ground",
+   "legend_race_boss_npc_id",
+   "cost_num",
+   "drop_reward_odds_id",
+   "victory_reward_odds_id",
+   "first_clear_item_category_1",
+   "first_clear_item_id_1",
+   "first_clear_item_num_1",
+   "first_clear_item_category_2",
+   "first_clear_item_id_2",
+   "first_clear_item_num_2",
+   "first_clear_item_category_3",
+   "first_clear_item_id_3",
+   "first_clear_item_num_3",
+   "pick_up_item_category_1",
+   "pick_up_item_id_1",
+   "pick_up_item_num_1",
+   "pick_up_item_category_2",
+   "pick_up_item_id_2",
+   "pick_up_item_num_2",
+   "pick_up_item_category_3",
+   "pick_up_item_id_3",
+   "pick_up_item_num_3",
+   "start_date"
+  ],
+  "rows": 29
+ },
+ "daily_pack": {
+  "columns": [
+   "shop_data_id",
+   "platform_id",
+   "term",
+   "repurchase_day",
+   "group_id",
+   "daily_free_num",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 8
+ },
+ "daily_race": {
+  "columns": [
+   "id",
+   "group_id",
+   "difficulty",
+   "race_instance_id",
+   "cost_num",
+   "unique_chara_npc_min",
+   "unique_chara_npc_max",
+   "normal_rewards_odds_id",
+   "bonus_rewards_odds_id",
+   "rare_reward_odds_id",
+   "first_clear_item_category_1",
+   "first_clear_item_id_1",
+   "first_clear_item_num_1",
+   "first_clear_item_category_2",
+   "first_clear_item_id_2",
+   "first_clear_item_num_2",
+   "first_clear_item_category_3",
+   "first_clear_item_id_3",
+   "first_clear_item_num_3",
+   "pick_up_item_category_1",
+   "pick_up_item_id_1",
+   "pick_up_item_num_1",
+   "pick_up_item_category_2",
+   "pick_up_item_id_2",
+   "pick_up_item_num_2",
+   "pick_up_item_category_3",
+   "pick_up_item_id_3",
+   "pick_up_item_num_3",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 8
+ },
+ "daily_race_billing": {
+  "columns": [
+   "id",
+   "frequency",
+   "pay_cost"
+  ],
+  "rows": 1
+ },
+ "daily_race_npc": {
+  "columns": [
+   "id",
+   "npc_group_id",
+   "chara_id",
+   "mob_id",
+   "race_dress_id",
+   "race_instance_id",
+   "speed",
+   "stamina",
+   "pow",
+   "guts",
+   "wiz",
+   "proper_distance_short",
+   "proper_distance_mile",
+   "proper_distance_middle",
+   "proper_distance_long",
+   "proper_running_style_nige",
+   "proper_running_style_senko",
+   "proper_running_style_sashi",
+   "proper_running_style_oikomi",
+   "proper_ground_turf",
+   "proper_ground_dirt",
+   "skill_set_id"
+  ],
+  "rows": 176
+ },
+ "directory": {
+  "columns": [
+   "id",
+   "required_point",
+   "rank_level",
+   "item_category_1",
+   "item_id_1",
+   "item_num_1"
+  ],
+  "rows": 200
+ },
+ "dress_data": {
+  "columns": [
+   "id",
+   "condition_type",
+   "have_mini",
+   "general_purpose",
+   "costume_type",
+   "chara_id",
+   "use_gender",
+   "body_shape",
+   "body_type",
+   "body_type_sub",
+   "body_setting",
+   "use_race",
+   "use_live",
+   "use_live_theater",
+   "use_home",
+   "use_dress_change",
+   "is_wet",
+   "is_dirt",
+   "head_sub_id",
+   "use_season",
+   "dress_color_main",
+   "dress_color_sub",
+   "color_num",
+   "disp_order",
+   "tail_model_id",
+   "tail_model_sub_id",
+   "mini_mayu_shader_type",
+   "start_time",
+   "end_time"
+  ],
+  "rows": 257
+ },
+ "event_motion_data": {
+  "columns": [
+   "id",
+   "command_name",
+   "base_state_name",
+   "pose_blend",
+   "type",
+   "state_group",
+   "category",
+   "start_blend_time",
+   "end_blend_time"
+  ],
+  "rows": 1223
+ },
+ "event_motion_plus_data": {
+  "columns": [
+   "id",
+   "command_name",
+   "base_state_name",
+   "layer_index",
+   "tail_motion_type",
+   "start_blend_time",
+   "end_blend_time"
+  ],
+  "rows": 151
+ },
+ "face_type_data": {
+  "columns": [
+   "label",
+   "eyebrow_l",
+   "eyebrow_r",
+   "eye_l",
+   "eye_r",
+   "mouth",
+   "mouth_shape_type",
+   "inverce_face_type",
+   "set_face_group"
+  ],
+  "rows": 124
+ },
+ "facial_mouth_change": {
+  "columns": [
+   "id",
+   "chara_id",
+   "before_facialname",
+   "after_facialname"
+  ],
+  "rows": 14
+ },
+ "factor_research_box": {
+  "columns": [
+   "box_id",
+   "factor_research_event_id",
+   "box_step"
+  ],
+  "rows": 0
+ },
+ "factor_research_box_reward": {
+  "columns": [
+   "id",
+   "box_id",
+   "box_num",
+   "item_category",
+   "item_id",
+   "item_num",
+   "rate",
+   "prize_type"
+  ],
+  "rows": 0
+ },
+ "factor_research_data": {
+  "columns": [
+   "factor_research_event_id",
+   "consume_tp_ratio",
+   "bonus_reward_ratio",
+   "result_type",
+   "chara_id",
+   "dress_id",
+   "in_motion",
+   "stand_motion",
+   "prize_motion1",
+   "prize_motion2",
+   "notice_date",
+   "start_date",
+   "ending_date",
+   "end_date"
+  ],
+  "rows": 0
+ },
+ "factor_research_factor_upgrade": {
+  "columns": [
+   "id",
+   "factor_type",
+   "is_upgradable",
+   "factor_rarity",
+   "use_item_num"
+  ],
+  "rows": 0
+ },
+ "factor_research_top": {
+  "columns": [
+   "id",
+   "factor_research_event_id",
+   "ending_flag",
+   "character_id",
+   "dress_id",
+   "menu_bg_id",
+   "menu_bg_sub_id",
+   "bgm_cue_name",
+   "bgm_cuesheet_name",
+   "env_cue_name",
+   "env_cuesheet_name"
+  ],
+  "rows": 0
+ },
+ "fan_raid_all_reward": {
+  "columns": [
+   "id",
+   "fan_raid_id",
+   "all_fan",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 7
+ },
+ "fan_raid_bonus_chara": {
+  "columns": [
+   "id",
+   "fan_raid_id",
+   "chara_id",
+   "add_fan"
+  ],
+  "rows": 1
+ },
+ "fan_raid_bonus_support_card": {
+  "columns": [
+   "id",
+   "fan_raid_id",
+   "support_card_id",
+   "add_fan"
+  ],
+  "rows": 3
+ },
+ "fan_raid_data": {
+  "columns": [
+   "fan_raid_id",
+   "condition_type",
+   "condition_value",
+   "chara_id",
+   "dress_id",
+   "result_se_cue_name",
+   "result_se_cuesheet_name",
+   "start_date",
+   "calc_start_date",
+   "calc_end_date",
+   "end_date"
+  ],
+  "rows": 1
+ },
+ "fan_raid_individual_reward": {
+  "columns": [
+   "id",
+   "fan_raid_id",
+   "individual_fan",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 7
+ },
+ "fan_raid_story_data": {
+  "columns": [
+   "id",
+   "fan_raid_id",
+   "story_condition_type",
+   "story_type_1",
+   "story_id_1",
+   "story_type_2",
+   "story_id_2"
+  ],
+  "rows": 2
+ },
+ "fan_raid_top_chara": {
+  "columns": [
+   "id",
+   "top_data_id",
+   "chara_id",
+   "dress_id",
+   "mini_motion_id"
+  ],
+  "rows": 10
+ },
+ "fan_raid_top_data": {
+  "columns": [
+   "id",
+   "fan_raid_id",
+   "bg_id",
+   "bg_sub_id",
+   "bgm_cue_name",
+   "bgm_cuesheet_name",
+   "env_cue_name",
+   "env_cuesheet_name",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 4
+ },
+ "gacha_available": {
+  "columns": [
+   "gacha_id",
+   "card_id",
+   "card_type",
+   "rarity",
+   "odds",
+   "is_pickup",
+   "recommend_order",
+   "is_prize_selectable"
+  ],
+  "rows": 20569
+ },
+ "gacha_data": {
+  "columns": [
+   "id",
+   "type",
+   "card_type",
+   "daily_pay_cost",
+   "disp_order",
+   "only_once_flag",
+   "rarity_odds_id",
+   "draw_guarantee_rarity",
+   "draw_guarantee_num",
+   "cost_type",
+   "cost_single",
+   "prize_odds_id",
+   "additional_piece_target_card_type_1",
+   "additional_piece_target_card_id_1",
+   "additional_piece_target_rarity_1",
+   "additional_piece_num_1",
+   "additional_piece_target_card_type_2",
+   "additional_piece_target_card_id_2",
+   "additional_piece_target_rarity_2",
+   "additional_piece_num_2",
+   "additional_piece_target_card_type_3",
+   "additional_piece_target_card_id_3",
+   "additional_piece_target_rarity_3",
+   "additional_piece_num_3",
+   "additional_piece_target_card_type_4",
+   "additional_piece_target_card_id_4",
+   "additional_piece_target_rarity_4",
+   "additional_piece_num_4",
+   "additional_piece_target_card_type_5",
+   "additional_piece_target_card_id_5",
+   "additional_piece_target_rarity_5",
+   "additional_piece_num_5",
+   "additional_piece_target_card_type_6",
+   "additional_piece_target_card_id_6",
+   "additional_piece_target_rarity_6",
+   "additional_piece_num_6",
+   "bonus_target_draw_num",
+   "bonus_item_category_1",
+   "bonus_item_id_1",
+   "bonus_item_num_1",
+   "bonus_item_category_2",
+   "bonus_item_id_2",
+   "bonus_item_num_2",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 180
+ },
+ "gacha_exchange": {
+  "columns": [
+   "gacha_id",
+   "card_id",
+   "card_type",
+   "pay_item_num",
+   "disp_order"
+  ],
+  "rows": 317
+ },
+ "gacha_free_campaign": {
+  "columns": [
+   "id",
+   "gacha_id",
+   "target_draw_type",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 29
+ },
+ "gacha_group": {
+  "columns": [
+   "id",
+   "group_id",
+   "target_gacha_id",
+   "disp_order"
+  ],
+  "rows": 0
+ },
+ "gacha_piece": {
+  "columns": [
+   "id",
+   "rarity",
+   "piece_type",
+   "piece_num",
+   "item_category",
+   "item_id"
+  ],
+  "rows": 3
+ },
+ "gacha_prize_odds": {
+  "columns": [
+   "prize_odds_id",
+   "place",
+   "odds",
+   "piece_num",
+   "item_category_1",
+   "item_id_1",
+   "item_num_1",
+   "item_category_2",
+   "item_id_2",
+   "item_num_2",
+   "item_category_3",
+   "item_id_3",
+   "item_num_3",
+   "item_category_4",
+   "item_id_4",
+   "item_num_4",
+   "item_category_5",
+   "item_id_5",
+   "item_num_5",
+   "item_category_6",
+   "item_id_6",
+   "item_num_6"
+  ],
+  "rows": 0
+ },
+ "gacha_top_bg": {
+  "columns": [
+   "id",
+   "gacha_id",
+   "logo_size_x",
+   "logo_size_y"
+  ],
+  "rows": 180
+ },
+ "gift_message": {
+  "columns": [
+   "id",
+   "type_1",
+   "type_2",
+   "type_3",
+   "type_4"
+  ],
+  "rows": 110
+ },
+ "heroes_data": {
+  "columns": [
+   "heroes_id",
+   "info_detail_1",
+   "info_detail_2",
+   "ticket_add",
+   "ticket_max",
+   "race_item_limit",
+   "hero_gauge_max",
+   "final_stage_user_num",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 0
+ },
+ "heroes_final_stage_race": {
+  "columns": [
+   "id",
+   "ranking_min",
+   "ranking_max",
+   "group_id",
+   "race_number",
+   "race_play",
+   "heroes_special_reward"
+  ],
+  "rows": 0
+ },
+ "heroes_gauge": {
+  "columns": [
+   "id",
+   "priority",
+   "condition_type",
+   "condition_value_1",
+   "condition_value_2",
+   "gauge_up",
+   "add_timing"
+  ],
+  "rows": 0
+ },
+ "heroes_league_rank": {
+  "columns": [
+   "id",
+   "league_rank_type",
+   "league_rank",
+   "league_min_value",
+   "league_max_value",
+   "ticket_num",
+   "reward_group_id",
+   "top_bgm_cue_name",
+   "top_bgm_cuesheet_name",
+   "racing_base_bgm_cue_name",
+   "racing_base_bgm_cuesheet_name"
+  ],
+  "rows": 0
+ },
+ "heroes_league_rank_reward_group": {
+  "columns": [
+   "id",
+   "reward_group_id",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 0
+ },
+ "heroes_league_score": {
+  "columns": [
+   "id",
+   "league_rank",
+   "order",
+   "league_score"
+  ],
+  "rows": 0
+ },
+ "heroes_lottery_message": {
+  "columns": [
+   "id",
+   "view_type",
+   "condition_flag"
+  ],
+  "rows": 0
+ },
+ "heroes_race_condition": {
+  "columns": [
+   "id",
+   "heroes_id",
+   "stage",
+   "race_instance_id",
+   "season",
+   "weather",
+   "ground"
+  ],
+  "rows": 0
+ },
+ "heroes_race_default_npc": {
+  "columns": [
+   "id",
+   "default_npc_group_id",
+   "default_npc_team_id",
+   "card_rarity_data_id",
+   "chara_id",
+   "race_dress_id",
+   "speed",
+   "stamina",
+   "pow",
+   "guts",
+   "wiz",
+   "proper_distance_short",
+   "proper_distance_mile",
+   "proper_distance_middle",
+   "proper_distance_long",
+   "proper_running_style_nige",
+   "proper_running_style_senko",
+   "proper_running_style_sashi",
+   "proper_running_style_oikomi",
+   "proper_ground_turf",
+   "proper_ground_dirt",
+   "skill_id",
+   "skill_level",
+   "skill_set_id"
+  ],
+  "rows": 0
+ },
+ "heroes_race_default_user": {
+  "columns": [
+   "default_npc_team_id"
+  ],
+  "rows": 0
+ },
+ "heroes_race_mob_npc": {
+  "columns": [
+   "id",
+   "npc_group_id",
+   "mob_id",
+   "speed",
+   "stamina",
+   "pow",
+   "guts",
+   "wiz",
+   "proper_distance_short",
+   "proper_distance_mile",
+   "proper_distance_middle",
+   "proper_distance_long",
+   "proper_running_style_nige",
+   "proper_running_style_senko",
+   "proper_running_style_sashi",
+   "proper_running_style_oikomi",
+   "proper_ground_turf",
+   "proper_ground_dirt",
+   "skill_set_id_1",
+   "skill_set_id_2"
+  ],
+  "rows": 0
+ },
+ "heroes_skill": {
+  "columns": [
+   "id",
+   "league_rank_min",
+   "league_rank_max",
+   "skill_id",
+   "rate"
+  ],
+  "rows": 0
+ },
+ "heroes_skill_item": {
+  "columns": [
+   "id",
+   "skill_id",
+   "item_category",
+   "item_id"
+  ],
+  "rows": 0
+ },
+ "heroes_special_reward": {
+  "columns": [
+   "id",
+   "condition_type",
+   "condition_value_1",
+   "condition_value_2",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 0
+ },
+ "heroes_stage_schedule": {
+  "columns": [
+   "id",
+   "heroes_id",
+   "stage",
+   "stage_step",
+   "race_num",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 0
+ },
+ "highlight_interpolate": {
+  "columns": [
+   "id",
+   "in_time",
+   "out_time"
+  ],
+  "rows": 3
+ },
+ "home_character_type": {
+  "columns": [
+   "pos_id",
+   "original_personality",
+   "change_personality"
+  ],
+  "rows": 26
+ },
+ "home_eat": {
+  "columns": [
+   "chara_id",
+   "body_shape",
+   "prop_id_right",
+   "prop_eat_animation_right",
+   "override_motion_right",
+   "prop_id_left",
+   "prop_eat_animation_left",
+   "override_motion_left",
+   "walk_motion",
+   "walk_chara_face_type",
+   "eat_motion",
+   "eat_facial_motion",
+   "odds"
+  ],
+  "rows": 64
+ },
+ "home_env_setting": {
+  "columns": [
+   "id",
+   "home_set_id",
+   "home_event_type",
+   "resource_event_check",
+   "season",
+   "weather",
+   "timezone",
+   "resource",
+   "bgm_cue_name",
+   "bgm_cuesheet_name",
+   "env_cue_name",
+   "env_cuesheet_name"
+  ],
+  "rows": 132
+ },
+ "home_event_schedule": {
+  "columns": [
+   "id",
+   "event_id",
+   "start_date",
+   "end_date",
+   "event_story_type",
+   "event_walk_type",
+   "event_footer_type"
+  ],
+  "rows": 6
+ },
+ "home_poster_data": {
+  "columns": [
+   "id",
+   "pos_index",
+   "priority",
+   "height",
+   "width",
+   "posi_vertical",
+   "posi_horizontal",
+   "detail_value",
+   "url_value",
+   "url",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 13
+ },
+ "home_prop_setting": {
+  "columns": [
+   "pos_id",
+   "personality",
+   "prop_id",
+   "attach_node"
+  ],
+  "rows": 20
+ },
+ "home_story_trigger": {
+  "columns": [
+   "id",
+   "pos_id",
+   "home_event_type",
+   "num",
+   "story_id",
+   "chara_id_1",
+   "chara_id_2",
+   "chara_id_3",
+   "condition_type",
+   "gallery_chara_id",
+   "disp_order",
+   "available_gallery_key",
+   "start_date"
+  ],
+  "rows": 451
+ },
+ "home_walk_group": {
+  "columns": [
+   "id",
+   "chara_id_1",
+   "enable_eat_1",
+   "chara_id_2",
+   "enable_eat_2",
+   "chara_id_3",
+   "enable_eat_3"
+  ],
+  "rows": 74
+ },
+ "homestory_hip_offset": {
+  "columns": [
+   "id",
+   "home_event_type",
+   "num",
+   "story_id",
+   "chara_id",
+   "offset"
+  ],
+  "rows": 42
+ },
+ "honor_data": {
+  "columns": [
+   "id",
+   "rank",
+   "category",
+   "start_date",
+   "end_date",
+   "condition_type",
+   "condition_value",
+   "condition_value_2",
+   "step_group_id",
+   "step_order"
+  ],
+  "rows": 660
+ },
+ "idle_single_mode_training_cut": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "command_id",
+   "max_training_lv",
+   "designated_chara_id"
+  ],
+  "rows": 5
+ },
+ "item_data": {
+  "columns": [
+   "id",
+   "item_category",
+   "group_id",
+   "effect_type_1",
+   "effect_target_1",
+   "effect_value_1",
+   "effect_type_2",
+   "effect_target_2",
+   "effect_value_2",
+   "add_value_1",
+   "add_value_2",
+   "add_value_3",
+   "limit_num",
+   "sort",
+   "rare",
+   "enable_request",
+   "request_reward",
+   "item_place_id",
+   "sell_item_id",
+   "sell_price",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 369
+ },
+ "item_exchange": {
+  "columns": [
+   "id",
+   "item_exchange_top_id",
+   "disp_order",
+   "condition_type",
+   "condition_value_1",
+   "condition_value_2",
+   "change_item_limit_type",
+   "change_item_limit_num",
+   "change_item_category",
+   "change_item_id",
+   "change_item_num",
+   "additional_piece_num",
+   "pay_item_category",
+   "pay_item_id",
+   "pay_item_num",
+   "price_change_group_id",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 1036
+ },
+ "item_exchange_top": {
+  "columns": [
+   "id",
+   "item_exchange_disp_order",
+   "item_exchange_type",
+   "item_top_category",
+   "is_anniv_shop_top",
+   "shop_enter_trigger",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 32
+ },
+ "item_group": {
+  "columns": [
+   "id",
+   "group_id"
+  ],
+  "rows": 39
+ },
+ "item_place": {
+  "columns": [
+   "id",
+   "transition_type",
+   "transition_value",
+   "start_date"
+  ],
+  "rows": 203
+ },
+ "jukebox_comment": {
+  "columns": [
+   "id",
+   "comment_id",
+   "chara_id",
+   "comment_type",
+   "variation_type",
+   "variation_value"
+  ],
+  "rows": 188
+ },
+ "jukebox_motion_data": {
+  "columns": [
+   "id",
+   "song_type",
+   "motion_id"
+  ],
+  "rows": 16
+ },
+ "jukebox_music_data": {
+  "columns": [
+   "music_id",
+   "sort",
+   "condition_type",
+   "is_hidden",
+   "version_type",
+   "request_type",
+   "lamp_color",
+   "lamp_animation",
+   "name_texture_length",
+   "song_type",
+   "bgm_cue_name_short",
+   "bgm_cuesheet_name_short",
+   "bgm_cue_name_gamesize",
+   "bgm_cuesheet_name_gamesize",
+   "short_length",
+   "alter_jacket",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 66
+ },
+ "jukebox_setlist_data": {
+  "columns": [
+   "id",
+   "disp_order",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 2
+ },
+ "jukebox_setlist_music_data": {
+  "columns": [
+   "id",
+   "setlist_id",
+   "set_order",
+   "music_id",
+   "play_length"
+  ],
+  "rows": 62
+ },
+ "jukebox_setlist_singer_data": {
+  "columns": [
+   "id",
+   "setlist_music_id",
+   "performer"
+  ],
+  "rows": 464
+ },
+ "legend_race": {
+  "columns": [
+   "id",
+   "group_id",
+   "legend_bg_id",
+   "legend_bg_sub_id",
+   "has_unique_bg_env",
+   "image_id",
+   "difficulty",
+   "race_instance_id",
+   "season",
+   "weather",
+   "ground",
+   "legend_race_boss_npc_id",
+   "cost_num",
+   "drop_reward_odds_id",
+   "victory_reward_odds_id",
+   "first_clear_item_category_1",
+   "first_clear_item_id_1",
+   "first_clear_item_num_1",
+   "first_clear_item_category_2",
+   "first_clear_item_id_2",
+   "first_clear_item_num_2",
+   "first_clear_item_category_3",
+   "first_clear_item_id_3",
+   "first_clear_item_num_3",
+   "pick_up_item_category_1",
+   "pick_up_item_id_1",
+   "pick_up_item_num_1",
+   "pick_up_item_category_2",
+   "pick_up_item_id_2",
+   "pick_up_item_num_2",
+   "pick_up_item_category_3",
+   "pick_up_item_id_3",
+   "pick_up_item_num_3",
+   "notice_date",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 46
+ },
+ "legend_race_billing": {
+  "columns": [
+   "id",
+   "frequency",
+   "pay_cost"
+  ],
+  "rows": 1
+ },
+ "legend_race_boss_npc": {
+  "columns": [
+   "id",
+   "chara_id",
+   "race_dress_id",
+   "nickname_id",
+   "card_rarity_data_id",
+   "post",
+   "speed",
+   "stamina",
+   "pow",
+   "guts",
+   "wiz",
+   "proper_distance_short",
+   "proper_distance_mile",
+   "proper_distance_middle",
+   "proper_distance_long",
+   "proper_running_style_nige",
+   "proper_running_style_senko",
+   "proper_running_style_sashi",
+   "proper_running_style_oikomi",
+   "proper_ground_turf",
+   "proper_ground_dirt",
+   "skill_set_id"
+  ],
+  "rows": 51
+ },
+ "legend_race_cutt_chara_data": {
+  "columns": [
+   "id",
+   "sub_id",
+   "chara_num",
+   "chara_id",
+   "target_timeline",
+   "target_list_index"
+  ],
+  "rows": 1
+ },
+ "legend_race_npc": {
+  "columns": [
+   "id",
+   "npc_group_id",
+   "chara_id",
+   "mob_id",
+   "race_dress_id",
+   "race_instance_id",
+   "speed",
+   "stamina",
+   "pow",
+   "guts",
+   "wiz",
+   "proper_distance_short",
+   "proper_distance_mile",
+   "proper_distance_middle",
+   "proper_distance_long",
+   "proper_running_style_nige",
+   "proper_running_style_senko",
+   "proper_running_style_sashi",
+   "proper_running_style_oikomi",
+   "proper_ground_turf",
+   "proper_ground_dirt",
+   "skill_set_id"
+  ],
+  "rows": 809
+ },
+ "limited_exchange": {
+  "columns": [
+   "id",
+   "item_exchange_top_id",
+   "open_value",
+   "item_lineup_value",
+   "odds_id",
+   "daily_race_odds",
+   "daily_race_ceiling",
+   "legend_race_odds",
+   "legend_race_ceiling",
+   "single_mode_odds",
+   "single_mode_ceiling",
+   "team_stadium_odds",
+   "team_stadium_ceiling",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 6
+ },
+ "limited_exchange_reward": {
+  "columns": [
+   "id",
+   "group_id",
+   "odds",
+   "item_exchange_id",
+   "ribbon_value"
+  ],
+  "rows": 596
+ },
+ "live_data": {
+  "columns": [
+   "music_id",
+   "sort",
+   "music_type",
+   "title_color_top",
+   "title_color_bottom",
+   "condition_type",
+   "song_chara_type",
+   "live_member_number",
+   "default_main_dress",
+   "default_main_dress_color",
+   "default_mob_dress",
+   "default_mob_dress_color",
+   "backdancer_order",
+   "backdancer_dress",
+   "backdancer_dress_color",
+   "has_live",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 72
+ },
+ "live_extra_data": {
+  "columns": [
+   "id",
+   "music_id",
+   "group_id",
+   "condition_type",
+   "condition_value_1",
+   "condition_value_2",
+   "next_music_id"
+  ],
+  "rows": 1
+ },
+ "live_permission_data": {
+  "columns": [
+   "music_id",
+   "chara_id"
+  ],
+  "rows": 600
+ },
+ "login_bonus_chara": {
+  "columns": [
+   "id",
+   "login_bonus_detail_id",
+   "chara_num",
+   "chara_id",
+   "dress_id",
+   "pose_id",
+   "chara_id_2",
+   "dress_id_2",
+   "pose_id_2"
+  ],
+  "rows": 13
+ },
+ "login_bonus_data": {
+  "columns": [
+   "id",
+   "type",
+   "count_num",
+   "disp_order",
+   "stamp_id",
+   "bg_id",
+   "group_id",
+   "step",
+   "gift_message_id",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 101
+ },
+ "login_bonus_detail": {
+  "columns": [
+   "id",
+   "login_bonus_id",
+   "count",
+   "item_category",
+   "item_id",
+   "item_num",
+   "item_category_2",
+   "item_id_2",
+   "item_num_2",
+   "item_category_3",
+   "item_id_3",
+   "item_num_3",
+   "item_category_4",
+   "item_id_4",
+   "item_num_4",
+   "item_category_5",
+   "item_id_5",
+   "item_num_5"
+  ],
+  "rows": 236
+ },
+ "love_rank": {
+  "columns": [
+   "id",
+   "rank",
+   "total_point"
+  ],
+  "rows": 13
+ },
+ "main_story_data": {
+  "columns": [
+   "id",
+   "part_id",
+   "episode_index",
+   "prev_episode_index",
+   "next_episode_index",
+   "story_number",
+   "display_type",
+   "story_type_1",
+   "story_id_1",
+   "story_type_2",
+   "story_id_2",
+   "story_type_3",
+   "story_id_3",
+   "story_type_4",
+   "story_id_4",
+   "story_type_5",
+   "story_id_5",
+   "lock_type_1",
+   "lock_value_1_1",
+   "lock_value_1_2",
+   "lock_type_2",
+   "lock_value_2_1",
+   "lock_value_2_2",
+   "lock_type_3",
+   "lock_value_3_1",
+   "lock_value_3_2",
+   "add_reward_category_1",
+   "add_reward_id_1",
+   "add_reward_num_1"
+  ],
+  "rows": 118
+ },
+ "main_story_part": {
+  "columns": [
+   "id",
+   "start_date",
+   "ui_color"
+  ],
+  "rows": 7
+ },
+ "main_story_race_bonus": {
+  "columns": [
+   "id",
+   "group_id",
+   "bonus_type",
+   "bonus_value",
+   "condition_group"
+  ],
+  "rows": 24
+ },
+ "main_story_race_bonus_condition": {
+  "columns": [
+   "id",
+   "group_id",
+   "condition_type",
+   "condition_value_1",
+   "condition_value_2"
+  ],
+  "rows": 16
+ },
+ "main_story_race_chara_data": {
+  "columns": [
+   "id",
+   "group_id",
+   "bracket_number",
+   "chara_id",
+   "mob_id",
+   "is_player",
+   "dress_id",
+   "chara_color_type",
+   "motivation",
+   "running_style",
+   "speed",
+   "stamina",
+   "pow",
+   "guts",
+   "wiz",
+   "proper_distance_short",
+   "proper_distance_mile",
+   "proper_distance_middle",
+   "proper_distance_long",
+   "proper_running_style_nige",
+   "proper_running_style_senko",
+   "proper_running_style_sashi",
+   "proper_running_style_oikomi",
+   "proper_ground_turf",
+   "proper_ground_dirt",
+   "skill_set_id",
+   "show_skill_type"
+  ],
+  "rows": 320
+ },
+ "main_story_race_data": {
+  "columns": [
+   "id",
+   "race_instance_id",
+   "group_id",
+   "race_condition_id",
+   "clear_rank",
+   "bonus_group_id",
+   "gimmick_type",
+   "gimmick_trigger_skill",
+   "gimmick_match_race_asset",
+   "gimmick_unmatch_race_asset",
+   "bonus_chara_1",
+   "bonus_chara_2",
+   "bonus_chara_3"
+  ],
+  "rows": 28
+ },
+ "map_event_area_data": {
+  "columns": [
+   "id",
+   "area_id",
+   "event_id",
+   "start_date"
+  ],
+  "rows": 0
+ },
+ "map_event_data": {
+  "columns": [
+   "event_id",
+   "gauge_max",
+   "gauge_up_singlemode",
+   "gauge_up_teamstadium",
+   "gauge_up_login",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 0
+ },
+ "map_event_flavor_text": {
+  "columns": [
+   "id",
+   "event_id",
+   "image_type",
+   "story_id",
+   "story_condition_type"
+  ],
+  "rows": 0
+ },
+ "map_event_map_point": {
+  "columns": [
+   "id",
+   "event_id",
+   "map_point_id",
+   "area_id",
+   "check_point_flag",
+   "disp_flag",
+   "next_episode_unlock_map_point_id",
+   "gauge_num",
+   "story_id_1",
+   "story_id_2",
+   "item_category_1",
+   "item_id_1",
+   "item_num_1",
+   "chara_id",
+   "dress_id",
+   "motion_id",
+   "next_episode_id",
+   "start_date",
+   "movie_start_date"
+  ],
+  "rows": 0
+ },
+ "map_event_mini_motion": {
+  "columns": [
+   "id",
+   "event_id",
+   "chara_id",
+   "dress_id",
+   "stand_motion",
+   "walk_motion",
+   "arrive_motion",
+   "checkpoint_motion",
+   "tap_motion",
+   "complete_motion"
+  ],
+  "rows": 0
+ },
+ "map_event_story_data": {
+  "columns": [
+   "id",
+   "event_id",
+   "episode_index_id",
+   "story_condition_type",
+   "story_id",
+   "point_condition_type",
+   "start_date"
+  ],
+  "rows": 0
+ },
+ "mini_bg": {
+  "columns": [
+   "id",
+   "scene_type",
+   "release_num",
+   "size_x",
+   "size_y",
+   "grid_offset_x",
+   "grid_offset_y",
+   "dress_id",
+   "position"
+  ],
+  "rows": 6
+ },
+ "mini_bg_chara_motion": {
+  "columns": [
+   "id",
+   "bg_id",
+   "group_id",
+   "sub_group_id",
+   "is_mob",
+   "main_chara_num",
+   "pos_obj",
+   "position_file",
+   "grid_pos_x",
+   "grid_pos_y",
+   "priority",
+   "motion_name",
+   "timeline",
+   "timeline_actor",
+   "direction",
+   "chara_pos_y",
+   "chara_shadow",
+   "use_grid_pos_job_select",
+   "position_anim",
+   "fixed_render_order",
+   "se_cue_name01",
+   "se_cue_sheet01",
+   "se_start_frame01",
+   "se_cue_name02",
+   "se_cue_sheet02",
+   "se_start_frame02",
+   "effect_id",
+   "effect_start_sec"
+  ],
+  "rows": 94
+ },
+ "mini_face_type_data": {
+  "columns": [
+   "label",
+   "eyebrow_l",
+   "eyebrow_r",
+   "eye_l",
+   "eye_r",
+   "mouth",
+   "cheek"
+  ],
+  "rows": 35
+ },
+ "mini_motion_set": {
+  "columns": [
+   "id",
+   "label",
+   "body_motion",
+   "body_motion_type",
+   "body_motion_play_type",
+   "body_motion_scene_type",
+   "scene_sub_folder",
+   "chara_type_target",
+   "add_layer_index",
+   "is_mirror",
+   "facial_motion",
+   "chara_face_type",
+   "transition_time",
+   "ear_motion",
+   "is_enable_randome_ear",
+   "tail_motion",
+   "tail_motion_type",
+   "is_enable_randome_tail",
+   "prop_id",
+   "prop_motion",
+   "prop_motion_scene_type",
+   "prop_attach_node_name_type",
+   "is_prop_require_motion_end"
+  ],
+  "rows": 233
+ },
+ "mini_mouth_type": {
+  "columns": [
+   "id",
+   "type",
+   "reverse_mouth_id"
+  ],
+  "rows": 32
+ },
+ "mission_data": {
+  "columns": [
+   "id",
+   "mission_type",
+   "condition_type",
+   "condition_value_1",
+   "condition_value_2",
+   "condition_value_3",
+   "condition_value_4",
+   "condition_num",
+   "step_group_id",
+   "step_order",
+   "disp_order",
+   "item_category",
+   "item_id",
+   "item_num",
+   "event_id",
+   "date_check_flg",
+   "transition_type",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 3716
+ },
+ "mission_race_equate": {
+  "columns": [
+   "id",
+   "input_id",
+   "equate_id"
+  ],
+  "rows": 21
+ },
+ "mission_race_scenario_group": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "race_instance_id"
+  ],
+  "rows": 0
+ },
+ "mob_data": {
+  "columns": [
+   "mob_id",
+   "chara_face_model",
+   "chara_skin_color",
+   "chara_hair_model",
+   "chara_hair_color",
+   "chara_height",
+   "chara_bust_size",
+   "socks",
+   "default_personality",
+   "race_personality",
+   "race_running_type",
+   "sex",
+   "dress_id",
+   "dress_color_id",
+   "use_live",
+   "hair_cutoff",
+   "attachment_model_id",
+   "capture_type",
+   "mayu_visible_type"
+  ],
+  "rows": 824
+ },
+ "mob_dress_color_set": {
+  "columns": [
+   "id",
+   "color_r1",
+   "color_r2",
+   "color_g1",
+   "color_g2",
+   "color_b1",
+   "color_b2",
+   "toon_color_r1",
+   "toon_color_r2",
+   "toon_color_g1",
+   "toon_color_g2",
+   "toon_color_b1",
+   "toon_color_b2"
+  ],
+  "rows": 803
+ },
+ "mob_hair_color_set": {
+  "columns": [
+   "id",
+   "hair_color_r1",
+   "hair_color_r2",
+   "hair_color_g1",
+   "hair_color_g2",
+   "hair_color_b1",
+   "hair_color_b2",
+   "hair_toon_color_r1",
+   "hair_toon_color_r2",
+   "hair_toon_color_g1",
+   "hair_toon_color_g2",
+   "hair_toon_color_b1",
+   "hair_toon_color_b2",
+   "mayu_color_r1",
+   "mayu_color_r2",
+   "mayu_color_g1",
+   "mayu_color_g2",
+   "mayu_color_b1",
+   "mayu_color_b2",
+   "mayu_toon_color_r1",
+   "mayu_toon_color_r2",
+   "mayu_toon_color_g1",
+   "mayu_toon_color_g2",
+   "mayu_toon_color_b1",
+   "mayu_toon_color_b2",
+   "eye_color_r1",
+   "eye_color_r2",
+   "eye_color_g1",
+   "eye_color_g2",
+   "eye_color_b1",
+   "eye_color_b2",
+   "tail_color_r1",
+   "tail_color_r2",
+   "tail_color_g1",
+   "tail_color_g2",
+   "tail_color_b1",
+   "tail_color_b2",
+   "tail_toon_color_r1",
+   "tail_toon_color_r2",
+   "tail_toon_color_g1",
+   "tail_toon_color_g2",
+   "tail_toon_color_b1",
+   "tail_toon_color_b2"
+  ],
+  "rows": 103
+ },
+ "name_card_bg": {
+  "columns": [
+   "id",
+   "other_group",
+   "bg_group",
+   "time_group",
+   "bg_id",
+   "bg_sub",
+   "order",
+   "pos_x",
+   "pos_y",
+   "width",
+   "height",
+   "start_date"
+  ],
+  "rows": 150
+ },
+ "need_piece_num_data": {
+  "columns": [
+   "id",
+   "rarity",
+   "piece_num"
+  ],
+  "rows": 3
+ },
+ "nickname": {
+  "columns": [
+   "id",
+   "type",
+   "scenario_id",
+   "disp_order",
+   "group_id",
+   "rank",
+   "chara_data_id",
+   "user_show",
+   "receive_condition_type",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 267
+ },
+ "note_profile": {
+  "columns": [
+   "id",
+   "chara_id",
+   "text_type",
+   "lock_type",
+   "lock_value",
+   "secret_flg",
+   "sort"
+  ],
+  "rows": 58
+ },
+ "note_profile_text_type": {
+  "columns": [
+   "id",
+   "text_type",
+   "text_category_id",
+   "sort"
+  ],
+  "rows": 24
+ },
+ "piece_data": {
+  "columns": [
+   "id",
+   "item_place_id",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 119
+ },
+ "price_change": {
+  "columns": [
+   "id",
+   "group_id",
+   "min_num",
+   "max_num",
+   "pay_item_num"
+  ],
+  "rows": 25
+ },
+ "race": {
+  "columns": [
+   "id",
+   "group",
+   "grade",
+   "course_set",
+   "thumbnail_id",
+   "ff_cue_name",
+   "ff_cuesheet_name",
+   "real_ff_cue_name",
+   "real_ff_cuesheet_name",
+   "ff_anim",
+   "ff_camera",
+   "ff_camera_sub",
+   "ff_sub",
+   "start_gate",
+   "start_gate_panel",
+   "goal_gate",
+   "goal_flower",
+   "result_podium",
+   "audience_group_id",
+   "paddock_bg_id",
+   "audience",
+   "entry_num",
+   "change_full_gate",
+   "is_dirtgrade",
+   "start_date"
+  ],
+  "rows": 1721
+ },
+ "race_bgm": {
+  "columns": [
+   "id",
+   "race_type",
+   "race_instance_id",
+   "grade",
+   "single_mode_route_race_id",
+   "single_mode_program_id",
+   "difficulty",
+   "condition_type",
+   "paddock_bgm_cue_name",
+   "paddock_bgm_cuesheet_name",
+   "entrytable_bgm_cue_name",
+   "entrytable_bgm_cuesheet_name",
+   "first_bgm_pattern",
+   "second_bgm_pattern",
+   "result_cutin_bgm_cue_name_1",
+   "result_cutin_bgm_cuesheet_name_1",
+   "result_cutin_bgm_cue_name_2",
+   "result_cutin_bgm_cuesheet_name_2",
+   "result_cutin_bgm_cue_name_3",
+   "result_cutin_bgm_cuesheet_name_3",
+   "result_list_bgm_cue_name_1",
+   "result_list_bgm_cuesheet_name_1",
+   "result_list_bgm_cue_name_2",
+   "result_list_bgm_cuesheet_name_2",
+   "result_list_bgm_cue_name_3",
+   "result_list_bgm_cuesheet_name_3"
+  ],
+  "rows": 392
+ },
+ "race_bgm_cutin": {
+  "columns": [
+   "id",
+   "card_id",
+   "bgm_group_id",
+   "fadeout_time",
+   "exclusive_control",
+   "short_cutin_bgm_cue_name",
+   "short_cutin_bgm_cuesheet_name",
+   "long_cutin_bgm_cue_name",
+   "long_cutin_bgm_cuesheet_name"
+  ],
+  "rows": 4
+ },
+ "race_bgm_cutin_extension_time": {
+  "columns": [
+   "id",
+   "cutin_category",
+   "card_id",
+   "chara_id",
+   "extension_sec",
+   "extension_sec_long"
+  ],
+  "rows": 195
+ },
+ "race_bgm_pattern": {
+  "columns": [
+   "id",
+   "bgm_time_1",
+   "bgm_cue_name_1",
+   "bgm_cuesheet_name_1",
+   "bgm_time_2",
+   "bgm_cue_name_2",
+   "bgm_cuesheet_name_2",
+   "bgm_time_3",
+   "bgm_cue_name_3",
+   "bgm_cuesheet_name_3",
+   "bgm_time_4",
+   "bgm_cue_name_4",
+   "bgm_cuesheet_name_4",
+   "bgm_time_5",
+   "bgm_cue_name_5",
+   "bgm_cuesheet_name_5",
+   "bgm_time_6",
+   "bgm_cue_name_6",
+   "bgm_cuesheet_name_6",
+   "bgm_time_7",
+   "bgm_cue_name_7",
+   "bgm_cuesheet_name_7",
+   "bgm_time_8",
+   "bgm_cue_name_8",
+   "bgm_cuesheet_name_8",
+   "bgm_time_9",
+   "bgm_cue_name_9",
+   "bgm_cuesheet_name_9",
+   "bgm_time_10",
+   "bgm_cue_name_10",
+   "bgm_cuesheet_name_10",
+   "bgm_time_11",
+   "bgm_cue_name_11",
+   "bgm_cuesheet_name_11",
+   "bgm_time_12",
+   "bgm_cue_name_12",
+   "bgm_cuesheet_name_12",
+   "bgm_time_13",
+   "bgm_cue_name_13",
+   "bgm_cuesheet_name_13",
+   "bgm_time_14",
+   "bgm_cue_name_14",
+   "bgm_cuesheet_name_14",
+   "bgm_time_15",
+   "bgm_cue_name_15",
+   "bgm_cuesheet_name_15",
+   "bgm_time_16",
+   "bgm_cue_name_16",
+   "bgm_cuesheet_name_16",
+   "bgm_time_17",
+   "bgm_cue_name_17",
+   "bgm_cuesheet_name_17",
+   "bgm_time_18",
+   "bgm_cue_name_18",
+   "bgm_cuesheet_name_18",
+   "bgm_time_19",
+   "bgm_cue_name_19",
+   "bgm_cuesheet_name_19",
+   "bgm_time_20",
+   "bgm_cue_name_20",
+   "bgm_cuesheet_name_20",
+   "bgm_time_21",
+   "bgm_cue_name_21",
+   "bgm_cuesheet_name_21",
+   "bgm_time_22",
+   "bgm_cue_name_22",
+   "bgm_cuesheet_name_22",
+   "bgm_time_23",
+   "bgm_cue_name_23",
+   "bgm_cuesheet_name_23",
+   "bgm_time_24",
+   "bgm_cue_name_24",
+   "bgm_cuesheet_name_24",
+   "bgm_time_25",
+   "bgm_cue_name_25",
+   "bgm_cuesheet_name_25",
+   "bgm_time_26",
+   "bgm_cue_name_26",
+   "bgm_cuesheet_name_26",
+   "bgm_time_27",
+   "bgm_cue_name_27",
+   "bgm_cuesheet_name_27",
+   "bgm_time_28",
+   "bgm_cue_name_28",
+   "bgm_cuesheet_name_28",
+   "bgm_time_29",
+   "bgm_cue_name_29",
+   "bgm_cuesheet_name_29",
+   "bgm_time_30",
+   "bgm_cue_name_30",
+   "bgm_cuesheet_name_30",
+   "bgm_trigger_time_ago",
+   "bgm_trigger_cue_name",
+   "bgm_trigger_cuesheet_name",
+   "bgm_skip_trigger_cue_name",
+   "bgm_skip_trigger_cuesheet_name"
+  ],
+  "rows": 42
+ },
+ "race_bib_color": {
+  "columns": [
+   "grade",
+   "race_id",
+   "bib_color",
+   "font_color"
+  ],
+  "rows": 92
+ },
+ "race_condition": {
+  "columns": [
+   "id",
+   "area",
+   "season",
+   "weather",
+   "ground",
+   "rate"
+  ],
+  "rows": 32
+ },
+ "race_course_set": {
+  "columns": [
+   "id",
+   "race_track_id",
+   "distance",
+   "ground",
+   "inout",
+   "turn",
+   "fence_set",
+   "float_lane_max",
+   "course_set_status_id",
+   "finish_time_min",
+   "finish_time_min_random_range",
+   "finish_time_max",
+   "finish_time_max_random_range"
+  ],
+  "rows": 121
+ },
+ "race_course_set_status": {
+  "columns": [
+   "course_set_status_id",
+   "target_status_1",
+   "target_status_2"
+  ],
+  "rows": 11
+ },
+ "race_env_define": {
+  "columns": [
+   "id",
+   "race_track_id",
+   "season",
+   "weather",
+   "timezone",
+   "resource"
+  ],
+  "rows": 1200
+ },
+ "race_fence_set": {
+  "columns": [
+   "id",
+   "fence_1",
+   "fence_2",
+   "fence_3",
+   "fence_4",
+   "fence_5",
+   "fence_6",
+   "fence_7",
+   "fence_8"
+  ],
+  "rows": 114
+ },
+ "race_instance": {
+  "columns": [
+   "id",
+   "race_id",
+   "npc_group_id",
+   "date",
+   "time",
+   "clock_time",
+   "race_number"
+  ],
+  "rows": 2016
+ },
+ "race_jikkyo_base": {
+  "columns": [
+   "id",
+   "mode",
+   "sub_mode",
+   "sub_mode_jump",
+   "situation",
+   "sub_situation",
+   "situation_end",
+   "disable_reentry_situation",
+   "trigger0",
+   "trigger1",
+   "trigger2",
+   "trigger3",
+   "trigger4",
+   "trigger5",
+   "trigger6",
+   "trigger7",
+   "trigger8",
+   "trigger9",
+   "message_group",
+   "comment_group",
+   "priority",
+   "per",
+   "immediate",
+   "discard",
+   "tension",
+   "camera_id",
+   "camera_horse1",
+   "camera_horse2",
+   "is_force_play_event_camera",
+   "disable_reuse"
+  ],
+  "rows": 4139
+ },
+ "race_jikkyo_base_venus": {
+  "columns": [
+   "id",
+   "mode",
+   "sub_mode",
+   "sub_mode_jump",
+   "situation",
+   "sub_situation",
+   "situation_end",
+   "disable_reentry_situation",
+   "trigger0",
+   "trigger1",
+   "trigger2",
+   "trigger3",
+   "trigger4",
+   "trigger5",
+   "trigger6",
+   "trigger7",
+   "trigger8",
+   "trigger9",
+   "message_group",
+   "comment_group",
+   "priority",
+   "per",
+   "immediate",
+   "discard",
+   "tension",
+   "camera_id",
+   "camera_horse1",
+   "camera_horse2",
+   "disable_reuse"
+  ],
+  "rows": 1431
+ },
+ "race_jikkyo_comment": {
+  "columns": [
+   "id",
+   "group_id",
+   "message",
+   "voice",
+   "per",
+   "message_group",
+   "omit_tag"
+  ],
+  "rows": 296
+ },
+ "race_jikkyo_cue": {
+  "columns": [
+   "id",
+   "condition_type_1",
+   "condition_value_1",
+   "condition_type_2",
+   "condition_value_2",
+   "condition_type_3",
+   "condition_value_3",
+   "cuesheet_name",
+   "cuesheet_id",
+   "cuesheet_type"
+  ],
+  "rows": 1894
+ },
+ "race_jikkyo_message": {
+  "columns": [
+   "id",
+   "group_id",
+   "message",
+   "voice",
+   "per",
+   "comment_group",
+   "reuse",
+   "omit_tag"
+  ],
+  "rows": 2877
+ },
+ "race_jikkyo_race": {
+  "columns": [
+   "id",
+   "cue_id"
+  ],
+  "rows": 680
+ },
+ "race_jikkyo_trigger": {
+  "columns": [
+   "id",
+   "command",
+   "inequality",
+   "horse1",
+   "horse2",
+   "param1",
+   "param2"
+  ],
+  "rows": 2007
+ },
+ "race_motivation_rate": {
+  "columns": [
+   "id",
+   "motivation_rate"
+  ],
+  "rows": 5
+ },
+ "race_overrun_pattern": {
+  "columns": [
+   "id",
+   "finish_order_0_type",
+   "finish_order_1_type",
+   "finish_order_2_type",
+   "finish_order_3_type",
+   "finish_order_4_type",
+   "finish_order_lose_type"
+  ],
+  "rows": 5
+ },
+ "race_player_camera": {
+  "columns": [
+   "id",
+   "priority",
+   "prefab_name",
+   "category"
+  ],
+  "rows": 104
+ },
+ "race_proper_distance_rate": {
+  "columns": [
+   "id",
+   "proper_rate_speed",
+   "proper_rate_power"
+  ],
+  "rows": 9
+ },
+ "race_proper_ground_rate": {
+  "columns": [
+   "id",
+   "proper_rate"
+  ],
+  "rows": 9
+ },
+ "race_proper_runningstyle_rate": {
+  "columns": [
+   "id",
+   "proper_rate"
+  ],
+  "rows": 9
+ },
+ "race_single_mode_team_status": {
+  "columns": [
+   "id",
+   "team_rank_threshold",
+   "add_status"
+  ],
+  "rows": 6
+ },
+ "race_track": {
+  "columns": [
+   "id",
+   "initial_lane_type",
+   "enable_half_gate",
+   "horse_num_gate_variation",
+   "turf_vision_type",
+   "footsmoke_color_type",
+   "area",
+   "flag_type",
+   "gate_panel_type",
+   "gate_lamp_type",
+   "board_condition_type",
+   "result_board_type"
+  ],
+  "rows": 15
+ },
+ "race_trophy": {
+  "columns": [
+   "id",
+   "trophy_id",
+   "race_instance_id",
+   "original_flag",
+   "disp_order",
+   "size",
+   "event_type",
+   "start_date",
+   "display_end_date"
+  ],
+  "rows": 417
+ },
+ "random_ear_tail_motion": {
+  "columns": [
+   "id",
+   "parts_type",
+   "motion_name",
+   "ear_type",
+   "use_story"
+  ],
+  "rows": 27
+ },
+ "season_data": {
+  "columns": [
+   "id",
+   "type",
+   "season",
+   "priority",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 28
+ },
+ "short_episode": {
+  "columns": [
+   "id",
+   "scene",
+   "sort",
+   "condition_type",
+   "condition_value_1",
+   "story_id"
+  ],
+  "rows": 11
+ },
+ "single_mode_analyze_condition": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "condition_type",
+   "condition_value_1",
+   "condition_value_2",
+   "condition_value_3"
+  ],
+  "rows": 0
+ },
+ "single_mode_analyze_message": {
+  "columns": [
+   "id",
+   "condition_set",
+   "proper_ground",
+   "proper_distance",
+   "popularity",
+   "year",
+   "priority",
+   "rate",
+   "motion_type",
+   "character_type"
+  ],
+  "rows": 53
+ },
+ "single_mode_analyze_ticket": {
+  "columns": [
+   "id",
+   "grade",
+   "cost_ticket"
+  ],
+  "rows": 7
+ },
+ "single_mode_ao_offset": {
+  "columns": [
+   "id",
+   "offset_1",
+   "offset_2",
+   "offset_3",
+   "offset_4",
+   "offset_5"
+  ],
+  "rows": 5
+ },
+ "single_mode_ao_training_plate": {
+  "columns": [
+   "id",
+   "value_min",
+   "value_max"
+  ],
+  "rows": 3
+ },
+ "single_mode_aoharu_cutt_type": {
+  "columns": [
+   "id",
+   "cutt_type",
+   "cutt_id",
+   "chara_type"
+  ],
+  "rows": 24
+ },
+ "single_mode_aoharu_result_cutt": {
+  "columns": [
+   "id",
+   "chara_id",
+   "cutt_id"
+  ],
+  "rows": 4
+ },
+ "single_mode_aoharu_schedule": {
+  "columns": [
+   "id",
+   "turn_num",
+   "notice_turn_1",
+   "notice_turn_2",
+   "notice_turn_3",
+   "notice_turn_4",
+   "notice_turn_5"
+  ],
+  "rows": 5
+ },
+ "single_mode_arc_debuff": {
+  "columns": [
+   "id",
+   "potential_id",
+   "potential_lv",
+   "speed",
+   "stamina",
+   "power",
+   "guts",
+   "wiz",
+   "turf",
+   "middle"
+  ],
+  "rows": 0
+ },
+ "single_mode_arc_potential": {
+  "columns": [
+   "id",
+   "row",
+   "queue"
+  ],
+  "rows": 0
+ },
+ "single_mode_arc_potential_bonus": {
+  "columns": [
+   "id",
+   "potential_id",
+   "potential_lv",
+   "effect_type",
+   "effect_value_1",
+   "effect_value_2",
+   "effect_value_3",
+   "effect_value_4"
+  ],
+  "rows": 0
+ },
+ "single_mode_arc_potential_buff": {
+  "columns": [
+   "id",
+   "potential_id",
+   "potential_lv",
+   "speed",
+   "stamina",
+   "power",
+   "guts",
+   "wiz",
+   "turf",
+   "middle"
+  ],
+  "rows": 0
+ },
+ "single_mode_arc_potential_cond": {
+  "columns": [
+   "id",
+   "potential_id",
+   "num",
+   "count_type",
+   "display_total_count",
+   "condition_type_1",
+   "condition_value_1",
+   "condition_value_2",
+   "condition_value_3",
+   "condition_value_4",
+   "condition_value_5"
+  ],
+  "rows": 0
+ },
+ "single_mode_arc_potential_level": {
+  "columns": [
+   "id",
+   "potential_id",
+   "potential_lv",
+   "global_exp"
+  ],
+  "rows": 0
+ },
+ "single_mode_arc_race_debuff": {
+  "columns": [
+   "id",
+   "race_instance_id",
+   "debuff_id"
+  ],
+  "rows": 0
+ },
+ "single_mode_arc_schedule": {
+  "columns": [
+   "id",
+   "race_program_id",
+   "turn_num"
+  ],
+  "rows": 0
+ },
+ "single_mode_arc_taiman_peff_grp": {
+  "columns": [
+   "id",
+   "icon_id",
+   "sub_id",
+   "effect_id_1",
+   "effect_id_2"
+  ],
+  "rows": 0
+ },
+ "single_mode_arc_training_eff": {
+  "columns": [
+   "id",
+   "require_pt_min",
+   "require_pt_max",
+   "training_eff"
+  ],
+  "rows": 0
+ },
+ "single_mode_arc_win_pt": {
+  "columns": [
+   "id",
+   "race_instance_id",
+   "grade",
+   "order_min",
+   "order_max",
+   "point_num"
+  ],
+  "rows": 0
+ },
+ "single_mode_change_chara_route": {
+  "columns": [
+   "id",
+   "route_race_group_id",
+   "chara_id",
+   "route_race_id"
+  ],
+  "rows": 74
+ },
+ "single_mode_chara_effect": {
+  "columns": [
+   "id",
+   "effect_type",
+   "effect_category",
+   "effect_group_id",
+   "priority"
+  ],
+  "rows": 26
+ },
+ "single_mode_chara_effect_buff": {
+  "columns": [
+   "id",
+   "chara_id",
+   "effect_id",
+   "turn",
+   "program_id",
+   "speed_add",
+   "stamina_add",
+   "power_add",
+   "guts_add",
+   "wiz_add"
+  ],
+  "rows": 1
+ },
+ "single_mode_chara_grade": {
+  "columns": [
+   "id",
+   "win_num",
+   "run_num",
+   "need_fan_count"
+  ],
+  "rows": 10
+ },
+ "single_mode_chara_program": {
+  "columns": [
+   "id",
+   "chara_id",
+   "program_group",
+   "program_group_2"
+  ],
+  "rows": 984
+ },
+ "single_mode_conclusion_set": {
+  "columns": [
+   "story_id",
+   "root_id",
+   "conclusion_id"
+  ],
+  "rows": 970
+ },
+ "single_mode_difficulty_box": {
+  "columns": [
+   "reward_set_id",
+   "box_step",
+   "box_open_condition",
+   "box_type",
+   "box_id",
+   "cue_name_icon",
+   "cue_name_popout",
+   "cuesheet_name_icon",
+   "cuesheet_name_popout"
+  ],
+  "rows": 5
+ },
+ "single_mode_difficulty_box_gauge": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "difficulty_id",
+   "result_min",
+   "result_max",
+   "gauge_rate",
+   "add_condition_type",
+   "add_condition_min",
+   "add_condition_max"
+  ],
+  "rows": 16
+ },
+ "single_mode_difficulty_box_reward": {
+  "columns": [
+   "id",
+   "box_id",
+   "box_num",
+   "item_category",
+   "item_id",
+   "item_num",
+   "rate",
+   "prize_type"
+  ],
+  "rows": 65
+ },
+ "single_mode_difficulty_data": {
+  "columns": [
+   "difficulty_id",
+   "difficulty",
+   "description_id",
+   "difficulty_index",
+   "condition_type",
+   "condition_value",
+   "condition_type_2",
+   "condition_value_2",
+   "result_type",
+   "difficulty_rate",
+   "difficulty_motivation",
+   "continue_flag",
+   "addition_skill",
+   "special_flag",
+   "gauge_rate",
+   "item_category",
+   "item_id",
+   "max_num",
+   "firstclear_item_category",
+   "firstclear_item_id",
+   "firstclear_num"
+  ],
+  "rows": 13
+ },
+ "single_mode_difficulty_mode": {
+  "columns": [
+   "difficulty_id",
+   "guide_id",
+   "consume_tp_ratio",
+   "consume_tp_bonus_ratio",
+   "chara_id",
+   "dress_id",
+   "in_motion",
+   "stand_motion",
+   "play_motion",
+   "gauge_motion",
+   "gauge_motion2",
+   "gauge_motion3",
+   "popout_motion",
+   "firstclear_motion",
+   "prize_motion1",
+   "prize_motion2",
+   "prize_motion3",
+   "bgm_cue_name",
+   "bgm_cuesheet_name",
+   "reward_type",
+   "reward_set_id",
+   "gauge_max",
+   "gauge_up",
+   "item_category",
+   "item_id",
+   "max_num"
+  ],
+  "rows": 4
+ },
+ "single_mode_evaluation": {
+  "columns": [
+   "id",
+   "evaluation",
+   "chara_id"
+  ],
+  "rows": 16
+ },
+ "single_mode_event_choice_reward": {
+  "columns": [
+   "id",
+   "disp_type",
+   "effect_value_type_0",
+   "effect_value_type_1",
+   "effect_value_type_2"
+  ],
+  "rows": 37
+ },
+ "single_mode_event_conclusion": {
+  "columns": [
+   "id",
+   "chara_id",
+   "chara_motion_set_id"
+  ],
+  "rows": 296
+ },
+ "single_mode_event_cr_priority": {
+  "columns": [
+   "id",
+   "display_id",
+   "effect_value_condition_0",
+   "effect_value_condition_1",
+   "effect_value_condition_2",
+   "priority"
+  ],
+  "rows": 60
+ },
+ "single_mode_event_item_detail": {
+  "columns": [
+   "id",
+   "event_category_id",
+   "item_id",
+   "name_index",
+   "is_special"
+  ],
+  "rows": 20
+ },
+ "single_mode_event_production": {
+  "columns": [
+   "story_id",
+   "event_category_id",
+   "max_item_id",
+   "item_dir",
+   "item_name"
+  ],
+  "rows": 86
+ },
+ "single_mode_fan_count": {
+  "columns": [
+   "id",
+   "fan_set_id",
+   "order",
+   "fan_count"
+  ],
+  "rows": 972
+ },
+ "single_mode_free_coin_race": {
+  "columns": [
+   "id",
+   "grade",
+   "order_min",
+   "order_max",
+   "coin_num"
+  ],
+  "rows": 36
+ },
+ "single_mode_free_shop": {
+  "columns": [
+   "id",
+   "start_turn",
+   "end_turn",
+   "lineup_group_id",
+   "max_lineup_num"
+  ],
+  "rows": 11
+ },
+ "single_mode_free_shop_bg": {
+  "columns": [
+   "id",
+   "start_turn",
+   "end_turn",
+   "bg_id",
+   "bg_sub_id"
+  ],
+  "rows": 5
+ },
+ "single_mode_free_shop_effect": {
+  "columns": [
+   "id",
+   "effect_group_id",
+   "effect_type",
+   "effect_value_1",
+   "effect_value_2",
+   "effect_value_3",
+   "effect_value_4",
+   "turn"
+  ],
+  "rows": 64
+ },
+ "single_mode_free_shop_item": {
+  "columns": [
+   "id",
+   "item_id",
+   "effect_group_id",
+   "coin_num",
+   "limit_num",
+   "effect_group",
+   "effect_priority",
+   "motion_id",
+   "use_flag"
+  ],
+  "rows": 53
+ },
+ "single_mode_free_training_plate": {
+  "columns": [
+   "id",
+   "condition_type",
+   "value_min",
+   "value_max"
+  ],
+  "rows": 3
+ },
+ "single_mode_free_win_point": {
+  "columns": [
+   "id",
+   "race_group_id",
+   "grade",
+   "order_min",
+   "order_max",
+   "point_num"
+  ],
+  "rows": 66
+ },
+ "single_mode_hint_gain": {
+  "columns": [
+   "id",
+   "hint_id",
+   "support_card_id",
+   "hint_group",
+   "hint_gain_type",
+   "hint_value_1",
+   "hint_value_2",
+   "group_id",
+   "condition_set_id",
+   "priority"
+  ],
+  "rows": 2351
+ },
+ "single_mode_live_live_data": {
+  "columns": [
+   "id",
+   "live_type",
+   "turn_num",
+   "great_success_num",
+   "song_num",
+   "normal_music_id",
+   "special_music_id"
+  ],
+  "rows": 5
+ },
+ "single_mode_live_master_bonus": {
+  "columns": [
+   "id",
+   "master_bonus_type",
+   "master_bonus_type_value",
+   "master_bonus_gain_type_1",
+   "master_bonus_gain_value_1_1",
+   "master_bonus_gain_value_1_2",
+   "master_bonus_gain_value_1_3",
+   "master_bonus_gain_value_1_4",
+   "master_bonus_gain_type_2",
+   "master_bonus_gain_value_2_1",
+   "master_bonus_gain_value_2_2",
+   "master_bonus_gain_value_2_3",
+   "master_bonus_gain_value_2_4",
+   "master_bonus_gain_type_3",
+   "master_bonus_gain_value_3_1",
+   "master_bonus_gain_value_3_2",
+   "master_bonus_gain_value_3_3",
+   "master_bonus_gain_value_3_4"
+  ],
+  "rows": 133
+ },
+ "single_mode_live_song_list": {
+  "columns": [
+   "id",
+   "command_id",
+   "live_id",
+   "level",
+   "master_bonus_content_text_id",
+   "live_bonus_type",
+   "live_bonus_value"
+  ],
+  "rows": 24
+ },
+ "single_mode_live_square": {
+  "columns": [
+   "id",
+   "square_title_text_id",
+   "square_content_text_id",
+   "master_bonus_id",
+   "square_type",
+   "perf_type_1",
+   "perf_value_1",
+   "perf_type_2",
+   "perf_value_2",
+   "perf_type_3",
+   "perf_value_3",
+   "perf_type_4",
+   "perf_value_4",
+   "perf_type_5",
+   "perf_value_5"
+  ],
+  "rows": 269
+ },
+ "single_mode_live_training_plate": {
+  "columns": [
+   "id",
+   "value_min",
+   "value_max"
+  ],
+  "rows": 3
+ },
+ "single_mode_member_rank": {
+  "columns": [
+   "id",
+   "value_min",
+   "value_max",
+   "member_rank_id"
+  ],
+  "rows": 8
+ },
+ "single_mode_member_rank_points": {
+  "columns": [
+   "id",
+   "rank_id",
+   "points"
+  ],
+  "rows": 12
+ },
+ "single_mode_message": {
+  "columns": [
+   "id",
+   "priority",
+   "emergent",
+   "status_type_1",
+   "status_value_1_1",
+   "status_value_1_2",
+   "status_type_2",
+   "status_value_2_1",
+   "status_value_2_2",
+   "character_type"
+  ],
+  "rows": 31
+ },
+ "single_mode_npc": {
+  "columns": [
+   "id",
+   "npc_group_id",
+   "chara_id",
+   "mob_id",
+   "race_dress_id",
+   "speed",
+   "stamina",
+   "pow",
+   "guts",
+   "wiz",
+   "proper_distance_short",
+   "proper_distance_mile",
+   "proper_distance_middle",
+   "proper_distance_long",
+   "proper_running_style_nige",
+   "proper_running_style_senko",
+   "proper_running_style_sashi",
+   "proper_running_style_oikomi",
+   "proper_ground_turf",
+   "proper_ground_dirt",
+   "skill_set_id",
+   "motivation_min",
+   "motivation_max"
+  ],
+  "rows": 1868
+ },
+ "single_mode_outing": {
+  "columns": [
+   "id",
+   "command_group_id",
+   "condition",
+   "is_play_cutt"
+  ],
+  "rows": 3
+ },
+ "single_mode_outing_set": {
+  "columns": [
+   "id",
+   "command_group_id_1",
+   "command_group_id_2",
+   "command_group_id_3",
+   "command_group_id_4",
+   "command_group_id_5"
+  ],
+  "rows": 2
+ },
+ "single_mode_preview_bgm": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "preview_order",
+   "cue_name",
+   "cuesheet_name"
+  ],
+  "rows": 11
+ },
+ "single_mode_program": {
+  "columns": [
+   "id",
+   "base_program_id",
+   "program_group",
+   "race_instance_id",
+   "race_permission",
+   "month",
+   "half",
+   "reserve_program_id",
+   "random_group_id",
+   "grade_rate_id",
+   "entry_decrease",
+   "entry_decrease_flag",
+   "recommend_class_id",
+   "filly_only_flag",
+   "need_fan_count",
+   "fan_set_id",
+   "reward_set_id"
+  ],
+  "rows": 945
+ },
+ "single_mode_race_group": {
+  "columns": [
+   "id",
+   "race_group_id",
+   "race_program_id"
+  ],
+  "rows": 943
+ },
+ "single_mode_race_live": {
+  "columns": [
+   "id",
+   "grade",
+   "race_instance_id",
+   "music_id"
+  ],
+  "rows": 180
+ },
+ "single_mode_race_restrict_turn": {
+  "columns": [
+   "chara_id",
+   "turn",
+   "gain_id"
+  ],
+  "rows": 4
+ },
+ "single_mode_rank": {
+  "columns": [
+   "id",
+   "min_value",
+   "max_value"
+  ],
+  "rows": 98
+ },
+ "single_mode_recommend": {
+  "columns": [
+   "id",
+   "grade_upper_limit",
+   "grade_lower_limit"
+  ],
+  "rows": 14
+ },
+ "single_mode_recommend_setting": {
+  "columns": [
+   "id",
+   "recommend_course_id",
+   "header_font_color"
+  ],
+  "rows": 3
+ },
+ "single_mode_restrict_support": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "support_card_id"
+  ],
+  "rows": 2
+ },
+ "single_mode_reward_set": {
+  "columns": [
+   "id",
+   "reward_set_id",
+   "order_min",
+   "order_max",
+   "reward_type",
+   "bonus",
+   "odds",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 878
+ },
+ "single_mode_rival": {
+  "columns": [
+   "id",
+   "chara_id",
+   "turn",
+   "race_program_id",
+   "rival_flag_id",
+   "condition_type",
+   "rival_chara_id",
+   "single_mode_npc_id",
+   "frame_order"
+  ],
+  "rows": 2810
+ },
+ "single_mode_route": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "chara_id",
+   "race_set_id",
+   "condition_set_id",
+   "priority"
+  ],
+  "rows": 81
+ },
+ "single_mode_route_announce": {
+  "columns": [
+   "id",
+   "route_race_type",
+   "route_race_id",
+   "turn",
+   "target_type",
+   "target_value"
+  ],
+  "rows": 18
+ },
+ "single_mode_route_condition": {
+  "columns": [
+   "id",
+   "condition_set_id",
+   "condition_type_1",
+   "condition_value_1",
+   "condition_value_2"
+  ],
+  "rows": 16
+ },
+ "single_mode_route_race": {
+  "columns": [
+   "id",
+   "race_set_id",
+   "scenario_group_id",
+   "target_type",
+   "sort_id",
+   "turn",
+   "race_type",
+   "condition_type",
+   "condition_id",
+   "condition_value_1",
+   "condition_value_2",
+   "determine_race",
+   "determine_race_flag",
+   "determine_race_for_generate"
+  ],
+  "rows": 957
+ },
+ "single_mode_scenario": {
+  "columns": [
+   "id",
+   "sort_id",
+   "scenario_image_id",
+   "prologue_id",
+   "turn_set_id",
+   "hint_rate",
+   "start_date",
+   "end_date",
+   "additional_icon_set_id",
+   "bg_id",
+   "bg_sub_id",
+   "bg_offset_x",
+   "sec_bg_id",
+   "sec_bg_sub_id",
+   "label_font_color",
+   "label_bg_color",
+   "chara_program_change_flag",
+   "max_speed",
+   "max_stamina",
+   "max_pow",
+   "max_guts",
+   "max_wiz",
+   "gimmick_discount_rate"
+  ],
+  "rows": 5
+ },
+ "single_mode_scenario_group": {
+  "columns": [
+   "id",
+   "group_id",
+   "scenario_id"
+  ],
+  "rows": 19
+ },
+ "single_mode_scenario_record": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "need_record_min",
+   "reward_item_category",
+   "reward_item_id",
+   "reward_num"
+  ],
+  "rows": 45
+ },
+ "single_mode_scenario_update": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "tips_group_id",
+   "page_index_from",
+   "page_index_to",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 2
+ },
+ "single_mode_scout_chara": {
+  "columns": [
+   "id",
+   "support_card_id",
+   "chara_id",
+   "race_dress_id",
+   "live_dress_id",
+   "tag_support_card_id",
+   "speed",
+   "stamina",
+   "pow",
+   "guts",
+   "wiz",
+   "proper_distance_short",
+   "proper_distance_mile",
+   "proper_distance_middle",
+   "proper_distance_long",
+   "proper_running_style_nige",
+   "proper_running_style_senko",
+   "proper_running_style_sashi",
+   "proper_running_style_oikomi",
+   "proper_ground_turf",
+   "proper_ground_dirt",
+   "speed_limit",
+   "stamina_limit",
+   "pow_limit",
+   "guts_limit",
+   "wiz_limit"
+  ],
+  "rows": 270
+ },
+ "single_mode_skill_need_point": {
+  "columns": [
+   "id",
+   "need_skill_point",
+   "status_type",
+   "status_value",
+   "solvable_type"
+  ],
+  "rows": 612
+ },
+ "single_mode_special_chara": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "chara_id"
+  ],
+  "rows": 12
+ },
+ "single_mode_story_data": {
+  "columns": [
+   "id",
+   "story_id",
+   "short_story_id",
+   "card_id",
+   "card_chara_id",
+   "support_card_id",
+   "support_chara_id",
+   "show_progress_1",
+   "show_progress_2",
+   "show_progress_3",
+   "show_clear",
+   "show_succession",
+   "event_title_style",
+   "event_title_dress_icon",
+   "event_title_chara_icon",
+   "se_change",
+   "ending_type",
+   "race_event_flag",
+   "mini_game_result",
+   "gallery_main_scenario",
+   "gallery_flag",
+   "gallery_list_id",
+   "available_gallery_key",
+   "past_race_id",
+   "force_use_race_dress",
+   "event_category"
+  ],
+  "rows": 9303
+ },
+ "single_mode_story_guide": {
+  "columns": [
+   "story_id",
+   "guide_id"
+  ],
+  "rows": 4
+ },
+ "single_mode_tag_card_pos": {
+  "columns": [
+   "id",
+   "support_card_id",
+   "pattern",
+   "pos_index",
+   "pos_x",
+   "pos_y",
+   "scale_x",
+   "scale_y",
+   "rot_z"
+  ],
+  "rows": 4185
+ },
+ "single_mode_team_name": {
+  "columns": [
+   "id",
+   "chara_id"
+  ],
+  "rows": 4
+ },
+ "single_mode_team_race_set": {
+  "columns": [
+   "id",
+   "rank",
+   "race_instance_id_1",
+   "race_instance_id_2",
+   "race_instance_id_3",
+   "race_instance_id_4",
+   "race_instance_id_5",
+   "status_correction",
+   "super_team_chara_id",
+   "motion_id"
+  ],
+  "rows": 68
+ },
+ "single_mode_top_bg": {
+  "columns": [
+   "id",
+   "month",
+   "bg_id",
+   "bg_sub_id",
+   "scenario_id",
+   "bg_progress",
+   "bg_effect",
+   "bgm_cue_name",
+   "bgm_cuesheet",
+   "env_cue_name",
+   "env_cuesheet_name",
+   "max_placement"
+  ],
+  "rows": 89
+ },
+ "single_mode_top_bg_chara": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "bg_id",
+   "group_id",
+   "pos_x",
+   "pos_z",
+   "rotation_y",
+   "motion_set_id"
+  ],
+  "rows": 12
+ },
+ "single_mode_training": {
+  "columns": [
+   "id",
+   "command_id",
+   "base_command_id",
+   "command_level",
+   "command_type",
+   "cutin_file_id",
+   "max_chara_num",
+   "failure_rate",
+   "menu_bg_id",
+   "menu_bg_sub_id",
+   "env_cue_name",
+   "env_cuesheet_name",
+   "motion_set",
+   "sabori_type",
+   "dress_type",
+   "dress_id",
+   "group_id"
+  ],
+  "rows": 58
+ },
+ "single_mode_training_effect": {
+  "columns": [
+   "id",
+   "command_id",
+   "sub_id",
+   "result_state",
+   "target_type",
+   "effect_value",
+   "scenario_id"
+  ],
+  "rows": 280
+ },
+ "single_mode_training_plate": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "value_min",
+   "value_max"
+  ],
+  "rows": 0
+ },
+ "single_mode_training_se": {
+  "columns": [
+   "id",
+   "sheet_id",
+   "se_cue_name",
+   "se_cuesheet_name",
+   "skip_se_cue_name",
+   "skip_se_cuesheet_name",
+   "chara_index",
+   "voice_trigger_id"
+  ],
+  "rows": 220
+ },
+ "single_mode_turn": {
+  "columns": [
+   "id",
+   "turn_set_id",
+   "turn",
+   "year",
+   "month",
+   "half",
+   "period",
+   "unique_command",
+   "training_set_id",
+   "outing_set_id",
+   "top_cloth_id",
+   "top_bg_id",
+   "bgm_cue_name",
+   "bgm_cuesheet_name",
+   "bgm_unique_cue_name",
+   "bgm_unique_cuesheet_name",
+   "env_cue_name",
+   "env_cuesheet_name",
+   "rest_type",
+   "health_room_type",
+   "race_entry_type",
+   "story_cloth_id",
+   "story_bg_id",
+   "story_bg_sub_id"
+  ],
+  "rows": 390
+ },
+ "single_mode_unique_chara": {
+  "columns": [
+   "id",
+   "partner_id",
+   "scenario_id",
+   "chara_id",
+   "period",
+   "training_placement",
+   "gain_flag_id",
+   "is_support_featured_stock",
+   "gain_role_id"
+  ],
+  "rows": 34
+ },
+ "single_mode_venus_crystal_group": {
+  "columns": [
+   "id",
+   "chara_id",
+   "venus_level",
+   "passive_effect_group_id",
+   "active_effect_group_id",
+   "active_effect_turn"
+  ],
+  "rows": 15
+ },
+ "single_mode_venus_spirit_effect": {
+  "columns": [
+   "id",
+   "spirit_effect_group_id",
+   "effect_type",
+   "effect_value_1",
+   "effect_value_2",
+   "effect_value_3",
+   "effect_value_4"
+  ],
+  "rows": 83
+ },
+ "single_mode_venus_spirit_group": {
+  "columns": [
+   "spirit_id",
+   "chara_id",
+   "bonus_group",
+   "spirit_effect_group_id_1",
+   "spirit_effect_group_id_2",
+   "spirit_effect_group_id_3",
+   "spirit_effect_group_id_4",
+   "spirit_effect_group_id_5"
+  ],
+  "rows": 18
+ },
+ "single_mode_venus_sprace_data": {
+  "columns": [
+   "id",
+   "race_group_id",
+   "turn_num"
+  ],
+  "rows": 3
+ },
+ "single_mode_venus_training_plate": {
+  "columns": [
+   "id",
+   "value_min",
+   "value_max"
+  ],
+  "rows": 3
+ },
+ "single_mode_wins_saddle": {
+  "columns": [
+   "id",
+   "priority",
+   "group_id",
+   "condition",
+   "win_saddle_type",
+   "race_instance_id_1",
+   "race_instance_id_2",
+   "race_instance_id_3",
+   "race_instance_id_4",
+   "race_instance_id_5",
+   "race_instance_id_6",
+   "race_instance_id_7",
+   "race_instance_id_8"
+  ],
+  "rows": 181
+ },
+ "skill_data": {
+  "columns": [
+   "id",
+   "rarity",
+   "group_id",
+   "group_rate",
+   "filter_switch",
+   "grade_value",
+   "skill_category",
+   "tag_id",
+   "unique_skill_id_1",
+   "unique_skill_id_2",
+   "exp_type",
+   "potential_per_default",
+   "activate_lot",
+   "priority",
+   "precondition_1",
+   "condition_1",
+   "float_ability_time_1",
+   "ability_time_usage_1",
+   "float_cooldown_time_1",
+   "ability_type_1_1",
+   "ability_value_usage_1_1",
+   "additional_activate_type_1_1",
+   "ability_value_level_usage_1_1",
+   "float_ability_value_1_1",
+   "target_type_1_1",
+   "target_value_1_1",
+   "ability_type_1_2",
+   "ability_value_usage_1_2",
+   "additional_activate_type_1_2",
+   "ability_value_level_usage_1_2",
+   "float_ability_value_1_2",
+   "target_type_1_2",
+   "target_value_1_2",
+   "ability_type_1_3",
+   "ability_value_usage_1_3",
+   "additional_activate_type_1_3",
+   "ability_value_level_usage_1_3",
+   "float_ability_value_1_3",
+   "target_type_1_3",
+   "target_value_1_3",
+   "precondition_2",
+   "condition_2",
+   "float_ability_time_2",
+   "ability_time_usage_2",
+   "float_cooldown_time_2",
+   "ability_type_2_1",
+   "ability_value_usage_2_1",
+   "additional_activate_type_2_1",
+   "ability_value_level_usage_2_1",
+   "float_ability_value_2_1",
+   "target_type_2_1",
+   "target_value_2_1",
+   "ability_type_2_2",
+   "ability_value_usage_2_2",
+   "additional_activate_type_2_2",
+   "ability_value_level_usage_2_2",
+   "float_ability_value_2_2",
+   "target_type_2_2",
+   "target_value_2_2",
+   "ability_type_2_3",
+   "ability_value_usage_2_3",
+   "additional_activate_type_2_3",
+   "ability_value_level_usage_2_3",
+   "float_ability_value_2_3",
+   "target_type_2_3",
+   "target_value_2_3",
+   "popularity_add_param_1",
+   "popularity_add_value_1",
+   "popularity_add_param_2",
+   "popularity_add_value_2",
+   "disp_order",
+   "icon_id",
+   "plate_type",
+   "disable_singlemode",
+   "disable_count_condition",
+   "is_general_skill",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 1007
+ },
+ "skill_exp": {
+  "columns": [
+   "id",
+   "type",
+   "level",
+   "scale"
+  ],
+  "rows": 10
+ },
+ "skill_level_value": {
+  "columns": [
+   "id",
+   "ability_type",
+   "level",
+   "float_ability_value_coef"
+  ],
+  "rows": 271
+ },
+ "skill_set": {
+  "columns": [
+   "id",
+   "skill_id1",
+   "skill_level1",
+   "skill_id2",
+   "skill_level2",
+   "skill_id3",
+   "skill_level3",
+   "skill_id4",
+   "skill_level4",
+   "skill_id5",
+   "skill_level5",
+   "skill_id6",
+   "skill_level6",
+   "skill_id7",
+   "skill_level7",
+   "skill_id8",
+   "skill_level8",
+   "skill_id9",
+   "skill_level9",
+   "skill_id10",
+   "skill_level10",
+   "skill_id11",
+   "skill_level11",
+   "skill_id12",
+   "skill_level12",
+   "skill_id13",
+   "skill_level13",
+   "skill_id14",
+   "skill_level14",
+   "skill_id15",
+   "skill_level15",
+   "skill_id16",
+   "skill_level16",
+   "skill_id17",
+   "skill_level17",
+   "skill_id18",
+   "skill_level18",
+   "skill_id19",
+   "skill_level19",
+   "skill_id20",
+   "skill_level20"
+  ],
+  "rows": 1607
+ },
+ "skill_up_scenario_condition": {
+  "columns": [
+   "id",
+   "scenario_id",
+   "rank",
+   "condition_id",
+   "num",
+   "sub_num",
+   "timing_type",
+   "count_type"
+  ],
+  "rows": 0
+ },
+ "skill_upgrade_condition": {
+  "columns": [
+   "id",
+   "description_id",
+   "num",
+   "sub_num",
+   "timing_type",
+   "count_type"
+  ],
+  "rows": 658
+ },
+ "skill_upgrade_description": {
+  "columns": [
+   "id",
+   "card_id",
+   "rank",
+   "skill_id",
+   "start_date"
+  ],
+  "rows": 236
+ },
+ "story_event_announce_detail": {
+  "columns": [
+   "id",
+   "announce_id",
+   "order",
+   "cue_name",
+   "text_message"
+  ],
+  "rows": 253
+ },
+ "story_event_bingo_reward": {
+  "columns": [
+   "id",
+   "reward_set_id",
+   "line_num",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 376
+ },
+ "story_event_bonus_card": {
+  "columns": [
+   "id",
+   "story_event_id",
+   "chara_id",
+   "card_id",
+   "rarity_1",
+   "rarity_2",
+   "rarity_3",
+   "rarity_4",
+   "rarity_5",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 153
+ },
+ "story_event_bonus_group_support_card": {
+  "columns": [
+   "id",
+   "story_event_id",
+   "chara_id",
+   "support_card_id",
+   "limit_0",
+   "limit_1",
+   "limit_2",
+   "limit_3",
+   "limit_4",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 7
+ },
+ "story_event_bonus_support_card": {
+  "columns": [
+   "id",
+   "story_event_id",
+   "chara_id",
+   "rarity",
+   "support_card_id",
+   "limit_0",
+   "limit_1",
+   "limit_2",
+   "limit_3",
+   "limit_4",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 371
+ },
+ "story_event_data": {
+  "columns": [
+   "story_event_id",
+   "announce_id",
+   "consume_tp_ratio",
+   "bonus_reward_ratio",
+   "notice_date",
+   "start_date",
+   "middle_date_01",
+   "middle_date_02",
+   "ending_date",
+   "end_date"
+  ],
+  "rows": 23
+ },
+ "story_event_mission": {
+  "columns": [
+   "id",
+   "story_event_id",
+   "mission_type",
+   "condition_type",
+   "condition_value_1",
+   "condition_value_2",
+   "condition_value_3",
+   "condition_value_4",
+   "condition_num",
+   "step_group_id",
+   "step_order",
+   "disp_order",
+   "item_category",
+   "item_id",
+   "item_num",
+   "transition_type",
+   "date_check_flg",
+   "start_date"
+  ],
+  "rows": 1004
+ },
+ "story_event_mission_top_chara": {
+  "columns": [
+   "id",
+   "story_event_id",
+   "ending_flag",
+   "character_id",
+   "dress_id",
+   "menu_bg_id",
+   "menu_bg_sub_id",
+   "bgm_cue_name",
+   "bgm_cuesheet_name",
+   "env_cue_name",
+   "env_cuesheet_name"
+  ],
+  "rows": 46
+ },
+ "story_event_nickname_bonus": {
+  "columns": [
+   "id",
+   "story_event_id",
+   "nickname_rank",
+   "bonus_point"
+  ],
+  "rows": 69
+ },
+ "story_event_point_reward": {
+  "columns": [
+   "id",
+   "story_event_id",
+   "item_category",
+   "item_id",
+   "item_num",
+   "point"
+  ],
+  "rows": 2357
+ },
+ "story_event_roulette_bingo": {
+  "columns": [
+   "id",
+   "roulette_id",
+   "story_event_id",
+   "sheet_num",
+   "can_loop",
+   "use_item_category",
+   "use_item_id",
+   "use_item_num",
+   "character_id",
+   "dress_id",
+   "reset_line",
+   "reward_set_id",
+   "roulette_max_num",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 92
+ },
+ "story_event_story_data": {
+  "columns": [
+   "id",
+   "story_event_id",
+   "episode_index_id",
+   "story_condition_type",
+   "story_type_1",
+   "story_id_1",
+   "story_type_2",
+   "story_id_2",
+   "story_type_3",
+   "story_id_3",
+   "story_type_4",
+   "story_id_4",
+   "story_type_5",
+   "story_id_5",
+   "need_point",
+   "add_reward_category_1",
+   "add_reward_id_1",
+   "add_reward_num_1",
+   "add_reward_category_2",
+   "add_reward_id_2",
+   "add_reward_num_2",
+   "start_date"
+  ],
+  "rows": 188
+ },
+ "story_event_top_chara": {
+  "columns": [
+   "id",
+   "story_event_id",
+   "min_episode_index",
+   "max_episode_index",
+   "ending_flag",
+   "character_id",
+   "dress_id",
+   "menu_bg_id",
+   "menu_bg_sub_id",
+   "bgm_cue_name",
+   "bgm_cuesheet_name",
+   "env_cue_name",
+   "env_cuesheet_name"
+  ],
+  "rows": 279
+ },
+ "story_extra_data": {
+  "columns": [
+   "story_extra_id",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 4
+ },
+ "story_extra_story_data": {
+  "columns": [
+   "id",
+   "story_extra_id",
+   "episode_index_id",
+   "story_type_1",
+   "story_id_1",
+   "story_type_2",
+   "story_id_2",
+   "story_type_3",
+   "story_id_3",
+   "story_type_4",
+   "story_id_4",
+   "story_type_5",
+   "story_id_5",
+   "add_reward_category_1",
+   "add_reward_id_1",
+   "add_reward_num_1",
+   "add_reward_category_2",
+   "add_reward_id_2",
+   "add_reward_num_2",
+   "start_date",
+   "notice_end_date",
+   "end_date"
+  ],
+  "rows": 19
+ },
+ "story_hip_offset": {
+  "columns": [
+   "category_id",
+   "chara_id",
+   "offset"
+  ],
+  "rows": 133
+ },
+ "story_live_position": {
+  "columns": [
+   "id",
+   "set_id",
+   "music_id",
+   "position_id",
+   "chara_type",
+   "chara_id",
+   "dress_id",
+   "dress_color",
+   "second_dress_id",
+   "second_dress_color",
+   "vocal_chara_id"
+  ],
+  "rows": 155
+ },
+ "story_still": {
+  "columns": [
+   "id",
+   "still_id",
+   "page_id",
+   "order_id"
+  ],
+  "rows": 98
+ },
+ "story_wipe_dictionary": {
+  "columns": [
+   "id",
+   "motion_root",
+   "wipe_id",
+   "sub_id",
+   "type",
+   "default_length",
+   "offset_length",
+   "vertical_extend_length",
+   "ignore_tap_length",
+   "se_name",
+   "sheet_name",
+   "use_mini",
+   "mini_motion_name",
+   "mini_motion_start",
+   "mini_motion_end",
+   "emotion_label",
+   "emotion_label_start",
+   "emotion_label_end",
+   "emotion_icon",
+   "emotion_icon_start",
+   "emotion_icon_end"
+  ],
+  "rows": 49
+ },
+ "succession_factor": {
+  "columns": [
+   "factor_id",
+   "factor_group_id",
+   "rarity",
+   "grade",
+   "factor_type",
+   "effect_group_id",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 1245
+ },
+ "succession_factor_effect": {
+  "columns": [
+   "id",
+   "factor_group_id",
+   "effect_id",
+   "target_type",
+   "value_1",
+   "value_2"
+  ],
+  "rows": 3182
+ },
+ "succession_initial_factor": {
+  "columns": [
+   "id",
+   "factor_type",
+   "value_1",
+   "value_2",
+   "add_point"
+  ],
+  "rows": 13
+ },
+ "succession_relation": {
+  "columns": [
+   "relation_type",
+   "relation_point"
+  ],
+  "rows": 1616
+ },
+ "succession_relation_member": {
+  "columns": [
+   "id",
+   "relation_type",
+   "chara_id"
+  ],
+  "rows": 3343
+ },
+ "succession_relation_rank": {
+  "columns": [
+   "relation_rank",
+   "rank_value_min",
+   "rank_value_max"
+  ],
+  "rows": 3
+ },
+ "succession_rental": {
+  "columns": [
+   "id",
+   "rental_rank",
+   "rental_num",
+   "use_value1",
+   "use_value2"
+  ],
+  "rows": 490
+ },
+ "support_card_data": {
+  "columns": [
+   "id",
+   "chara_id",
+   "rarity",
+   "exchange_item_id",
+   "effect_table_id",
+   "unique_effect_id",
+   "command_type",
+   "command_id",
+   "support_card_type",
+   "skill_set_id",
+   "detail_pos_x",
+   "detail_pos_y",
+   "detail_scale",
+   "detail_rot_z",
+   "start_date",
+   "outing_max",
+   "effect_id"
+  ],
+  "rows": 283
+ },
+ "support_card_effect_filter": {
+  "columns": [
+   "type",
+   "group_id",
+   "sort_id",
+   "start_date"
+  ],
+  "rows": 25
+ },
+ "support_card_effect_filter_group": {
+  "columns": [
+   "group_id",
+   "sort_id",
+   "start_date"
+  ],
+  "rows": 4
+ },
+ "support_card_effect_table": {
+  "columns": [
+   "id",
+   "type",
+   "init",
+   "limit_lv5",
+   "limit_lv10",
+   "limit_lv15",
+   "limit_lv20",
+   "limit_lv25",
+   "limit_lv30",
+   "limit_lv35",
+   "limit_lv40",
+   "limit_lv45",
+   "limit_lv50"
+  ],
+  "rows": 2383
+ },
+ "support_card_group": {
+  "columns": [
+   "id",
+   "support_card_id",
+   "chara_id",
+   "outing_max"
+  ],
+  "rows": 12
+ },
+ "support_card_level": {
+  "columns": [
+   "id",
+   "rarity",
+   "level",
+   "total_exp"
+  ],
+  "rows": 135
+ },
+ "support_card_limit": {
+  "columns": [
+   "rarity",
+   "limit_0",
+   "limit_1",
+   "limit_2",
+   "limit_3",
+   "limit_4"
+  ],
+  "rows": 3
+ },
+ "support_card_limit_break": {
+  "columns": [
+   "id",
+   "rarity",
+   "item_id",
+   "item_num",
+   "disp_order"
+  ],
+  "rows": 2
+ },
+ "support_card_team_score_bonus": {
+  "columns": [
+   "id",
+   "level",
+   "score_rate"
+  ],
+  "rows": 7
+ },
+ "support_card_unique_effect": {
+  "columns": [
+   "id",
+   "lv",
+   "type_0",
+   "value_0",
+   "value_0_1",
+   "value_0_2",
+   "value_0_3",
+   "value_0_4",
+   "type_1",
+   "value_1",
+   "value_1_1",
+   "value_1_2",
+   "value_1_3",
+   "value_1_4",
+   "idle_mode_sub_rate"
+  ],
+  "rows": 194
+ },
+ "team_building_chara_count": {
+  "columns": [
+   "id",
+   "collection_chara_min",
+   "collection_chara_max",
+   "bonus_value"
+  ],
+  "rows": 10
+ },
+ "team_building_chara_group": {
+  "columns": [
+   "id",
+   "chara_group_id",
+   "chara_id"
+  ],
+  "rows": 16
+ },
+ "team_building_collection_chara": {
+  "columns": [
+   "id",
+   "team_building_event_id",
+   "chara_id",
+   "condition_type_1",
+   "bonus_type_1",
+   "bonus_value_1",
+   "condition_type_2",
+   "bonus_type_2",
+   "bonus_value_2"
+  ],
+  "rows": 128
+ },
+ "team_building_collection_set": {
+  "columns": [
+   "id",
+   "team_building_event_id",
+   "chara_group_id",
+   "skill_id"
+  ],
+  "rows": 8
+ },
+ "team_building_consecutive_wins": {
+  "columns": [
+   "id",
+   "consecutive_wins_num",
+   "bonus_value"
+  ],
+  "rows": 10
+ },
+ "team_building_data": {
+  "columns": [
+   "team_building_event_id",
+   "bg_id",
+   "bg_sub_id",
+   "stamina_default",
+   "stamina_max",
+   "stamina_add",
+   "stamina_add_time",
+   "start_add_scout_point",
+   "special_race_count",
+   "required_race_count",
+   "notice_date",
+   "start_date",
+   "middle_date",
+   "ending_date",
+   "end_date"
+  ],
+  "rows": 2
+ },
+ "team_building_discount_point": {
+  "columns": [
+   "id",
+   "team_rank",
+   "discount_value"
+  ],
+  "rows": 30
+ },
+ "team_building_race_npc": {
+  "columns": [
+   "id",
+   "npc_group_id",
+   "chara_id",
+   "mob_id",
+   "race_dress_id",
+   "speed",
+   "stamina",
+   "pow",
+   "guts",
+   "wiz",
+   "proper_distance_short",
+   "proper_distance_mile",
+   "proper_distance_middle",
+   "proper_distance_long",
+   "proper_running_style_nige",
+   "proper_running_style_senko",
+   "proper_running_style_sashi",
+   "proper_running_style_oikomi",
+   "proper_ground_turf",
+   "proper_ground_dirt",
+   "skill_set_id"
+  ],
+  "rows": 286
+ },
+ "team_building_rank": {
+  "columns": [
+   "id",
+   "team_rank",
+   "team_min_value",
+   "team_max_value",
+   "reward_group_id"
+  ],
+  "rows": 30
+ },
+ "team_building_rank_reward_group": {
+  "columns": [
+   "id",
+   "reward_group_id",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 33
+ },
+ "team_building_retry_bonus": {
+  "columns": [
+   "id",
+   "retry_min",
+   "retry_max",
+   "bonus_rate",
+   "down_rate",
+   "resimulate_num"
+  ],
+  "rows": 5
+ },
+ "team_building_scout_point": {
+  "columns": [
+   "id",
+   "chara_rank",
+   "scout_value"
+  ],
+  "rows": 98
+ },
+ "team_building_team_race_set": {
+  "columns": [
+   "id",
+   "npc_group_id",
+   "motion_id"
+  ],
+  "rows": 0
+ },
+ "team_building_win_reward": {
+  "columns": [
+   "id",
+   "win_loop_num",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 2
+ },
+ "team_stadium": {
+  "columns": [
+   "id",
+   "race_start_date",
+   "race_start_time",
+   "race_end_date",
+   "race_end_time",
+   "interval_start_date",
+   "interval_start_time",
+   "interval_end_date",
+   "interval_end_time",
+   "calc_start_date",
+   "calc_start_time",
+   "calc_end_date",
+   "calc_end_time",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 1
+ },
+ "team_stadium_bgm": {
+  "columns": [
+   "id",
+   "scene_type",
+   "priority",
+   "cue_name",
+   "cuesheet_name"
+  ],
+  "rows": 11
+ },
+ "team_stadium_class": {
+  "columns": [
+   "id",
+   "team_stadium_id",
+   "team_class",
+   "unit_max_num",
+   "class_up_range",
+   "class_down_range"
+  ],
+  "rows": 6
+ },
+ "team_stadium_class_reward": {
+  "columns": [
+   "id",
+   "team_stadium_id",
+   "team_class",
+   "class_reward_type",
+   "item_category_1",
+   "item_id_1",
+   "item_num_1",
+   "item_category_2",
+   "item_id_2",
+   "item_num_2",
+   "item_category_3",
+   "item_id_3",
+   "item_num_3",
+   "item_category_4",
+   "item_id_4",
+   "item_num_4",
+   "item_category_5",
+   "item_id_5",
+   "item_num_5"
+  ],
+  "rows": 17
+ },
+ "team_stadium_evaluation_rate": {
+  "columns": [
+   "id",
+   "proper_type",
+   "proper_rank",
+   "rate"
+  ],
+  "rows": 24
+ },
+ "team_stadium_race_result_motion": {
+  "columns": [
+   "character_id",
+   "win_1",
+   "win_2",
+   "win_2_position_y",
+   "win_3",
+   "win_3_position_y",
+   "win_4",
+   "win_4_position_y",
+   "win_5",
+   "lose_1",
+   "lose_2",
+   "lose_3",
+   "lose_4",
+   "lose_5",
+   "draw_1",
+   "draw_2",
+   "draw_3",
+   "draw_4",
+   "draw_5",
+   "position_y"
+  ],
+  "rows": 88
+ },
+ "team_stadium_rank": {
+  "columns": [
+   "id",
+   "team_rank",
+   "team_rank_group",
+   "team_min_value",
+   "team_max_value",
+   "item_category",
+   "item_id",
+   "item_num"
+  ],
+  "rows": 75
+ },
+ "team_stadium_raw_score": {
+  "columns": [
+   "id",
+   "priority",
+   "condition_type",
+   "condition_value_1",
+   "condition_value_2",
+   "score",
+   "race_score_name_id",
+   "sort_order"
+  ],
+  "rows": 96
+ },
+ "team_stadium_score_bonus": {
+  "columns": [
+   "id",
+   "priority",
+   "condition_type",
+   "condition_value_1",
+   "condition_value_2",
+   "score_rate"
+  ],
+  "rows": 7
+ },
+ "team_stadium_stand_motion": {
+  "columns": [
+   "character_id",
+   "type",
+   "race_dress_id",
+   "position",
+   "motion_set",
+   "rotation",
+   "position_x"
+  ],
+  "rows": 14
+ },
+ "team_stadium_support_text": {
+  "columns": [
+   "id",
+   "type",
+   "min_bonus",
+   "max_bonus"
+  ],
+  "rows": 10
+ },
+ "text_data": {
+  "columns": [
+   "id",
+   "category",
+   "index",
+   "text"
+  ],
+  "rows": 54391
+ },
+ "timezone_data": {
+  "columns": [
+   "timezone",
+   "priority",
+   "start_hour",
+   "end_hour"
+  ],
+  "rows": 4
+ },
+ "topics": {
+  "columns": [
+   "id",
+   "type",
+   "value",
+   "index",
+   "start_date"
+  ],
+  "rows": 391
+ },
+ "trained_chara_trade_item": {
+  "columns": [
+   "id",
+   "trained_chara_rank",
+   "trade_item_category",
+   "trade_item_id",
+   "trade_item_num"
+  ],
+  "rows": 98
+ },
+ "training_challenge_exam": {
+  "columns": [
+   "id",
+   "feature_type",
+   "good_score",
+   "good_score_reward_coin",
+   "great_score",
+   "great_score_reward_coin",
+   "exellent_score",
+   "exellent_score_reward_coin",
+   "score_group_id",
+   "item_category_1",
+   "item_id_1",
+   "item_num_1",
+   "item_category_2",
+   "item_id_2",
+   "item_num_2",
+   "item_category_3",
+   "item_id_3",
+   "item_num_3",
+   "item_category_4",
+   "item_id_4",
+   "item_num_4",
+   "item_category_5",
+   "item_id_5",
+   "item_num_5"
+  ],
+  "rows": 15
+ },
+ "training_challenge_master": {
+  "columns": [
+   "id",
+   "target_main_scenario",
+   "exam_id_1",
+   "exam_id_2",
+   "exam_id_3",
+   "exam_id_4",
+   "exam_id_5",
+   "ex_exam_id",
+   "free_exam_id",
+   "shop_id",
+   "rental_value",
+   "consume_tp_ratio",
+   "bonus_reward_ratio",
+   "notice_date",
+   "start_date",
+   "end_date",
+   "start_result_date",
+   "end_result_date"
+  ],
+  "rows": 3
+ },
+ "training_challenge_score": {
+  "columns": [
+   "id",
+   "score_group_id",
+   "score_type",
+   "data",
+   "disp_order",
+   "bonus_score",
+   "reward_coin"
+  ],
+  "rows": 333
+ },
+ "training_cutt_chara_data": {
+  "columns": [
+   "id",
+   "command_id",
+   "sub_id",
+   "chara_num",
+   "chara_id",
+   "dress_id",
+   "target_timeline",
+   "target_list_index",
+   "prop_target",
+   "selector_label"
+  ],
+  "rows": 345
+ },
+ "training_cutt_data": {
+  "columns": [
+   "command_id",
+   "sub_id",
+   "chara_num",
+   "target_chara_index",
+   "target_value",
+   "cutt_index",
+   "success_flg"
+  ],
+  "rows": 82
+ },
+ "training_cutt_flash": {
+  "columns": [
+   "command_id",
+   "sub_folder",
+   "file_format",
+   "control_type"
+  ],
+  "rows": 0
+ },
+ "training_cutt_group_data": {
+  "columns": [
+   "group_id",
+   "order",
+   "command_id",
+   "sub_id"
+  ],
+  "rows": 0
+ },
+ "transfer_event_data": {
+  "columns": [
+   "transfer_event_id",
+   "logo_id",
+   "bg_id",
+   "bg_sub_id",
+   "tutorial_guide_id",
+   "bgm_cue_name",
+   "bgm_cuesheet_name",
+   "top_trigger",
+   "finish_trigger",
+   "clear_trigger",
+   "pre_start_date",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 20
+ },
+ "transfer_event_detail": {
+  "columns": [
+   "transfer_detail_id",
+   "transfer_event_id",
+   "trainer_type",
+   "difficulty",
+   "limited_type",
+   "start_date",
+   "end_date",
+   "cool_time",
+   "condition1_type",
+   "condition1_value1",
+   "condition1_value2",
+   "condition2_type",
+   "condition2_value1",
+   "condition2_value2",
+   "condition3_type",
+   "condition3_value1",
+   "condition3_value2",
+   "condition4_type",
+   "condition4_value1",
+   "condition4_value2",
+   "condition5_type",
+   "condition5_value1",
+   "condition5_value2"
+  ],
+  "rows": 147
+ },
+ "transfer_event_reward": {
+  "columns": [
+   "transfer_reward_id",
+   "transfer_detail_id",
+   "reward_rank",
+   "item_category",
+   "item_id",
+   "item_num",
+   "odds"
+  ],
+  "rows": 363
+ },
+ "transfer_rotation_data": {
+  "columns": [
+   "id",
+   "schedule_id"
+  ],
+  "rows": 0
+ },
+ "transfer_rotation_detail": {
+  "columns": [
+   "id",
+   "rotation_id",
+   "trainer_type",
+   "difficulty",
+   "limited_type",
+   "condition1_type",
+   "condition1_value1",
+   "condition1_value2",
+   "condition2_type",
+   "condition2_value1",
+   "condition2_value2",
+   "condition3_type",
+   "condition3_value1",
+   "condition3_value2",
+   "condition4_type",
+   "condition4_value1",
+   "condition4_value2",
+   "condition5_type",
+   "condition5_value1",
+   "condition5_value2"
+  ],
+  "rows": 0
+ },
+ "transfer_rotation_reward": {
+  "columns": [
+   "id",
+   "rotation_id",
+   "item_category",
+   "item_id",
+   "item_num",
+   "odds"
+  ],
+  "rows": 0
+ },
+ "transfer_rotation_schedule": {
+  "columns": [
+   "id",
+   "rotation_start_day",
+   "rotation_start_time",
+   "base_date",
+   "start_date",
+   "end_date"
+  ],
+  "rows": 0
+ },
+ "tutorial_guide_data": {
+  "columns": [
+   "id",
+   "group_id",
+   "page_index",
+   "image_index"
+  ],
+  "rows": 181
+ }
+}

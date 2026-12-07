@@ -1,5 +1,5 @@
 {
-  "source": "the game's own support card list (support_card_list in the login response, recorded by CarrotBlender and redacted), 2026-11-22; level from exp via master.mdb support_card_level (read-only copy), capped by the limit break (SSR 30/35/40/45/50, SR 25/30/35/40/45). Was: the owner's Support Card List (SSR and SR), read in-game 2026-11-16; lb from the level cap (SSR 30/35/40/45/50, SR 25/30/35/40/45)",
+  "source": "the game's own support card list (support_card_list in the login response, recorded by CarrotBlender and redacted: 20261123-234654-0e882549), imported 2026-12-07 by tools/import_owned_supports.py; level from exp via master.mdb support_card_level (read-only copy), capped by the limit break (SSR 30/35/40/45/50, SR 25/30/35/40/45)",
   "cards": [
     {
       "card": "[Foolproof Plan] Seiun Sky",
@@ -335,6 +335,15 @@
       "type": "wit"
     },
     {
+      "card": "[The Perfect Book for You] Zenno Rob Roy",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 25,
+      "lb": 0,
+      "card_id": 20028,
+      "type": "stamina"
+    },
+    {
       "card": "[The World's My Oyster] Seeking the Pearl",
       "rarity": "SR",
       "level": 1,
@@ -459,6 +468,15 @@
       "lb": 0,
       "card_id": 20047,
       "type": "stamina"
+    },
+    {
+      "card": "[I Love You... Dear Food] Oguri Cap",
+      "rarity": "SR",
+      "level": 1,
+      "cap": 25,
+      "lb": 0,
+      "card_id": 20048,
+      "type": "guts"
     },
     {
       "card": "[Bobbing with the Waves] Seiun Sky",
