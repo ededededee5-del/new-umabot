@@ -13,6 +13,9 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 - [Changelog](CHANGELOG.md)
 - [Features later](docs/features-later.md): the owner's parked ideas
 - [Shortcuts audit after M10](docs/milestones/m10-shortcuts-audit.md): what still stops unattended careers
+- [Incidents](docs/incidents.md): every live-run or PC incident, its cause, fix and test
+- [Studio branch triage (2026-12)](docs/notes/studio-branch-triage-2026-12.md): what each `studio/*` and `prewipe/*`
+  branch holds and what to do with it
 - [Soak 2026-11-18](docs/notes/soak-2026-11-18.md): 3 live careers (S, S, S+), what stopped them and the fixes
 - [Handoff 2026-11-21](docs/notes/handoff-2026-11-21.md): moving to another PC (where the code, frames and notes are)
 - [Soak 2026-11-21](docs/notes/soak-2026-11-21.md): five careers unattended, 5 of 5 finished with no help
