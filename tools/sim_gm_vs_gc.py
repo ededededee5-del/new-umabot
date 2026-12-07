@@ -40,7 +40,7 @@ def run_gm(card: str, seeds: Sequence[int], deck: list[tuple[int | str, int]], j
 
 
 def _p(rs: Sequence[dict[str, Any]], floor: int) -> float:
-    return sum(r["rating"] >= floor for r in rs) / len(rs)
+    return sum(float(r["rating"]) >= floor for r in rs) / len(rs)
 
 
 def _se(xs: Sequence[float]) -> float:
@@ -99,6 +99,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--deck", default="own")
     ap.add_argument("--jobs", type=int, default=1)
     args = ap.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # trainee names carry a star
     if args.jobs > 4:
         ap.error("--jobs at most 4 (shared machine)")
     gc = build_config("GC")
