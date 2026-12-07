@@ -77,6 +77,7 @@ SCENARIO_WORDS: dict[str, tuple[str, ...]] = {
     "ura": ("ura finale",),
     "unity": ("unity cup", "aoharu"),
     "trackblazer": ("trackblazer", "make a new track", "twinkle star"),
+    "grand_masters": ("grandmasters", "legacies immortal"),  # master.mdb text_data 237/5; Global's subtitle (unseen)
 }
 NAME_MATCH = 85  # rapidfuzz ratio (0..100) for a card title or character name read against the plan's
 

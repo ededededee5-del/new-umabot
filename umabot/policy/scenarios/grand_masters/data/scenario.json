@@ -1,0 +1,12 @@
+{
+ "id": 5,
+ "name": "Grandmasters",
+ "turn_set_id": 5,
+ "stat_caps": {
+  "speed": 1500,
+  "stamina": 1400,
+  "power": 1500,
+  "guts": 1300,
+  "wit": 1300
+ }
+}

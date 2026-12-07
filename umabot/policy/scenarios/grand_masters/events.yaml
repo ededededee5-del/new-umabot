@@ -1,0 +1,4 @@
+# Grandmasters event overrides (Phase G4): events whose choice a playbook rule fixes, by title or choice label.
+# None yet: the event chooser scores every choice from the Effects panel. 'Those Who Ran Before' (the goddess pick one
+# turn before the final) has no frame yet: its screen is in unverified_screens.
+overrides: []

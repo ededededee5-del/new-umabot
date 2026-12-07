@@ -28,6 +28,7 @@ Back to [Home](../Home.md).
 | Who | What | Where |
 |---|---|---|
 | Studio mission (2026-11-26 13:24) | "Improve": what makes the bot slow and how smart it is; edits `tools/sim_ab.py` | main folder, in place |
+| Claude session "grandmasters" (2026-12-07) | Phase G1-G5: Grandmasters data export, simulator, plugin, packets | branch `claude/grandmasters-c4e3cb`: `umabot/policy/scenarios/grand_masters/`, `umabot/sim/grand_masters.py`, `tools/export_grand_masters.py` |
 
 ## Next (in order)
 
