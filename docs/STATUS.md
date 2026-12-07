@@ -28,7 +28,7 @@ Back to [Home](../Home.md).
 | Who | What | Where |
 |---|---|---|
 | Studio mission (2026-11-26 13:24) | "Improve": what makes the bot slow and how smart it is; edits `tools/sim_ab.py` | main folder, in place |
-| Claude rank lane (2026-12-07) | Master prompt H4, R-2, R-1 (deck in the run DB), R-5 plan | `policy/` (not grand_masters), `sim/`, `tools/sim_ab.py`, `telemetry/rundb.py`, `telemetry/career_report.py`; branch `claude/rank-lane-73abbc` |
+| Claude rank lane (2026-12-07) | Done, waiting for merge: H4 (C1 rejected), R-2 (done), R-1 (deck in the run DB), R-5 plan | `policy/` (not grand_masters), `sim/`, `tools/sim_ab.py`, `telemetry/rundb.py`, `telemetry/career_report.py`; branch `claude/rank-lane-73abbc` |
 
 ## Next (in order)
 
