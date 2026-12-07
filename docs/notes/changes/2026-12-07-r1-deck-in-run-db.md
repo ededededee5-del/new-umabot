@@ -3,7 +3,7 @@ date: 2026-12-07
 type: change
 area: telemetry, career start
 branch: claude/rank-lane-73abbc
-commit:
+commit: 9df5ee6
 files:
   - umabot/telemetry/rundb.py
   - umabot/telemetry/career_report.py

@@ -3,7 +3,7 @@ date: 2026-12-07
 type: change
 area: rank, skills
 branch: claude/rank-lane-73abbc
-commit:
+commit: 996213f
 files:
   - docs/notes/sim-2026-11-21-r1-finish-leftovers.md
 related:

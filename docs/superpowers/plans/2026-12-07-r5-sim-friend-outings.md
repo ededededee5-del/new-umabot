@@ -6,7 +6,7 @@ item: master prompt 2026-12, R-5 (simulator fidelity), first part
 ---
 # R-5 plan: model Light Hello and Riko Kashimoto's outings in the simulator
 
-Back to [Home](../../../Home.md). Master prompt item R-5; earlier calibration:
+Back to [Home](../../../Home.md); change note: [R-5 plan](../../notes/changes/2026-12-07-r5-outings-plan.md). Master prompt item R-5; earlier calibration:
 [R7/R8](../../notes/sim-2026-11-22-r7-calibration-r8-speed-screen.md). Rules: [CLAUDE.md](../../../CLAUDE.md) speed and
 rank standards. This is a plan for the simulator only. It changes no bot decision and tunes nothing; tuning on the
 fixed simulator comes after, each change with its own pass rule.

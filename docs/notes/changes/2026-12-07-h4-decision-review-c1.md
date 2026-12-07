@@ -3,7 +3,7 @@ date: 2026-12-07
 type: change
 area: rank, simulator
 branch: claude/rank-lane-73abbc
-commit:
+commit: 0ab7211
 files:
   - docs/notes/sim-2026-11-26-decision-review.md
   - docs/STATUS.md

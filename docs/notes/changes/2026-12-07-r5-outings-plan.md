@@ -3,7 +3,7 @@ date: 2026-12-07
 type: change
 area: simulator
 branch: claude/rank-lane-73abbc
-commit:
+commit: bd48433
 files:
   - docs/superpowers/plans/2026-12-07-r5-sim-friend-outings.md
 related:
