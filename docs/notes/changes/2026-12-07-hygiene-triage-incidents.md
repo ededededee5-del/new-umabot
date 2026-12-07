@@ -3,7 +3,7 @@ date: 2026-12-07
 type: change
 area: process
 branch: claude/hygiene-aa6d45
-commit:
+commit: 98eb7da, 10a16fa, 781c230
 files:
   - docs/notes/studio-branch-triage-2026-12.md
   - docs/incidents.md
