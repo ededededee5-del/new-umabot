@@ -1,6 +1,6 @@
 ---
 type: status
-updated: 2026-11-26
+updated: 2026-12-09
 ---
 # Umabot status
 
@@ -28,9 +28,10 @@ Back to [Home](../Home.md).
 | Who | What | Where |
 |---|---|---|
 | Studio mission (2026-11-26 13:24) | "Improve": what makes the bot slow and how smart it is; edits `tools/sim_ab.py` | main folder, in place |
-| Claude, game-data lane (2026-12-07) | Master prompt D1-D3 + P5 runbook: December data refresh, patch diff, data bugs. Built and tested; waiting to be merged | branch `claude/game-data-7d7931`: `data/`, `tools/export_*`, `tools/import_*`, `umabot/data/`, `docs/runbooks/patch-day.md` |
 
 ## Next (in order)
+
+The December round and its order are in the [2026-12-09 handoff](notes/handoff-2026-12-09.md) (master prompt 2026-12).
 
 1. **M7 dailies, live check (plan Task 10).**
    - Tasks 1-9 are built and on the trunk.
@@ -42,9 +43,8 @@ Back to [Home](../Home.md).
 
 ## Waiting on the owner
 
-- CM23 (Pisces Cup, League Selection from 2026-12-14 22:00 UTC): the five M9 / O6 questions, each with a
-  recommended answer, are in the [CM23 advice](research/cm23-advice.md#questions-for-the-owner-o6-the-five-m9-questions).
-  League first: it locks at Round 1.
+- CM23: the owner answered O6 on 2026-12-09 (Graded; bot careers only; legacy recorded from the next career; Kitasan
+  Black first CM-mode career), see the [decision log](notes/decisions.md). C5 (live CM run) still needs a yes.
 - Your career in progress (opened 11-24, 42 turns, Classic Year Early October in the game) is open in the run DB.
   `umabot loop --resume` continues it.
 - The three `prewipe/*` branches on GitHub are snapshots of uncommitted work from before the 2026-11-24 wipe, one
