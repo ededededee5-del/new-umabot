@@ -23,6 +23,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 - [First career with a Set up build](docs/notes/run-2026-11-22-first-build-career.md): El Condor Pasa Dirt; slot 1 picked and checked live, slot 2 fell back (fixed, checked live), S+ 16,260
 - [Soak 2026-11-20](docs/notes/soak-2026-11-20.md): the first overnight run from the app's Go Live, and two branches to review
 - [Runbook: playing careers](docs/runbooks/careers.md)
+- [Runbook: patch day](docs/runbooks/patch-day.md): after every game update, before playing live
 
 ## Design
 
