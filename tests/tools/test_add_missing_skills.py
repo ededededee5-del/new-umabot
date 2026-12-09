@@ -56,3 +56,23 @@ def test_missing_rows_skips_skills_without_a_name() -> None:
 def test_columns_match_the_csv_header() -> None:
     header = (ROOT / "docs/reference/game-knowledge/data/skill_rating_global.csv").read_text(encoding="utf-8")
     assert header.splitlines()[0].split(",") == ams.COLUMNS
+
+
+def test_evolved_skills_stay_out_of_the_rating_csv() -> None:
+    # rarity 6 = evolved skills (skill_upgrade_description, live 2026-12-01): never on the skill list, no cost; they go
+    # to data/evolved_skills.json (tools/export_evolved_skills.py), not into the CSV the skill shop reads
+    con = _db()
+    con.execute("INSERT INTO skill_data VALUES (100101111, 6, 10010111, 633, 'running_style==2', 0)")
+    con.execute("INSERT INTO text_data VALUES (47, 100101111, 'Gluttonous Ruler')")
+    assert "100101111" not in {r["id"] for r in ams.missing_rows(con, set())}
+
+
+def test_appended_rows_use_the_csv_files_own_line_ends(tmp_path, monkeypatch) -> None:
+    # the rating CSV is LF in git; the tool used to append CRLF rows to it
+    for ending in (b"\n", b"\r\n"):
+        path = tmp_path / f"skills{len(ending)}.csv"
+        path.write_bytes(b",".join(c.encode() for c in ams.COLUMNS) + ending)
+        monkeypatch.setattr(ams, "CSV_PATH", path)
+        ams.append_rows([{c: "1" for c in ams.COLUMNS}])
+        body = path.read_bytes()
+        assert body.count(ending) == 2 and (ending == b"\r\n" or b"\r" not in body)

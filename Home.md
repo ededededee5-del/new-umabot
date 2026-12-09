@@ -27,6 +27,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 - [Soak 2026-11-20](docs/notes/soak-2026-11-20.md): the first overnight run from the app's Go Live, and two branches to review
 - [Runbook: playing careers](docs/runbooks/careers.md)
 - [Runbook: preparing a new Champions Meeting](docs/runbooks/new-cm.md)
+- [Runbook: patch day](docs/runbooks/patch-day.md): after every game update, before playing live
 
 ## Design
 

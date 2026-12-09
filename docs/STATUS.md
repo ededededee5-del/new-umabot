@@ -28,6 +28,7 @@ Back to [Home](../Home.md).
 | Who | What | Where |
 |---|---|---|
 | Studio mission (2026-11-26 13:24) | "Improve": what makes the bot slow and how smart it is; edits `tools/sim_ab.py` | main folder, in place |
+| Claude, game-data lane (2026-12-07) | Master prompt D1-D3 + P5 runbook: December data refresh, patch diff, data bugs. Built and tested; waiting to be merged | branch `claude/game-data-7d7931`: `data/`, `tools/export_*`, `tools/import_*`, `umabot/data/`, `docs/runbooks/patch-day.md` |
 
 ## Next (in order)
 
@@ -51,6 +52,12 @@ Back to [Home](../Home.md).
   been deleted (2026-11-26).
 - GitHub's default branch is still `app-desktop` (from 2026-11-12), so GitHub can't delete it. Set the default to
   `restart` in the repository's Settings > General > Default branch, and it can go too.
+- Game data after the 12-01 update ([patch-day runbook](runbooks/patch-day.md),
+  [change note](notes/changes/2026-12-07-december-data-refresh.md)):
+  - one game start with packets on, then `python tools/import_owned_supports.py runs\<run>\packets.jsonl --mdb <copy>`
+    for the December card list (the newest capture is 11-23);
+  - guide rows for Twin Turbo, Mr. C.B. and Shinko Windy if the bot should raise them (no plan = pause at start);
+  - should `RunDb.last()` return the last row written instead of the highest turn? Its test fixes today's choice.
 
 ## Known gaps
 

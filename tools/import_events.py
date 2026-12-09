@@ -211,13 +211,13 @@ def main(argv: list[str]) -> None:
                 "choices": [f"{s}#{i}" for s, i in done],
             }
         )
-        OUT.write_text(dumps(doc), encoding="utf-8")
+        OUT.write_text(dumps(doc), encoding="utf-8", newline="\n")
         print(f"{len(done)} choices corrected")
         return
     src = Path(argv[0])
     source = argv[argv.index("--source") + 1] if "--source" in argv else DEFAULT_SOURCE
     doc = trim(json.loads(src.read_text(encoding="utf-8")), source)
-    OUT.write_text(dumps(doc), encoding="utf-8")
+    OUT.write_text(dumps(doc), encoding="utf-8", newline="\n")
     print(f"{doc['meta']['count']} events -> {OUT} ({OUT.stat().st_size} bytes)")
 
 

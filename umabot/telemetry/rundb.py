@@ -27,6 +27,10 @@ from umabot.perception.readers.base import Unsure
 Phase = Literal["seen", "intended", "done"]
 ResumeKind = Literal["fresh", "continue", "redecide", "next_turn"]
 
+# The schema's version, kept in SQLite's `PRAGMA user_version` (D3, M10 shortcuts audit). Files written before it
+# existed read 0 and hold the version-1 tables. Bump it with any change to _SCHEMA that an older bot can't write to.
+SCHEMA_VERSION = 1  # careers.deck (R-1) is nullable and added in place: older bots still write, so no bump
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS careers (
     career_id TEXT PRIMARY KEY,
@@ -138,8 +142,14 @@ class RunDb:
         self._db = sqlite3.connect(path, isolation_level=None)  # autocommit: every row is on disk when written
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA foreign_keys=ON")
+        version = int(self._db.execute("PRAGMA user_version").fetchone()[0])
+        if version > SCHEMA_VERSION:  # written by a newer bot: never write rows into a schema this one doesn't know
+            self._db.close()
+            raise RuntimeError(f"run DB {path} has schema version {version}, newer than this bot's {SCHEMA_VERSION}")
         self._db.executescript(_SCHEMA)
         self._add_deck_column()
+        if version < SCHEMA_VERSION:
+            self._db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     def close(self) -> None:
         self._db.close()
