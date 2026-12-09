@@ -146,3 +146,74 @@ def test_plan_gains_leaves_out_skills_without_a_gain(tmp_path):
     plan.write_text(PLAN_YAML, encoding="utf-8")
     out = cm.plan_gains(plan, NAMES, [1600, 700, 1200, 600, 1000], nsamples=10, sim=lambda *a: None)
     assert out == {"slots": [{}, {}]}
+
+
+def test_gain_argv_adds_hp_only_when_asked(tmp_path):
+    horse = tmp_path / "u.json"
+    assert "--hp" not in cm.gain_argv(10504, "good", 1, 10, 1, horse, False)
+    argv = cm.gain_argv(10504, "good", 1, 10, 1, horse, False, hp=True)
+    assert "--hp" in argv and argv[-1] == str(horse)
+
+
+SIM_PLAN_YAML = """
+course: {course_id: 10504, ground: good}
+sim:
+  stats: {speed: 1500, stamina: 750, power: 1200, guts: 800, wit: 1100}
+  hp: true
+  nsamples: 50
+slots:
+  - style: Front
+    skills:
+      - {name: "Mile Maven", gain: 0.8, priority: 3}
+"""
+
+
+def test_plan_gains_uses_the_plans_sim_block(tmp_path):
+    plan = tmp_path / "cm.yaml"
+    plan.write_text(SIM_PLAN_YAML, encoding="utf-8")
+    seen: list[tuple] = []
+
+    def sim(course, ground, uma, skill_id, nsamples, **kw):
+        seen.append((course, ground, uma["speed"], uma["stamina"], uma["guts"], uma["wisdom"], nsamples, kw))
+        return cm.Gain(mean=0.5, median=0.5, min=0.0, max=1.0)
+
+    out = cm.plan_gains(plan, NAMES, None, sim=sim)
+    assert out == {"slots": [{"Mile Maven": 0.5}]}
+    assert seen == [(10504, "good", 1500, 750, 800, 1100, 50, {"hp": True})]
+
+
+def test_plan_gains_stats_from_the_command_line_win_over_the_plan(tmp_path):
+    plan = tmp_path / "cm.yaml"
+    plan.write_text(SIM_PLAN_YAML, encoding="utf-8")
+    seen: list[int] = []
+
+    def sim(course, ground, uma, skill_id, nsamples, **kw):
+        seen.append(uma["speed"])
+        return cm.Gain(mean=0.5, median=0.5, min=0.0, max=1.0)
+
+    cm.plan_gains(plan, NAMES, [1200, 700, 1000, 600, 900], sim=sim)
+    assert seen == [1200]
+
+
+def test_plan_gains_without_a_sim_block_keeps_the_old_defaults(tmp_path):
+    plan = tmp_path / "cm.yaml"
+    plan.write_text(PLAN_YAML, encoding="utf-8")
+    seen: list[tuple] = []
+
+    def sim(course, ground, uma, skill_id, nsamples, **kw):
+        seen.append((uma["speed"], uma["stamina"], nsamples, kw))
+        return None
+
+    cm.plan_gains(plan, NAMES, None, sim=sim)
+    assert seen[0] == (1600, 700, 300, {})
+
+
+def test_main_plan_names_skills_left_without_a_gain(tmp_path, monkeypatch, capsys):
+    plan = tmp_path / "cm.yaml"
+    plan.write_text(SIM_PLAN_YAML, encoding="utf-8")
+    out = tmp_path / "gains.json"
+    monkeypatch.setattr(cm, "missing_prereqs", lambda: [])
+    monkeypatch.setattr(cm, "simulate", lambda *a, **k: None)
+    assert cm.main(["--plan", str(plan), "--out", str(out)]) == 1
+    assert "no gain for 1 skill(s): slot 1 Mile Maven" in capsys.readouterr().err
+    assert out.is_file()  # the gains that did come are still written

@@ -1,0 +1,48 @@
+# Champions Meeting plan TEMPLATE. Copy to config/cm/cm<N>.yaml for a new cup and replace every value marked
+# CHANGE; steps in docs/runbooks/new-cm.md. This file is a valid plan on purpose: tests/meta/test_cm_plans.py loads it
+# with every cm<N>.yaml, so the template can't drift from the schema (umabot/meta/cm/plan.py).
+cm: 0                      # CHANGE: the cup number; the file must be named cm<N>.yaml
+name: Example Cup          # CHANGE: the cup's Global name
+source: docs/research/cm<N>-advice.md (YYYY-MM-DD)   # CHANGE: the research note this plan copies its numbers from
+course:
+  # CHANGE: find the id in tools/sim/uma-skill-tools/data/course_data.json: raceTrackId (10005 Nakayama, 10006 Tokyo,
+  # 10008 Kyoto, 10009 Hanshin; full list in the test), distance, surface (1 turf, 2 dirt), turn (1 right, 2 left),
+  # course (inner/outer). The test checks the five fields below against the id.
+  course_id: 10504
+  racetrack: Nakayama
+  surface: Turf            # Turf | Dirt
+  distance: 2000
+  distance_type: Medium    # Sprint | Mile | Medium | Long
+  direction: right         # right | left | straight
+  season: spring
+  weather: sunny
+  ground: good             # good (Firm) | yielding (Good) | soft | heavy: the value gain.ts takes with -g
+league: null               # open | graded | null (null: the bot pauses at League Selection); the owner decides
+open_rank_max: null
+# CHANGE: lengths vs aptitude A for the CM surface, one per grade S..G. Measure them:
+#   gain.ts -c <id> -g <ground> -s 200242 -N 20 --seed 1 -S <letter> <uma.json>   (200242 never fires: the result
+#   is the aptitude difference alone; uma.json = the sim stats below, the ace's style)
+surface_lengths: {S: 0.64, A: 0.0, B: -1.48, C: -3.34, D: -5.68, E: -13.15, F: -30.75, G: -70.43}
+shortfall_lengths_per_100: 0.5   # placeholder weight (M9 question 2)
+# How tools/cm_skill_check.py --plan simulates: the research note's stat line; hp: true from CM23 on.
+sim:
+  stats: {speed: 1500, stamina: 750, power: 1200, guts: 800, wit: 1100}   # CHANGE
+  hp: true
+  nsamples: 300
+slots:                     # 1 to 3 slots; a trainee may appear in one slot only
+  - role: ace              # ace | debuffer | runner
+    style: Front           # Front | Pace | Late | End
+    trainees: ["[Gilded Shrine to Glory] Kitasan Black"]   # CHANGE: card names from data/roster.json, preferred first
+    surface_counts: true   # the CM surface aptitude costs lengths (ace); false for debuffers
+    targets: {speed: 1500, stamina: 750, power: 1200, guts: 800, wit: 1100}   # CHANGE
+    # CHANGE: the stamina the slot must not fall under. Find the HP-model line with gain.ts --hp: the lowest stamina
+    # at which a white heal (Corner Recovery ○, 200352) gains 0; then add the guides' margin. Must be <= the target.
+    floors: {stamina: 570}
+    skills:                # CHANGE: from the research note; gains come from cm_skill_check --plan
+      # unique: true = the slot trainee's own unique (must be a listed trainee's unique_skill in the roster)
+      - {name: "Victory Cheer!", gain: 0.0, priority: 1, unique: true}
+      # any other unique is simulated as the inherited (9xxxxx) skill
+      - {name: "Angling and Scheming", gain: 0.0, priority: 1}
+      # group: a gold and its white; only the best owned one counts
+      - {name: "Professor of Curvature", gain: 0.0, priority: 2, group: corner}
+      - {name: "Corner Adept ○", gain: 0.0, priority: 2, group: corner}

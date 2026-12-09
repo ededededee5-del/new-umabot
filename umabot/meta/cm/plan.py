@@ -62,10 +62,31 @@ class Slot(_Frozen):
         for k in (*self.targets, *self.floors):
             if k not in STATS:
                 raise ValueError(f"unknown stat {k!r} (one of {', '.join(STATS)})")
+        for k, floor in self.floors.items():
+            if k in self.targets and floor > self.targets[k]:
+                raise ValueError(f"{k} floor {floor} is above its target {self.targets[k]}")
         names = [s.name for s in self.skills]
         if len(names) != len(set(names)):
             raise ValueError("a skill is listed twice")
         return self
+
+
+class SimSettings(_Frozen):
+    """How `tools/cm_skill_check.py --plan` simulates this plan's skills (gain.ts). Without it: the tool's defaults
+    (stats 1600/700/1200/600/1000, no HP model, 300 samples), as CM22 was run."""
+
+    stats: dict[str, int]  # all five, the line the cup's research note recommends
+    hp: bool = False  # gain.ts --hp: the game's HP model (recoveries and stamina debuffs count; a short HP costs)
+    nsamples: int = Field(default=300, ge=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> SimSettings:
+        if set(self.stats) != set(STATS):
+            raise ValueError(f"sim stats need all of {', '.join(STATS)}")
+        return self
+
+    def stat_list(self) -> list[int]:
+        return [self.stats[k] for k in STATS]
 
 
 class CMPlan(_Frozen):
@@ -77,6 +98,7 @@ class CMPlan(_Frozen):
     open_rank_max: str | None = None
     surface_lengths: dict[str, float]
     shortfall_lengths_per_100: float = Field(ge=0)
+    sim: SimSettings | None = None
     slots: tuple[Slot, ...]
 
     @model_validator(mode="after")

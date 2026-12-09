@@ -40,7 +40,7 @@ def main() -> None:
         "source": "master.mdb race + race_course_set, names from text_data category 32 (tools/export_races.py)",
         "races": races,
     }
-    OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(races)} race names -> {OUT}")
 
 

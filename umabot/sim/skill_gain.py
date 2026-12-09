@@ -52,7 +52,10 @@ class SimUma:
     style_apt: str
 
     def to_json(self) -> dict[str, object]:
-        """The uma definition file gain.ts reads (tools/senkou.json), with no skills of its own."""
+        """The uma definition file gain.ts reads (tools/senkou.json), with no skills of its own. A style outside
+        STRATEGY raises ValueError (D3: was a bare KeyError); `SkillGainSim.gain` checks first and answers None."""
+        if self.style not in STRATEGY:
+            raise ValueError(f"no simulator strategy for running style {self.style!r} (known: {', '.join(STRATEGY)})")
         return {
             "speed": self.speed,
             "stamina": self.stamina,
@@ -123,6 +126,9 @@ class SkillGainSim:
         """The mean バ身 gain of `skill_id` for `uma` (bucketed) on `course_id`, or None (see the module doc)."""
         if not self.known(skill_id):
             self.last_error = f"skill {skill_id} is not in the simulator's data"
+            return None
+        if uma.style not in STRATEGY:  # D3: no answer rather than a KeyError out of to_json
+            self.last_error = f"running style {uma.style!r} has no simulator strategy"
             return None
         uma = bucket(uma)
         # the HP model is part of the key; without it the key is the old one, so the old cache rows stay valid

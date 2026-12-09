@@ -406,3 +406,41 @@ def test_dailies_done_after_mark(tmp_path: Path) -> None:
     again = RunDb(tmp_path / "r.sqlite")  # on disk, for the next run
     assert again.dailies_done("2026-11-21")
     again.close()
+
+
+# --- the career's Support Formation deck (master prompt 2026-12 R-1: reports and calibration split by deck) ---------
+
+
+def test_a_careers_deck_is_recorded_and_survives_reopen(tmp_path: Path) -> None:
+    path = tmp_path / "umabot.sqlite"
+    db = RunDb(path)
+    a, b = db.open_career("run"), db.open_career("run")
+    assert db.deck(a) is None  # nothing recorded yet: the deck kept as it was, unread
+    db.set_deck(a, "Long-K")
+    db.close()
+    db = RunDb(path)
+    assert (db.deck(a), db.deck(b)) == ("Long-K", None)
+    db.close()
+
+
+def test_a_deck_for_an_unknown_career_is_refused(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "umabot.sqlite")
+    with pytest.raises(KeyError, match="no career"):
+        db.set_deck("nope", "Speed")
+    db.close()
+
+
+def test_a_run_db_from_before_the_deck_column_gains_it(tmp_path: Path) -> None:
+    path = tmp_path / "umabot.sqlite"
+    old = sqlite3.connect(path)
+    old.execute("CREATE TABLE careers (career_id TEXT PRIMARY KEY, started REAL NOT NULL, ended REAL, "
+                "note TEXT NOT NULL DEFAULT '')")  # fmt: skip  # the schema up to 2026-12
+    old.execute("INSERT INTO careers VALUES ('aaaaaaaaaaaa', 1.0, 2.0, 'run')")
+    old.commit()
+    old.close()
+    db = RunDb(path)
+    assert db.deck("aaaaaaaaaaaa") is None
+    c = db.open_career("run")
+    db.set_deck(c, "Medium-T")
+    assert db.deck(c) == "Medium-T"
+    db.close()

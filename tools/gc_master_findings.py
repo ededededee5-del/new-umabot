@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from export_roster import DEFAULT_MDB, open_copy
+from export_roster import DEFAULT_MDB, open_copy, read_only_uri
 
 PERF = {1: "Da", 2: "Pa", 3: "Vo", 4: "Vi", 5: "Co"}
 SCENARIO = 3  # Grand Live / Our Grand Concert
@@ -58,10 +58,7 @@ def songs(con: sqlite3.Connection) -> None:
 
 def main() -> None:
     arg = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-    if arg and arg != DEFAULT_MDB:
-        con = sqlite3.connect(f"file:{arg.as_posix()}?mode=ro", uri=True)
-    else:
-        con = open_copy(DEFAULT_MDB)
+    con = sqlite3.connect(read_only_uri(arg), uri=True) if arg and arg != DEFAULT_MDB else open_copy(DEFAULT_MDB)
     show(
         con,
         "Scenario stat-cap bonuses (cap = 1200 + value)",

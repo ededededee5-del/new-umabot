@@ -43,11 +43,11 @@ from typing import NoReturn
 import cv2
 
 from umabot.device.port import Frame
+from umabot.legacy.builds import BuildPlan
 from umabot.navigation.navigator import Observation
 from umabot.perception.classify.screens import Screen
 from umabot.perception.match.templates import TemplateLibrary
 from umabot.perception.ocr.rapid import Ocr
-from umabot.legacy.builds import BuildPlan
 from umabot.perception.readers import career_start as cs
 from umabot.perception.readers import legacy_list as ll
 from umabot.perception.readers.base import Unsure
@@ -198,8 +198,12 @@ class StartPolicy:
         deck: str | None = None,
         build_targets: Callable[[], BuildPlan | None] | None = None,
         notify: Callable[[str], None] = lambda text: None,
+        record_deck: Callable[[str, str], None] | None = None,
     ) -> None:
         self.career = career
+        # (career id, deck name): the run DB's careers.deck, once the named deck is selected (master prompt R-1)
+        self.record_deck = record_deck
+        self.career_id: str | None = None
         # Set up build: the trainee's build, ranked at the first Legacy Select (None: today's Auto-Select)
         self.build_targets = build_targets
         self.notify = notify
@@ -245,6 +249,7 @@ class StartPolicy:
     def next(self, obs: Observation, ctx: BotContext) -> Step:
         if self.started:
             return self.career.next(obs, ctx)
+        self.career_id = ctx.career_id
         if ctx.recovered is not None and self.picker is not None:
             # a picker edge went wrong (no effect, timeout, a restart): its state can't be trusted, so it gives up
             self._build_failed(self.picker.give_up_on_recovery(ctx.recovered).reason)
@@ -414,12 +419,14 @@ class StartPolicy:
             if self.build_targets is not None:
                 try:
                     plan = self.build_targets()
-                except Exception as e:  # noqa: BLE001 - a build that can't be planned is no build
+                except Exception as e:  # a build that can't be planned is no build
                     self._build_failed(f"no pair ({e})")
             if plan is not None:
                 t1, t2 = plan.targets
-                self.log(f"start: build: slot 1 {t1.legacy.key} ({t1.tab} cell {t1.position}), "
-                         f"slot 2 {t2.legacy.key} ({t2.tab} cell {t2.position})")
+                self.log(
+                    f"start: build: slot 1 {t1.legacy.key} ({t1.tab} cell {t1.position}), "
+                    f"slot 2 {t2.legacy.key} ({t2.tab} cell {t2.position})"
+                )
                 self.picker = BuildPicker(plan, self.readers, self.log)
         return self.picker
 
@@ -470,6 +477,8 @@ class StartPolicy:
             if cs.same_deck(name, self.deck):
                 self.deck_ok = True
                 self.log(f"start: Support Formation: deck {name!r} selected")
+                if self.record_deck is not None and self.career_id is not None:
+                    self.record_deck(self.career_id, self.deck)  # the plan's name, not the OCR text
             else:
                 if any(cs.same_deck(name, seen) for seen in self.decks_seen):
                     self._pause(

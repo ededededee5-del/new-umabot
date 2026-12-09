@@ -19,6 +19,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from umabot.telemetry.rundb import read_only_uri  # noqa: E402
+
 CSV_PATH = ROOT / "docs" / "reference" / "game-knowledge" / "data" / "skill_rating_global.csv"
 COLUMNS = [
     "id",
@@ -33,10 +36,11 @@ COLUMNS = [
     "description",
 ]
 NAME, DESCRIPTION = 47, 48  # text_data categories
+EVOLVED = 6  # skill_data rarity of an evolved skill: never sold, kept in data/evolved_skills.json instead
 
 
 def missing_rows(con: sqlite3.Connection, have: set[int]) -> list[dict[str, str]]:
-    """Rows for every skill_data id not in `have` that has a name, in the CSV's columns, ordered by id."""
+    """Rows for every skill_data id not in `have` that has a name and is not evolved, in the CSV columns, by id."""
     text = {
         (c, i): t for c, i, t in con.execute('SELECT category, "index", text FROM text_data WHERE category IN (47, 48)')
     }
@@ -45,7 +49,7 @@ def missing_rows(con: sqlite3.Connection, have: set[int]) -> list[dict[str, str]
     q = "SELECT id, rarity, group_id, grade_value, condition_1, disable_singlemode FROM skill_data ORDER BY id"
     for sid, rarity, group, grade, cond, disabled in con.execute(q):
         name = text.get((NAME, sid))
-        if sid in have or not name:
+        if sid in have or not name or rarity == EVOLVED:
             continue
         c = cost.get(sid)
         out.append(
@@ -72,7 +76,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = ap.parse_args(argv)
     with CSV_PATH.open(encoding="utf-8", newline="") as f:
         have = {int(r["id"]) for r in csv.DictReader(f)}
-    con = sqlite3.connect(f"file:{args.mdb.resolve().as_posix()}?mode=ro", uri=True)
+    con = sqlite3.connect(read_only_uri(args.mdb), uri=True)
     try:
         rows = missing_rows(con, have)
     finally:
@@ -81,10 +85,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"{r['id']}  {r['name']}  rarity {r['rarity']}  grade {r['grade_value']}  cost {r['base_cost'] or '-'}")
     print(f"{len(rows)} skills missing from {CSV_PATH.name}")
     if args.write and rows:
-        with CSV_PATH.open("a", encoding="utf-8", newline="") as f:
-            csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\r\n").writerows(rows)  # the CSV's own line ends
+        append_rows(rows)
         print("appended")
     return 0
+
+
+def append_rows(rows: Sequence[dict[str, str]]) -> None:
+    """Append `rows` to the CSV with the file's own line ends (LF in git; CRLF only if the file already has them)."""
+    ending = "\r\n" if b"\r\n" in CSV_PATH.read_bytes() else "\n"
+    with CSV_PATH.open("a", encoding="utf-8", newline="") as f:
+        csv.DictWriter(f, fieldnames=COLUMNS, lineterminator=ending).writerows(rows)
 
 
 if __name__ == "__main__":

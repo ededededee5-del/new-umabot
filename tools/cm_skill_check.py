@@ -17,8 +17,11 @@ conditions, and wit checks (every skill fires unless --wit-checks).
 
     python tools/cm_skill_check.py --plan config/cm/cm22.yaml --out data/cm/cm22_gains.json
 
-re-runs every skill of a CM plan (umabot/meta/cm) at --stats and each slot's style, and writes the mean gains as
-`{"slots": [{skill: gain}, ...]}`; `umabot cm-team --gains` reads it over the plan's numbers.
+re-runs every skill of a CM plan (umabot/meta/cm) at each slot's style, and writes the mean gains as
+`{"slots": [{skill: gain}, ...]}`; `umabot cm-team --gains` reads it over the plan's numbers. Stats, samples and the
+HP model come from the plan's `sim:` block (CM23 on; CM22 has none and keeps the old defaults); --stats and
+--nsamples override it. `--hp` (or `sim: {hp: true}`) races with the game's HP model (gain.ts --hp), so recoveries
+and stamina debuffs get a number and a stamina shortfall costs lengths.
 """
 
 from __future__ import annotations
@@ -134,7 +137,9 @@ def uma_json(stats: list[int], style: str, apt: list[str]) -> dict:
     }
 
 
-def gain_argv(course: int, ground: str, skill_id: int, nsamples: int, seed: int, horse: Path, wit: bool) -> list[str]:
+def gain_argv(
+    course: int, ground: str, skill_id: int, nsamples: int, seed: int, horse: Path, wit: bool, hp: bool = False
+) -> list[str]:
     argv = [
         "node",
         str(TS_NODE),
@@ -153,6 +158,8 @@ def gain_argv(course: int, ground: str, skill_id: int, nsamples: int, seed: int,
     ]
     if wit:
         argv.append("--enable-wisdom-checks")
+    if hp:
+        argv.append("--hp")
     return [*argv, str(horse)]
 
 
@@ -171,39 +178,50 @@ def simulate(
     seed: int = 1,
     wit: bool = False,
     runner: Callable[[list[str]], str] = _run,
+    hp: bool = False,
 ) -> Gain | None:
     with tempfile.TemporaryDirectory() as tmp:
         horse = Path(tmp) / "uma.json"
         horse.write_text(json.dumps(uma), encoding="utf-8")
         try:
-            out = runner(gain_argv(course, ground, skill_id, nsamples, seed, horse, wit))
+            out = runner(gain_argv(course, ground, skill_id, nsamples, seed, horse, wit, hp))
         except (OSError, subprocess.SubprocessError):
             return None
     return parse_gain(out)
 
 
+DEFAULT_STATS = [1600, 700, 1200, 600, 1000]
+
+
 def plan_gains(
     plan_path: Path,
     names: dict[int, str],
-    stats: list[int],
-    nsamples: int = 300,
+    stats: list[int] | None,
+    nsamples: int | None = None,
     sim: Callable[..., Gain | None] | None = None,
 ) -> dict[str, list[dict[str, float]]]:
     """Mean gain of every skill in a CM plan, per slot. A slot's own unique (`unique: true`) uses the trainee's
     id (1xxxxx), any other unique the inherited one (9xxxxx). A skill gain.ts can't give is left out (the plan's
-    number stays)."""
+    number stays). Stats, samples and the HP model come from the plan's `sim:` block (umabot/meta/cm/plan.py
+    SimSettings); `stats`/`nsamples` given here win; without either, DEFAULT_STATS, 300 samples and no HP model."""
     import yaml
 
     plan = yaml.safe_load(plan_path.read_text(encoding="utf-8"))
     course, ground = int(plan["course"]["course_id"]), str(plan["course"]["ground"])
-    run = sim if sim is not None else (lambda c, g, u, s, n: simulate(c, g, u, s, n))
+    block = plan.get("sim") or {}
+    if stats is None:
+        s = block.get("stats")
+        stats = [int(s[k]) for k in ("speed", "stamina", "power", "guts", "wit")] if s else DEFAULT_STATS
+    n = nsamples if nsamples is not None else int(block.get("nsamples", 300))
+    extra = {"hp": True} if block.get("hp") else {}
+    run = sim if sim is not None else (lambda c, g, u, sk, k, **kw: simulate(c, g, u, sk, k, **kw))
     out: list[dict[str, float]] = []
     for slot in plan["slots"]:
         uma = uma_json(stats, slot["style"], ["A", "A", "A"])
         gains: dict[str, float] = {}
         for k in slot["skills"]:
             sid = find_skill(k["name"], names, prefer_inherited=not k.get("unique", False))
-            g = run(course, ground, uma, sid, nsamples)
+            g = run(course, ground, uma, sid, n, **extra)
             if g is not None:
                 gains[k["name"]] = g.mean
         out.append(gains)
@@ -227,13 +245,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--course", type=int, help="uma-skill-tools course id (Tokyo dirt 1600 = 10611)")
     ap.add_argument("--ground", default="good", choices=["good", "yielding", "soft", "heavy"])
     ap.add_argument("--style", choices=list(STRATEGY))
-    ap.add_argument("--stats", default="1600,700,1200,600,1000", help="speed,stamina,power,guts,wit")
+    ap.add_argument(
+        "--stats", help="speed,stamina,power,guts,wit (default: the plan's sim block, else 1600,700,1200,600,1000)"
+    )
     ap.add_argument("--apt", default="A,A,A", help="distance,surface,style aptitude letters")
     ap.add_argument("--skills", help="Global skill names separated by ';'")
     ap.add_argument("--trainee", type=int, action="append", default=[], help="card id whose kit counts as own")
     ap.add_argument("--inherited", action="store_true", help="use the inherited (9xxxxx) id of unique skills")
-    ap.add_argument("--nsamples", type=int, default=300)
+    ap.add_argument("--nsamples", type=int, help="default: the plan's sim block, else 300")
     ap.add_argument("--wit-checks", action="store_true")
+    ap.add_argument("--hp", action="store_true", help="gain.ts --hp: the game's HP model (single-skill mode)")
     a = ap.parse_args(argv)
     if a.plan is None and (a.course is None or a.style is None or a.skills is None):
         ap.error("--course, --style and --skills are needed (or --plan)")
@@ -245,19 +266,31 @@ def main(argv: list[str] | None = None) -> int:
 
     catalog = json.loads(latest_catalog().read_text(encoding="utf-8"))
     names = skill_names(catalog)
-    stats = [int(x) for x in a.stats.split(",")]
+    stats = [int(x) for x in a.stats.split(",")] if a.stats else None
     if a.plan is not None:
         result = plan_gains(a.plan, names, stats, a.nsamples)
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
         n = sum(len(s) for s in result["slots"])
         print(f"cm_skill_check: {n} gains written to {a.out}")
+        import yaml
+
+        slots = yaml.safe_load(a.plan.read_text(encoding="utf-8"))["slots"]
+        lost = [
+            f"slot {i} {k['name']}"
+            for i, (slot, got) in enumerate(zip(slots, result["slots"], strict=True), 1)
+            for k in slot["skills"]
+            if k["name"] not in got
+        ]
+        if lost:  # a gap keeps the plan's own number: say so instead of passing it off as a full refresh
+            print(f"cm_skill_check: no gain for {len(lost)} skill(s): {'; '.join(lost)}", file=sys.stderr)
+            return 1
         return 0
     tskills = json.loads((ROOT / "data" / "sim" / "trainee_skills.json").read_text(encoding="utf-8"))["values"]
     supports = json.loads((ROOT / "data" / "sim" / "support_cards.json").read_text(encoding="utf-8"))["values"]
     owned = [c["card_id"] for c in json.loads((ROOT / "data" / "owned_supports.json").read_text("utf-8"))["cards"]]
     tnames = {int(k): v for k, v in catalog["trainees"].items()}
-    uma = uma_json(stats, a.style, a.apt.split(","))
+    uma = uma_json(stats or DEFAULT_STATS, a.style, a.apt.split(","))
 
     print("| Skill | id | mean | median | max | owner's sources |")
     print("|---|---|---|---|---|---|")
@@ -269,7 +302,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"| {name} | ? | | | | {e} |")
             failed.append(name)
             continue
-        g = simulate(a.course, a.ground, uma, sid, a.nsamples, wit=a.wit_checks)
+        g = simulate(a.course, a.ground, uma, sid, a.nsamples or 300, wit=a.wit_checks, hp=a.hp)
         if g is None:
             failed.append(name)
         src = sources(sid, a.trainee, tskills, owned, supports).describe(tnames)

@@ -41,3 +41,20 @@ R7), and it can't say whether the skipped skills matter for the veteran's races 
 that is why the guide skips them. **Owner to rule**: turn `kb.finish_leftovers` on (in
 `umabot/policy/scenarios/grand_concert/config.yaml`) or keep the guide's skip list absolute. Live check after: SP left
 at Finish in `umabot career-report`.
+
+## Status check (2026-12-07, master prompt item R-2)
+
+- **On, and in effect.** The owner ruled "R1 on" on 2026-11-22 ([decision log](decisions.md)); commit `bb90e80`
+  set `kb.finish_leftovers: true` in `umabot/policy/scenarios/grand_concert/config.yaml`. Loading the Grand Concert
+  scenario for every distance group (none, short, mile, medium, long) gives `finish_leftovers = True`; no config file
+  in `config/` overrides it. The skill flow uses it on the last visit only (`policy/flows/skills.py`,
+  `where == "end"`), and the simulator does the same (`sim/adapter.py`).
+- **SP left at Finish.** The main PC's run DB (`runs/umabot.sqlite`, read from a copy) has no finished career with R1
+  on: its last finished careers are from 2026-11-21, before the switch, and the 11-24 career is still open at turn 42.
+  The two careers played with R1 on ran on the laptop, whose run DB isn't on this PC; their run note gives the career
+  report's numbers: **SP left 23** (f27d227e2836) and **SP left 4** (71d326f11115), both under 30
+  ([laptop run](run-2026-11-22-laptop-first-career.md)).
+- Before R1, the main PC's last 12 finished careers (2026-11-17 to 11-21, `umabot career-report --last 12`) left
+  0 to 39 SP, mean 19.2; 3 of the 12 left 30 or more (36, 37, 39).
+- **Verdict: R-2 done.** Two careers is thin evidence; the next finished careers' `career-report` line ("SP left")
+  should stay under 30. If one doesn't, look at its last `skills:` decision row (offers and points) first.
