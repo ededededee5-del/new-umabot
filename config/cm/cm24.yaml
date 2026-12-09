@@ -1,0 +1,145 @@
+# Champions Meeting 24 (Aries Cup, 2nd run: the Tenno Sho (Spring)) plan: the team picker's input (umabot/meta/cm,
+# `umabot cm-team --plan config/cm/cm24.yaml`). Built from config/cm/TEMPLATE.yaml (docs/runbooks/new-cm.md).
+# Source: docs/research/cm24-advice.md (2026-12-09). Gains are gain.ts mean lengths (バ身) on firm ground with the HP
+# model, 300 samples, seed 1, at the `sim:` stat line, aptitudes A; refresh them with
+#   .venv\Scripts\python tools/cm_skill_check.py --plan config/cm/cm24.yaml --out data/cm/cm24_gains.json
+# The sim runner has no recovery of its own and 1100 Stamina, so it runs short of HP on 3200 m: heals show what one
+# heal is worth to a runner at the target, and speed skills are valued for a runner that is tiring. Position
+# conditions are assumed met (gain.ts races one uma); a debuff hits a copy of the debuffer's own style.
+cm: 24
+name: Aries Cup
+source: docs/research/cm24-advice.md (2026-12-09)
+course:
+  course_id: 10811        # uma-skill-tools course id (raceTrackId 10008 Kyoto, turf, 3200 m, outer, turn 1 = right)
+  racetrack: Kyoto
+  surface: Turf
+  distance: 3200
+  distance_type: Long
+  direction: right
+  season: spring
+  weather: sunny
+  ground: good            # the game's "Firm"
+league: graded            # owner, 2026-12-09 (O6, docs/notes/decisions.md)
+open_rank_max: null
+# Lengths vs Turf A by surface aptitude (gain.ts -S, Front, firm, 20 samples, seed 1, sim stats below). Every planned
+# trainee is Turf A.
+surface_lengths: {S: 0.78, A: 0.0, B: -1.75, C: -3.90, D: -6.54, E: -14.48, F: -31.56, G: -92.45}
+shortfall_lengths_per_100: 0.5   # placeholder weight, as CM22/CM23 (M9 question 2)
+# The research note's Front line (mihono: Speed 1500, Stamina 1000-1150 with heals, Power 1200, Guts 700-750, Wit 1200).
+sim:
+  stats: {speed: 1500, stamina: 1100, power: 1200, guts: 750, wit: 1200}
+  hp: true
+  nsamples: 300
+slots:
+  - role: ace
+    style: Front
+    # Kitasan's own Victory Cheer! is one of the two fastest back-straight accelerations (mihono). Mayano Top Gun
+    # (Front A, Long A, Breath of Fresh Air in her kit) is the owned alternative.
+    trainees: ["[Gilded Shrine to Glory] Kitasan Black", "[Scramble☆Zone] Mayano Top Gun"]
+    surface_counts: true
+    targets: {speed: 1500, stamina: 1100, power: 1200, guts: 750, wit: 1200}
+    # gain.ts --hp with one gold heal owned (Swinging Maestro): a white heal stops gaining from ~1050 Stamina (Front).
+    # Without any heal the line is ~1400: the ace must buy at least one gold recovery.
+    floors: {stamina: 1050}
+    skills:
+      - {name: "Victory Cheer!", gain: 4.95, priority: 1, unique: true, group: own_unique}
+      - {name: "Flashy☆Landing", gain: 1.54, priority: 1, unique: true, group: own_unique}
+      - {name: "Swinging Maestro", gain: 13.87, priority: 1, group: corner_heal}
+      - {name: "Corner Recovery ○", gain: 5.77, priority: 1, group: corner_heal}
+      - {name: "Breath of Fresh Air", gain: 13.87, priority: 1, group: straight_heal}
+      - {name: "Straightaway Recovery", gain: 5.77, priority: 1, group: straight_heal}
+      - {name: "Cooldown", gain: 13.87, priority: 2, group: cooldown}
+      - {name: "Deep Breaths", gain: 5.77, priority: 2, group: cooldown}
+      - {name: "Pure Heart", gain: 12.30, priority: 2}
+      - {name: "Break It Down!", gain: 1.51, priority: 2}
+      - {name: "Groundwork", gain: 0.00, priority: 2}
+      - {name: "Taking the Lead", gain: 1.11, priority: 2, group: early_lead}
+      - {name: "Early Lead", gain: 0.82, priority: 2, group: early_lead}
+      - {name: "Concentration", gain: 0.00, priority: 2, group: gate}
+      - {name: "Focus", gain: 0.00, priority: 2, group: gate}
+      - {name: "Highlander", gain: 0.88, priority: 2}
+      - {name: "No Stopping Me!", gain: 0.38, priority: 2, group: navigator}
+      - {name: "Nimble Navigator", gain: 0.27, priority: 2, group: navigator}
+      - {name: "Top Runner", gain: 0.41, priority: 3}
+      - {name: "Escape Artist", gain: 0.44, priority: 3}
+      - {name: "Professor of Curvature", gain: 1.06, priority: 3, group: corner}
+      - {name: "Corner Adept ○", gain: 0.51, priority: 3, group: corner}
+      - {name: "Long Straightaways ◎", gain: 0.69, priority: 3, group: long_straight}
+      - {name: "Long Straightaways ○", gain: 0.56, priority: 3, group: long_straight}
+      - {name: "Long Corners ◎", gain: 1.01, priority: 3, group: long_corner}
+      - {name: "Long Corners ○", gain: 0.64, priority: 3, group: long_corner}
+      - {name: "Front Runner Corners ◎", gain: 1.01, priority: 3, group: front_corner}
+      - {name: "Front Runner Corners ○", gain: 0.64, priority: 3, group: front_corner}
+      - {name: "Front Runner Straightaways ◎", gain: 0.69, priority: 3, group: front_straight}
+      - {name: "Front Runner Straightaways ○", gain: 0.56, priority: 3, group: front_straight}
+      - {name: "Homestretch Haste", gain: 0.46, priority: 3}
+      - {name: "Inside Scoop", gain: 0.57, priority: 3}
+  - role: runner
+    style: Late
+    # The guides' common long trio is Pace + Late + End and a lone Front struggles: a second runner behind the ace.
+    # Super Creek [Murmuring Stream] has Pure Heart (a gold-heal unique) and Corner Recovery / Swinging Maestro in her
+    # kit; Rice Shower (Hydrate, Cooldown) and Manhattan Cafe (guides: A-C Late) are the alternatives.
+    trainees: ["[Murmuring Stream] Super Creek", "[Rosy Dreams] Rice Shower", "[Creeping Shadow] Manhattan Cafe"]
+    surface_counts: true
+    targets: {speed: 1450, stamina: 1100, power: 1200, guts: 750, wit: 1100}
+    floors: {stamina: 1000}  # gain.ts --hp, one gold heal owned: Late ~1000
+    skills:
+      - {name: "Pure Heart", gain: 10.37, priority: 1, unique: true, group: own_unique}
+      - {name: "Blue Rose Closer", gain: 2.21, priority: 1, unique: true, group: own_unique}
+      - {name: "Chasing After You", gain: 1.82, priority: 1, unique: true, group: own_unique}
+      - {name: "Swinging Maestro", gain: 10.37, priority: 1, group: corner_heal}
+      - {name: "Corner Recovery ○", gain: 5.20, priority: 1, group: corner_heal}
+      - {name: "Cooldown", gain: 10.37, priority: 1, group: cooldown}
+      - {name: "Deep Breaths", gain: 5.20, priority: 1, group: cooldown}
+      - {name: "Breath of Fresh Air", gain: 10.37, priority: 2, group: straight_heal}
+      - {name: "Straightaway Recovery", gain: 5.20, priority: 2, group: straight_heal}
+      - {name: "Hydrate", gain: 0.00, priority: 2}
+      - {name: "Highlander", gain: 1.29, priority: 2}
+      - {name: "No Stopping Me!", gain: 0.66, priority: 2, group: navigator}
+      - {name: "Nimble Navigator", gain: 0.46, priority: 2, group: navigator}
+      - {name: "On Your Left!", gain: 2.03, priority: 2, group: on_your_left}
+      - {name: "Slick Surge", gain: 1.39, priority: 2, group: on_your_left}
+      - {name: "Fast & Furious", gain: 0.24, priority: 2, group: fast_furious}
+      - {name: "Position Pilfer", gain: 0.57, priority: 2, group: fast_furious}
+      - {name: "Behold Thine Emperor's Divine Might", gain: 0.91, priority: 3}
+      - {name: "∴win Q.E.D.", gain: 0.00, priority: 3}
+      - {name: "Barcarole of Blessings", gain: 0.00, priority: 3}
+      - {name: "Professor of Curvature", gain: 0.31, priority: 3, group: corner}
+      - {name: "Corner Adept ○", gain: 0.49, priority: 3, group: corner}
+      - {name: "Long Straightaways ◎", gain: 0.73, priority: 3, group: long_straight}
+      - {name: "Long Straightaways ○", gain: 0.55, priority: 3, group: long_straight}
+      - {name: "Long Corners ◎", gain: 0.90, priority: 3, group: long_corner}
+      - {name: "Long Corners ○", gain: 0.60, priority: 3, group: long_corner}
+      - {name: "Late Surger Corners ◎", gain: 0.90, priority: 3, group: late_corner}
+      - {name: "Late Surger Corners ○", gain: 0.60, priority: 3, group: late_corner}
+      - {name: "Late Surger Straightaways ◎", gain: 0.73, priority: 3, group: late_straight}
+      - {name: "Late Surger Straightaways ○", gain: 0.55, priority: 3, group: late_straight}
+      - {name: "Homestretch Haste", gain: 0.46, priority: 3}
+  - role: debuffer
+    style: Late
+    # Stamina debuffer: on 3200 m a stamina debuff can empty a runner. Nice Nature is the guides' primary, Super Creek
+    # [Chiffon-Wrapped Mummy] (Mystifying Murmur in her kit) the option; Grass Wonder and Symboli Rudolf bring Dominator.
+    trainees: ["[Poinsettia Ribbon] Nice Nature", "[Chiffon-Wrapped Mummy] Super Creek", "[Stone-Piercing Blue] Grass Wonder", "[Emperor's Path] Symboli Rudolf"]
+    surface_counts: false
+    # mihono's stamina-debuffer line (Speed 800, Stamina 800, Power 600, Guts 400, Wit 1200+). No floor: a debuffer
+    # isn't racing for the line, and the HP model's no-heal line on 3200 m (~1350 Late) isn't a debuffer's job.
+    targets: {stamina: 800, power: 600, wit: 1200}
+    skills:
+      - {name: "All-Seeing Eyes", gain: 0.66, priority: 1, group: stamina_eye}
+      - {name: "Sharp Gaze", gain: 0.19, priority: 1, group: stamina_eye}
+      - {name: "Mystifying Murmur", gain: 0.00, priority: 1}
+      - {name: "Stamina Siphon", gain: 14.47, priority: 1, group: stamina_eater}
+      - {name: "Stamina Eater", gain: 6.76, priority: 1, group: stamina_eater}
+      - {name: "Dominator", gain: 0.00, priority: 1, group: dominator}
+      - {name: "Tether", gain: 0.00, priority: 1, group: dominator}
+      - {name: "564 Escapades", gain: 0.13, priority: 2}
+      - {name: "Subdued Front Runners", gain: 0.00, priority: 2}
+      - {name: "Subdued Pace Chasers", gain: 0.00, priority: 2}
+      - {name: "Subdued Late Surgers", gain: 4.24, priority: 2}
+      - {name: "Subdued End Closers", gain: 0.00, priority: 2}
+      - {name: "Keen Eye", gain: 0.00, priority: 3, group: eye}
+      - {name: "Watchful Eye", gain: 0.00, priority: 3, group: eye}
+      - {name: "Hesitant Front Runners", gain: 0.00, priority: 3}
+      - {name: "Hesitant Pace Chasers", gain: 0.00, priority: 3}
+      - {name: "Hesitant Late Surgers", gain: 0.97, priority: 3}
+      - {name: "Hesitant End Closers", gain: 0.00, priority: 3}
