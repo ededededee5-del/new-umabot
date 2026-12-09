@@ -47,6 +47,15 @@ if TYPE_CHECKING:
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Umabot: Umamusume Career bot (Steam).")
 
 ConfigOpt = Annotated[Path, typer.Option("--config", help="Path to umabot.yaml")]
+CmOpt = Annotated[
+    Path | None,
+    typer.Option("--cm", help="CM-mode careers for this Champions Meeting plan (config/cm/cm<N>.yaml; CM23 C4)"),
+]
+CmSlotOpt = Annotated[
+    int | None, typer.Option("--cm-slot", min=1, max=3, help="The plan slot (1-3; default: the first naming her)")
+]
+
+
 LiveOpt = Annotated[bool, typer.Option("--live", help="Really click (needs safety.dry_run: false)")]
 ResumeOpt = Annotated[bool, typer.Option("--resume", help="Continue the career in the run DB (watchdog restarts)")]
 HeartbeatOpt = Annotated[Path | None, typer.Option("--heartbeat", help="Heartbeat file (the watchdog sets it)")]
@@ -505,7 +514,8 @@ def _career_policy_for(
             shadow=not live_ok,
             approved_commits=int(resume),
             log=log,
-            packet_turn=_packet_turn if cfg.career.packet_facilities and cfg.packets.read_state else None,
+            # packets: facilities only with career.packet_facilities; the legacy record (CM23 C3) with read_state
+            packet_turn=_packet_turn if cfg.packets.read_state else None,
             **extra,
         )
 
@@ -699,6 +709,8 @@ def loop_cmd(
     resume: Annotated[bool, typer.Option("--resume", help="Start by resuming the career in progress")] = False,
     config: ConfigOpt = DEFAULT_CONFIG,
     heartbeat: HeartbeatOpt = None,
+    cm: CmOpt = None,
+    cm_slot: CmSlotOpt = None,
 ) -> None:
     """Back-to-back careers: `umabot run --live` again and again (a new career after each finished one), resuming
     after routine stops (the restart budget, TP short, focus), waiting for the owner to close a carat Rewards popup
@@ -784,6 +796,7 @@ def loop_cmd(
         argv.append("--new-career" if new else "--resume")
         if heartbeat is not None:
             argv += ["--heartbeat", str(heartbeat)]
+        argv += [*(["--cm", str(cm)] if cm is not None else []), *(["--cm-slot", str(cm_slot)] if cm_slot else [])]
         p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", env=child_env)
         text = (p.stdout or "") + (p.stderr or "")
         runs_done[0] += 1
@@ -869,6 +882,29 @@ def _last_summary(db: Path) -> str | None:
     return summary_line(career_summary(db, ids[0])) if ids else None
 
 
+def _with_cm(cfg: UmabotConfig, cm: Path | None, slot: int | None) -> UmabotConfig:
+    """The config with `--cm` / `--cm-slot` over `career.cm_plan` / `career.cm_slot`."""
+    if cm is None and slot is None:
+        return cfg
+    plan = cm if cm is not None else cfg.career.cm_plan
+    career = cfg.career.model_copy(
+        update={"cm_plan": plan, "cm_slot": slot if slot is not None else cfg.career.cm_slot}
+    )
+    return cfg.model_copy(update={"career": career})
+
+
+def _cm_plan(cfg: UmabotConfig, plan: TraineePlan) -> TraineePlan:
+    """The trainee plan, made a CM-mode one when the config names a CM plan (umabot/meta/cm/mode.py)."""
+    if cfg.career.cm_plan is None:
+        return plan
+    from umabot.meta.cm.mode import cm_career
+
+    path = cfg.career.cm_plan if cfg.career.cm_plan.is_absolute() else ROOT / cfg.career.cm_plan
+    cm = cm_career(plan, path, cfg.career.cm_slot)
+    typer.echo(f"CM-mode career: {plan.card} for {path.name} (targets {cm.targets}; {len(cm.cm_skills)} CM skills)")
+    return cm
+
+
 @app.command("run")
 def run_cmd(
     trainee: Annotated[
@@ -886,6 +922,8 @@ def run_cmd(
             help="Start a new career for --trainee first (Home, no career in progress, TP >= 30; needs --live)",
         ),
     ] = False,
+    cm: CmOpt = None,
+    cm_slot: CmSlotOpt = None,
 ) -> None:
     """Play. Without --trainee (M3): go to the Career turn screen and hold there, recording the turn. With --trainee
     CARD: the career policy plays that trainee's career (--live); without --live it is shadow mode: the policy decides
@@ -896,6 +934,7 @@ def run_cmd(
     codes: 0 done (shadow: stopped with the stop key), 3 paused (the owner is notified; continue with --resume), 4 the
     owner moved the mouse, 5 the stop key, 1 refused or crashed."""
     cfg, lf = _bot_options(config, live, fault)
+    cfg = _with_cm(cfg, cm, cm_slot)
     if new_career and (trainee is None or not live):
         _refuse(NEW_CAREER_NEEDS)
     if live:
@@ -911,7 +950,8 @@ def run_cmd(
         )
     try:
         plan = find_plan(load_plans(), trainee)
-    except (TraineeError, OSError, ValueError) as e:
+        plan = _cm_plan(cfg, plan)
+    except (TraineeError, OSError, ValueError) as e:  # CMModeError is a ValueError
         _refuse(f"can't play {trainee!r}: {e}")
     if not live:
         _shadow_live(cfg, plan, config)
@@ -1467,10 +1507,14 @@ def cm_team(
     plan: Annotated[Path, typer.Option(help="CM plan (config/cm/cm<N>.yaml)")] = ROOT / "config" / "cm" / "cm22.yaml",
     db: Annotated[Path | None, typer.Option(help="Run DB (default: the config's); read from a copy")] = None,
     gains: Annotated[Path | None, typer.Option(help="Skill gains from tools/cm_skill_check.py --plan --out")] = None,
+    legacies: Annotated[
+        Path, typer.Option(help="Legacy store (packets) that names each career's recorded legacies")
+    ] = ROOT / "data" / "legacies.local.json",
     config: ConfigOpt = DEFAULT_CONFIG,
 ) -> None:
     """Champions Meeting team from finished careers (M9): the best veteran per plan slot, scored in lengths, and
-    what each slot lacks. Reads a copy of the run DB; sends nothing to the game."""
+    what each slot lacks, with each pick's recorded legacy (CM23 C3). Reads a copy of the run DB; sends nothing to the
+    game."""
     from umabot.meta.cm.plan import PlanError, load_plan
     from umabot.meta.cm.team import Roster, pick_team, render_report
     from umabot.meta.cm.veterans import load_veterans
@@ -1488,7 +1532,11 @@ def cm_team(
     except FileNotFoundError as e:
         typer.echo(f"no run DB at {path}")
         raise typer.Exit(1) from e
-    typer.echo(render_report(pick_team(vets, p, Roster.load(ROOT / "data" / "roster.json")), p), nl=False)
+    from umabot.legacy.store import LegacyStore
+
+    roster = Roster.load(ROOT / "data" / "roster.json")
+    own = {int(leg.key.split(":")[1]): leg for leg in LegacyStore(legacies).all() if leg.own}
+    typer.echo(render_report(pick_team(vets, p, roster), p, own, roster), nl=False)
 
 
 @app.command("sim-calibrate")

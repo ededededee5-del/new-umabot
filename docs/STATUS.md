@@ -44,7 +44,11 @@ The December round and its order are in the [2026-12-09 handoff](notes/handoff-2
 ## Waiting on the owner
 
 - CM23: the owner answered O6 on 2026-12-09 (Graded; bot careers only; legacy recorded from the next career; Kitasan
-  Black first CM-mode career), see the [decision log](notes/decisions.md). C5 (live CM run) still needs a yes.
+  Black first CM-mode career), see the [decision log](notes/decisions.md). C3 and C4 are built offline
+  ([change](notes/changes/2026-12-09-cm23-c3-c4.md), [sim](notes/sim-2026-12-09-cm-mode-careers.md)). Waiting on the
+  owner: a yes for one CM-mode career (`umabot run --live --new-career --trainee "Kitasan Black" --cm
+  config/cm/cm23.yaml`, with `packets.enabled` and `packets.read_state` on so the legacy is recorded); first run
+  `python tools/cm_legacy_check.py` on the existing recordings. C5 (live CM run) still needs a yes.
 - Your career in progress (opened 11-24, 42 turns, Classic Year Early October in the game) is open in the run DB.
   `umabot loop --resume` continues it.
 - The three `prewipe/*` branches on GitHub are snapshots of uncommitted work from before the 2026-11-24 wipe, one

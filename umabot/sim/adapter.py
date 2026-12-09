@@ -25,8 +25,8 @@ events are UmaAi's generic ones (no choice), and the race outcome.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Mapping
-from dataclasses import dataclass, field
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
 from typing import cast
 
@@ -56,6 +56,7 @@ from umabot.policy.planner.races import GoalPlanner, goal_planner
 from umabot.policy.planner.turn import TurnDecider
 from umabot.policy.scenarios.grand_concert import GrandConcert
 from umabot.policy.skills.pick import Offer, plan_skills
+from umabot.policy.trainees.plan import TraineePlan
 from umabot.policy.types import TurnDecision
 from umabot.sim import career as C
 from umabot.sim.data import Race, catalogue, facts, rating_tables
@@ -398,12 +399,15 @@ def play_career(
     buy_skills: bool = True,
     cfg: Mapping[str, object] | None = None,
     rollouts: int = 0,
+    plan_of: Callable[[TraineePlan], TraineePlan] | None = None,
 ) -> tuple[dict[str, object], PolicyPlayer]:
     """One career with the new policy (`rollouts` > 0: the M6 rollout decider). Returns (result, player) so callers
-    can read the trace."""
+    can read the trace. `plan_of` swaps the trainee plan (a CM-mode career: umabot/meta/cm/mode.py)."""
     from umabot.sim.data import deck_from, plan_deck, trainee
 
     tr = trainee(card)
+    if plan_of is not None:
+        tr = replace(tr, plan=plan_of(tr.plan))
     specs = deck if deck is not None else [(n, 4) for n in plan_deck(tr.plan.card)]
     ccfg = C.CareerConfig(deck=deck_from(specs, tr.plan.character), **dict(cfg or {}))  # type: ignore[arg-type]
     if rollouts > 0:

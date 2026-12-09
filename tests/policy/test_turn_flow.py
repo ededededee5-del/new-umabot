@@ -542,3 +542,43 @@ def test_an_unreadable_facility_without_this_turns_packet_still_pauses(tmp_path:
     p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8))
     with pytest.raises(PauseRequested, match="unreadable 3 times"):
         p.next(obs(Screen.TRAINING_PREVIEW), ctx(career, 8))
+
+
+# --- CM23 C3: the career's legacies and aptitudes recorded from this turn's packet ------------------------------------
+
+APTS = {
+    "Turf": "A", "Dirt": "G", "Sprint": "E", "Mile": "C", "Medium": "A", "Long": "A",
+    "Front": "S", "Pace": "B", "Late": "C", "End": "G",
+}  # fmt: skip
+
+
+def _legacy_memory(tmp_path: Path, db: RunDb, pt_turn: int) -> dict[str, object]:
+    """One look at the turn-8 screen with a packet of `pt_turn` that carries legacies; the stored memory."""
+    import json
+
+    pt = _packet_turn(pt_turn).model_copy(update={"legacy_ids": (41, 57), "aptitudes": APTS})  # type: ignore[attr-defined]
+    career = db.open_career()
+    readers = CareerReaders(
+        turn_state=lambda f: turn_state(),
+        facility=lambda f, expect: read("speed", speed=10),
+        has=lambda f, name: False,
+        packet_turn=lambda: pt,
+    )
+    p = CareerPolicy(
+        load_scenario("grand_concert"), PLAN, readers, db, CareerConfig(), GRAPH, tmp_path / "run", log=lambda s: None
+    )
+    assert p.next(obs(Screen.CAREER_TURN), ctx(career, 8, turn_state(turn=8))) == Do("open_training")  # play unchanged
+    stored = db.load_memory(career)
+    assert stored is not None
+    mem: dict[str, object] = json.loads(stored)
+    return mem
+
+
+def test_this_turns_packet_records_the_legacy_and_aptitudes(tmp_path: Path, db: RunDb) -> None:
+    mem = _legacy_memory(tmp_path, db, 8)
+    assert mem["legacy_ids"] == [41, 57] and mem["aptitudes"] == APTS
+
+
+def test_a_stale_packet_records_nothing(tmp_path: Path, db: RunDb) -> None:
+    mem = _legacy_memory(tmp_path, db, 7)
+    assert mem["legacy_ids"] is None and mem["aptitudes"] is None

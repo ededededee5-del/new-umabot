@@ -62,6 +62,9 @@ class TraineePlan:
     deck: tuple[str, ...] = ()
     borrow: str | None = None  # the card to borrow for the Friends slot, "[title] character" (no rarity)
     branches: tuple[GoalBranch, ...] = ()  # goals the game picks from several races; career_goals holds goals[0]
+    # CM-mode career (CM23 C4, umabot/meta/cm/mode.py): (skill name, value) of the CM slot's skill list. Non-empty, the
+    # shop values a listed skill by its race value on the CM course instead of rating; others only use leftover points
+    cm_skills: tuple[tuple[str, float], ...] = ()
 
     def aptitude(self, key: str) -> Aptitude:
         """Grade for Turf Dirt Sprint Mile Medium Long Front Pace Late End."""

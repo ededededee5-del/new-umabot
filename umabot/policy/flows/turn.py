@@ -41,6 +41,23 @@ ACTION_COUNTER = {
 UNREGISTERED_RECREATION = "unregistered_dialog:recreation"
 
 
+def _record_legacy(fx: FlowContext, turn: int) -> None:
+    """CM23 C3: this turn's packet's legacy ids and aptitudes into career memory, when they changed. Only a packet of
+    this very turn counts; nothing is decided from them."""
+    pt = fx.readers.packet_turn()
+    if pt is None or pt.turn != turn:
+        return
+    mem = fx.store.memory
+    changes: dict[str, object] = {}
+    if pt.legacy_ids is not None and mem.legacy_ids != pt.legacy_ids:
+        changes["legacy_ids"] = pt.legacy_ids
+    if pt.aptitudes is not None and mem.aptitudes != pt.aptitudes:
+        changes["aptitudes"] = pt.aptitudes
+    if changes:
+        fx.store.update(**changes)
+        fx.log(f"turn {turn}: recorded from the packets: {', '.join(f'{k} {v}' for k, v in changes.items())}")
+
+
 class TurnFlow:
     def step(self, obs: Observation, fx: FlowContext) -> Step:
         state = fx.ctx.state
@@ -49,6 +66,7 @@ class TurnFlow:
         fx.scratch.state = state
         if fx.store.memory.last_state != state:
             fx.store.update(last_state=state)
+        _record_legacy(fx, state.turn)
         try:
             st = fx.scenario.scenario_state(state)
         except Unsure as e:
