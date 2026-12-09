@@ -22,6 +22,8 @@ Part of the [changes for 2026-12-07](2026-12-07.md). Back to [Changes](README.md
   says (Light Hello 5 outings; Riko's outing events give energy, mood and Stamina/Guts), the questions to answer from
   the run DB first, the build steps (test-first), and the calibration pass rule written before any run.
 - No code, no tuning.
+- Follow-up (`f6aa0db`): the plan links back to this note, and the rank lane's four change notes carry their commit
+  ids.
 
 ## Why
 
