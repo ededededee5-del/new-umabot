@@ -28,7 +28,6 @@ Back to [Home](../Home.md).
 | Who | What | Where |
 |---|---|---|
 | Studio mission (2026-11-26 13:24) | "Improve": what makes the bot slow and how smart it is; edits `tools/sim_ab.py` | main folder, in place |
-| Claude hygiene session (2026-12-07) | Master prompt H2, H5 (pyproject, dataset skips, Riko test), H7, H8: branch triage, incidents, ADR 0008. Docs only; remove this line when the branch is merged | branch `claude/hygiene-aa6d45` |
 
 ## Next (in order)
 

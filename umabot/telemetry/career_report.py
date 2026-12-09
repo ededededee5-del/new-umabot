@@ -19,7 +19,7 @@ from pathlib import Path
 
 from umabot.core.state import STATS
 from umabot.policy.value.rating import RatingTables
-from umabot.telemetry.rundb import read_only_uri
+from umabot.telemetry.rundb import careers_columns, read_only_uri
 
 TURN_ACTIONS = ("rest", "recreation", "rest_recreation", "infirmary", "race")  # plus every "train:<facility>"
 
@@ -63,6 +63,7 @@ class CareerSummary:
     sp_left: int | None
     actions: dict[str, int]
     checkpoints: list[CheckpointRead]
+    deck: str | None = None  # the Support Formation deck, when the start recorded one (R-1, 2026-12)
 
     @property
     def fell_behind(self) -> str | None:
@@ -104,6 +105,10 @@ def career_summary(db: Path, career_id: str, tables: RatingTables | None = None)
         if row is None:
             raise KeyError(f"no career {career_id}")
         started, ended = row
+        deck = None
+        if "deck" in careers_columns(con):  # a run DB from before 2026-12 has no deck column
+            (d,) = con.execute("SELECT deck FROM careers WHERE career_id = ?", (career_id,)).fetchone()
+            deck = None if d is None else str(d)
         minutes = None if ended is None else (float(ended) - float(started)) / 60.0
         mem = con.execute(
             "SELECT data_json FROM memory WHERE career_id = ? ORDER BY rowid DESC LIMIT 1", (career_id,)
@@ -172,6 +177,7 @@ def career_summary(db: Path, career_id: str, tables: RatingTables | None = None)
         sp_left=sp_left,
         actions=dict(Counter(last_action.values())),
         checkpoints=checkpoints,
+        deck=deck,
     )
 
 
@@ -191,6 +197,7 @@ def summary_line(s: CareerSummary) -> str:
         f"residual {_n(s.residual)}",
         f"SP left {_n(s.sp_left)}",
         f"{s.minutes:.0f} min" if s.minutes is not None else "? min",
+        *([f"deck {s.deck}"] if s.deck else []),
         f"turns: {shares}" + (f", other {other / total:.0%}" if total and other else ""),
     ]
     behind = s.fell_behind
