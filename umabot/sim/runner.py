@@ -25,6 +25,7 @@ import yaml
 
 from umabot.policy.scenarios.grand_concert import GrandConcert
 from umabot.policy.scenarios.grand_concert.config import CONFIG_YAML, GCConfig, group_overrides
+from umabot.policy.trainees.plan import TraineePlan
 from umabot.sim.adapter import play_career
 from umabot.sim.mechanics import STATS
 
@@ -40,11 +41,16 @@ class SimConfig:
     sim: dict[str, Any] = field(default_factory=dict)  # Career config keys (race_scale, gc_hello_rate, ...)
     buy_skills: bool = True
     rollouts: int = 0  # M6: rollouts per candidate (`sim.rollouts=N`); 0 = the greedy policy
+    cm: tuple[str, int | None] | None = None  # CM-mode careers (CM23 C4): (plan YAML path, 0-based slot or None)
 
     def scenario(self, distance: str | None = None) -> GrandConcert:
         """config.yaml, the trainee's distance group (groups.yaml, like the live bot), then this side's overrides."""
         raw = yaml.safe_load(CONFIG_YAML.read_text(encoding="utf-8"))
         raw = _merge(raw, group_overrides(distance))
+        if self.cm is not None:
+            from umabot.meta.cm.mode import CM_SCORER
+
+            raw = _merge(raw, CM_SCORER)  # this side's own overrides still win
         return GrandConcert(cfg=GCConfig.model_validate(_merge(raw, self.overrides)))
 
 
@@ -90,8 +96,25 @@ def _one(args: tuple[str, int, SimConfig, list[tuple[int | str, int]] | None]) -
     from umabot.sim.data import trainee
 
     scenario = cfg.scenario(trainee(card).plan.distance)
+    plan_of = None
+    if cfg.cm is not None:
+        from umabot.meta.cm.mode import cm_trainee_plan
+        from umabot.meta.cm.plan import load_plan
+
+        cm_plan, slot = load_plan(Path(cfg.cm[0])), cfg.cm[1]
+
+        def plan_of(p: TraineePlan) -> TraineePlan:
+            return cm_trainee_plan(p, cm_plan, slot)
+
     res, _ = play_career(
-        card, seed, deck=deck, scenario=scenario, buy_skills=cfg.buy_skills, cfg=cfg.sim, rollouts=cfg.rollouts
+        card,
+        seed,
+        deck=deck,
+        scenario=scenario,
+        buy_skills=cfg.buy_skills,
+        cfg=cfg.sim,
+        rollouts=cfg.rollouts,
+        plan_of=plan_of,
     )
     return res
 

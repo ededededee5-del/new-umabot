@@ -165,10 +165,13 @@ class GCConfig(_Frozen):
     kb: KbConfig = KbConfig()  # knowledge-base upgrade switches (umabot/policy/scenarios/kb.py)
 
     @classmethod
-    def load(cls, path: Path = CONFIG_YAML, distance: str | None = None) -> GCConfig:
-        """config.yaml, with the distance group's overrides (groups.yaml) when `distance` is the trainee plan's."""
+    def load(
+        cls, path: Path = CONFIG_YAML, distance: str | None = None, overrides: Mapping[str, Any] | None = None
+    ) -> GCConfig:
+        """config.yaml, with the distance group's overrides (groups.yaml) when `distance` is the trainee plan's, then
+        `overrides` (a CM-mode career's scorer)."""
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-        return cls.model_validate(merge(raw, group_overrides(distance)))
+        return cls.model_validate(merge(merge(raw, group_overrides(distance)), overrides or {}))
 
     def with_old_bot(self, enabled: bool) -> GCConfig:
         """This config with the old UmaBot's terms on or off (to compare the two)."""

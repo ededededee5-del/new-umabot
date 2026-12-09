@@ -35,6 +35,9 @@ SKILL_RULE = "GC-SKILL-01"
 # weight: a white's ~0.4-0.6 adds 25-35 to its ~240, so the rating still leads; tuned in M6.
 GAIN_RATING = 60.0
 SIM_COURSES = ROOT / "config" / "sim_courses.yaml"
+# CM-mode careers (CM23 C4): a skill off the CM slot's list keeps this share of its rating value, so it only takes the
+# points the listed skills leave (a listed skill's value is 300+ per umabot/meta/cm/mode.py)
+CM_OFF_LIST = 0.05
 # Seconds of simulating per shop visit. Checked before each call, so one more call (its 20 s timeout) can follow:
 # 45 + 20 stays well under the watchdog's hang_s (90 s) with nothing beating in between (final review, M5).
 SIM_BUDGET_S = 45.0
@@ -74,6 +77,12 @@ def skill_value(
         return None
     if info.negative:
         return float(-info.grade)  # removing a × skill gives back its penalty (~3 rating per SP, 03 §1)
+    if plan.cm_skills:
+        cm = dict(plan.cm_skills).get(info.name)
+        if cm is not None:
+            return cm  # CM mode: the race value on the CM course (the plan's gains), not rating
+        off = skill_value(info, replace(plan, cm_skills=()), owned, cat, None, apt_rule)
+        return None if off is None else off * CM_OFF_LIST
     listed = info.name in plan.skills_buy
     if not listed and not matches_aptitudes(info, plan.aptitudes, apt_rule):
         return None

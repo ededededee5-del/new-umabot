@@ -31,6 +31,9 @@ class Veteran(BaseModel):
     stats: dict[str, int]
     skills: tuple[str, ...]
     ended: float | None  # careers.ended (epoch s), None if the career row was never closed
+    # CM23 C3: recorded from the packets (memory `aptitudes`, `legacy_ids`); None for careers before the recording
+    aptitudes: dict[str, str] | None = None
+    legacy_ids: tuple[int, int] | None = None
 
 
 @contextmanager
@@ -78,9 +81,21 @@ def _read(path: Path) -> list[Veteran]:
                 stats={k: int(v) for k, v in stats.items()},
                 skills=tuple(d.get("skills_bought") or ()),
                 ended=ended,
+                aptitudes=_aptitudes(d.get("aptitudes")),
+                legacy_ids=_ids(d.get("legacy_ids")),
             )
         )
     return out
+
+
+def _aptitudes(v: object) -> dict[str, str] | None:
+    return {str(k): str(g) for k, g in v.items()} if isinstance(v, dict) and v else None
+
+
+def _ids(v: object) -> tuple[int, int] | None:
+    if isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) for x in v):
+        return (v[0], v[1])
+    return None
 
 
 def load_veterans(path: Path, copy: bool = True) -> list[Veteran]:

@@ -214,3 +214,35 @@ def test_no_earlier_recording_leaves_the_reader_empty(tmp_path: Path) -> None:
     (tmp_path / "now").mkdir()
     reader = PacketTurnReader()
     assert seed_from_previous(reader, tmp_path, tmp_path / "now") is None and reader.latest is None
+
+
+# --- CM23 C3: the career's legacies and aptitudes (records only) ------------------------------------------------------
+
+PROPER = {
+    "proper_ground_turf": 7, "proper_ground_dirt": 1, "proper_distance_short": 3, "proper_distance_mile": 5,
+    "proper_distance_middle": 7, "proper_distance_long": 8, "proper_running_style_nige": 7,
+    "proper_running_style_senko": 6, "proper_running_style_sashi": 5, "proper_running_style_oikomi": 1,
+}  # fmt: skip
+
+
+def test_legacy_ids_and_aptitudes_are_read_when_present() -> None:
+    body = career_body(**PROPER, succession_trained_chara_id_1=41, succession_trained_chara_id_2=57)
+    pt = parse_turn(redact(body))
+    assert pt is not None
+    assert pt.legacy_ids == (41, 57)
+    assert pt.aptitudes == {
+        "Turf": "A", "Dirt": "G", "Sprint": "E", "Mile": "C", "Medium": "A", "Long": "S",
+        "Front": "A", "Pace": "B", "Late": "C", "End": "G",
+    }  # fmt: skip
+
+
+def test_missing_or_bad_legacy_fields_are_none_never_an_error() -> None:
+    pt = parse_turn(career_body())
+    assert pt is not None and pt.legacy_ids is None and pt.aptitudes is None
+    over_s = {**PROPER, "proper_ground_turf": 9}
+    bad = parse_turn(career_body(**over_s, succession_trained_chara_id_1=41, succession_trained_chara_id_2=0))
+    assert bad is not None and bad.legacy_ids is None and bad.aptitudes is None  # an empty slot, a grade past S
+    partial = dict(PROPER)
+    del partial["proper_distance_long"]
+    pt2 = parse_turn(career_body(**partial))
+    assert pt2 is not None and pt2.aptitudes is None  # never a partial set

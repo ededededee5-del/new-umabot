@@ -238,3 +238,46 @@ def test_cm_team_command_without_a_db_fails_cleanly(tmp_path: Path) -> None:
 
     r = CliRunner().invoke(app, ["cm-team", "--db", str(tmp_path / "none.sqlite")])
     assert r.exit_code == 1 and "no run DB" in r.output
+
+
+# --- CM23 C3: the career's recorded aptitudes (pink sparks included) -------------------------------------------------
+
+
+def test_recorded_aptitudes_load_from_memory(tmp_path: Path) -> None:
+    db = RunDb(tmp_path / "umabot.sqlite")
+    cid = db.open_career("run")
+    mem = json.loads(_memory(cid, PASA, finished=True))
+    db.save_memory(cid, None, json.dumps({**mem, "aptitudes": {"Dirt": "A", "Mile": "A"}, "legacy_ids": [41, 57]}))
+    old = db.open_career("run")
+    db.save_memory(old, None, _memory(old, PASA, finished=True))  # recorded before C3: no aptitudes
+    db.close()
+    by_id = {v.career_id: v for v in load_veterans(tmp_path / "umabot.sqlite")}
+    assert by_id[cid].aptitudes == {"Dirt": "A", "Mile": "A"} and by_id[cid].legacy_ids == (41, 57)
+    assert by_id[old].aptitudes is None and by_id[old].legacy_ids is None
+
+
+def test_a_recorded_pink_spark_lifts_the_surface_score(plan: CMPlan, roster: Roster) -> None:
+    ace = plan.slots[0]
+    base = score(vet(PASA), ace, plan, roster)  # Dirt B from the roster
+    v = vet(PASA).model_copy(update={"aptitudes": {"Dirt": "A", "Mile": "A", "Pace": "A"}})
+    sparked = score(v, ace, plan, roster)
+    assert base.surface == "B" and any("base; this career's legacy was not recorded" in w for w in base.warnings)
+    assert sparked.surface == "A" and sparked.surface_lengths == 0
+    assert sparked.total == pytest.approx(base.total + 1.81)
+    assert not any("Dirt" in w for w in sparked.warnings)
+
+
+def test_a_weak_distance_or_style_aptitude_is_flagged(plan: CMPlan, roster: Roster) -> None:
+    v = vet(PASA).model_copy(update={"aptitudes": {"Dirt": "A", "Mile": "B", "Pace": "C"}})
+    s = score(v, plan.slots[0], plan, roster)
+    assert "Mile B (recorded)" in s.warnings and "Pace C (recorded)" in s.warnings
+
+
+def test_report_names_the_recorded_legacies(plan: CMPlan, roster: Roster) -> None:
+    from umabot.legacy.store import Legacy
+
+    v = vet(PASA).model_copy(update={"legacy_ids": (41, 57)})
+    leg = Legacy("own:41", True, 100701, 500, {"dirt": 3})
+    names = Roster(roster.cards, {100701: "[Card] Somebody"})
+    text = render_report(pick_team([v], plan, names), plan, {41: leg}, names)
+    assert "legacy: [Card] Somebody #41 (dirt 3*) + #57 (not in the legacy store" in text

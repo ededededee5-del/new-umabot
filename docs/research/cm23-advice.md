@@ -42,7 +42,12 @@ the in-game notice wins. The league choice locks when Round 1 starts.
 and Scheming, Taking the Lead and six more of the list, but is far under the CM line on Power (562 / 1200) and Guts
 (481 / 800), because rank careers train for rating. Both debuffer slots are empty: no finished Grass Wonder, Rudolf,
 Nice Nature or Tachyon career is in the run DB. So for CM23 the owner either enters hand-played veterans, or the bot
-plays CM-mode careers before Round 1 (C4, not built yet).
+plays CM-mode careers before Round 1 (C4).
+
+**2026-12-09:** C4 is built (`umabot run --cm config/cm/cm23.yaml`, [sim note](../notes/sim-2026-12-09-cm-mode-careers.md)):
+in the simulator a CM-mode Kitasan scores +0.4 L over a rating career and clears the 570 Stamina floor in 97 % of
+careers (64 % before), but still ends near Power 570-610: the Power line needs Power sparks in the legacy. C3 records
+each career's legacies and real aptitudes from the packets, so `umabot cm-team` scores pink sparks from then on.
 
 ## Sources and dates
 

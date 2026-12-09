@@ -210,9 +210,17 @@ def career_policy(
     """The career policy for `trainee` (M4): the scenario plugin the config names, the real readers, the graph. Every
     decision row it writes carries the hash of `config_file` plus the scenario's own config and playbook files, and
     the playbook's git commit."""
-    scenario = load_scenario(cfg.career.scenario, distance=trainee.distance)
+    cm_plan = cfg.career.cm_plan
+    if cm_plan is not None:
+        from umabot.meta.cm.mode import CM_SCORER
+
+        cm_plan = cm_plan if cm_plan.is_absolute() else ROOT / cm_plan
+    scenario = load_scenario(
+        cfg.career.scenario, distance=trainee.distance, overrides=CM_SCORER if cm_plan is not None else None
+    )
     scenario_dir = SCENARIOS_DIR / scenario.name
     stamped = [
+        *([cm_plan] if cm_plan is not None else []),  # a CM-mode career's decisions carry its plan's hash too
         config_file,
         scenario_dir / "config.yaml",
         scenario_dir / "groups.yaml",
