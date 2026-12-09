@@ -46,7 +46,7 @@ IDS = [p.name for p in ALL]
 
 
 def test_there_is_a_plan_per_cup_and_a_template() -> None:
-    assert {p.name for p in PLANS} >= {"cm22.yaml", "cm23.yaml"}
+    assert {p.name for p in PLANS} >= {"cm22.yaml", "cm23.yaml", "cm24.yaml"}
     assert TEMPLATE.is_file()
 
 
@@ -114,6 +114,23 @@ def test_cm23_plan() -> None:
     assert p.sim is not None and p.sim.hp
     for s in p.slots:
         assert "stamina" in s.floors  # HP survival at 2000 m is checked on every slot
+
+
+def test_cm24_plan() -> None:
+    p = load_plan(CM_DIR / "cm24.yaml")
+    assert p.cm == 24 and p.name == "Aries Cup"
+    c = p.course
+    assert (c.course_id, c.racetrack, c.surface, c.distance, c.distance_type, c.ground) == (
+        10811, "Kyoto", "Turf", 3200, "Long", "good"
+    )  # fmt: skip
+    assert [(s.role, s.style) for s in p.slots] == [("ace", "Front"), ("runner", "Late"), ("debuffer", "Late")]
+    assert p.slots[0].trainees[0] == "[Gilded Shrine to Glory] Kitasan Black"
+    assert p.slots[2].trainees[0] == "[Poinsettia Ribbon] Nice Nature"
+    assert p.sim is not None and p.sim.hp
+    # 3200 m: the racing slots carry a stamina floor that needs a gold heal, and list one at priority 1
+    for s in p.slots[:2]:
+        assert s.floors["stamina"] >= 1000
+        assert any(k.name == "Swinging Maestro" and k.priority == 1 for k in s.skills)
 
 
 def test_a_floor_above_its_target_is_refused(tmp_path: Path) -> None:
