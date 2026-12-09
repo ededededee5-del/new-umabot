@@ -3,7 +3,7 @@ date: 2026-12-07
 type: change
 area: game data (data/, tools/export_*, tools/import_*, umabot/data/), patch-day runbook; minimal fixes in umabot/sim/skill_gain.py and umabot/telemetry/rundb.py
 branch: claude/game-data-7d7931
-commit: 048784b (run DB version), 16901c4 (sim style), 97c81d5 (patch diff), 6aadcb8 (tools), 2496065 (data), then the docs commit
+commit: 048784b (run DB version), 16901c4 (sim style), 97c81d5 (patch diff), 6aadcb8 (tools), 2496065 (data), 35c1575 (docs)
 files: Home.md, docs/STATUS.md, tools/export_catalog.py, umabot/data/catalog.py, umabot/data/patch.py, tools/import_owned_supports.py, tools/export_evolved_skills.py, tools/export_roster.py, tools/add_missing_skills.py, data/*, docs/runbooks/patch-day.md
 related: ../../runbooks/patch-day.md
 ---
