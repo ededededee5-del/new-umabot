@@ -26,6 +26,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 - [First career with a Set up build](docs/notes/run-2026-11-22-first-build-career.md): El Condor Pasa Dirt; slot 1 picked and checked live, slot 2 fell back (fixed, checked live), S+ 16,260
 - [Soak 2026-11-20](docs/notes/soak-2026-11-20.md): the first overnight run from the app's Go Live, and two branches to review
 - [Runbook: playing careers](docs/runbooks/careers.md)
+- [Runbook: preparing a new Champions Meeting](docs/runbooks/new-cm.md)
 
 ## Design
 
@@ -100,7 +101,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 - [A run plan for each owned trainee](docs/reference/trainee-runs.md): the decks to set up, each trainee's deck, readiness and fixes (2026-11-22)
 - [Guide pile per owned trainee](docs/reference/trainee-guides/README.md) (29 notes, 2026-11-22) and [Grand Concert guides](docs/reference/grand-concert-guides.md)
 - [Trainee guides](docs/research/trainee-guides.md), [weak trainees](docs/research/weak-trainees.md),
-  [CM22 advice](docs/research/cm22-advice.md), [Real app style](docs/research/real-app-style.md)
+  [CM22 advice](docs/research/cm22-advice.md), [CM23 advice](docs/research/cm23-advice.md), [Real app style](docs/research/real-app-style.md)
 
 ## Tools
 

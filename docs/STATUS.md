@@ -41,6 +41,9 @@ Back to [Home](../Home.md).
 
 ## Waiting on the owner
 
+- CM23 (Pisces Cup, League Selection from 2026-12-14 22:00 UTC): the five M9 / O6 questions, each with a
+  recommended answer, are in the [CM23 advice](research/cm23-advice.md#questions-for-the-owner-o6-the-five-m9-questions).
+  League first: it locks at Round 1.
 - Your career in progress (opened 11-24, 42 turns, Classic Year Early October in the game) is open in the run DB.
   `umabot loop --resume` continues it.
 - The three `prewipe/*` branches on GitHub are snapshots of uncommitted work from before the 2026-11-24 wipe, one
