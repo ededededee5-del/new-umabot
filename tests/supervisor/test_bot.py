@@ -23,9 +23,10 @@ from tests.navigation.script_device import FakeClock, ScriptDevice, ScriptLib, S
 from tests.policy.states import turn_state as make_state
 from umabot.cli.main import Session
 from umabot.core.config import NavConfig, NotifyConfig, RecoveryConfig, UmabotConfig
+from umabot.core.geometry import NormPoint
 from umabot.core.state import TurnState
 from umabot.device.fake import FakeLifecycle
-from umabot.device.port import Frame, GameLifecycle, OwnerActivity
+from umabot.device.port import Frame, GameLifecycle, InputDropped, InputUncertain, OwnerActivity
 from umabot.navigation.actor import Actor
 from umabot.navigation.dialogs import DialogRegistry, DialogSpec, checkbox_ticked
 from umabot.navigation.graph import ScreenGraph
@@ -36,6 +37,7 @@ from umabot.perception.ocr.rapid import Ocr
 from umabot.perception.readers.base import Unsure
 from umabot.supervisor import wiring
 from umabot.supervisor.bot import (
+    UNCERTAIN_WAIT_S,
     Bot,
     BotContext,
     Cancel,
@@ -1170,3 +1172,40 @@ def test_the_loop_watch_never_fails_on_an_edge_the_graph_lacks(tmp_path: Path) -
     b = r.bot(HoldPolicy())
     o = r.nav.observe()
     assert b._loop_caught(Do("no_such_edge"), o) is False
+
+
+class UncertainOnce(ScriptDevice):
+    """The first `train` reaches the plugin and lands, but no reply comes back (InputUncertain)."""
+
+    def click(self, p: NormPoint, label: str) -> None:
+        super().click(p, label)
+        if label == "train" and self.labels.count("train") == 1:
+            raise InputUncertain("train was sent but no reply came back")
+
+
+class DroppedOnce(ScriptDevice):
+    """The first `train` waited out a pause: nothing was sent (InputDropped)."""
+
+    def click(self, p: NormPoint, label: str) -> None:
+        if label == "train" and not getattr(self, "_dropped", False):
+            self._dropped = True
+            raise InputDropped("train was decided before a pause")
+        super().click(p, label)
+
+
+def test_an_uncertain_input_is_never_sent_again_and_the_bot_looks_again(tmp_path: Path) -> None:
+    # Overnight review 2026-11-26: a plugin tap with no reply may still land; resending (or clicking with the mouse)
+    # makes two inputs for one decision. The bot waits out the plugin's longest delay, then looks again.
+    r = rig(tmp_path, "turn", device=UncertainOnce)
+    t0 = r.clock.now()
+    assert r.bot(Scripted([Go(Screen.TRAINING_PREVIEW), Do("train")])).run(resume=False) == ExitCode.OK
+    assert r.dev.labels.count("train") == 1
+    assert any("may or may not have happened" in s or "no reply came back" in s for s in r.logs)
+    assert r.clock.now() - t0 >= UNCERTAIN_WAIT_S
+
+
+def test_an_input_dropped_by_a_pause_is_not_sent_and_the_bot_looks_again(tmp_path: Path) -> None:
+    r = rig(tmp_path, "turn", device=DroppedOnce)
+    assert r.bot(Scripted([Go(Screen.TRAINING_PREVIEW), Do("train")])).run(resume=False) == ExitCode.OK
+    assert r.dev.labels.count("train") == 0
+    assert any("decided before a pause" in s for s in r.logs)

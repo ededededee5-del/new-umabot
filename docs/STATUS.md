@@ -27,7 +27,7 @@ Back to [Home](../Home.md).
 
 | Who | What | Where |
 |---|---|---|
-| Studio mission (2026-11-26 13:24) | "Improve": what makes the bot slow and how smart it is; edits `tools/sim_ab.py` | main folder, in place |
+| Claude session (2026-12-07) | Master prompt 2026-12: H1 + E1 safety fixes (`device/steam/`, `supervisor/career_loop.py`, `cli/main.py`) | branch `fix/e1-safety` |
 
 ## Next (in order)
 

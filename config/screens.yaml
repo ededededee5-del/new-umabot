@@ -30,7 +30,7 @@ rules:
   # Recreation title band is the confirm's too, so it is a screen of its own (the flow picks a row), never a dialog.
   # The confirm that a row opens shows over it with an OK (AkiraVD/uma-autoplay core/execute.py, MIT): a dialog.
   - {screen: recreation_picker, need: [cancel_button, recreation_trainee_tag], forbid: [ok_button], overlaps: [dialog]}
-  - {screen: dialog, need: [cancel_button]}
+  - {screen: dialog, need: [cancel_button], overlaps: [support_formation]}  # Start Career opens over it
   # Team Trials' "Not enough RP. Do you want to restore RP?" has No / Restore (no Cancel): a dialog by its prompt
   - {screen: dialog, need: [rp_restore_text]}
   # The setup pages carry the Home tab bar and a Next; each has its own Back (setup_back) and one label of its own.
@@ -70,18 +70,18 @@ rules:
   - {screen: tt_opponents, need: [hdr_team_trials, tt_select_opponent]}
   - {screen: tt_races, need: [tt_quick_mode]}
   - {screen: tt_cutin, need: [tt_cutin_skip], forbid: [race_photo]}
-  - {screen: tt_finished, need: [tt_finished_title]}
+  - {screen: tt_finished, need: [tt_finished_title], overlaps: [result]}
   - {screen: tt_high_score, need: [tt_high_score]}
-  - {screen: tt_winnings, need: [tt_winnings_title]}
-  - {screen: tt_class_promotion, need: [tt_class_promotion]}
-  - {screen: tt_result, need: [hdr_tt_top, next_chibi]}
+  - {screen: tt_winnings, need: [tt_winnings_title], overlaps: [result]}
+  - {screen: tt_class_promotion, need: [tt_class_promotion], overlaps: [result]}
+  - {screen: tt_result, need: [hdr_tt_top, next_chibi], overlaps: [result]}
   - {screen: tt_matchup, need: [hdr_tt_top, next_button]}  # after tt_result: its Next is the same word
   - {screen: daily_programs, need: [daily_programs_label]}
   - {screen: daily_races, need: [hdr_daily_races, monies_row_label]}
   - {screen: daily_difficulty, need: [hdr_daily_races, daily_row_card]}
   - {screen: runner_select, need: [hdr_runner_select]}
-  - {screen: daily_lineup, need: [ex_tag_entry, next_button], forbid: [lineup_race]}
-  - {screen: daily_rewards, need: [race_again, next_chibi], forbid: [hdr_tt_top]}  # the daily race's rewards; the TT result has the same buttons
+  - {screen: daily_lineup, need: [ex_tag_entry, next_button], forbid: [lineup_race], overlaps: [result]}
+  - {screen: daily_rewards, need: [race_again, next_chibi], forbid: [hdr_tt_top], overlaps: [result]}  # the daily race's rewards; the TT result has the same buttons
   - {screen: event_missions, need: [hdr_event_missions]}
   - {screen: missions, need: [hdr_missions]}  # its label's search stops short of "Event Missions"
   - {screen: paddock, need: [view_results]}  # locked (padlock) or not: the race flow reads lock_view_results

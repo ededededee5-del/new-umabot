@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from umabot.core.config import InputConfig
-from umabot.device.port import GameHung, GameUnavailable, StopRequested
+from umabot.device.port import GameHung, GameUnavailable, InputDropped, InputUncertain, StopRequested
 
 EXPECTED_PLUGIN_API = 3  # Hachimi Edge 0.33.1's plugin API; the plugin refuses to run on any other
 MAX_REPLY_BYTES = 65536
@@ -42,6 +42,12 @@ REF_W, REF_H = 1920, 1080  # the reference client size the game area is measured
 
 class PluginUnavailable(Exception):
     """No usable plugin: no info file, nothing listening, wrong token, a failed ping, a dropped connection."""
+
+
+class PluginDelivered(PluginUnavailable):
+    """The request went out whole (the plugin runs complete lines only: server.rs read_line) but no good reply came
+    back: the plugin may still run it (mainthread.rs runs a started tap to its end). Never re-sent another way
+    (overnight review 2026-11-26): the caller looks again instead (`InputUncertain`)."""
 
 
 class PluginRefused(Exception):
@@ -200,6 +206,8 @@ class PluginLink:
             self.open()
         try:
             return self.request(cmd, **fields)
+        except PluginDelivered:  # never re-sent, even to a restarted game: the old one may have run it first
+            raise
         except PluginUnavailable as first:
             old = self.pid
             deadline = time.monotonic() + wait_s
@@ -226,20 +234,22 @@ class PluginLink:
         payload = {"token": self._token, "cmd": cmd, "id": self._next_id, **fields}
         try:
             self._conn.sendall(json.dumps(payload).encode("utf-8") + b"\n")
-            raw = self._read_line()
-        except (OSError, PluginUnavailable) as e:
+        except OSError as e:  # not sent whole: the plugin never runs a partial line, so nothing happened
             self.close()
-            if isinstance(e, PluginUnavailable):
-                raise
             raise PluginUnavailable(f"lost the plugin connection: {e}") from e
+        try:
+            raw = self._read_line()
+        except (OSError, PluginUnavailable) as e:  # sent: the plugin may still run it
+            self.close()
+            raise PluginDelivered(f"{cmd} was sent but no reply came back: {e}") from e
         try:
             reply = json.loads(raw)
         except ValueError as e:
             self.close()
-            raise PluginUnavailable("the plugin sent something that isn't JSON") from e
+            raise PluginDelivered("the plugin sent something that isn't JSON") from e
         if not isinstance(reply, dict) or reply.get("id") != self._next_id:
             self.close()
-            raise PluginUnavailable("the plugin's reply did not match the request")
+            raise PluginDelivered("the plugin's reply did not match the request")
         if not reply.get("ok"):
             raise PluginRefused(str(reply.get("error", "refused")))
         screen = reply.get("screen")
@@ -328,7 +338,8 @@ class PluginTapper:
         return ux, sh - (uh - from_top)  # the plugin computes uy = sh - y
 
     def click(self, screen_xy: tuple[int, int], label: str) -> None:
-        self.controls.check()
+        if self.controls.check():  # waited out a pause: the screen may have changed since the decision
+            raise InputDropped(f"{label!r} was decided before a pause: look again")
         x, y = screen_xy
         if self._gate is not None and not self._gate():
             self.log(f"tap {label} dropped: switched to dry run")
@@ -356,6 +367,8 @@ class PluginTapper:
             else:
                 gx, gy = game
                 reply = self.link.call("tap", x=round(gx, 1), y=round(gy, 1))
+        except PluginDelivered as e:
+            raise InputUncertain(f"tap {label!r} may or may not have happened ({e}): look again") from e
         except (PluginUnavailable, PluginRefused) as e:
             self._unavailable(e, screen_xy, label)
             return
@@ -385,7 +398,8 @@ class PluginTapper:
         """A drag is a `scroll`: the plugin moves the content of the list under the start point by the drag's
         vertical distance (a finger moving up scrolls the list down). With no list there, no plugin, or a start
         point off the game area, it falls back to the real mouse drag when allowed, else `GameUnavailable`."""
-        self.controls.check()
+        if self.controls.check():  # waited out a pause: the screen may have changed since the decision
+            raise InputDropped(f"{label!r} was decided before a pause: look again")
         if self._gate is not None and not self._gate():
             self.log(f"scroll {label} dropped: switched to dry run")
             return
@@ -398,6 +412,8 @@ class PluginTapper:
                 return
             dy = self._drag_to_ui_dy(start_xy[1], end_xy[1])
             reply = self.link.call("scroll", x=round(game[0], 1), y=round(game[1], 1), dy=round(dy, 1))
+        except PluginDelivered as e:
+            raise InputUncertain(f"scroll {label!r} may or may not have happened ({e}): look again") from e
         except (PluginUnavailable, PluginRefused) as e:
             self._drag_fallback(start_xy, end_xy, label, f"plugin scroll failed: {e}")
             return
@@ -442,7 +458,8 @@ class PluginTapper:
                 raise GameUnavailable("pressing a key needs the keyboard backend, which is not set up")
             self.mouse.press(key, label)
             return
-        self.controls.check()
+        if self.controls.check():  # waited out a pause: the screen may have changed since the decision
+            raise InputDropped(f"{label!r} was decided before a pause: look again")
         if self._gate is not None and not self._gate():
             self.log(f"key {key} ({label}) dropped: switched to dry run")
             return
@@ -450,6 +467,8 @@ class PluginTapper:
             if not self.link.connected:
                 self.link.open()
             reply = self.link.call("back")
+        except PluginDelivered as e:
+            raise InputUncertain(f"back {label!r} may or may not have happened ({e}): look again") from e
         except (PluginUnavailable, PluginRefused) as e:
             self._key_fallback(key, label, f"plugin back failed: {e}")
             return
