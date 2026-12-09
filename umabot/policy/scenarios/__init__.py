@@ -36,7 +36,7 @@ def _trackblazer(distance: str | None = None, overrides: Mapping[str, Any] | Non
     return Trackblazer()
 
 
-def _grand_masters(distance: str | None = None) -> ScenarioPolicy:
+def _grand_masters(distance: str | None = None, overrides: Mapping[str, Any] | None = None) -> ScenarioPolicy:
     from umabot.policy.scenarios.grand_masters import GrandMasters
 
     return GrandMasters()
