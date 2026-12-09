@@ -1,0 +1,119 @@
+# Champions Meeting 23 (Pisces Cup, 2nd run: the Satsuki Sho) plan: the team picker's input (umabot/meta/cm,
+# `umabot cm-team --plan config/cm/cm23.yaml`). Built from config/cm/TEMPLATE.yaml (docs/runbooks/new-cm.md).
+# Source: docs/research/cm23-advice.md (2026-12-07). Gains are gain.ts mean lengths (バ身) on firm ground with the HP
+# model, 300 samples, seed 1, at the `sim:` stat line, aptitudes A; refresh them with
+#   .venv\Scripts\python tools/cm_skill_check.py --plan config/cm/cm23.yaml --out data/cm/cm23_gains.json
+# (the picker reads that JSON over these with --gains). A debuff's gain is how far one runner with the sim stats is
+# slowed. Position conditions are assumed met (gain.ts races one uma), so Angling, Bring on the Banquet and the
+# debuffs show their best case.
+cm: 23
+name: Pisces Cup
+source: docs/research/cm23-advice.md (2026-12-07)
+course:
+  course_id: 10504        # uma-skill-tools course id (raceTrackId 10005 Nakayama, turf, 2000 m, inner, turn 1 = right)
+  racetrack: Nakayama
+  surface: Turf
+  distance: 2000
+  distance_type: Medium
+  direction: right
+  season: spring
+  weather: sunny
+  ground: good            # the game's "Firm" (良)
+league: graded            # carried over from CM22 (owner, 2026-11-17); O6 asks again (research note)
+open_rank_max: null       # Open League rank limit (GameTora 2026-12-04: B or lower on Global); unused in Graded
+# Lengths vs Turf A by surface aptitude (gain.ts -S, Front, firm, 20 samples, seed 1, sim stats below). Every owned
+# candidate is Turf A, so this only matters for a borrowed or odd pick.
+surface_lengths: {S: 0.64, A: 0.0, B: -1.48, C: -3.34, D: -5.68, E: -13.15, F: -30.75, G: -70.43}
+shortfall_lengths_per_100: 0.5   # placeholder weight, as CM22 (M9 question 2)
+# How cm_skill_check --plan simulates: the research note's stat line (Speed 1500, Power 1200, Guts 800, Wit 1100,
+# Stamina 750 = the Front line), with the game's HP model so recoveries and stamina debuffs get a number.
+sim:
+  stats: {speed: 1500, stamina: 750, power: 1200, guts: 800, wit: 1100}
+  hp: true
+  nsamples: 300
+slots:
+  - role: ace
+    style: Front
+    # The bot's own most-played trainee (Front A, Medium A); Bourbon and Maruzensky are the owned Front fallbacks.
+    # Maruzensky is Medium B (the picker doesn't score distance aptitude: check by hand).
+    trainees: ["[Gilded Shrine to Glory] Kitasan Black", "[MB-19890425] Mihono Bourbon", "[Hot☆Summer Night] Maruzensky"]
+    surface_counts: true
+    targets: {speed: 1500, stamina: 750, power: 1200, guts: 800, wit: 1100}
+    # HP survival: gain.ts --hp alone finds a Front runner out of HP below ~520 Stamina (Guts 600, no other runners);
+    # the guides' 570 line (with one gold recovery) leaves room for position fights and stamina debuffs.
+    floors: {stamina: 570}
+    skills:
+      - {name: "Victory Cheer!", gain: 1.81, priority: 1, unique: true, group: own_unique}
+      - {name: "G00 1st. F∞;", gain: 1.77, priority: 1, unique: true, group: own_unique}
+      - {name: "A Kiss for Courage", gain: 0.00, priority: 1, unique: true, group: own_unique}
+      - {name: "Angling and Scheming", gain: 2.63, priority: 1}
+      - {name: "Bring on the Banquet!", gain: 1.31, priority: 2}
+      - {name: "Groundwork", gain: 0.00, priority: 2}
+      - {name: "Taking the Lead", gain: 1.34, priority: 2, group: early_lead}
+      - {name: "Early Lead", gain: 0.75, priority: 2, group: early_lead}
+      - {name: "Burning Spirit PWR", gain: 1.05, priority: 1, group: spirit_pwr}
+      - {name: "Ignited Spirit PWR", gain: 0.60, priority: 1, group: spirit_pwr}
+      - {name: "No Stopping Me!", gain: 0.79, priority: 2, group: navigator}
+      - {name: "Nimble Navigator", gain: 0.51, priority: 2, group: navigator}
+      - {name: "Professor of Curvature", gain: 0.73, priority: 2, group: corner}
+      - {name: "Corner Adept ○", gain: 0.32, priority: 2, group: corner}
+      - {name: "Beeline Burst", gain: 0.81, priority: 2, group: straight}
+      - {name: "Straightaway Adept", gain: 0.36, priority: 2, group: straight}
+      - {name: "Firm Resolve", gain: 0.47, priority: 2}
+      - {name: "Swinging Maestro", gain: 0.00, priority: 2, group: heal}
+      - {name: "Corner Recovery ○", gain: 0.00, priority: 2, group: heal}
+      - {name: "Medium Straightaways ◎", gain: 0.59, priority: 3, group: medium_straight}
+      - {name: "Medium Straightaways ○", gain: 0.36, priority: 3, group: medium_straight}
+      - {name: "Medium Corners ◎", gain: 0.67, priority: 3, group: medium_corner}
+      - {name: "Medium Corners ○", gain: 0.41, priority: 3, group: medium_corner}
+      - {name: "Front Runner Corners ◎", gain: 0.67, priority: 3, group: front_corner}
+      - {name: "Front Runner Corners ○", gain: 0.41, priority: 3, group: front_corner}
+      - {name: "Front Runner Straightaways ◎", gain: 0.59, priority: 3, group: front_straight}
+      - {name: "Front Runner Straightaways ○", gain: 0.36, priority: 3, group: front_straight}
+      - {name: "Operation Cacao", gain: 0.46, priority: 3}
+      - {name: "Triumphant Pulse", gain: 0.59, priority: 3}
+      - {name: "Homestretch Haste", gain: 0.29, priority: 3}
+      - {name: "Fast-Paced", gain: 0.50, priority: 3}
+      - {name: "Tail Held High", gain: 0.00, priority: 3}
+      - {name: "Graceful Gait", gain: 0.40, priority: 3}
+      - {name: "Fighting Spirit", gain: 0.35, priority: 3}
+      - {name: "Prudent Positioning", gain: 0.00, priority: 3}
+      - {name: "Dodging Danger", gain: 0.00, priority: 3}
+      - {name: "Concentration", gain: 0.00, priority: 3, group: gate}
+      - {name: "Focus", gain: 0.00, priority: 3, group: gate}
+  - role: debuffer
+    style: Late
+    # Speed debuffer behind the field. Grass Wonder is the owner's best CM22 debuffer; Rudolf (Late A) is the
+    # guides' S+ alternative for the double-Dominator shape.
+    trainees: ["[Stone-Piercing Blue] Grass Wonder", "[Emperor's Path] Symboli Rudolf"]
+    surface_counts: false   # both Turf A anyway; a debuffer's surface never costs the team the race
+    targets: {stamina: 650, power: 1000, wit: 1200}
+    floors: {stamina: 480}  # gain.ts --hp: a Late runner keeps HP to the line from ~480 Stamina (Guts 600)
+    skills: &debuffs
+      - {name: "Dominator", gain: 0.88, priority: 1, group: dominator}  # Grass, Rudolf, Tachyon kit lv 3
+      - {name: "Tether", gain: 0.52, priority: 1, group: dominator}     # its white, same kits lv 0
+      - {name: "Keen Eye", gain: 0.00, priority: 1, group: eye}
+      - {name: "Watchful Eye", gain: 0.00, priority: 1, group: eye}
+      - {name: "All-Seeing Eyes", gain: 0.00, priority: 1, group: stamina_eye}
+      - {name: "Sharp Gaze", gain: 0.00, priority: 1, group: stamina_eye}
+      - {name: "Hesitant Front Runners", gain: 0.00, priority: 1}
+      - {name: "Subdued Front Runners", gain: 0.00, priority: 1}
+      - {name: "Battle Formation", gain: 0.00, priority: 2, group: formation}
+      - {name: "Opening Gambit", gain: 0.00, priority: 2, group: formation}
+      - {name: "Mystifying Murmur", gain: 0.00, priority: 2}
+      - {name: "Stamina Eater", gain: 0.00, priority: 2}
+      - {name: "Hesitant Pace Chasers", gain: 0.00, priority: 2}
+      - {name: "Subdued Pace Chasers", gain: 0.00, priority: 2}
+      - {name: "Hesitant Late Surgers", gain: 0.52, priority: 3}
+      - {name: "Subdued Late Surgers", gain: 0.00, priority: 3}
+      - {name: "Hesitant End Closers", gain: 0.00, priority: 3}
+      - {name: "Subdued End Closers", gain: 0.00, priority: 3}
+  - role: debuffer
+    style: Late
+    # Stamina debuffer: Nice Nature's kit (Sharp Gaze lv 0, All-Seeing Eyes lv 5) punishes the 700-750 Stamina
+    # Front Runners the guides expect. Tachyon (Late B, Pace A) is the speed-debuff alternative.
+    trainees: ["[Poinsettia Ribbon] Nice Nature", "[Tach-nology] Agnes Tachyon"]
+    surface_counts: false
+    targets: {stamina: 650, power: 1000, wit: 1200}
+    floors: {stamina: 480}
+    skills: *debuffs

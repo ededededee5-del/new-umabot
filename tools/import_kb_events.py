@@ -157,7 +157,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "added": added,
         }
         doc["meta"]["count"] = len(doc["records"])
-        EVENTS.write_text(dumps(doc), encoding="utf-8")
+        EVENTS.write_text(dumps(doc), encoding="utf-8", newline="\n")
         print("written")
     return 0
 

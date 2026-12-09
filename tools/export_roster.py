@@ -14,6 +14,9 @@ import tempfile
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from umabot.telemetry.rundb import read_only_uri as read_only_uri  # noqa: E402  (re-exported to the other tools)
+
 DEFAULT_MDB = Path(
     r"C:\Program Files (x86)\Steam\steamapps\common\UmamusumePrettyDerby"
     r"\UmamusumePrettyDerby_Data\Persistent\master\master.mdb"
@@ -29,7 +32,7 @@ STATS = ("Speed", "Stamina", "Power", "Guts", "Wit")
 def open_copy(mdb: Path) -> sqlite3.Connection:
     tmp = Path(tempfile.gettempdir()) / "umabot_master_copy.mdb"
     shutil.copyfile(mdb, tmp)
-    return sqlite3.connect(f"file:{tmp}?mode=ro", uri=True)
+    return sqlite3.connect(read_only_uri(tmp), uri=True)  # as_uri(): a '#' in the path can't drop mode=ro
 
 
 def text(con: sqlite3.Connection, category: int, index: int) -> str:
@@ -48,13 +51,22 @@ def best(names: tuple[str, ...], grades: list[int]) -> list[str]:
     return [n for n, g in zip(names, grades) if g == top]
 
 
+PERMANENT_AFTER = 2208988800  # 2040-01-01: a gacha ending later is a standing pool or ticket gacha, not a banner
+
+
 def first_release(con: sqlite3.Connection, card_id: int) -> int | None:
-    row = con.execute(
+    """The start of the card's first limited-time banner; a card only on permanent gachas (the launch trainees) gets
+    their earliest start. The 2026-12 data's ticket gachas (start 2023-02-24, end 2050) list most trainees and would
+    otherwise date them all to 2023 (tests/tools/test_export_roster_release.py)."""
+    query = (
         "SELECT MIN(g.start_date) FROM gacha_available a JOIN gacha_data g ON g.id=a.gacha_id "
-        "WHERE a.card_id=? AND a.card_type=1",
-        (card_id,),
-    ).fetchone()
-    return row[0] if row and row[0] else None
+        "WHERE a.card_id=? AND a.card_type=1"
+    )
+    for sql, args in ((query + " AND g.end_date < ?", (card_id, PERMANENT_AFTER)), (query, (card_id,))):
+        row = con.execute(sql, args).fetchone()
+        if row and row[0]:
+            return int(row[0])
+    return None
 
 
 def export(mdb: Path) -> list[dict]:
@@ -113,9 +125,9 @@ def main() -> None:
     rows = export(mdb)
     out = ROOT / "data"
     out.mkdir(exist_ok=True)
-    (out / "roster.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out / "roster.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
     with (out / "roster.csv").open("w", newline="", encoding="utf-8-sig") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")  # the repo keeps LF; csv defaults to CRLF
         w.writerow(
             ["card_id", "name", "status", "first_banner", "best_surface", "best_distances", "best_styles"]
             + list(SURFACES) + list(DISTANCES) + list(STYLES)

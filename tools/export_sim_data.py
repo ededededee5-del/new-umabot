@@ -167,13 +167,16 @@ def main() -> None:
         ),
         "races.json": (
             "master.mdb single_mode_program (every program group) + race + race_course_set + single_mode_fan_count "
-            "(fans by placing); names text_data 32",
+            "(fans by placing); names text_data 32; less the JBC venue variants off the career calendar "
+            "(OFF_CALENDAR_RACES; checked against GameTora race data 2026-11-17)",
             races(con),
         ),
     }
     for name, (source, values) in docs.items():
         doc = {"source": f"{source} (tools/export_sim_data.py)", "values": values}
-        (OUT / name).write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        (OUT / name).write_text(
+            json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n"
+        )
         print(f"{name}: {len(values)} entries")
 
 

@@ -1,6 +1,6 @@
 ---
 type: status
-updated: 2026-11-26
+updated: 2026-12-09
 ---
 # Umabot status
 
@@ -31,6 +31,8 @@ Back to [Home](../Home.md).
 
 ## Next (in order)
 
+The December round and its order are in the [2026-12-09 handoff](notes/handoff-2026-12-09.md) (master prompt 2026-12).
+
 1. **M7 dailies, live check (plan Task 10).**
    - Tasks 1-9 are built and on the trunk.
    - The first live run (2026-11-26 05:00) stopped: the reinstalled game had opened windowed (1291x726). It is back
@@ -46,6 +48,12 @@ Back to [Home](../Home.md).
   Concert (Kitasan Black: -1,717 rating, P>=SS 0 % vs 15.7 %), but the whole gap is skill hints the Grandmasters model
   lacks ([sim note](notes/sim-2026-12-07-grandmasters-vs-gc.md)). Next needs your yes: one supervised Grandmasters
   career with `umabot packets listen` (question O5), and whether to merge the branch.
+- CM23: the owner answered O6 on 2026-12-09 (Graded; bot careers only; legacy recorded from the next career; Kitasan
+  Black first CM-mode career), see the [decision log](notes/decisions.md). C3 and C4 are built offline
+  ([change](notes/changes/2026-12-09-cm23-c3-c4.md), [sim](notes/sim-2026-12-09-cm-mode-careers.md)). Waiting on the
+  owner: a yes for one CM-mode career (`umabot run --live --new-career --trainee "Kitasan Black" --cm
+  config/cm/cm23.yaml`, with `packets.enabled` and `packets.read_state` on so the legacy is recorded); first run
+  `python tools/cm_legacy_check.py` on the existing recordings. C5 (live CM run) still needs a yes.
 - Your career in progress (opened 11-24, 42 turns, Classic Year Early October in the game) is open in the run DB.
   `umabot loop --resume` continues it.
 - The three `prewipe/*` branches on GitHub are snapshots of uncommitted work from before the 2026-11-24 wipe, one
@@ -53,6 +61,12 @@ Back to [Home](../Home.md).
   been deleted (2026-11-26).
 - GitHub's default branch is still `app-desktop` (from 2026-11-12), so GitHub can't delete it. Set the default to
   `restart` in the repository's Settings > General > Default branch, and it can go too.
+- Game data after the 12-01 update ([patch-day runbook](runbooks/patch-day.md),
+  [change note](notes/changes/2026-12-07-december-data-refresh.md)):
+  - one game start with packets on, then `python tools/import_owned_supports.py runs\<run>\packets.jsonl --mdb <copy>`
+    for the December card list (the newest capture is 11-23);
+  - guide rows for Twin Turbo, Mr. C.B. and Shinko Windy if the bot should raise them (no plan = pause at start);
+  - should `RunDb.last()` return the last row written instead of the highest turn? Its test fixes today's choice.
 
 ## Known gaps
 

@@ -54,6 +54,11 @@ class CareerMemory(BaseModel):
     skills_bought: tuple[str, ...] = ()
     skills_checked: tuple[int, int] | None = None
     skills_nobuy_sp: int | None = None
+    # CM23 C3 (owner 2026-12-09: record each career's legacy): from the game's packets, never the screen. The two
+    # legacies' trained_chara ids (succession_trained_chara_id_1/2) and the latest aptitude grades (pink sparks
+    # included), so the CM team picker scores the aptitude the veteran really has. Records only: no decision reads them.
+    legacy_ids: tuple[int, int] | None = None
+    aptitudes: dict[str, str] | None = None
 
 
 class MemoryMismatch(ValueError):

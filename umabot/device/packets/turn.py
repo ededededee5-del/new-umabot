@@ -38,6 +38,17 @@ TARGET_SP, TARGET_ENERGY = 30, 10
 # chara_info key per stat: the game calls Wit "wiz"
 GAME_STAT = {"speed": "speed", "stamina": "stamina", "power": "power", "guts": "guts", "wit": "wiz"}
 ENERGY_TOLERANCE = 3  # percent: the screen's energy-bar read vs the exact value
+# chara_info / trained_chara aptitude fields (1-8 = G..S) by the trainee plan's aptitude key (CM23 C3). Names as
+# tools/inherit_calibrate.py reads them (UmaLauncher's naming); not yet checked on a Global capture here:
+# tools/cm_legacy_check.py reports whether the owner's recordings carry them.
+PROPER_KEY = {
+    "proper_ground_turf": "Turf", "proper_ground_dirt": "Dirt",
+    "proper_distance_short": "Sprint", "proper_distance_mile": "Mile",
+    "proper_distance_middle": "Medium", "proper_distance_long": "Long",
+    "proper_running_style_nige": "Front", "proper_running_style_senko": "Pace",
+    "proper_running_style_sashi": "Late", "proper_running_style_oikomi": "End",
+}  # fmt: skip
+GRADES_LOW_TO_HIGH = "GFEDCBAS"
 
 
 class PacketStateError(ValueError):
@@ -98,6 +109,10 @@ class PacketTurn(_Frozen):
     effects: tuple[int, ...]  # chara_effect_id_array: conditions (master.mdb names them)
     facilities: tuple[PacketFacility, ...]
     events: tuple[PacketEvent, ...]
+    # CM23 C3, records only (no decision reads them): the career's two legacies (succession_trained_chara_id_1/2) and
+    # its aptitude grades now (pink sparks included); None when the message lacks them or has them malformed
+    legacy_ids: tuple[int, int] | None = None
+    aptitudes: dict[str, str] | None = None
 
     @model_validator(mode="after")
     def _check(self) -> PacketTurn:
@@ -184,6 +199,25 @@ def _performance(data: Mapping[str, Any]) -> dict[int, dict[str, int]]:
     return out
 
 
+def aptitudes_of(m: Mapping[str, Any]) -> dict[str, str] | None:
+    """{"Turf": "A", ...} from the ten `proper_*` fields, or None unless all ten are 1-8 (never a partial read)."""
+    out: dict[str, str] = {}
+    for field, key in PROPER_KEY.items():
+        v = m.get(field)
+        if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= len(GRADES_LOW_TO_HIGH):
+            return None
+        out[key] = GRADES_LOW_TO_HIGH[v - 1]
+    return out
+
+
+def legacy_ids_of(m: Mapping[str, Any]) -> tuple[int, int] | None:
+    """The two legacies' trained_chara ids, or None unless both are positive numbers (0: an empty slot)."""
+    ids = (m.get("succession_trained_chara_id_1"), m.get("succession_trained_chara_id_2"))
+    if any(isinstance(v, bool) or not isinstance(v, int) or v <= 0 for v in ids):
+        return None
+    return (int(ids[0]), int(ids[1]))  # type: ignore[arg-type]
+
+
 def _facilities(data: Mapping[str, Any], bonds: dict[int, int]) -> tuple[PacketFacility, ...]:
     home = data.get("home_info")
     if not isinstance(home, Mapping):
@@ -256,6 +290,7 @@ def parse_turn(body: Any, t: float = 0.0) -> PacketTurn | None:
             skill_pts=_int(info, "skill_point", "chara_info"), fans=_int(info, "fans", "chara_info"),
             effects=_ints(info.get("chara_effect_id_array"), "chara_info.chara_effect_id_array"),
             facilities=_facilities(data, _bonds(info)), events=_events(data),
+            legacy_ids=legacy_ids_of(info), aptitudes=aptitudes_of(info),
         )  # fmt: skip
     except PacketStateError:
         raise

@@ -548,3 +548,25 @@ def test_after_a_wrong_guess_the_search_starts_at_the_top(tmp_path: Path) -> Non
         if len(tapped_at_top) == 10:
             break
     assert tapped_at_top == [f"trainee_cell_{n}" for n in range(1, 11)]
+
+
+def test_the_named_deck_is_recorded_for_the_career_once_selected(tmp_path: Path) -> None:  # master prompt R-1
+    recorded: list[tuple[str, str]] = []
+    names = iter(["Speed", "long-k"])
+    p, _ = starter(tmp_path, deck_name=lambda f: next(names))
+    p.deck = "Long-K"
+    p.record_deck = lambda career, deck: recorded.append((career, deck))
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("deck_next")
+    assert recorded == []  # not the named deck yet
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("open_borrow")
+    assert recorded == [("c1", "Long-K")]  # the plan's name, once, for this career
+    p.next(obs(Screen.SUPPORT_FORMATION), CTX)
+    assert recorded == [("c1", "Long-K")]
+
+
+def test_without_a_named_deck_nothing_is_recorded(tmp_path: Path) -> None:
+    recorded: list[tuple[str, str]] = []
+    p, _ = starter(tmp_path)
+    p.record_deck = lambda career, deck: recorded.append((career, deck))
+    assert p.next(obs(Screen.SUPPORT_FORMATION), CTX) == Do("open_borrow")
+    assert recorded == []

@@ -194,6 +194,11 @@ class CareerConfig(_Section):
     # each trainee's own deck (data/trainee_decks.json, docs/reference/trainee-runs.md): the career starter pages to it
     # by name on Support Formation. Off until the owner has set the decks up and named them (owner 2026-11-22)
     select_deck: bool = False
+    # CM-mode career (CM23 C4, umabot/meta/cm/mode.py): a CM plan (config/cm/cm<N>.yaml) makes every career a CM one:
+    # the slot's stat targets and skill list, target value all career. `cm_slot` is 1-based (None: the first slot that
+    # names the trainee). None = rating careers, as before
+    cm_plan: Path | None = None
+    cm_slot: int | None = Field(None, ge=1, le=3)
 
 
 class PacketsConfig(_Section):

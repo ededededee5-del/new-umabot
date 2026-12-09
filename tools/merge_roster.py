@@ -42,7 +42,7 @@ def main() -> None:
     rows.sort(key=lambda r: (TIER_ORDER.get(r["TT tier"] or None, 9), r["Trainee"]))
     out = ROOT / "data/roster_full.csv"
     with out.open("w", newline="", encoding="utf-8-sig") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")  # the repo keeps LF
         w.writeheader()
         w.writerows(rows)
     print(f"{len(rows)} trainees -> {out}")

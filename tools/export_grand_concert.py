@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from export_roster import DEFAULT_MDB, open_copy
+from export_roster import DEFAULT_MDB, open_copy, read_only_uri
 
 SCENARIO = 3  # Grand Live / Our Grand Concert
 DATA_DIR = Path(__file__).resolve().parent.parent / "umabot" / "policy" / "scenarios" / "grand_concert" / "data"
@@ -34,7 +34,7 @@ _TAG = re.compile(r"</?color[^>]*>")
 
 
 def open_readonly(path: Path) -> sqlite3.Connection:
-    return sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+    return sqlite3.connect(read_only_uri(path), uri=True)
 
 
 def text(con: sqlite3.Connection, category: int, index: int) -> str:
@@ -165,7 +165,7 @@ def main() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     for name, rows in export(con).items():
         path = DATA_DIR / f"{name}.json"
-        path.write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         print(f"wrote {path} ({len(rows)})")
 
 

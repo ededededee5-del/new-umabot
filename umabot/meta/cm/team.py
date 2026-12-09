@@ -4,18 +4,20 @@ score = skills (best gain per group owned; the trainee's own unique counts witho
       + surface (the plan's `surface_lengths` for her base surface aptitude, slots with `surface_counts`)
       - shortfall (`shortfall_lengths_per_100` per 100 stat points under the slot's targets)
 A stat under a slot's floor is a warning only (gain.ts has no HP model). The team maximises the number of filled
-slots, then the total; a character is fielded once. Aptitudes are the roster's base grades: the run DB does not
-record the legacy, so a pink spark's +1 is not seen (the report says so).
+slots, then the total; a character is fielded once. Aptitudes are the career's own, as the packets recorded them at
+its last turn (pink sparks included; CM23 C3); a career from before that recording falls back to the roster's base
+grades, and the report says so.
 """
 
 from __future__ import annotations
 
 import itertools
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from umabot.legacy.store import Legacy
 from umabot.meta.cm.plan import STATS, CMPlan, Slot
 from umabot.meta.cm.veterans import Veteran
 
@@ -35,6 +37,7 @@ class RosterCard:
 @dataclass(frozen=True)
 class Roster:
     cards: dict[str, RosterCard]
+    names: dict[int, str] = field(default_factory=dict)  # card_id -> card name (a recorded legacy's card)
 
     @classmethod
     def load(cls, path: Path) -> Roster:
@@ -45,7 +48,8 @@ class Roster:
                     r["character"], r.get("unique_skill") or "", r["surface"], r["distance"], r["style"]
                 )
                 for r in rows
-            }
+            },
+            {int(r["card_id"]): r["name"] for r in rows if isinstance(r.get("card_id"), int)},
         )
 
     def character(self, card: str) -> str:
@@ -71,6 +75,15 @@ class Score:
     warnings: tuple[str, ...]
 
 
+def aptitude(v: Veteran, card: RosterCard | None, key: str) -> str | None:
+    """The grade for an aptitude key (Turf, Medium, Front, ...): the career's recorded one, else the roster's base."""
+    if v.aptitudes is not None and key in v.aptitudes:
+        return v.aptitudes[key]
+    if card is None:
+        return None
+    return card.surface.get(key) or card.distance.get(key) or card.style.get(key)
+
+
 def score(v: Veteran, slot: Slot, plan: CMPlan, roster: Roster) -> Score:
     card = roster.cards.get(v.trainee)
     bought = set(v.skills)
@@ -89,15 +102,21 @@ def score(v: Veteran, slot: Slot, plan: CMPlan, roster: Roster) -> Score:
         warnings.append(f"{v.trainee} is not in the roster: aptitude and unique unknown")
     grade: str | None = None
     surface_l = 0.0
+    recorded = v.aptitudes is not None
     if slot.surface_counts:
-        grade = card.surface.get(plan.course.surface) if card else None
+        grade = aptitude(v, card, plan.course.surface)
         if grade in plan.surface_lengths:
             surface_l = plan.surface_lengths[grade]
         else:
             surface_l = plan.surface_lengths["G"]  # unknown aptitude: the worst case, never a guess upward
             warnings.append(f"no {plan.course.surface} aptitude for {v.trainee}: scored as G")
         if grade not in ("S", "A"):
-            warnings.append(f"{plan.course.surface} {grade} (base; a pink spark in the legacy is not recorded)")
+            src = "recorded" if recorded else "base; this career's legacy was not recorded"
+            warnings.append(f"{plan.course.surface} {grade} ({src})")
+    for key in (plan.course.distance_type, slot.style):
+        g = aptitude(v, card, key)
+        if g is not None and g not in ("S", "A"):
+            warnings.append(f"{key} {g} ({'recorded' if recorded else 'base'})")
     short = sum(max(0, t - v.stats.get(s, 0)) for s, t in slot.targets.items())
     short_l = plan.shortfall_lengths_per_100 * short / 100
     for s, floor in slot.floors.items():
@@ -171,7 +190,24 @@ def _stats(v: Veteran) -> str:
     return "/".join(str(v.stats.get(s, 0)) for s in STATS)
 
 
-def render_report(team: Team, plan: CMPlan) -> str:
+def legacy_line(v: Veteran, legacies: Mapping[int, Legacy], roster: Roster) -> str | None:
+    """The career's two recorded legacies, named and with their own pink sparks when the legacy store has them."""
+    if v.legacy_ids is None:
+        return None
+    parts = []
+    for tid in v.legacy_ids:
+        leg = legacies.get(tid)
+        if leg is None:
+            parts.append(f"#{tid} (not in the legacy store: a guest's or since transferred)")
+            continue
+        pinks = ", ".join(f"{k} {n}*" for k, n in sorted(leg.pinks.items())) or "no pink"
+        parts.append(f"{roster.names.get(leg.card_id, str(leg.card_id))} #{tid} ({pinks})")
+    return "legacy: " + " + ".join(parts)
+
+
+def render_report(
+    team: Team, plan: CMPlan, legacies: Mapping[int, Legacy] | None = None, roster: Roster | None = None
+) -> str:
     c = plan.course
     out = [
         f"# CM{plan.cm} {plan.name}: team from finished careers",
@@ -208,6 +244,10 @@ def render_report(team: Team, plan: CMPlan) -> str:
         parts += [f"under target {', '.join(short)}"] if short else []
         parts += list(s.warnings)
         out.append(f"- Slot {i} ({m.veteran.trainee}): {'; '.join(parts) or 'none'}")
+        if legacies is not None and roster is not None:
+            line = legacy_line(m.veteran, legacies, roster)
+            if line:
+                out.append(f"  - {line}")
         for v2, s2 in m.others[:3]:
             out.append(f"  - also: {v2.career_id} {v2.rank} {_stats(v2)} score {s2.total:.2f}")
     if team.dropped_by_rank:

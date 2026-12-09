@@ -1,6 +1,7 @@
 """The run DB (prompt §13; plan M3, call 12): one SQLite file, `runs/umabot.sqlite`, shared by every run.
 
-- `careers`: one row per career the bot plays.
+- `careers`: one row per career the bot plays, with its Support Formation deck when the start selected a named one
+  (master prompt 2026-12 R-1: career reports and calibration split by deck).
 - `turns`: append-only, per career turn: `seen` (the turn screen was read), `intended` (written before a commit input),
   `done` (the input landed). A restart resumes from these rows; `reconcile` decides how.
 - `events`: anything a later run must count (game restarts for the hourly budget, recoveries, pauses).
@@ -26,12 +27,17 @@ from umabot.perception.readers.base import Unsure
 Phase = Literal["seen", "intended", "done"]
 ResumeKind = Literal["fresh", "continue", "redecide", "next_turn"]
 
+# The schema's version, kept in SQLite's `PRAGMA user_version` (D3, M10 shortcuts audit). Files written before it
+# existed read 0 and hold the version-1 tables. Bump it with any change to _SCHEMA that an older bot can't write to.
+SCHEMA_VERSION = 1  # careers.deck (R-1) is nullable and added in place: older bots still write, so no bump
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS careers (
     career_id TEXT PRIMARY KEY,
     started REAL NOT NULL,
     ended REAL,
-    note TEXT NOT NULL DEFAULT ''
+    note TEXT NOT NULL DEFAULT '',
+    deck TEXT
 );
 CREATE TABLE IF NOT EXISTS turns (
     career_id TEXT NOT NULL REFERENCES careers(career_id),
@@ -136,17 +142,42 @@ class RunDb:
         self._db = sqlite3.connect(path, isolation_level=None)  # autocommit: every row is on disk when written
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA foreign_keys=ON")
+        version = int(self._db.execute("PRAGMA user_version").fetchone()[0])
+        if version > SCHEMA_VERSION:  # written by a newer bot: never write rows into a schema this one doesn't know
+            self._db.close()
+            raise RuntimeError(f"run DB {path} has schema version {version}, newer than this bot's {SCHEMA_VERSION}")
         self._db.executescript(_SCHEMA)
+        self._add_deck_column()
+        if version < SCHEMA_VERSION:
+            self._db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     def close(self) -> None:
         self._db.close()
+
+    def _add_deck_column(self) -> None:
+        """A run DB made before the `deck` column (2026-12) gains it; its older careers read None."""
+        if "deck" not in careers_columns(self._db):
+            self._db.execute("ALTER TABLE careers ADD COLUMN deck TEXT")
 
     # careers
 
     def open_career(self, note: str = "") -> str:
         career_id = uuid.uuid4().hex[:12]
-        self._db.execute("INSERT INTO careers VALUES (?, ?, NULL, ?)", (career_id, self.clock(), note))
+        self._db.execute(
+            "INSERT INTO careers (career_id, started, ended, note) VALUES (?, ?, NULL, ?)",
+            (career_id, self.clock(), note),
+        )
         return career_id
+
+    def set_deck(self, career_id: str, deck: str) -> None:
+        """The Support Formation deck (its name in the game) this career started with."""
+        cur = self._db.execute("UPDATE careers SET deck = ? WHERE career_id = ?", (deck, career_id))
+        if cur.rowcount == 0:
+            raise KeyError(f"no career {career_id}")
+
+    def deck(self, career_id: str) -> str | None:
+        row = self._db.execute("SELECT deck FROM careers WHERE career_id = ?", (career_id,)).fetchone()
+        return None if row is None or row[0] is None else str(row[0])
 
     def current_career(self) -> str | None:
         # a shadow run's row is never resumed (the app's Stop kills it before it can end its row, live 2026-11-17), nor
@@ -358,6 +389,11 @@ class RunDb:
 
 
 RACE_DAY = "race_day"  # event kind: the bot reached a race-day screen; data {"career", "after_turn"}
+
+
+def careers_columns(con: sqlite3.Connection) -> set[str]:
+    """The `careers` table's columns (a read-only reader of an older run DB finds no `deck`)."""
+    return {str(r[1]) for r in con.execute("PRAGMA table_info(careers)")}
 
 
 def read_only_uri(path: Path | str) -> str:
