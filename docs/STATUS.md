@@ -28,7 +28,6 @@ Back to [Home](../Home.md).
 | Who | What | Where |
 |---|---|---|
 | Studio mission (2026-11-26 13:24) | "Improve": what makes the bot slow and how smart it is; edits `tools/sim_ab.py` | main folder, in place |
-| Claude session "grandmasters" (2026-12-07) | Phase G1-G5: Grandmasters data export, simulator, plugin, packets | branch `claude/grandmasters-c4e3cb`: `umabot/policy/scenarios/grand_masters/`, `umabot/sim/grand_masters.py`, `tools/export_grand_masters.py` |
 
 ## Next (in order)
 
@@ -42,6 +41,11 @@ Back to [Home](../Home.md).
 
 ## Waiting on the owner
 
+- **Grandmasters (Phase G1-G5), branch `claude/grandmasters-c4e3cb`, not merged.** Data, plugin (every screen pauses),
+  simulator and an unwired packet reader are built. The simulator found no evidence that Grandmasters beats Grand
+  Concert (Kitasan Black: -1,717 rating, P>=SS 0 % vs 15.7 %), but the whole gap is skill hints the Grandmasters model
+  lacks ([sim note](notes/sim-2026-12-07-grandmasters-vs-gc.md)). Next needs your yes: one supervised Grandmasters
+  career with `umabot packets listen` (question O5), and whether to merge the branch.
 - Your career in progress (opened 11-24, 42 turns, Classic Year Early October in the game) is open in the run DB.
   `umabot loop --resume` continues it.
 - The three `prewipe/*` branches on GitHub are snapshots of uncommitted work from before the 2026-11-24 wipe, one
