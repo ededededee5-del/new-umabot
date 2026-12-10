@@ -38,7 +38,16 @@ from pathlib import Path
 from typing import Literal, NoReturn, Protocol, assert_never
 
 from umabot.core.state import TurnState
-from umabot.device.port import Frame, GameLifecycle, GameUnavailable, OwnerActivity, StopRequested
+from umabot.device.port import (
+    Frame,
+    GameLifecycle,
+    GameUnavailable,
+    InputDropped,
+    InputInterrupted,
+    InputUncertain,
+    OwnerActivity,
+    StopRequested,
+)
 from umabot.navigation.carat_guard import CaratBlocked
 from umabot.navigation.dialogs import checkbox_ticked, ensure_unticked
 from umabot.navigation.graph import Edge
@@ -56,6 +65,10 @@ MAX_TURN_UNSURE = 3  # unreadable turn-screen reads in a row before the bot paus
 BEAT_EVERY_S = 1.0  # main-loop progress is written at most this often, seconds
 SLICE_S = 1.0  # longest sleep (hold, pause key, hang) between checks of the stop key, the fault clock and the beat, s
 TURN_RANGE = (1, 78)  # a Career has at most 78 turns
+# An input that reached the input plugin with no reply may still run: mainthread.rs gives a tap up to 4 s to start,
+# its release another 4 s, and a virtual-mouse tap up to 3 s more. Wait that out before looking again, so a
+# decision is never made on a screen the late input is about to change (overnight review 2026-11-26).
+UNCERTAIN_WAIT_S = 12.0
 CARAT_BODY = "A carat dialog was on screen. It was dismissed with Escape; nothing was tapped."
 
 # --- steps ------------------------------------------------------------------------------------------------------------
@@ -479,6 +492,22 @@ class Bot:
         self._pause_now(f"loop: {what} keeps repeating after backing out", obs)
 
     def _step(self, step: Go | Do | Confirm | Cancel | Hold, obs: Observation) -> Observation | None:
+        """One step. An input that did not go out as decided (InputInterrupted) is never sent again another way: the
+        bot looks at the screen again (after the plugin's longest delay, if it may still land) and decides again."""
+        try:
+            return self._step_once(step, obs)
+        except InputUncertain as e:
+            self.log(f"bot: {e}; waiting {UNCERTAIN_WAIT_S:g} s, then looking again (never sent twice)")
+            self._hold(UNCERTAIN_WAIT_S)
+            return None
+        except InputDropped as e:
+            self.log(f"bot: {e} (not sent); looking again")
+            return None
+        except InputInterrupted as e:
+            self.log(f"bot: {e}; looking again")
+            return None
+
+    def _step_once(self, step: Go | Do | Confirm | Cancel | Hold, obs: Observation) -> Observation | None:
         if isinstance(step, Hold):
             self._hold(step.seconds)
             return None

@@ -708,6 +708,7 @@ def loop_cmd(
     careers: Annotated[int, typer.Option("--careers", min=1, help="Stop after this many finished careers")] = 1000,
     resume: Annotated[bool, typer.Option("--resume", help="Start by resuming the career in progress")] = False,
     config: ConfigOpt = DEFAULT_CONFIG,
+    heartbeat: HeartbeatOpt = None,
     cm: CmOpt = None,
     cm_slot: CmSlotOpt = None,
 ) -> None:
@@ -729,6 +730,22 @@ def loop_cmd(
     run = new_run(_runs_dir(cfg))
     log = _run_log(run, "loop.jsonl", echo_prefix="")
     notifier = build_notifiers(cfg.notify, run.dir, log=log)
+    # Under `umabot watch -- loop ...` (overnight review 2026-11-26): the watchdog's heartbeat file. Each bot run the
+    # loop starts writes it (its own progress); between runs and while the loop waits, the loop itself beats it, so a
+    # long wait (TP, the restart budget) never looks like a hang.
+    hb = Heartbeat(heartbeat, log=log) if heartbeat is not None else None
+    if hb is not None:
+        hb.start(cfg.watchdog.beat_s)
+        hb.beat("loop", None)
+
+    def loop_sleep(seconds: float) -> None:
+        left = seconds
+        while left > 0:
+            if hb is not None:
+                hb.beat("loop_wait", None)
+            step = min(30.0, left)
+            time.sleep(step)
+            left -= step
 
     from umabot.supervisor.career_loop import (
         Rotation,
@@ -777,6 +794,8 @@ def loop_cmd(
         log(f"loop: {'a new career' if new else 'resuming'} with {card}")
         argv = [sys.executable, "-m", "umabot.cli", "run", "--live", "--trainee", card, "--config", str(config)]
         argv.append("--new-career" if new else "--resume")
+        if heartbeat is not None:
+            argv += ["--heartbeat", str(heartbeat)]
         argv += [*(["--cm", str(cm)] if cm is not None else []), *(["--cm-slot", str(cm_slot)] if cm_slot else [])]
         p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", env=child_env)
         text = (p.stdout or "") + (p.stderr or "")
@@ -845,6 +864,7 @@ def loop_cmd(
         owner_idle_s=cfg.safety.owner_idle_resume_min * 60.0,
         idle_seconds=idle_seconds,
         summary=lambda: _last_summary(_run_db(cfg)),
+        sleep=loop_sleep,
         notify=lambda text: notifier.notify("Umabot", text, "warning"),
         log=log,
         careers=careers,

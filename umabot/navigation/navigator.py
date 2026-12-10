@@ -928,10 +928,14 @@ class Navigator:
     # --- helpers -----------------------------------------------------------------------------------------------------
 
     def _known(self, guess: ScreenGuess) -> bool:
+        """A screen the navigator may act on. A frame that two undeclared rules both match (`ambiguous_with:` in the
+        guess's scores) is unsure, whatever the anchors' margin: it never acts on a guess (CLAUDE.md; overnight review
+        2026-11-26). Declared overlaps (screens.yaml `overlaps`) are not ambiguous."""
         return (
             guess.screen not in LABEL_ONLY
             and guess.screen is not Screen.CARAT_DIALOG
             and guess.confidence >= self.cfg.min_confidence
+            and not any(k.startswith("ambiguous_with:") for k in guess.scores)
         )
 
     def _known_obs(self, obs: Observation) -> bool:

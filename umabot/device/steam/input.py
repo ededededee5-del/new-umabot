@@ -17,7 +17,7 @@ from ctypes import wintypes
 from typing import Protocol
 
 from umabot.core.config import InputConfig, SafetyConfig
-from umabot.device.port import OwnerActivity, StopRequested
+from umabot.device.port import InputDropped, OwnerActivity, StopRequested
 
 _INPUT_MOUSE, _INPUT_KEYBOARD = 0, 1
 _MOVE, _LEFTDOWN, _LEFTUP, _ABSOLUTE, _VIRTUALDESK = 0x0001, 0x0002, 0x0004, 0x8000, 0x4000
@@ -201,7 +201,8 @@ class SendInputMouse:
 
     def _check_before_input(self) -> tuple[int, int]:
         """Every check a click and a key share; returns where the cursor is."""
-        self.controls.check()
+        if self.controls.check():  # waited out a pause: the screen may have changed since the decision
+            raise InputDropped("an input decided before a pause: look again")
         cx, cy = self.sender.cursor_pos()
         if self._moved_by_software():
             if self._last_cursor is not None and (cx, cy) != self._last_cursor:
