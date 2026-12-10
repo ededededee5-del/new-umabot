@@ -27,7 +27,7 @@ Back to [Home](../Home.md).
 
 | Who | What | Where |
 |---|---|---|
-| Claude session (2026-12-07) | Master prompt 2026-12: H1 + E1 safety fixes (`device/steam/`, `supervisor/career_loop.py`, `cli/main.py`) | branch `fix/e1-safety` |
+| (nothing in flight) | E1 safety fixes merged into `restart` 2026-12-09 (PR 2) | |
 
 ## Next (in order)
 
