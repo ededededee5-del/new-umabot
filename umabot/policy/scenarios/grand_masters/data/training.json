@@ -1,0 +1,123 @@
+{
+ "rows": [
+  {
+   "facility": "speed",
+   "camp": false,
+   "gains": {
+    "speed": 10,
+    "power": 3,
+    "skill_pts": 5
+   },
+   "energy": -19
+  },
+  {
+   "facility": "stamina",
+   "camp": false,
+   "gains": {
+    "stamina": 8,
+    "guts": 6,
+    "skill_pts": 5
+   },
+   "energy": -20
+  },
+  {
+   "facility": "power",
+   "camp": false,
+   "gains": {
+    "stamina": 4,
+    "power": 9,
+    "skill_pts": 5
+   },
+   "energy": -20
+  },
+  {
+   "facility": "guts",
+   "camp": false,
+   "gains": {
+    "speed": 2,
+    "power": 3,
+    "guts": 9,
+    "skill_pts": 5
+   },
+   "energy": -20
+  },
+  {
+   "facility": "wit",
+   "camp": false,
+   "gains": {
+    "speed": 2,
+    "wit": 8,
+    "skill_pts": 5
+   },
+   "energy": 5
+  },
+  {
+   "facility": "speed",
+   "camp": true,
+   "gains": {
+    "speed": 14,
+    "power": 5,
+    "skill_pts": 5
+   },
+   "energy": -25
+  },
+  {
+   "facility": "stamina",
+   "camp": true,
+   "gains": {
+    "stamina": 12,
+    "guts": 8,
+    "skill_pts": 5
+   },
+   "energy": -26
+  },
+  {
+   "facility": "power",
+   "camp": true,
+   "gains": {
+    "stamina": 6,
+    "power": 13,
+    "skill_pts": 5
+   },
+   "energy": -26
+  },
+  {
+   "facility": "guts",
+   "camp": true,
+   "gains": {
+    "speed": 3,
+    "power": 4,
+    "guts": 13,
+    "skill_pts": 5
+   },
+   "energy": -26
+  },
+  {
+   "facility": "wit",
+   "camp": true,
+   "gains": {
+    "speed": 4,
+    "wit": 12,
+    "skill_pts": 5
+   },
+   "energy": 5
+  }
+ ],
+ "plates": [
+  {
+   "id": 1,
+   "min": 1,
+   "max": 5
+  },
+  {
+   "id": 2,
+   "min": 6,
+   "max": 19
+  },
+  {
+   "id": 3,
+   "min": 20,
+   "max": 999
+  }
+ ]
+}

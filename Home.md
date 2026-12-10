@@ -23,6 +23,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 - [Speed and rank, built on the laptop](docs/notes/2026-11-22-speed-rank-offline-build.md): S0, R0, R1, S8, S18, S16; what to check live, in order
 - [Simulator calibrated (R7) and the Speed shortfall](docs/notes/sim-2026-11-22-r7-calibration-r8-speed-screen.md): the simulator fits live within 94; more Speed doesn't help, decks do
 - [Set up build: simulator A/B](docs/notes/sim-2026-11-22-builds.md): a friend's 9★ Dirt or Late legacy gets the aptitude to A in ~55-60% of simulated careers, rating unharmed
+- [Grandmasters vs Grand Concert (simulator)](docs/notes/sim-2026-12-07-grandmasters-vs-gc.md) and [Grandmasters data](docs/notes/grandmasters-data-2026-12-07.md): the new scenario's data, plugin (every screen pauses) and first simulated comparison
 - [First career with a Set up build](docs/notes/run-2026-11-22-first-build-career.md): El Condor Pasa Dirt; slot 1 picked and checked live, slot 2 fell back (fixed, checked live), S+ 16,260
 - [Soak 2026-11-20](docs/notes/soak-2026-11-20.md): the first overnight run from the app's Go Live, and two branches to review
 - [Handoff 2026-12-09](docs/notes/handoff-2026-12-09.md): where the bot stands, what's done, what's next

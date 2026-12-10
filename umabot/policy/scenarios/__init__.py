@@ -1,4 +1,4 @@
-"""Scenario plugins (Grand Concert first, then URA, Unity Cup, Make a New Track)."""
+"""Scenario plugins (Grand Concert first, then URA, Unity Cup, Make a New Track, Grandmasters)."""
 
 from __future__ import annotations
 
@@ -36,12 +36,19 @@ def _trackblazer(distance: str | None = None, overrides: Mapping[str, Any] | Non
     return Trackblazer()
 
 
+def _grand_masters(distance: str | None = None, overrides: Mapping[str, Any] | None = None) -> ScenarioPolicy:
+    from umabot.policy.scenarios.grand_masters import GrandMasters
+
+    return GrandMasters()
+
+
 # the names are Scenario Select's (perception/readers/career_start.py SCENARIO_WORDS)
 _SCENARIOS: dict[str, Callable[..., ScenarioPolicy]] = {
     "grand_concert": _grand_concert,
     "ura": _ura,
     "unity": _unity,
     "trackblazer": _trackblazer,
+    "grand_masters": _grand_masters,
 }
 
 
