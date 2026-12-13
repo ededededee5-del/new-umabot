@@ -27,7 +27,7 @@ Back to [Home](../Home.md).
 
 | Who | What | Where |
 |---|---|---|
-| Claude (perception session, branch `claude/hopeful-heyrovsky-7c3b91`) | E3 title/boot screens, E4 unverified dialogs, E6 screen accuracy, T1 replay tests, T2 dataset rebuild, offline | `umabot/perception/`, `config/screens.yaml`, `config/dialogs.yaml`, `assets/templates/`, `tests/fixtures/`, perception and navigation-screen tests |
+| (nothing in flight) | E3, E4, E6, T1, T2 done offline on branch `claude/hopeful-heyrovsky-7c3b91` (not merged; change notes 2026-12-13) | |
 
 ## Next (in order)
 
