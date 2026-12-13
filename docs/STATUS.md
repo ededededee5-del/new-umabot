@@ -27,7 +27,7 @@ Back to [Home](../Home.md).
 
 | Who | What | Where |
 |---|---|---|
-| Claude (session pensive-mcnulty, branch `claude/pensive-mcnulty-2fe677`) | Phase E offline: E2, E5, E7, E8, E9, E10, E12 | `umabot/supervisor/`, `umabot/cli/`, `umabot/navigation/` (not screen rules), `umabot/device/` lifecycle, their tests |
+| (nothing in flight) | Phase E offline round (E2, E5, E7 part, E9, E10, E12) on `claude/pensive-mcnulty-2fe677`, not merged: [summary](notes/changes/2026-12-13-phase-e-offline.md) | |
 
 ## Next (in order)
 
@@ -44,6 +44,10 @@ what's left (23 % of items done) and the Gemini/Claude split: [remaining work 20
 
 ## Waiting on the owner
 
+- **Live runs need an approval token (E9, 2026-12-13, once merged):** run `umabot approve-live` in a terminal before
+  Go Live, `umabot loop` or any `--live` command; one approval per run (a loop keeps it for all its careers). Also
+  waiting: O2 (misread retry switch), O10 (phone channel in `config/notify.local.yaml`), the E2 Hachimi A/B, E8's
+  Try Again frame. [Summary](notes/changes/2026-12-13-phase-e-offline.md).
 - **Grandmasters (Phase G1-G5), merged into `restart` (PR 1, 2026-12-09).** Data, plugin (every screen pauses),
   simulator and an unwired packet reader are built. The simulator found no evidence that Grandmasters beats Grand
   Concert (Kitasan Black: -1,717 rating, P>=SS 0 % vs 15.7 %), but the whole gap is skill hints the Grandmasters model
