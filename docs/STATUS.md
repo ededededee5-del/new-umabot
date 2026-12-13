@@ -27,7 +27,7 @@ Back to [Home](../Home.md).
 
 | Who | What | Where |
 |---|---|---|
-| (nothing in flight) | E1 safety fixes merged into `restart` 2026-12-09 (PR 2) | |
+| Claude (session pensive-mcnulty, branch `claude/pensive-mcnulty-2fe677`) | Phase E offline: E2, E5, E7, E8, E9, E10, E12 | `umabot/supervisor/`, `umabot/cli/`, `umabot/navigation/` (not screen rules), `umabot/device/` lifecycle, their tests |
 
 ## Next (in order)
 
