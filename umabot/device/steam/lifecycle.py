@@ -9,12 +9,16 @@ Starting: only through Steam, `steam://rungameid/<game.steam_app_id>`.
 
 Finding the game for closing ignores visibility: Windows hides a hung window behind a "(Not Responding)" ghost owned by
 another process, and a frozen game is exactly what a restart is for. Waiting for a (re)started game needs a visible
-window. Nothing is closed or started unless `live` is True (the default is a dry run that only logs), so a dry-run
+window. A game process left behind with no window at all (a boot that died half-way, 2026-11-24) is found by its exe
+name (`tasklist`) and ended by pid by `end_stuck()`, only when no game window belongs to that pid. Nothing is closed or
+started unless `live` is True (the default is a dry run that only logs), so a dry-run
 session can never close the owner's game.
 """
 
 from __future__ import annotations
 
+import csv
+import io
 import os
 import subprocess
 import time
@@ -33,6 +37,25 @@ def taskkill_pid(pid: int) -> None:
     subprocess.run(["taskkill", "/F", "/PID", str(pid)], check=False, capture_output=True, timeout=30)
 
 
+def tasklist_pids(exe: str) -> list[int]:
+    """The pids of every running process with this exe name (`tasklist`, CSV); [] when none runs or tasklist fails."""
+    try:
+        out = subprocess.run(
+            ["tasklist", "/FI", f"IMAGENAME eq {exe}", "/FO", "CSV", "/NH"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    pids: list[int] = []
+    for row in csv.reader(io.StringIO(out or "")):
+        if len(row) >= 2 and row[0].lower() == exe.lower() and row[1].isdigit():
+            pids.append(int(row[1]))
+    return pids
+
+
 class SteamLifecycle:
     def __init__(
         self,
@@ -44,8 +67,10 @@ class SteamLifecycle:
         sleep: Callable[[float], None] = time.sleep,
         log: Callable[[str], None] = print,
         live: bool = False,
+        game_pids: Callable[[str], list[int]] = tasklist_pids,
     ) -> None:
         self.cfg = cfg
+        self.game_pids = game_pids
         self.live = live  # False: close() and launch() only log what they would do
         self.api: Win32 = api or Win32Api()
         self.opener = opener
@@ -129,3 +154,31 @@ class SteamLifecycle:
                 return False
             self.sleep(POLL_S)
         return True
+
+    def end_stuck(self) -> list[int]:
+        """End game processes that own no game window (E2: a boot that died half-way can leave the exe running with
+        nothing on screen, and the next start may fail on it). A pid that owns a game window, visible or hidden, is
+        the game itself and is left to `close()`. Returns the pids ended; a dry run ends nothing."""
+        owners: set[int] = set()
+        for hwnd in self.api.enum_windows():
+            try:
+                if self.api.process_exe(hwnd).lower() == self.cfg.exe_name.lower():
+                    owners.add(self.api.pid(hwnd))
+            except Exception:  # pywintypes.error: the window went away while we looked
+                continue
+        stuck = [p for p in self.game_pids(self.cfg.exe_name) if p not in owners]
+        if not stuck:
+            return []
+        if not self.live:
+            self.log(f"dry run: game processes with no window would be ended now: {stuck} (nothing was ended)")
+            return []
+        ended: list[int] = []
+        for pid in stuck:
+            self.log(f"ending a game process with no window (pid {pid})")
+            try:
+                self.kill(pid)
+            except Exception as e:  # taskkill missing, timed out, or a refused pid
+                self.log(f"could not end pid {pid}: {e}")
+                continue
+            ended.append(pid)
+        return ended

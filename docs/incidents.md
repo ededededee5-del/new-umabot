@@ -182,6 +182,10 @@ lost time, lost a career or could have spent something is.
 - **Test:** `tests/supervisor/test_career_loop_errors.py::test_a_child_that_never_started_is_retried_once`,
   `::test_two_children_in_a_row_that_never_started_stop_the_loop`.
 - **Source:** [speed review](notes/speed-review-2026-11-26.md).
+- **E2 (2026-12-13, offline):** the boots "closed" right where the game switches windowed -> full screen (plugin saw
+  1291x726, then 1920x1080): a re-created window now gets a 5 s grace. Leading hypothesis for the crash and 0xC0000142:
+  commit (page file) exhaustion ("low on virtual memory" popups 11-25 to 12-07); a boot loop now ends a windowless game
+  exe and waits for memory room. [Change note](notes/changes/2026-12-13-e2-boot-loop.md).
 
 ## 2026-11-24: PC wipe
 

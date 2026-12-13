@@ -21,6 +21,11 @@ RESTART instead of "recovering" on the picture it is stuck on:
 - RESTART: the relaunched game reaches `home` within boot_timeout_s of its window appearing. Black, unknown, frozen
   and timed-out boot screens are retried until then (unknown screens and unregistered popups get the navigator's
   Escape, at most twice until a known screen shows); an error dialog or a game that closes again fails it at once.
+  "Closes again" means no game window for boot_gone_grace_s: Unity re-creates the window when it goes full screen
+  (E2, 11-24: each boot "closed" ~17 s in, right after the plugin saw 1291x726 and then 1920x1080), so a window that
+  comes back is the same game and the boot goes on.
+- BOOT LOOP (E2): after settle_after_boot_deaths restarts in a row whose game closed while booting, the backoff before
+  the next restart also calls `settle` (end a game exe left without a window, wait for memory room; settle.py).
 A recovery that starts within repeat_window_s of the previous one's end, at the same first rung, starts one rung above
 where that one started, so trouble that keeps coming back climbs to a restart, and a game that keeps dying backs off.
 
@@ -61,6 +66,7 @@ from umabot.telemetry.anomaly import save_anomaly
 from umabot.telemetry.rundb import RunDb
 
 BOOT_RETRY_S = 1.0  # seconds between attempts to reach `home` while a restarted game boots
+CLOSED_WHILE_BOOTING = "the game closed again while booting"
 
 
 class RecoveryNav(Protocol):
@@ -174,7 +180,11 @@ class Recovery:
         log: Callable[[str], None] = print,
         in_front: Callable[[], bool] | None = None,  # the game window is the foreground window (None: not checked)
         policy_screens: Collection[Screen] = (),  # in-career screens the policy goes on from (graph.needs_policy)
+        # E2: settle the PC after boots that died (settle.PcSettle.settle, given recovery's beat)
+        settle: Callable[[Callable[[], None]], str] | None = None,
     ) -> None:
+        self.settle = settle
+        self._boot_deaths = 0  # restarts in a row (this recovery) whose game closed while booting
         self.nav = nav
         self.lifecycle = lifecycle
         self.reconnect = reconnect  # re-opens capture and input on the relaunched game; GameUnavailable = not yet
@@ -216,6 +226,7 @@ class Recovery:
         natural = first_rung(err)
         t0 = self.clock()
         self._t0, self._warned, self._rung, self._restarted = t0, False, None, False
+        self._boot_deaths = 0
         self._reason = _describe(err)
         self._last_obs = err.obs if isinstance(err, NavError) else None
         self._last_saved = err.frame if isinstance(err, NavError) else None
@@ -312,7 +323,11 @@ class Recovery:
         s = self.cfg.backoff_s[backoffs]
         self.log(f"recovery: backing off {s:g} s before restarting again")
         self._wait(s)
-        return _Step(None, f"waited {s:g} s", Rung.RESTART)
+        detail = f"waited {s:g} s"
+        if self.settle is not None and self._boot_deaths >= self.cfg.settle_after_boot_deaths:
+            self.log(f"recovery: {self._boot_deaths} boots in a row closed: settling the PC before the next restart")
+            detail += f"; {self.settle(self._beat)}"
+        return _Step(None, detail, Rung.RESTART)
 
     # --- rungs -------------------------------------------------------------------------------------------------------
 
@@ -393,7 +408,9 @@ class Recovery:
             return _Step(None, f"launch failed: {e!r}")
         if not self._wait_window():
             return _Step(None, f"no game window within {self.launch_timeout_s:g} s of the launch")
-        return self._boot()
+        step = self._boot()
+        self._boot_deaths = self._boot_deaths + 1 if step.detail.startswith(CLOSED_WHILE_BOOTING) else 0
+        return step
 
     def _boot(self) -> _Step:
         """Reconnect to the relaunched game and walk it to `home`, tolerating boot screens until boot_timeout_s."""
@@ -413,8 +430,8 @@ class Recovery:
             except GameUnavailable as e:
                 connected = False
                 last = f"game unavailable: {e}"
-                if not self.lifecycle.running():
-                    return _Step(None, f"the game closed again while booting ({e})")
+                if not self._still_running():
+                    return _Step(None, f"{CLOSED_WHILE_BOOTING} ({e})")
             except NavError as e:
                 self._saw(e)
                 last = str(e)
@@ -441,6 +458,17 @@ class Recovery:
                 late = f"{self.home.value} not reached {self.cfg.boot_timeout_s:g} s after the window"
                 return _Step(None, f"{late}: {last}")
             self._wait(BOOT_RETRY_S)
+
+    def _still_running(self) -> bool:
+        """The game is running, or its window is back within boot_gone_grace_s (re-created, not closed)."""
+        end = self.clock() + self.cfg.boot_gone_grace_s
+        while not self.lifecycle.running():
+            left = end - self.clock()
+            if left <= 0:
+                return False
+            self.sleep(min(BOOT_RETRY_S, left))
+            self._beat()
+        return True
 
     def _boot_back(self) -> None:
         """An Escape for an unknown boot screen or popup (the navigator vetoes it on turn/Home and caps it at two)."""

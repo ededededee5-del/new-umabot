@@ -45,6 +45,7 @@ from umabot.supervisor.bot import Beats, Bot, LiveFault, Policy
 from umabot.supervisor.heartbeat import Heartbeat
 from umabot.supervisor.notify import build_notifiers
 from umabot.supervisor.recovery import Recovery
+from umabot.supervisor.settle import PcSettle
 from umabot.telemetry.log import RunContext
 from umabot.telemetry.rundb import RunDb
 from umabot.telemetry.timing import TimedPolicy, instrument
@@ -98,6 +99,19 @@ def _no_reconnect() -> None:
     raise GameUnavailable("this session can't reconnect to a relaunched game")
 
 
+def pc_settle(cfg: UmabotConfig, lifecycle: object, log: Callable[[str], None] = print) -> PcSettle:
+    """E2: the PC-settle step for a boot loop, ending windowless game processes through the lifecycle when it can."""
+    end_stuck = getattr(lifecycle, "end_stuck", None)
+    r = cfg.recovery
+    return PcSettle(
+        end_stuck=end_stuck if callable(end_stuck) else list,
+        min_free_commit_mb=r.settle_min_free_commit_mb,
+        min_free_ram_mb=r.settle_min_free_ram_mb,
+        timeout_s=r.settle_timeout_s,
+        log=log,
+    )
+
+
 def build_bot(
     cfg: UmabotConfig,
     session: Session,
@@ -145,6 +159,7 @@ def build_bot(
         log=log,
         in_front=session.device.is_foreground,
         policy_screens=graph.needs_policy,
+        settle=pc_settle(cfg, session.lifecycle, log).settle,
     )
     if policy_for is not None:
         policy = policy_for(db)

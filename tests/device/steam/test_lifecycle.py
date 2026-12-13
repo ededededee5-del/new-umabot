@@ -229,3 +229,64 @@ def test_running_finds_the_full_screen_window_titled_in_lower_case() -> None:
     api = FakeWin32()
     api.windows = {h: ("umamusume", exe, *rest) for h, (_, exe, *rest) in api.windows.items()}
     assert make(api, [])[0].running() is True
+
+
+# --- E2: a game process left without a window (a stuck boot) -------------------------------------------------------
+
+
+def make_stuck(api: FakeWin32, pids: list[int], killed: list[int], live: bool = True) -> SteamLifecycle:
+    clk = FakeClock()
+    return SteamLifecycle(
+        GameConfig(),
+        api=api,  # type: ignore[arg-type]
+        kill=killed.append,
+        clock=clk.now,
+        sleep=clk.sleep,
+        log=lambda s: None,
+        live=live,
+        game_pids=lambda exe: list(pids) if exe.lower() == GAME_EXE.lower() else [],
+    )
+
+
+def test_end_stuck_ends_a_game_process_that_has_no_window() -> None:
+    # 2026-11-24: three boots "closed again while booting"; a game exe left behind without a window blocks the next
+    # start. Only the game's own exe, only a pid with no game window.
+    killed: list[int] = []
+    lc = make_stuck(FakeWin32(game=False), [5151], killed)
+    assert lc.end_stuck() == [5151] and killed == [5151]
+
+
+def test_end_stuck_leaves_a_game_that_has_its_window() -> None:
+    killed: list[int] = []
+    lc = make_stuck(FakeWin32(), [4242], killed)  # pid 4242 owns the game window HWND
+    assert lc.end_stuck() == [] and killed == []
+
+
+def test_end_stuck_ends_nothing_in_a_dry_run() -> None:
+    killed: list[int] = []
+    lc = make_stuck(FakeWin32(game=False), [5151], killed, live=False)
+    assert lc.end_stuck() == [] and killed == []
+
+
+def test_game_pids_parses_tasklist_csv(monkeypatch: pytest.MonkeyPatch) -> None:
+    out = (
+        '"UmamusumePrettyDerby.exe","5151","Console","1","812,004 K"\r\n'
+        '"UmamusumePrettyDerby.exe","6262","Console","1","10,004 K"\r\n'
+    )
+    calls: list[list[str]] = []
+
+    def run(argv: list[str], **kw: Any) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        return subprocess.CompletedProcess(argv, 0, out, "")
+
+    monkeypatch.setattr(lifecycle_mod.subprocess, "run", run)
+    assert lifecycle_mod.tasklist_pids(GAME_EXE) == [5151, 6262]
+    assert calls[0][:3] == ["tasklist", "/FI", f"IMAGENAME eq {GAME_EXE}"]
+
+
+def test_game_pids_is_empty_when_none_runs(monkeypatch: pytest.MonkeyPatch) -> None:
+    info = "INFO: No tasks are running which match the specified criteria.\r\n"
+    monkeypatch.setattr(
+        lifecycle_mod.subprocess, "run", lambda argv, **kw: subprocess.CompletedProcess(argv, 0, info, "")
+    )
+    assert lifecycle_mod.tasklist_pids(GAME_EXE) == []

@@ -127,3 +127,36 @@ def test_loop_accepts_the_watchdogs_heartbeat_option(monkeypatch: pytest.MonkeyP
     argv = ["loop", "--trainee", "Any Card", "--config", live_cfg(tmp_path), "--heartbeat", str(hb)]
     result = CliRunner().invoke(app, argv)
     assert result.exit_code != 2, result.output  # 2 = click usage error: "No such option: --heartbeat"
+
+
+def test_a_child_that_never_started_settles_the_pc_before_the_retry() -> None:
+    """E2: 0xC0000142 is a DLL that failed to initialise; on this 12 GB PC, Windows logs "low on virtual memory". The
+    retry waits for the PC to settle first (a stuck game exe ended, memory room) instead of starting at once."""
+    results = [RunResult(DLL_INIT_FAILED, ""), OK]
+    order: list[str] = []
+
+    def run(new: bool) -> RunResult:
+        order.append("run")
+        return results.pop(0)
+
+    def settle() -> str:
+        order.append("settle")
+        return "settled after 30 s"
+
+    logs: list[str] = []
+    out = CareerLoop(run, sleep=lambda s: None, notify=lambda s: None, log=logs.append, careers=1, settle=settle).run()
+    assert out.stopped is None and order == ["run", "settle", "run"]
+    assert any("settled after 30 s" in line for line in logs)
+
+
+def test_a_normal_stop_never_settles() -> None:
+    settles: list[int] = []
+    out = CareerLoop(
+        lambda new: OK,
+        sleep=lambda s: None,
+        notify=lambda s: None,
+        log=lambda s: None,
+        careers=2,
+        settle=lambda: settles.append(1) or "",
+    ).run()
+    assert out.finished == 2 and settles == []

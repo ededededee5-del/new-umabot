@@ -72,6 +72,11 @@ recovery:                 # when the bot is stuck: back (Escape) -> home -> rest
   beat_every_s: 5.0       # seconds: longest wait without a heartbeat while recovering (the watchdog's hang_s is 90)
   repeat_window_s: 300.0  # seconds: a recovery this soon after the last one, at the same first rung, starts a rung higher
   changed_diff: 1.5       # grey levels (0..255, 64x36 thumbnail): a step counts only if the screen changed more than this
+  boot_gone_grace_s: 5.0  # E2: a game window gone this long while booting, then back, is the same game (full-screen switch)
+  settle_after_boot_deaths: 2  # E2: after this many boots in a row that closed, the backoff also settles the PC
+  settle_timeout_s: 600.0 # E2: longest wait for memory room (and a stuck game exe ended) before the next start
+  settle_min_free_commit_mb: 2048  # E2: free commit (page file + RAM) wanted before a start
+  settle_min_free_ram_mb: 1024     # E2: free RAM wanted before a start
 
 career:                   # `umabot run --trainee CARD`: the career policy (the scenario plugin decides, the policy only dispatches)
   scenario: grand_concert # which scenario plugin plays the career

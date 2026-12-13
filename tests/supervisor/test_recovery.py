@@ -214,6 +214,7 @@ def make(
     run_id: str = "run-1",
     in_front: Callable[[], bool] | None = None,
     policy_screens: Collection[Screen] = (),
+    settle: Callable[[Callable[[], None]], str] | None = None,
 ) -> Rig:
     lifecycle = lc if lc is not None else FakeLifecycle()
     rundb = db if db is not None else RunDb(tmp_path / "umabot.sqlite", clock=lambda: WALL0 + clock.now())
@@ -239,6 +240,7 @@ def make(
         log=r.logs.append,
         in_front=in_front,
         policy_screens=policy_screens,
+        settle=settle,
     )
     return r
 
@@ -1280,3 +1282,69 @@ def test_a_restart_with_no_career_in_progress_hands_home_to_the_policy(tmp_path:
     home = obs(Screen.HOME, 30)
     r = make(tmp_path, clock, FakeNav(clock, go=[nav_error("no_career", home)]), policy_screens=POLICY)
     assert r.rec.recover(GameUnavailable("gone")) is home and r.lc.launches == 1
+
+
+# --- E2: the 11-24 boot loop ----------------------------------------------------------------------------------------
+
+
+class FlickerLifecycle(ScriptLifecycle):
+    """A booting game whose window goes away for `gone_s` and comes back (Unity re-creating it when it switches from
+    windowed to full screen; 11-24: the plugin saw 1291x726, then 1920x1080)."""
+
+    def __init__(self, clock: FakeClock, gone_s: float) -> None:
+        super().__init__(clock)
+        self.gone_s = gone_s
+        self.gone_at: float | None = None
+
+    def running(self) -> bool:
+        if self.gone_at is None:
+            return self._running
+        return self.clock.now() >= self.gone_at + self.gone_s
+
+    def flicker(self) -> GameUnavailable:
+        self.gone_at = self.clock.now()
+        return GameUnavailable("the game window is gone (1400, 'GetClientRect', 'Invalid window handle.')")
+
+
+def test_a_window_that_comes_back_while_booting_is_not_a_closed_game(tmp_path: Path) -> None:
+    # 2026-11-24: each boot "closed again while booting" ~17 s in, right where the game switches to full screen. A
+    # window that is back within boot_gone_grace_s is the same game: reconnect and boot on, no second restart.
+    clock = FakeClock()
+    lc = FlickerLifecycle(clock, gone_s=3.0)
+    nav = FakeNav(clock, go=[lambda: (_ for _ in ()).throw(lc.flicker()), TURN])
+    r = make(tmp_path, clock, nav, lc=lc)
+    assert r.rec.recover(GameUnavailable("gone")) is TURN
+    assert lc.launches == 1 and len(r.reconnects) == 2 and len(r.db.events("restart")) == 1
+
+
+def test_boot_deaths_settle_the_pc_before_the_next_restart(tmp_path: Path) -> None:
+    # After settle_after_boot_deaths games in a row closed while booting, the next restart waits for the PC to settle
+    # (a stuck game exe ended, memory room) instead of only the fixed backoff.
+    clock = FakeClock()
+    lc = ScriptLifecycle(clock, dies_after_launch=True)
+    settles: list[float] = []
+
+    def settle(beat: Callable[[], None]) -> str:
+        settles.append(clock.now())
+        n = len(r.beats)
+        beat()  # a settle that waits minutes beats the heartbeat (and the stop key) through recovery's own beat
+        assert len(r.beats) == n + 1
+        return "settled: 4096 MB commit free"
+
+    r: Rig = make(tmp_path, clock, FakeNav(clock, go=[GameUnavailable("window gone")]), lc=lc, settle=settle)
+    with pytest.raises(Paused):
+        r.rec.recover(GameUnavailable("gone"))
+    restarts = [e for e in rung_events(r.db) if e["rung"] == "restart"]
+    assert len(restarts) == CFG.max_restarts and len(settles) == 1  # before the third restart only
+    backoffs = [e for e in rung_events(r.db) if e["rung"] == "backoff"]
+    assert "settled" in str(backoffs[-1]["detail"])
+
+
+def test_other_restart_failures_never_settle(tmp_path: Path) -> None:
+    clock = FakeClock()
+    settles: list[float] = []
+    err = nav_error("error_dialog", obs(Screen.DIALOG, 70, "connection_error"))
+    r = make(tmp_path, clock, FakeNav(clock, go=[err]), settle=lambda beat: settles.append(clock.now()) or "")
+    with pytest.raises(Paused):
+        r.rec.recover(GameUnavailable("gone"))
+    assert settles == []

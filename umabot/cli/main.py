@@ -869,9 +869,20 @@ def loop_cmd(
         log=log,
         careers=careers,
         new=not resume,
+        settle=lambda: _loop_settle(cfg, log),
     ).run()
     typer.echo(f"loop: {out.finished} careers finished" + (f"; stopped: {out.stopped}" if out.stopped else ""))
     raise typer.Exit(0 if out.stopped is None else 3)
+
+
+def _loop_settle(cfg: UmabotConfig, log: Callable[[str], None]) -> str:
+    """E2: before the loop retries a child that never started: end a windowless game exe, wait for memory room."""
+    try:
+        lifecycle: object = game_lifecycle(cfg, not cfg.safety.dry_run)
+    except Exception as e:  # no lifecycle (dry config, ...): memory only
+        log(f"loop: no game lifecycle to look for a stuck game process: {e!r}")
+        lifecycle = None
+    return wiring.pc_settle(cfg, lifecycle, log).settle()
 
 
 def _last_summary(db: Path) -> str | None:

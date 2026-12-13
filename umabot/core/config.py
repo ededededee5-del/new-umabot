@@ -166,6 +166,14 @@ class RecoveryConfig(_Section):
     beat_every_s: float = Field(5.0, gt=0)  # longest wait without a heartbeat while recovering, seconds
     repeat_window_s: float = Field(300.0, ge=0)  # a recovery this soon after the last, same first rung: a rung up, s
     changed_diff: float = Field(1.5, gt=0)  # thumbnails differing more than this = the game responded (0..255)
+    # E2 (the 11-24 boot loop): a window gone this long while booting, then back, is the same game (Unity re-creates it
+    # going full screen); after this many boots in a row that closed, the next backoff also settles the PC (a stuck
+    # game exe ended, memory room) for up to settle_timeout_s
+    boot_gone_grace_s: float = Field(5.0, ge=0)
+    settle_after_boot_deaths: int = Field(2, ge=1)
+    settle_timeout_s: float = Field(600.0, ge=0)
+    settle_min_free_commit_mb: int = Field(2048, ge=0)
+    settle_min_free_ram_mb: int = Field(1024, ge=0)
 
 
 class PathsConfig(_Section):

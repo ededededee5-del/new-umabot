@@ -15,8 +15,8 @@ progress) and reads what it printed:
 - any other stop (a screen the career policy had no step for, say after a game restart): resume once; the same stop
   again before a career finishes stops (audit 2026-11-18 §3).
 A child that never started (a Windows start failure such as 0xC0000142, DLL init failed: an NTSTATUS exit code and
-no output at all; 2026-11-24) is started again the same way once; a second in a row stops (proposed, awaiting an owner
-ruling).
+no output at all; 2026-11-24) is started again the same way once, after `settle` (E2: end a game exe left without a
+window, wait for memory room; supervisor/settle.py); a second in a row stops (proposed, awaiting an owner ruling).
 An owner stop (exit 4: the owner moved the mouse or took focus) stops the loop, unless safety.owner_idle_resume_min
 is set: then the loop waits until the PC has had no keyboard or mouse input for that long and resumes (owner,
 2026-11-20). The stop key (exit 5) always stops.
@@ -113,7 +113,9 @@ class CareerLoop:
         dailies: Callable[[], int] | None = None,
         dailies_done: Callable[[str], bool] = lambda day: False,  # the run DB's day record
         game_day: Callable[[], str] = lambda: "",  # the game day now (supervisor/dailies_day.py)
+        settle: Callable[[], str] = lambda: "",  # E2: before retrying a child that never started (PcSettle.settle)
     ) -> None:
+        self.settle = settle
         self.summary = summary
         self.dailies = dailies
         self.dailies_done = dailies_done
@@ -155,7 +157,9 @@ class CareerLoop:
                 if start_failed:
                     return self._stop(finished, f"umabot run failed to start twice in a row (exit {res.code:#x})")
                 start_failed = True
-                self.log(f"loop: umabot run never started (exit {res.code:#x}, no output): starting it again once")
+                self.log(f"loop: umabot run never started (exit {res.code:#x}, no output): settling the PC first")
+                settled = self.settle()
+                self.log(f"loop: {settled or 'settle skipped'}; starting it again once")
                 continue  # the same start (new or resume) again
             start_failed = False
             over = len(_OVER.findall(res.text))
