@@ -114,7 +114,9 @@ class CareerLoop:
         dailies_done: Callable[[str], bool] = lambda day: False,  # the run DB's day record
         game_day: Callable[[], str] = lambda: "",  # the game day now (supervisor/dailies_day.py)
         settle: Callable[[], str] = lambda: "",  # E2: before retrying a child that never started (PcSettle.settle)
+        report: Callable[[str], None] = lambda s: None,  # E10: each finished career's summary line, to the phone
     ) -> None:
+        self.report = report
         self.settle = settle
         self.summary = summary
         self.dailies = dailies
@@ -241,6 +243,7 @@ class CareerLoop:
             return
         if line:
             self.log(f"loop: {line}")
+            self.report(line)
 
     def _wait_idle(self) -> None:
         """After an owner stop: poll until the PC has had no input for owner_idle_s (a person using it keeps it from

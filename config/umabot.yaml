@@ -37,7 +37,7 @@ paths:
 
 notify:
   windows: true           # Windows toast when the bot pauses, restarts or needs you
-  discord_webhook: ""     # empty = off. Paste a Discord webhook URL (https://discord.com/api/webhooks/...) to get the same messages there; don't commit it
+  discord_webhook: ""     # keep empty: phone alerts (Discord webhook, ntfy topic) go in the git-ignored config/notify.local.yaml (discord_webhook: https://discord.com/api/webhooks/..., ntfy_url: https://<ntfy server>/<topic>)
   repeat_after_s: 600.0   # seconds: the same message is sent at most once in this time
 
 watchdog:                 # `umabot watch -- <command>` runs the bot under a watchdog process

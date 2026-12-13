@@ -160,3 +160,18 @@ def test_a_normal_stop_never_settles() -> None:
         settle=lambda: settles.append(1) or "",
     ).run()
     assert out.finished == 2 and settles == []
+
+
+def test_each_finished_careers_summary_goes_to_the_phone() -> None:
+    """E10: the career's summary line (rank, rating, minutes, SP left) is reported, not only logged."""
+    reports: list[str] = []
+    out = CareerLoop(
+        lambda new: OK,
+        sleep=lambda s: None,
+        notify=lambda s: None,
+        log=lambda s: None,
+        careers=1,
+        summary=lambda: "career c1: S 15,135; SP left 40; 41 min",
+        report=reports.append,
+    ).run()
+    assert out.finished == 1 and reports == ["career c1: S 15,135; SP left 40; 41 min"]

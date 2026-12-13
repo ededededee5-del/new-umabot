@@ -742,6 +742,28 @@ def _preflight(args: list[str], config: Path) -> str | None:
 
 
 @app.command()
+def digest(
+    hours: Annotated[float, typer.Option(help="How far back to look")] = 12.0,
+    send: Annotated[bool, typer.Option(help="Also send it through the notifiers (toast, phone)")] = False,
+    config: ConfigOpt = DEFAULT_CONFIG,
+) -> None:
+    """E10: the morning digest of the last N hours (careers, pauses, restarts, blind event picks), from the run DB."""
+    from umabot.supervisor.digest import night_digest
+    from umabot.supervisor.notify import build_notifiers
+
+    cfg = _load(config)
+    db = _run_db(cfg)
+    if not db.exists():
+        _refuse(f"no run DB at {db}")
+    now = time.time()
+    text = night_digest(db, since_t=now - hours * 3600, now=now)
+    typer.echo(text)
+    if send:
+        run = new_run(_runs_dir(cfg))
+        build_notifiers(cfg.notify, run.dir, log=typer.echo).notify("Umabot morning digest", text, "info")
+
+
+@app.command()
 def notify(text: str, config: ConfigOpt = DEFAULT_CONFIG) -> None:
     """Send one notification through the configured notifiers (Windows toast, the run log, Discord if set)."""
     from umabot.supervisor.notify import build_notifiers
@@ -923,6 +945,7 @@ def loop_cmd(
         careers=careers,
         new=not resume,
         settle=lambda: _loop_settle(cfg, log),
+        report=lambda line: notifier.notify("Umabot: career finished", line, "info"),
     ).run()
     typer.echo(f"loop: {out.finished} careers finished" + (f"; stopped: {out.stopped}" if out.stopped else ""))
     raise typer.Exit(0 if out.stopped is None else 3)

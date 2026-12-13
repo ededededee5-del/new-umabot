@@ -168,3 +168,158 @@ def test_build_notifiers_from_config(tmp_path: Path) -> None:
     n = build_notifiers(NotifyConfig(discord_webhook="https://discord.com/api/webhooks/1/a"), tmp_path)
     assert {type(i) for i in n.items} == {LogNotifier, WindowsToast, DiscordWebhook}
     assert n.repeat_after_s == 600.0
+
+
+# --- E10: phone alerts (the webhook only from a git-ignored file; fake senders only) ---------------------------------
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_secrets_come_from_the_local_file(tmp_path: Path) -> None:
+    from umabot.supervisor.notify import load_notify_secrets
+
+    p = tmp_path / "notify.local.yaml"
+    p.write_text(
+        "discord_webhook: https://discord.com/api/webhooks/1/abc\nntfy_url: https://ntfy.sh/my-topic\n",
+        encoding="utf-8",
+    )
+    s = load_notify_secrets(p)
+    assert s.discord_webhook == "https://discord.com/api/webhooks/1/abc" and s.ntfy_url == "https://ntfy.sh/my-topic"
+
+
+def test_no_local_file_means_no_phone_channel(tmp_path: Path) -> None:
+    from umabot.supervisor.notify import load_notify_secrets
+
+    s = load_notify_secrets(tmp_path / "missing.yaml")
+    assert s.discord_webhook == "" and s.ntfy_url == ""
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "discord_webhook: https://example.com/api/webhooks/1/a\n",
+        "ntfy_url: http://ntfy.sh/topic\n",
+        "ntfy_url: https://ntfy.sh/\n",
+        "unknown_key: 1\n",
+        "- not a mapping\n",
+    ],
+)
+def test_a_bad_local_file_is_refused(tmp_path: Path, text: str) -> None:
+    from umabot.supervisor.notify import load_notify_secrets
+
+    p = tmp_path / "notify.local.yaml"
+    p.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_notify_secrets(p)
+
+
+def test_build_notifiers_adds_the_phone_channels_from_the_local_file(tmp_path: Path) -> None:
+    from umabot.supervisor.notify import NotifySecrets, NtfyNotifier
+
+    secrets = NotifySecrets(discord_webhook="https://discord.com/api/webhooks/1/a", ntfy_url="https://ntfy.sh/t")
+    n = build_notifiers(NotifyConfig(windows=False), tmp_path, secrets=secrets)
+    assert {type(i) for i in n.items} == {LogNotifier, DiscordWebhook, NtfyNotifier}
+
+
+def test_build_notifiers_reads_the_local_file_by_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from umabot.supervisor import notify as notify_mod
+
+    p = tmp_path / "notify.local.yaml"
+    p.write_text("ntfy_url: https://ntfy.sh/t\n", encoding="utf-8")
+    monkeypatch.setattr(notify_mod, "SECRETS_PATH", p)
+    n = build_notifiers(NotifyConfig(windows=False), tmp_path)
+    assert {type(i) for i in n.items} == {LogNotifier, notify_mod.NtfyNotifier}
+
+
+def test_ntfy_posts_the_text_with_a_title_and_priority() -> None:
+    from umabot.supervisor.notify import NtfyNotifier
+
+    posts: list[tuple[str, bytes, dict[str, str]]] = []
+    NtfyNotifier("https://ntfy.sh/t", post=lambda u, d, h, t: posts.append((u, d, h)) or 200).notify(
+        "Umabot paused", "restart budget spent\nframe: C:/x.png", "pause"
+    )
+    url, data, headers = posts[0]
+    assert url == "https://ntfy.sh/t" and data.decode("utf-8").startswith("restart budget spent")
+    assert headers["Title"] == "Umabot paused" and headers["Priority"] == "high"
+
+
+def test_ntfy_headers_stay_ascii() -> None:
+    from umabot.supervisor.notify import NtfyNotifier
+
+    posts: list[dict[str, str]] = []
+    NtfyNotifier("https://ntfy.sh/t", post=lambda u, d, h, t: posts.append(h) or 200).notify(
+        "[El☆Número 1] El Condor Pasa", "b", "info"
+    )
+    posts[0]["Title"].encode("ascii")  # an HTTP header can't carry ☆ or ú
+    assert posts[0]["Priority"] == "low"
+
+
+def test_ntfy_failure_is_logged_not_raised() -> None:
+    from umabot.supervisor.notify import NtfyNotifier
+
+    lines: list[str] = []
+
+    def down(u: str, d: bytes, h: dict[str, str], t: float) -> int:
+        raise OSError("network down")
+
+    NtfyNotifier("https://ntfy.sh/t", post=down, log=lines.append).notify("t", "b", "warning")
+    NtfyNotifier("https://ntfy.sh/t", post=lambda u, d, h, t: 500, log=lines.append).notify("t", "b", "warning")
+    assert len(lines) == 2
+
+
+def test_discord_attaches_the_paused_frame(tmp_path: Path) -> None:
+    frame = tmp_path / "pause.png"
+    frame.write_bytes(b"\x89PNG fake")
+    files: list[tuple[bytes, str, bytes]] = []
+    posts: list[bytes] = []
+    hook = DiscordWebhook(
+        "https://discord.com/api/webhooks/1/a",
+        post=lambda u, d, t: posts.append(d) or 204,
+        post_file=lambda u, d, name, blob, t: files.append((d, name, blob)) or 200,
+    )
+    hook.notify("Umabot paused", f"restart budget spent\nframe: {frame}", "pause")
+    assert posts == [] and len(files) == 1
+    payload, name, blob = files[0]
+    assert name == "pause.png" and blob == b"\x89PNG fake"
+    assert json.loads(payload)["content"].startswith("**Umabot paused**")
+
+
+def test_discord_without_a_frame_file_posts_text(tmp_path: Path) -> None:
+    files: list[object] = []
+    posts: list[bytes] = []
+    hook = DiscordWebhook(
+        "https://discord.com/api/webhooks/1/a",
+        post=lambda u, d, t: posts.append(d) or 204,
+        post_file=lambda u, d, name, blob, t: files.append(name) or 200,
+    )
+    hook.notify("Umabot paused", f"x\nframe: {tmp_path / 'gone.png'}", "pause")
+    assert files == [] and len(posts) == 1
+
+
+def test_no_tracked_config_holds_a_webhook_url() -> None:
+    """Never commit a URL: the tracked configs keep discord_webhook empty; the URL lives in the git-ignored
+    config/notify.local.yaml."""
+    for p in (ROOT / "config").rglob("*.yaml"):
+        if p.name in {"notify.local.yaml", "app_live.yaml", "app_dry.yaml"}:
+            continue  # git-ignored
+        text = p.read_text(encoding="utf-8")
+        assert "discord.com/api/webhooks/" not in text.replace("https://discord.com/api/webhooks/...", ""), p
+        assert "ntfy.sh/" not in text, p
+
+
+def test_the_local_secrets_file_is_git_ignored() -> None:
+    assert "config/notify.local.yaml" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+
+
+def test_a_webhook_in_the_tracked_config_still_works_but_warns(tmp_path: Path) -> None:
+    lines: list[str] = []
+    from umabot.supervisor.notify import NotifySecrets
+
+    n = build_notifiers(
+        NotifyConfig(windows=False, discord_webhook="https://discord.com/api/webhooks/1/a"),
+        tmp_path,
+        log=lines.append,
+        secrets=NotifySecrets(),
+    )
+    assert DiscordWebhook in {type(i) for i in n.items}
+    assert any("notify.local.yaml" in line for line in lines)
