@@ -79,6 +79,8 @@ what's left (23 % of items done) and the Gemini/Claude split: [remaining work 20
 
 ## Latest numbers
 
+- Screen accuracy 2026-12-13: 99.96 % (2,373 of 2,374 labelled dev frames; no golden split left), up from 98.05 %
+  after 45 stale labels were fixed ([E6](notes/changes/2026-12-13-e6-screen-accuracy.md)).
 - Soak 2026-11-21: five careers unattended, 5 of 5 finished, S to S+ 17,092 ([soak](notes/soak-2026-11-21.md)).
 - First Set up build career 2026-11-22: S+ 16,260 ([run](notes/run-2026-11-22-first-build-career.md)).
 - Laptop, all speed-ups on: 41 min a career, S 14,821 ([run](notes/run-2026-11-22-laptop-first-career.md)).

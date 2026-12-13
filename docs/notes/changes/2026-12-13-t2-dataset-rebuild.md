@@ -23,6 +23,9 @@ Part of the [changes for 2026-12-13](2026-12-13.md). Back to [Changes](README.md
   frames came back** (the fixtures copied from it: race view, runner list, paddock, on-stage, Grand Live, result,
   popup, loading, the trophy and playback dialogs). 18 of them were unlabelled in the dataset and are now labelled
   with the screen their fixture folder asserts (`screens/<screen>/`; the fixture tests check those).
+- The pre-wipe backup (`C:\Users\edede\PreWipeBackup-2026-11-24\umabot`, 4,369 images: its fixtures, glyphs, the
+  kept datasets) was offered to `restore` as well: nothing more came back (its README says the dev-m3/dev-m4a images,
+  15.6 GB, were left out on purpose).
 
 ## What can't be rebuilt
 
