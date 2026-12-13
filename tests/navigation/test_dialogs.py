@@ -267,6 +267,20 @@ def test_title_band_on_titled_dialogs(rel: str, y0: int) -> None:
     assert x <= 440 and x + w >= 670  # the widest title, "Race Recommendations"
 
 
+EXIT_GAME = "exit_game/live-20261126-045424.png"  # windowed (1291x726), scaled to the reference frame
+
+
+def test_exit_game_is_named_and_cancelled_never_confirmed() -> None:
+    """Live 2026-11-26: the dailies' recovery Escaped a Home it couldn't read and met "Exit Game"; unregistered, it was
+    Escaped again and refused, and the run looped for 16.8 min. It is named and its Cancel is tapped; OK closes the
+    game and is never the button."""
+    f = fx(EXIT_GAME)
+    spec = REG.identify(f, guess(f), FakeOcr("Exit Game", "Are you sure you want to exit the game?"), LIB)
+    assert spec is not None and spec.id == "exit_game"
+    assert spec.kind == "info" and spec.action == "tap" and spec.button == "cancel_button"
+    assert LIB.find(f.image, "cancel_button") is not None
+
+
 def test_no_title_band_on_a_turn_screen() -> None:
     turn = sorted((ROOT / "tests" / "fixtures" / "screens" / "career_turn").glob("*.png"))[0]
     assert title_band(img(turn)) is None

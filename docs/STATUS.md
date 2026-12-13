@@ -27,7 +27,7 @@ Back to [Home](../Home.md).
 
 | Who | What | Where |
 |---|---|---|
-| (nothing in flight) | Phase E offline round (E2, E5, E7 part, E9, E10, E12) on `claude/pensive-mcnulty-2fe677`, not merged: [summary](notes/changes/2026-12-13-phase-e-offline.md) | |
+| (nothing in flight) | Merged into `restart` 2026-12-13: Phase E offline round (E2, E5, E7 part, E9, E10, E12; [summary](notes/changes/2026-12-13-phase-e-offline.md)) and the perception round (E3, E4, E6, T1, T2). Rank lane 2 (R-3 to R-11) still on its branch. | |
 
 ## Next (in order)
 
@@ -83,6 +83,8 @@ what's left (23 % of items done) and the Gemini/Claude split: [remaining work 20
 
 ## Latest numbers
 
+- Screen accuracy 2026-12-13: 99.96 % (2,373 of 2,374 labelled dev frames; no golden split left), up from 98.05 %
+  after 45 stale labels were fixed ([E6](notes/changes/2026-12-13-e6-screen-accuracy.md)).
 - Soak 2026-11-21: five careers unattended, 5 of 5 finished, S to S+ 17,092 ([soak](notes/soak-2026-11-21.md)).
 - First Set up build career 2026-11-22: S+ 16,260 ([run](notes/run-2026-11-22-first-build-career.md)).
 - Laptop, all speed-ups on: 41 min a career, S 14,821 ([run](notes/run-2026-11-22-laptop-first-career.md)).

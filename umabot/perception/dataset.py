@@ -123,6 +123,22 @@ class Dataset:
         )
         return self._write(rec)
 
+    def missing(self, session: str | None = None) -> list[FrameRecord]:
+        """Records whose frame image is gone (the 2026-11-24 wipe took dev-m3's and dev-m4a's images, not labels)."""
+        return [r for r in self.frames(session=session) if not (self.root / r.session / f"{r.id}.webp").exists()]
+
+    def restore(self, img: np.ndarray) -> FrameRecord | None:
+        """Put back a lost frame from an exact copy (a fixture PNG, say): only when the pixels hash to a record whose
+        image is missing, so it is that very frame. Written lossless, labels untouched. None otherwise: anything else
+        is a new frame (`add`), never a stand-in for a lost one."""
+        rec = self._records.get(pixel_id(img))
+        path = None if rec is None else self.root / rec.session / f"{rec.id}.webp"
+        if rec is None or path is None or path.exists():
+            return None
+        if not cv2.imwrite(str(path), img, _WEBP_LOSSLESS):
+            raise OSError(f"could not write frame {rec.id}")
+        return rec
+
     def image(self, fid: str) -> np.ndarray:
         rec = self._records[fid]
         img = cv2.imread(str(self.root / rec.session / f"{fid}.webp"), cv2.IMREAD_COLOR)

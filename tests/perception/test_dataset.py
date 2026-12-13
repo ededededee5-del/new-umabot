@@ -89,3 +89,42 @@ def test_dev_never_returns_golden(tmp_path: Path) -> None:  # Review Focus 5
 def test_bad_split_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         Dataset(tmp_path).add(img(1), session="x", split="train", t=1.0)
+
+
+# --- lost frames (master prompt T2: the 11-24 wipe took dev-m3's and dev-m4a's images, not their labels) ------------
+
+
+def test_missing_lists_records_whose_image_is_gone(tmp_path: Path) -> None:
+    ds = Dataset(tmp_path)
+    a = ds.add(img(1), session="dev-a", split="dev", t=1.0)
+    b = ds.add(img(2), session="dev-a", split="dev", t=2.0)
+    assert a is not None and b is not None and ds.missing() == []
+    (tmp_path / "dev-a" / f"{b.id}.webp").unlink()
+    assert [r.id for r in Dataset(tmp_path).missing()] == [b.id]
+    assert [r.id for r in Dataset(tmp_path).missing(session="dev-b")] == []
+
+
+def test_restore_puts_back_the_exact_lost_frame_with_its_labels(tmp_path: Path) -> None:
+    ds = Dataset(tmp_path)
+    rec = ds.add(img(1), session="dev-a", split="dev", t=1.0)
+    assert rec is not None
+    ds.label(rec.id, screen="home")
+    (tmp_path / "dev-a" / f"{rec.id}.webp").unlink()
+    again = Dataset(tmp_path)
+    out = again.restore(img(1))
+    assert out is not None and out.id == rec.id and out.screen == "home" and out.session == "dev-a"
+    assert np.array_equal(again.image(rec.id), img(1))  # lossless: the same pixels, so the same id
+    assert again.missing() == []
+
+
+def test_restore_refuses_anything_but_an_exact_lost_frame(tmp_path: Path) -> None:
+    ds = Dataset(tmp_path)
+    rec = ds.add(img(1), session="dev-a", split="dev", t=1.0)
+    assert rec is not None
+    assert ds.restore(img(1)) is None  # its image is still there: nothing to restore
+    assert ds.restore(img(3)) is None  # unknown pixels are never added as a lost frame
+    (tmp_path / "dev-a" / f"{rec.id}.webp").unlink()
+    near = img(1).copy()
+    near[0, 0, 0] ^= 1  # one value off is another frame
+    assert Dataset(tmp_path).restore(near) is None
+    assert len(Dataset(tmp_path).frames()) == 1
