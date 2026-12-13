@@ -171,6 +171,10 @@ with `to_reference` as the bot does): `screens/home/live-20261126-045419.png`, `
 Menu open, three different banners; the run read them as unknown, master prompt E3) and `dialogs/exit_game/` (Escape on
 Home: "Exit Game", Cancel / OK).
 
+2026-12-13 (E4): `screens/carat_dialog/live-20261115-225917.png` is a copy of `dialogs/recover_tp_list/`'s full-screen
+Recover TP list (its Carats row and Use button): the carat guard's first full-screen real frame. A real carat-cost
+confirm (OK/Cancel with a carat price) has still never been recorded; `dialogs/carat/` holds only the synthetic one.
+
 ## Other fixture folders
 
 - [Event pages](event_pages/README.md)
