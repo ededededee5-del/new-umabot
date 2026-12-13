@@ -27,7 +27,7 @@ Back to [Home](../Home.md).
 
 | Who | What | Where |
 |---|---|---|
-| (nothing in flight) | E1 safety fixes merged into `restart` 2026-12-09 (PR 2) | |
+| Claude (perception session, branch `claude/hopeful-heyrovsky-7c3b91`) | E3 title/boot screens, E4 unverified dialogs, E6 screen accuracy, T1 replay tests, T2 dataset rebuild, offline | `umabot/perception/`, `config/screens.yaml`, `config/dialogs.yaml`, `assets/templates/`, `tests/fixtures/`, perception and navigation-screen tests |
 
 ## Next (in order)
 

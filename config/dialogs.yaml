@@ -122,6 +122,18 @@ dialogs:
     button: title_screen_button
     then: [title, loading]
     verified: true
+  # Escape on Home asks "Exit Game / Are you sure you want to exit the game?" with Cancel and OK (live 2026-11-26, the
+  # dailies' recovery Escaped a Home it couldn't read; frame 045424). Cancel keeps the game running and shows Home
+  # again; OK would close the game. Unregistered, the second Escape was refused and the run looped for 16.8 min.
+  - id: exit_game
+    kind: info
+    screens: [dialog]
+    title: ["Exit Game"]
+    text: ["Are you sure you want to exit the game?"]
+    action: tap
+    button: cancel_button
+    then: [home]
+    verified: true
 
   # --- error: restart the game (titles from UAT's Global list; no frame yet, call 8) ---------------------------------
   - id: connection_error  # soak 2026-11-18: Retry first (twice), then a restart; frames tests/fixtures/dialogs/

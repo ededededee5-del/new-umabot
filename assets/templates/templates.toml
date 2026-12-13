@@ -906,3 +906,8 @@ box = [280, 168, 250, 26]  # 234905-575; tests/fixtures/dialogs/career_start_con
 threshold = 0.85  # Selected = green (box mean grey 172); unselected = white (the Independent Training tab's box: 224).
 max_mean = 200  # matching is brightness-normalised: the box's brightness tells selected from not
 search = [250, 100, 620, 260]
+
+[scout_tab_win]  # the "Scout" tab label in a windowed game (client 1291x726, scaled up to the reference frame), from the
+box = [766, 1045, 52, 19]  # 2026-11-26 dailies frame 045419 (Home with the side Menu open). scout_tab scores 0.928 there
+threshold = 0.95  # (its 0.95 is for full-screen frames); see the dev scores in tests/perception/test_screens.py
+search = [736, 1010, 112, 70]

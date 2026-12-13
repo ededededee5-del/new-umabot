@@ -205,9 +205,15 @@ lost time, lost a career or could have spent something is.
 
 - **What happened:** the dailies run sat on a title screen read as "unidentified on unknown", refusing "boot back"
   about every 10 s.
-- **Cause:** title and boot screens aren't recognised there.
-- **Fix:** none yet (roadmap S9, speed review item 7).
-- **Test:** none.
+- **Cause (corrected 2026-12-13 from the run's 24 anomaly frames):** not the title screen. The title was tapped each
+  time (`nav: tap_title: tap`); the game then showed Home with the side Menu open, in the windowed 1291x726 client.
+  Scaled up, its "Scout" tab label scores 0.928 (the anchor wants 0.95) and the team-rank badge, now A1, 0.63, so Home
+  read as unknown. Recovery's Escape on Home opened "Exit Game", which the registry didn't know; it was Escaped again
+  and every later "boot back" was refused (2 Escapes without a known screen).
+- **Fix (2026-12-13, E3):** a windowed Home anchor (`scout_tab_win`, rule in `config/screens.yaml`) and an `exit_game`
+  dialog entry that taps Cancel (OK would close the game). [Change note](notes/changes/2026-12-13-e3-windowed-home-exit-game.md).
+- **Test:** `tests/fixtures/screens/home/live-20261126-*.png` (three of the frames), `tests/fixtures/dialogs/exit_game/`,
+  `tests/navigation/test_dialogs.py::test_exit_game_is_named_and_cancelled_never_confirmed`.
 
 ## Latent hazards found in review (no live incident yet)
 
