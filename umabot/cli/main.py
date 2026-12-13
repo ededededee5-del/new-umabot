@@ -962,11 +962,17 @@ def _loop_settle(cfg: UmabotConfig, log: Callable[[str], None]) -> str:
 
 
 def _last_summary(db: Path) -> str | None:
-    """The newest finished career's summary line (roadmap R0), for the loop's log."""
-    from umabot.telemetry.career_report import career_summary, finished_careers, summary_line
+    """The newest finished career's summary line (roadmap R0), for the loop's log and the phone (E10), with its blind
+    event picks named (E7: an event the policy couldn't read, choice 1)."""
+    from umabot.supervisor import digest
+    from umabot.telemetry import career_report
 
-    ids = finished_careers(db)
-    return summary_line(career_summary(db, ids[0])) if ids else None
+    ids = career_report.finished_careers(db)
+    if not ids:
+        return None
+    line = career_report.summary_line(career_report.career_summary(db, ids[0]))
+    blind = digest.blind_picks(db, career=ids[0])
+    return line + (f"; {blind} blind event pick{'' if blind == 1 else 's'}" if blind else "")
 
 
 def _with_cm(cfg: UmabotConfig, cm: Path | None, slot: int | None) -> UmabotConfig:
