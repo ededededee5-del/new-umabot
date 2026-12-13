@@ -853,7 +853,7 @@ def loop_cmd(
 
     from umabot.platform import checkup as ck
 
-    for finding in ck.findings(ck.probe(cfg.game.window_title)):  # S18: read-only; the owner changes it
+    for finding in ck.findings(ck.probe(cfg.game.window_title)) + _hygiene_findings(cfg):  # S18, E12: read-only
         log(f"loop: checkup: {finding}")
     runs_done = [0]  # bot runs this loop started (their outputs are kept as run-NN.out)
 
@@ -1538,13 +1538,25 @@ def timing(
         out.write_text(text, encoding="utf-8")
 
 
+def _hygiene_findings(cfg: UmabotConfig) -> list[str]:
+    """E12: the long-run hygiene findings (supervisor/hygiene.py); never raises."""
+    from umabot.supervisor import hygiene
+
+    try:
+        return hygiene.findings(hygiene.probe(_runs_dir(cfg), cfg.game.window_title))
+    except Exception as e:  # a report: it never stops a run
+        return [f"the hygiene check failed: {e!r}"]
+
+
 @app.command()
 def checkup(config: ConfigOpt = DEFAULT_CONFIG) -> None:
-    """Roadmap S18: what on this PC slows the game down (battery, power plan, Game Mode, the game's priority). Reads
-    only: it changes no setting."""
+    """Roadmap S18: what on this PC slows the game down (battery, power plan, Game Mode, the game's priority), and E12:
+    what stops a long run (a locked PC, sleep, Windows Update, disk for runs/, Discord in front). Reads only: it
+    changes no setting."""
     from umabot.platform import checkup as ck
 
-    found = ck.findings(ck.probe(_load(config).game.window_title))
+    cfg = _load(config)
+    found = ck.findings(ck.probe(cfg.game.window_title)) + _hygiene_findings(cfg)
     for line in [f"checkup: {f}" for f in found] or ["checkup: nothing to change"]:
         typer.echo(line)
 

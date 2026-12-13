@@ -62,6 +62,7 @@ markers = [
     "golden: the accuracy gate on the held-out golden split (run with -m golden)",
     "replay: replays the recorded dev sessions in datasets/ (run with -m replay)",
     "real_approval: uses the real live-approval gate (E9); tests/cli and tests/supervisor bypass it otherwise",
+    "real_hygiene: reads the real PC hygiene probe (E12); tests/cli and tests/supervisor fake it otherwise",
 ]
 
 # First-build modules stay outside the new gates until they are replaced (ADR 0012).

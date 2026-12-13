@@ -1,4 +1,7 @@
-"""E10 (2026-12-13): no test here may read the owner's git-ignored `config/notify.local.yaml` (a test run would ping
+"""E12 (2026-12-13): the PC hygiene probe (powercfg, registry, windows) is replaced by an all-unknown reading, so the
+loop and checkup tests see no machine findings and run no `powercfg` (`@pytest.mark.real_hygiene` keeps the real one).
+
+E10 (2026-12-13): no test here may read the owner's git-ignored `config/notify.local.yaml` (a test run would ping
 their phone): the phone channels' file points at a path that doesn't exist.
 
 E9 (2026-12-13): live commands need the owner's one-run approval token (umabot/supervisor/approval.py). The tests in
@@ -25,3 +28,12 @@ def _no_phone(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPath
     from umabot.supervisor import notify
 
     monkeypatch.setattr(notify, "SECRETS_PATH", tmp_path_factory.getbasetemp() / "no-notify.local.yaml")
+
+
+@pytest.fixture(autouse=True)
+def _no_hygiene_probe(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    if request.node.get_closest_marker("real_hygiene") is not None:
+        return
+    from umabot.supervisor import hygiene
+
+    monkeypatch.setattr(hygiene, "probe", lambda *a, **k: hygiene.HygieneStatus())
