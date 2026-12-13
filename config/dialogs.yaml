@@ -149,14 +149,16 @@ dialogs:
     title: ["Network Error"]
     action: restart
     verified: false
-  # The daily reset, mid-career: one OK, then Login Bonus pages and Home (seen live 2026-11-13, no recorded frame).
+  # The daily reset, mid-career: one OK, then Login Bonus pages and Home (seen live 2026-11-13). Frame: golden-e
+  # 6d59c08730fc ("Date Changed / It's a new day!", one OK, over a career turn; the classifier says unknown: no Cancel,
+  # no Close). Verified 2026-12-13 (E4); the action stays a restart.
   - id: date_changed
     kind: error
     screens: [dialog, popup, unknown]
     title: ["Date Changed"]
     action: restart
     then: [title, loading, home]
-    verified: false
+    verified: true
   - id: data_update  # see data_download above
     kind: error
     screens: [dialog, popup, unknown]
