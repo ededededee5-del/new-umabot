@@ -27,6 +27,7 @@ page; the rules every change follows are in [CLAUDE.md](CLAUDE.md).
 - [First career with a Set up build](docs/notes/run-2026-11-22-first-build-career.md): El Condor Pasa Dirt; slot 1 picked and checked live, slot 2 fell back (fixed, checked live), S+ 16,260
 - [Soak 2026-11-20](docs/notes/soak-2026-11-20.md): the first overnight run from the app's Go Live, and two branches to review
 - [Handoff 2026-12-09](docs/notes/handoff-2026-12-09.md): where the bot stands, what's done, what's next
+- [Remaining work 2026-12-13](docs/notes/remaining-work-2026-12-13.md): 23 % done, what's left, Gemini/Claude split
 - [Runbook: playing careers](docs/runbooks/careers.md)
 - [Runbook: preparing a new Champions Meeting](docs/runbooks/new-cm.md)
 - [Runbook: patch day](docs/runbooks/patch-day.md): after every game update, before playing live

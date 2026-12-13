@@ -31,7 +31,8 @@ Back to [Home](../Home.md).
 
 ## Next (in order)
 
-The December round and its order are in the [2026-12-09 handoff](notes/handoff-2026-12-09.md) (master prompt 2026-12).
+The December round and its order are in the [2026-12-09 handoff](notes/handoff-2026-12-09.md) (master prompt 2026-12);
+what's left (23 % of items done) and the Gemini/Claude split: [remaining work 2026-12-13](notes/remaining-work-2026-12-13.md).
 
 1. **M7 dailies, live check (plan Task 10).**
    - Tasks 1-9 are built and on the trunk.
@@ -43,11 +44,11 @@ The December round and its order are in the [2026-12-09 handoff](notes/handoff-2
 
 ## Waiting on the owner
 
-- **Grandmasters (Phase G1-G5), branch `claude/grandmasters-c4e3cb`, not merged.** Data, plugin (every screen pauses),
+- **Grandmasters (Phase G1-G5), merged into `restart` (PR 1, 2026-12-09).** Data, plugin (every screen pauses),
   simulator and an unwired packet reader are built. The simulator found no evidence that Grandmasters beats Grand
   Concert (Kitasan Black: -1,717 rating, P>=SS 0 % vs 15.7 %), but the whole gap is skill hints the Grandmasters model
   lacks ([sim note](notes/sim-2026-12-07-grandmasters-vs-gc.md)). Next needs your yes: one supervised Grandmasters
-  career with `umabot packets listen` (question O5), and whether to merge the branch.
+  career with `umabot packets listen` (question O5).
 - CM23: the owner answered O6 on 2026-12-09 (Graded; bot careers only; legacy recorded from the next career; Kitasan
   Black first CM-mode career), see the [decision log](notes/decisions.md). C3 and C4 are built offline
   ([change](notes/changes/2026-12-09-cm23-c3-c4.md), [sim](notes/sim-2026-12-09-cm-mode-careers.md)). Waiting on the
