@@ -7,6 +7,8 @@ safety:
   failsafe_corner_px: 5   # pixels: mouse in a screen corner stops the bot
   owner_move_px: 8        # pixels: cursor moved this far since the bot's last click means you are using the mouse -> pause
   daily_cap_hours: 10.0   # hours of play per day; soak tests switch it off only when you start one
+  misread_retry_once: false  # E5 (the owner decides, O2): true = a misread stop gets ONE more look on a fresh frame (never on a dialog, never near carats)
+  misread_settle_s: 1.0   # E5: seconds to wait before that look
 
 input:
   jitter_px: 4            # reference pixels of random offset per click

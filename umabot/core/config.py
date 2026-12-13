@@ -37,6 +37,10 @@ class SafetyConfig(_Section):
     # input for this many minutes; 0 = the loop stops and waits for a person (owner, 2026-11-20). The stop key always
     # stops.
     owner_idle_resume_min: float = Field(0.0, ge=0)
+    # E5 (question O2, the owner rules): a policy stop for a misread on a screen with no dialog gets ONE more look on
+    # a fresh frame after misread_settle_s; the same misread again stops as before. Never a confirm, never near carats.
+    misread_retry_once: bool = False
+    misread_settle_s: float = Field(1.0, ge=0)
 
     @model_validator(mode="after")
     def _distinct_keys(self) -> SafetyConfig:

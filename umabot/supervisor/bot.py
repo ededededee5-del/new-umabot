@@ -62,6 +62,17 @@ from umabot.telemetry.anomaly import save_anomaly
 from umabot.telemetry.rundb import RACE_DAY, ResumeKind, RunDb, reconcile
 
 MAX_TURN_UNSURE = 3  # unreadable turn-screen reads in a row before the bot pauses
+# E5: what a policy's misread stop says (the loop's NEVER_RESUME misread words), and what it must never be near
+MISREAD_WORDS = ("unreadable", "could not be read", "not understood", "unsure", "read '", "misread")
+NEVER_RETRY_WORDS = ("carat", "confirm", "learn", "spend", "price")
+
+
+def is_misread(reason: str) -> bool:
+    """A policy stop for a number or label it couldn't read (E5), and nothing near a confirm or a carat."""
+    low = reason.lower()
+    return any(w in low for w in MISREAD_WORDS) and not any(w in low for w in NEVER_RETRY_WORDS)
+
+
 BEAT_EVERY_S = 1.0  # main-loop progress is written at most this often, seconds
 SLICE_S = 1.0  # longest sleep (hold, pause key, hang) between checks of the stop key, the fault clock and the beat, s
 TURN_RANGE = (1, 78)  # a Career has at most 78 turns
@@ -352,6 +363,9 @@ class Bot:
         self._loops = LoopWatch()  # S8: the same cycle of steps between screens, nothing changing
         self._looped = 0  # loops caught since the last real change (the first is backed out of)
         self._loop_turn: int | None = None  # the turn the loop watch was last reset on
+        self.misread_retry = False  # E5 (safety.misread_retry_once): one fresh look before a misread stop
+        self.misread_settle_s = 1.0  # E5: the settle before that look, seconds
+        self._misread_retried: str | None = None  # the misread retried since the last real change (once each)
 
     # --- public ------------------------------------------------------------------------------------------------------
 
@@ -451,7 +465,13 @@ class Bot:
                 continue
             recovered, self._recovered = self._recovered, None  # said once: to the policy that sent the step
             ctx = BotContext(self.career, self.turn, self.resume, self.nav.opened, self._state, recovered)
-            step = self.policy.next(obs, ctx)
+            try:
+                step = self.policy.next(obs, ctx)
+            except PauseRequested as e:
+                if not self._retry_misread(e, obs):
+                    raise
+                obs = None  # look again on a fresh frame
+                continue
             if isinstance(step, Done):
                 self.log("bot: the policy is done")
                 return
@@ -467,6 +487,22 @@ class Bot:
         """Something changed for real (a commit, a new turn): any cycle so far was not a loop."""
         self._loops.reset()
         self._looped = 0
+        self._misread_retried = None
+
+    def _retry_misread(self, e: PauseRequested, obs: Observation) -> bool:
+        """E5, behind `safety.misread_retry_once` (off by default): True when this misread stop gets its one more look
+        (logged, written to the run DB, the settle slept); False = stop as before. Never on a dialog (a confirm or a
+        carat cost is on screen), never for a stop near carats, and once per misread until something really changes."""
+        if not self.misread_retry or obs.dialog is not None or not is_misread(e.reason):
+            return False
+        key = re.sub(r"\d+", "#", e.reason)
+        if self._misread_retried == key:
+            return False
+        self._misread_retried = key
+        self.db.event(self.run_id, "misread_retry", {"reason": e.reason, "screen": obs.screen.value})
+        self.log(f"bot: misread ({e.reason}): one more look after {self.misread_settle_s:g} s")
+        self._hold(self.misread_settle_s)
+        return True
 
     def _loop_caught(self, step: Step, obs: Observation) -> bool:
         """S8: True when `step` completes a loop for the first time since the last real change (recovery backs out of

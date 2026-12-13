@@ -190,7 +190,9 @@ def build_bot(
         career_run=career_run,
     )
     nav.on_tick = bot.on_tick
-    recovery.beat = bot.recovery_beat  # the stop key works through a backoff too
+    recovery.beat = bot.recovery_beat
+    bot.misread_retry = cfg.safety.misread_retry_once  # E5 (O2): off unless the owner turns it on
+    bot.misread_settle_s = cfg.safety.misread_settle_s  # the stop key works through a backoff too
     return bot
 
 
