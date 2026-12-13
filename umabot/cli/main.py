@@ -71,6 +71,8 @@ DEFAULT_CONFIG = ROOT / "config" / "umabot.yaml"
 RUNS_DIR_OVERRIDE: Path | None = None  # tests point run folders (and the run DB) somewhere temporary
 DATASETS_DIR_OVERRIDE: Path | None = None  # and the frame dataset
 BOT_LOCK = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "umabot" / "bot.lock"
+APPROVAL_TOKEN = ROOT / "config" / "live_approval.json"  # E9: the owner's one-run approval (git-ignored)
+APPROVAL_KEYS: Path | None = None  # the approval key's folder; None = %LOCALAPPDATA%\umabot (tests use a temp one)
 LIVE_REFUSED = "Live clicks are off (safety.dry_run is true in config/umabot.yaml)."
 CLOSED_NEEDS_LIVE = "--fault closed needs --live (it closes the real game)."
 NEW_CAREER_NEEDS = "--new-career needs --trainee CARD and --live (starting a career spends 30 TP)."
@@ -539,6 +541,55 @@ def _take_live_lock() -> None:
         lock.__enter__()
     except AlreadyRunning as e:
         _refuse(f"{e}: one live bot at a time")
+    require_live_approval()
+
+
+def require_live_approval() -> None:
+    """E9: a live command goes on only with the owner's one-run approval token, used up here (supervisor/approval.py),
+    or as the child of a loop or watchdog that used one. Refuses (exit 1) before anything reaches the game. Having
+    used it, this process names itself for its own children (UMABOT_APPROVAL_OWNER)."""
+    from umabot.supervisor import approval
+
+    if not approval.approved_by_parent():
+        keys = APPROVAL_KEYS if APPROVAL_KEYS is not None else approval.default_key_dir()
+        try:
+            got = approval.consume(APPROVAL_TOKEN, keys, now=approval.now())
+        except approval.ApprovalRefused as e:
+            _refuse(
+                f"live run refused: {e}. The owner approves one live run with `umabot approve-live` in a terminal "
+                "(or the app's Go Live)."
+            )
+        left = (float(got["expires"]) - approval.now()) / 3600
+        typer.echo(f"live approval used (it had {left:.1f} h left); the next live run needs a new one")
+    os.environ[approval.APPROVAL_OWNER_ENV] = str(os.getpid())
+
+
+def _stdin_is_terminal() -> bool:
+    return sys.stdin is not None and sys.stdin.isatty()
+
+
+@app.command("approve-live")
+def approve_live(
+    hours: Annotated[float, typer.Option(help="Hours the approval stays good (the first live run uses it up)")] = 12.0,
+) -> None:
+    """The owner's yes for ONE live run (E9): writes config/live_approval.json, signed with this PC's key. Run it
+    yourself in a terminal; it asks you to type yes. The next `--live` command, `umabot loop` or `umabot watch` uses
+    it up (a loop keeps it for all its careers)."""
+    from umabot.supervisor import approval
+
+    if not _stdin_is_terminal():
+        _refuse("approve-live needs a person at a terminal (stdin is not a terminal): run it yourself")
+    typer.echo(f"This allows ONE live run of the bot on your game (the approval expires in {hours:g} h).")
+    answer = typer.prompt("Type yes to approve", default="", show_default=False)
+    if answer.strip().lower() != "yes":
+        _refuse("not approved (nothing written)")
+    keys = APPROVAL_KEYS if APPROVAL_KEYS is not None else approval.default_key_dir()
+    try:
+        data = approval.issue(APPROVAL_TOKEN, keys, hours=hours, now=approval.now())
+    except ValueError as e:
+        _refuse(str(e))
+    until = datetime.fromtimestamp(float(data["expires"])).strftime("%Y-%m-%d %H:%M")
+    typer.echo(f"approved: one live run, until {until} ({APPROVAL_TOKEN})")
 
 
 def _bot_options(config: Path, live: bool, fault: str | None) -> tuple[UmabotConfig, LiveFault | None]:
@@ -642,6 +693,8 @@ def watch(
     refused = _preflight(args, config)
     if refused is not None:
         _refuse(refused)
+    if _has_option(args, "--live") or (args and args[0] == "loop"):
+        require_live_approval()  # E9: the watchdog uses the approval up for its whole run; its children go on under it
     run = new_run(_runs_dir(cfg))
     heartbeat = run.dir / "heartbeat.json"
     log = _run_log(run, "watchdog.jsonl", echo_prefix="watchdog: ")

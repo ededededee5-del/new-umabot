@@ -23,7 +23,13 @@ def held_for_me() -> bool:
     handle, so a child can't share it). The value is believed only when it is this process's parent, or the parent of
     a venv launcher in between (a venv's python.exe starts the real interpreter as its own child, so the loop's child
     sees the launcher as its parent: checked 2026-11-26). Any other value, a stale or forged one, takes the lock."""
-    raw = os.environ.get(LOCK_OWNER_ENV, "").strip()
+    return parent_named_in(LOCK_OWNER_ENV)
+
+
+def parent_named_in(env: str) -> bool:
+    """True when the environment variable `env` holds this process's parent's pid (or, on Windows, the pid of the
+    process that started the venv launcher this process runs under). Any other value, stale or forged, is False."""
+    raw = os.environ.get(env, "").strip()
     if not raw.isdigit():
         return False
     owner, parent = int(raw), os.getppid()

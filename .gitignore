@@ -18,6 +18,7 @@ datasets/
 plugins/umabot_input/target/
 tools/sim/uma-skill-tools/node_modules/
 config/app_live.yaml
+config/live_approval.json
 config/app_dry.yaml
 # Obsidian (the repo is a vault): keep settings, not per-machine state
 .obsidian/workspace.json
