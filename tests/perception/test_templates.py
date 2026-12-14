@@ -85,6 +85,9 @@ EXPECTED = {
         "missions",
         "event_missions",
     },
+    # E3 (2026-12-13): the Scout label in a windowed game (1291x726 scaled up); event_missions: one Event Missions page
+    # scores 0.958 (its own rules sit above home in config/screens.yaml)
+    "scout_tab_win": {"home", "event_missions"},
     "menu_button": {
         "career_turn",
         "concert",
